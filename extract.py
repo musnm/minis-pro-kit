@@ -90,6 +90,13 @@ def main():
     if run(["git", "-C", app, "status", "--porcelain"]).strip():
         sys.exit(f"{app} is dirty; use a clean clone")
 
+    # The upstream patch carries 80 "old mode 100755 / new mode 100644" hunks
+    # (the author's checkout had lost the exec bits). On Linux (core.filemode
+    # = true) those would end up in the output patch and make scripts
+    # non-executable; ignore mode changes so the output is the same on every
+    # filesystem.
+    run(["git", "-C", app, "config", "core.filemode", "false"])
+
     # ------------------------------------------------------------------ apply
     if re.match(r"https?://", args.feature_patch):
         local = os.path.join(os.path.dirname(app), "feature.patch")
