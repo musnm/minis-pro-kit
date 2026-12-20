@@ -1,0 +1,37 @@
+name: produce-patch
+
+# Rebuilds ios-only.patch from the public minis-ci-build feature.patch.
+# The patch is 23 MB, so it is not stored in git — this workflow produces it
+# as an artifact (and the build-ipa workflow calls extract.py directly).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone OpenMinis 1.15
+        run: |
+          git clone --depth 1 --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
+          git -C app log --oneline -1
+
+      - name: Extract ios-only.patch (strip Minis Pro rename + contributor block)
+        run: python3 extract.py app --out ios-only.patch
+
+      - name: Report
+        run: |
+          ls -lh ios-only.patch
+          sha256sum ios-only.patch
+          grep -c '^diff --git ' ios-only.patch
+
+      - name: Upload ios-only.patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-only-patch
+          path: ios-only.patch
+          if-no-files-found: error
