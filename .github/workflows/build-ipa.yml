@@ -17,7 +17,7 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version || true
           xcrun -sdk iphoneos metal --version || true
 
-      # The patch is generated against the 1.15 tag (6eda552).
+      # The delta is generated against the 1.15 tag (6eda552).
       # main is ahead of 1.15, so pin the clone.
       - name: Clone OpenMinis 1.15
         run: |
@@ -25,13 +25,15 @@ jobs:
           cd app
           git log --oneline -1
 
-      - name: Apply feature patch
+      # Downloads 3173270152/minis-ci-build feature.patch, applies it to the
+      # 1.15 clone, strips the "Minis Pro" rename + AboutView contributor
+      # block, and re-emits the delta as ios-only.patch (also leaves app/ in
+      # the patched state, so no separate `git apply` step is needed).
+      - name: Extract ios-only.patch from upstream feature.patch
         run: |
-          cd app
-          git apply --binary "$GITHUB_WORKSPACE/ios-only.patch" || git apply --3way "$GITHUB_WORKSPACE/ios-only.patch"
-          git status --short | head -20
+          python3 "$GITHUB_WORKSPACE/extract.py" app --out "$GITHUB_WORKSPACE/ios-only.patch"
           echo "== version check =="
-          grep -m2 'MARKETING_VERSION\|CURRENT_PROJECT_VERSION' src/ios/Minis.xcodeproj/project.pbxproj
+          grep -m2 'MARKETING_VERSION\|CURRENT_PROJECT_VERSION' app/src/ios/Minis.xcodeproj/project.pbxproj
 
       - name: Patch App Group fallback
         run: python3 patch_appgroup.py app
@@ -206,18 +208,12 @@ jobs:
           zip -qry Minis-unsigned.ipa Payload
           ls -lh Minis-unsigned.ipa
 
-
-      - name: Symbolicate known crash offsets
-        run: |
-          DSYM=$(find build/Minis.xcarchive/dSYMs -path '*DWARF/Minis' | head -1)
-          echo "dSYM=$DSYM"
-          uuid=$(dwarfdump --uuid "$DSYM" | head -1)
-          echo "$uuid"
-          for off in 4862464 14117828 1996576 2040808; do
-            addr=$(printf '0x%X' $((0x100000000 + off)))
-            echo "== offset $off -> $addr"
-            xcrun atos -arch arm64 -o "$DSYM" -l 0x100000000 "$addr" || true
-          done
+      - name: Upload ios-only.patch (for inspection)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-only-patch
+          path: ios-only.patch
+          if-no-files-found: warn
 
       - name: Upload dSYMs
         uses: actions/upload-artifact@v4
