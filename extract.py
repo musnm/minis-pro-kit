@@ -188,20 +188,22 @@ def main():
          encoding="utf-8").write(new)
 
     # ------------------------------------------ strip: Localizable.xcstrings
+    # 88 keys exist only in renamed form ("... Minis Pro ..."); every one of
+    # them de-renames onto an existing 1.15 key, i.e. they are duplicates of
+    # entries the patch kept — drop only those. Everything else (including the
+    # author's own zh-Hans wording amendments, e.g. "Ask Once" → 本会话询问一次)
+    # stays; only the literal "Minis Pro" is replaced.
     up_js = json.loads(git_show(app, "src/ios/Localizable.xcstrings"))
     xc_path = os.path.join(app, "src/ios/Localizable.xcstrings")
     pa = json.load(open(xc_path, encoding="utf-8"))
-    restored = 0
-    for k, v in up_js["strings"].items():
-        if k in pa["strings"] and pa["strings"][k] != v:
-            pa["strings"][k] = v
-            restored += 1
     removed = [k for k in pa["strings"]
-               if k not in up_js["strings"] and "Minis Pro" in k]
+               if k not in up_js["strings"] and "Minis Pro" in k
+               and k.replace("Minis Pro", "Minis") in up_js["strings"]]
     for k in removed:
         del pa["strings"][k]
+    pa = json.loads(json.dumps(pa, ensure_ascii=False).replace("Minis Pro", "Minis"))
     json.dump(pa, open(xc_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"strip: xcstrings restored {restored}, removed {len(removed)} 'Minis Pro' keys")
+    print(f"strip: xcstrings dropped {len(removed)} renamed duplicates, de-renamed the rest")
 
     # ------------------------------------------------------- regen the patch
     paths = []
