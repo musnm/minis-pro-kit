@@ -6,7 +6,7 @@ permissions:
   actions: write
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 240
     steps:
       - name: Checkout build kit
@@ -18,22 +18,32 @@ jobs:
           persist-credentials: false
       - name: Checkout OpenMinis 1.15 base
         run: |
-          git clone --depth 1 --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
+          git clone --filter=blob:none --single-branch --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
           git -C app apply --binary "$GITHUB_WORKSPACE/build-kit/ios-only.patch"
+          git -C app add -A
+          git -C app -c user.name=Build -c user.email=build@localhost commit -m 'Apply minis-pro-kit to OpenMinis 1.15'
       - name: Merge OpenMinis 1.16
         run: |
-          git -C app fetch --depth 1 https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
+          git -C app fetch https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
           if ! git -C app -c user.name=Build -c user.email=build@localhost merge --no-edit -X theirs FETCH_HEAD; then
             git -C app status --short
             git -C app checkout --theirs -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
             git -C app add -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
+            test -z "$(git -C app diff --name-only --diff-filter=U)"
             git -C app -c user.name=Build -c user.email=build@localhost commit --no-edit
           fi
       - name: Apply safe 1.16 overlay
         run: |
-          base64 -d "$GITHUB_WORKSPACE/build-kit/openminis-116-safe.patch.gz.b64" | gzip -d > "$RUNNER_TEMP/openminis-116-safe.patch"
+          python3 - <<'PY'
+          import base64, gzip, hashlib, os, pathlib
+          source = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'build-kit/openminis-116-safe.patch.gz.b64'
+          patch = gzip.decompress(base64.b64decode(source.read_bytes(), validate=True))
+          assert hashlib.sha256(patch).hexdigest() == 'fe633273302f347d28f3e38a8a86d4adc4f69db8d2f29201d06fd158ee042bc9'
+          (pathlib.Path(os.environ['RUNNER_TEMP']) / 'openminis-116-safe.patch').write_bytes(patch)
+          PY
           git -C app apply --check "$RUNNER_TEMP/openminis-116-safe.patch"
           git -C app apply "$RUNNER_TEMP/openminis-116-safe.patch"
+          rm -f app/src/ios/Minis-TrollStore.entitlements
       - name: Patch App Group fallback
         run: python3 "$GITHUB_WORKSPACE/build-kit/patch_appgroup.py" app
       - name: Prepare scripts and config
@@ -54,8 +64,7 @@ jobs:
             app/deps/resources
             app/deps/lame-build
             app/deps/build
-          key: minis-116-${{ runner.os }}-b5d612c0-pro-safe
-          restore-keys: minis-116-${{ runner.os }}-
+          key: minis-116-${{ runner.os }}-${{ runner.arch }}-b5d612c0-pro-safe
       - name: Clone iSH ARM64 with submodules
         run: git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/OpenMinis/ish-arm64.git app/deps/ish
       - name: Apply iSH JIT patch
@@ -70,6 +79,8 @@ jobs:
         run: |
           brew install ninja llvm lld libarchive pkg-config go meson || true
           xcodebuild -downloadComponent MetalToolchain || true
+          echo /usr/local/opt/llvm/bin >> "$GITHUB_PATH"
+          echo /opt/homebrew/opt/llvm/bin >> "$GITHUB_PATH"
       - name: Build LAME
         if: steps.cache.outputs.cache-hit != 'true'
         run: cd app && ./deps/build_lame.sh
@@ -102,6 +113,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: OpenMinis-1.16-safe-unsigned-ipa
-          path: out/*
+          path: |
+            out/*.ipa
+            out/*.sha256
           if-no-files-found: error
           retention-days: 30
