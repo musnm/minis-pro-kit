@@ -23,7 +23,12 @@ jobs:
       - name: Merge OpenMinis 1.16
         run: |
           git -C app fetch --depth 1 https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
-          git -C app -c user.name=Build -c user.email=build@localhost merge --no-edit -X theirs FETCH_HEAD
+          if ! git -C app -c user.name=Build -c user.email=build@localhost merge --no-edit -X theirs FETCH_HEAD; then
+            git -C app status --short
+            git -C app checkout --theirs -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
+            git -C app add -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
+            git -C app -c user.name=Build -c user.email=build@localhost commit --no-edit
+          fi
       - name: Apply safe 1.16 overlay
         run: |
           base64 -d build-kit/openminis-116-safe.patch.gz.b64 | gzip -d > "$RUNNER_TEMP/openminis-116-safe.patch"
@@ -84,6 +89,7 @@ jobs:
         run: |
           mkdir -p out/Payload
           APP=$(find "$RUNNER_TEMP/Minis.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
           cp -R "$APP" out/Payload/
           cd out && zip -qry OpenMinis-1.16-safe-unsigned.ipa Payload
           shasum -a 256 OpenMinis-1.16-safe-unsigned.ipa > OpenMinis-1.16-safe-unsigned.ipa.sha256
