@@ -35,20 +35,26 @@ EXPECTED_BASE = "6eda552"  # OpenMinis tag 1.15 (Merge pull request #491)
 
 # The patch touches 398 files; only these top-level paths belong to the
 # iOS-only result. Android was reverted to 1.14 in the upstream patch and is
-# deliberately excluded; THIRD_PARTY_LICENSES.md / .gitignore / scripts are
-# 1.14-era noise and stay at their 1.15 content.
+# deliberately excluded; .gitignore / THIRD_PARTY_LICENSES.md / scripts stay
+# exactly as the upstream patch left them (only the android-only script is
+# dropped, see EXCLUDE_FILES).
 KEEP_PREFIXES = (
     "src/ios/",
     "deps/spm/",
     "patches/",
     "tools/",
     "docs/",
+    "scripts/",
+    ".gitignore",
+    "THIRD_PARTY_LICENSES.md",
     "Makefile",
     "THEOS.md",
     "control",
     "layout/",
     "deps/build_ish.sh",
 )
+# Android is out of scope ("安卓不用管") — the only android file in scripts/.
+EXCLUDE_FILES = {"scripts/check_android_locale.py"}
 TEXT_EXT = (".swift", ".plist", ".pbxproj", ".m", ".h", ".py", ".md",
             ".txt", ".strings", ".sh", ".yml", ".yaml", ".json", ".js")
 BINARY_EXT = (".png", ".jpg", ".pdf", ".zip", ".apk", ".onnx", ".pcm",
@@ -206,14 +212,22 @@ def main():
     print(f"strip: xcstrings dropped {len(removed)} renamed duplicates, de-renamed the rest")
 
     # ------------------------------------------------------- regen the patch
-    paths = []
+    paths = set()
     for root, _dirs, files in os.walk(app):
         if "/.git/" in root + "/":
             continue
         for fn in files:
-            rel = os.path.relpath(os.path.join(root, fn), app)
-            if any(rel == p or rel.startswith(p) for p in KEEP_PREFIXES):
-                paths.append(rel)
+            paths.add(os.path.relpath(os.path.join(root, fn), app))
+    # files DELETED by the patch no longer exist on disk — pull every tracked
+    # path from the index too, otherwise `git add -A -- <paths>` never sees the
+    # deletion and it would be missing from the output patch.
+    ls = subprocess.run(["git", "-C", app, "ls-files", "-z"],
+                        check=True, stdout=subprocess.PIPE).stdout
+    paths.update(x.decode() for x in ls.split(b"\0") if x)
+
+    paths = [p for p in sorted(paths)
+             if p not in EXCLUDE_FILES
+             and any(p == k or p.startswith(k) for k in KEEP_PREFIXES)]
 
     run(["git", "-C", app, "add", "-A", "--"] + paths)
     out = os.path.abspath(args.out)
