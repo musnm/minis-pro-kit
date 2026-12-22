@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Use the Intel runner's preinstalled LLVM; never build Homebrew upgrades from source."""
+"""Use the Intel image's existing LLVM; build only the missing native libarchive."""
 import os
 import pathlib
 import shutil
 import subprocess
+import urllib.request
+import tarfile
 
 
 def run(args, timeout=600):
@@ -27,14 +29,29 @@ llvm = next((p for p in candidates if (p / 'bin/clang').is_file() and (p / 'bin/
 if llvm is None:
     run(['brew', 'install', '--force-bottle', 'llvm@20'])
     llvm = prefix / 'opt/llvm@20'
-if not (prefix / 'opt/libarchive/lib/libarchive.dylib').is_file():
-    run(['brew', 'install', '--force-bottle', 'libarchive'])
+archive = prefix / 'opt/libarchive'
+if not (archive / 'lib/libarchive.dylib').is_file():
+    temp = pathlib.Path(os.environ['RUNNER_TEMP'])
+    download = temp / 'libarchive-3.7.7.tar.xz'
+    run(['curl', '-fL', '--retry', '3', '--connect-timeout', '20', '--max-time', '180', '-o', str(download), 'https://www.libarchive.org/downloads/libarchive-3.7.7.tar.xz'], 200)
+    with tarfile.open(download) as source:
+        source.extractall(temp, filter='data')
+    source = temp / 'libarchive-3.7.7'
+    build = temp / 'libarchive-build'
+    archive = temp / 'libarchive-native'
+    run(['cmake', '-S', str(source), '-B', str(build), '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_INSTALL_PREFIX=' + str(archive), '-DENABLE_TEST=OFF', '-DENABLE_TAR=OFF', '-DENABLE_CPIO=OFF', '-DENABLE_CAT=OFF', '-DENABLE_OPENSSL=OFF', '-DENABLE_MBEDTLS=OFF', '-DENABLE_NETTLE=OFF', '-DENABLE_LIBB2=OFF', '-DENABLE_LZMA=OFF', '-DENABLE_LZ4=OFF', '-DENABLE_ZSTD=OFF', '-DENABLE_BZip2=OFF', '-DENABLE_LIBXML2=OFF', '-DENABLE_EXPAT=OFF'])
+    run(['cmake', '--build', str(build), '--parallel', '3'])
+    run(['cmake', '--install', str(build)])
 if not shutil.which('pkg-config'):
     run(['brew', 'install', '--force-bottle', 'pkgconf'])
 with open(os.environ['GITHUB_PATH'], 'a') as stream:
     stream.write(str(llvm / 'bin') + '\n')
+with open(os.environ['GITHUB_ENV'], 'a') as stream:
+    stream.write('PKG_CONFIG_PATH=' + str(archive / 'lib/pkgconfig') + '\n')
 os.environ['PATH'] = str(llvm / 'bin') + os.pathsep + os.environ['PATH']
 source = pathlib.Path('app/deps/build_ish.sh')
 source.write_text(source.read_text().replace('"/usr/local/opt/llvm/bin/clang"', '"/usr/local/opt/llvm/bin/clang" "' + str(llvm / 'bin/clang') + '"'))
+source = pathlib.Path('app/deps/prepare_alpine_rootfs.sh')
+source.write_text(source.read_text().replace('for dir in ', 'for dir in "' + str(archive) + '" '))
 for args in [['meson', '--version'], ['ninja', '--version'], ['go', 'version'], [str(llvm / 'bin/clang'), '--version']]:
     run(args, 30)
