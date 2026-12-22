@@ -29,6 +29,8 @@ jobs:
           base64 -d build-kit/openminis-116-safe.patch.gz.b64 | gzip -d > "$RUNNER_TEMP/openminis-116-safe.patch"
           git -C app apply --check "$RUNNER_TEMP/openminis-116-safe.patch"
           git -C app apply "$RUNNER_TEMP/openminis-116-safe.patch"
+      - name: Patch App Group fallback
+        run: python3 build-kit/patch_appgroup.py app
       - name: Prepare scripts and config
         run: |
           cd app
