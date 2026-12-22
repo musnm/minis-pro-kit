@@ -57,7 +57,7 @@ if not (archive / 'lib/libarchive.dylib').is_file():
     source = temp / 'libarchive-3.7.7'
     build = temp / 'libarchive-build'
     archive = temp / 'libarchive-native'
-    run(['cmake', '-S', str(source), '-B', str(build), '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_INSTALL_PREFIX=' + str(archive), '-DENABLE_TEST=OFF', '-DENABLE_TAR=OFF', '-DENABLE_CPIO=OFF', '-DENABLE_CAT=OFF', '-DENABLE_OPENSSL=OFF', '-DENABLE_MBEDTLS=OFF', '-DENABLE_NETTLE=OFF', '-DENABLE_LIBB2=OFF', '-DENABLE_LZMA=OFF', '-DENABLE_LZ4=OFF', '-DENABLE_ZSTD=OFF', '-DENABLE_BZip2=OFF', '-DENABLE_LIBXML2=OFF', '-DENABLE_EXPAT=OFF'])
+    run(['cmake', '-S', str(source), '-B', str(build), '-G', 'Ninja', '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_INSTALL_PREFIX=' + str(archive), '-DENABLE_TEST=OFF', '-DENABLE_TAR=OFF', '-DENABLE_CPIO=OFF', '-DENABLE_CAT=OFF', '-DENABLE_OPENSSL=OFF', '-DENABLE_MBEDTLS=OFF', '-DENABLE_NETTLE=OFF', '-DENABLE_LIBB2=OFF', '-DENABLE_LZMA=OFF', '-DENABLE_LZ4=OFF', '-DENABLE_ZSTD=OFF', '-DENABLE_BZip2=OFF', '-DENABLE_LIBXML2=OFF', '-DENABLE_EXPAT=OFF'])
     run(['cmake', '--build', str(build), '--parallel', '3'])
     run(['cmake', '--install', str(build)])
 if not shutil.which('pkg-config'):
