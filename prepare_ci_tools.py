@@ -4,13 +4,31 @@ import os
 import pathlib
 import shutil
 import subprocess
-import urllib.request
 import tarfile
+import sys
+import traceback
+
+
+def annotate_exception(kind, value, tb):
+    message = ''.join(traceback.format_exception(kind, value, tb))
+    message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+    print('::error title=Build tool preparation failed::' + message, flush=True)
+    sys.__excepthook__(kind, value, tb)
+
+
+sys.excepthook = annotate_exception
 
 
 def run(args, timeout=600):
     print('+', ' '.join(map(str, args)), flush=True)
-    return subprocess.run(args, check=True, timeout=timeout)
+    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+    print(result.stdout, end='', flush=True)
+    if result.returncode:
+        message = '\n'.join(result.stdout.splitlines()[-30:])
+        message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+        print('::error title=Native tool command failed::' + message, flush=True)
+        result.check_returncode()
+    return result
 
 
 os.environ['HOMEBREW_NO_AUTO_UPDATE'] = '1'
