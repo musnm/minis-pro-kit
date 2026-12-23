@@ -58,6 +58,39 @@ text = text[:-2] + '\n    private func chatDidAppear() {\n' + method_body + '\n 
 path.write_text(text)
 changed.add(path)
 
+# Keep camera construction and its capture log outside the body chain.
+text = path.read_text()
+start_marker = '            AnyView(\n                CameraPicker { image in'
+end_marker = '\n        }\n        .compatPhotoPicker('
+assert text.count(start_marker) == 1
+start = text.index(start_marker)
+end = text.index(end_marker, start)
+text = text[:start] + '            cameraSheet' + text[end:]
+methods = '''
+    private var cameraSheet: AnyView {
+        AnyView(
+            CameraPicker(onCapture: cameraDidCapture)
+                .ignoresSafeArea()
+                .onAppear {
+                    minisLogger.info("[QuickAction] fullScreenCover(camera) content onAppear — notifying workflow")
+                    QuickActionWorkflow.shared.markCoverPresented()
+                }
+        )
+    }
+
+    private func cameraDidCapture(_ image: UIImage) {
+        let width = Int(image.size.width)
+        let height = Int(image.size.height)
+        let dimensions = String(width) + "x" + String(height)
+        let captureLog = "[QuickAction] CameraPicker onCapture size=" + dimensions
+        minisLogger.info(captureLog)
+        vm.addImageAttachment(image)
+    }
+'''
+assert text.endswith('}\n')
+text = text[:-2] + methods + '}\n'
+path.write_text(text)
+
 print('Remaining archive repairs:', len(changed), flush=True)
 for path in sorted(changed):
     print(path, flush=True)
