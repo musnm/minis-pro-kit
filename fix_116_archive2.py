@@ -116,6 +116,23 @@ new_terminal_log = '''                            let terminalSessionText: Strin
                             minisLogger.info(terminalMountLog)'''
 repair('Views/Chat/AIChatView/AIChatView.swift', [(old_terminal_log, new_terminal_log, 1)])
 
+# The merge left data-only CompatAlertAction values in native ViewBuilders.
+# Both native alerts already have their Cancel button; remove only the stale
+# duplicate. The file-not-found alert likewise uses the native two builders.
+old_duplicate_cancel = '''            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+
+            }
+            Button(AppLocalized("Cancel"), role: .cancel) {}'''
+new_native_cancel = '            Button(AppLocalized("Cancel"), role: .cancel) {}'
+old_file_alert = '''        .compatAlert(
+            AppLocalized("File Not Found"),'''
+new_file_alert = '''        .alert(
+            AppLocalized("File Not Found"),'''
+repair('Views/Chat/AIChatView/AIChatView.swift', [
+    (old_duplicate_cancel, new_native_cancel, 2),
+    (old_file_alert, new_file_alert, 1),
+])
+
 # Run 21 reached the exit callback: isolate it and its optional session keys.
 path = root / 'Views/Chat/AIChatView/AIChatView.swift'
 text = path.read_text()
