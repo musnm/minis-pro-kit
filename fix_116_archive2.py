@@ -108,6 +108,41 @@ new_share_log = '''            let shareVersionText: String = String(describing:
             lifecycleLog2 += String(shareBufferPresent)'''
 repair('Views/Chat/AIChatView/AIChatView.swift', [(old_share_log, new_share_log, 1)])
 
+# Run 21 reached the exit callback: isolate it and its optional session keys.
+path = root / 'Views/Chat/AIChatView/AIChatView.swift'
+text = path.read_text()
+start_marker = '        .onDisappear {\n            isChatViewVisible = false'
+end_marker = '\n        }\n        // [T-voice-bg-fg-gap] Structural immunity:'
+assert text.count(start_marker) == 1
+start = text.index(start_marker)
+end = text.index(end_marker, start)
+body = text[start + len('        .onDisappear {\n'):end]
+old = '''            AlwaysOnController.shared.chatDisappeared(key: vm.sessionId ?? vm.draftId)
+            FloatingWindowStore.shared.chatDisappeared(key: isReadOnly ? nil : (vm.sessionId ?? vm.draftId))'''
+new = '''            let leavingSessionKey: String? = vm.sessionId ?? vm.draftId
+            let leavingFloatingKey: String? = isReadOnly ? nil : leavingSessionKey
+            AlwaysOnController.shared.chatDisappeared(key: leavingSessionKey)
+            FloatingWindowStore.shared.chatDisappeared(key: leavingFloatingKey)'''
+assert body.count(old) == 1
+body = body.replace(old, new, 1)
+text = text[:start] + '        .onDisappear(perform: chatDidDisappear)' + text[end + len('\n        }'):]
+method_body = '\n'.join(line[4:] if line.startswith('    ') else line for line in body.splitlines())
+assert text.endswith('}\n')
+text = text[:-2] + '\n    private func chatDidDisappear() {\n' + method_body + '\n    }\n}\n'
+
+# Bound the oversized SwiftUI expression at lifecycle and keyboard stages.
+# The same modifiers still wrap the same subtree in the same order.
+anchor = '    var body: some View {\n'
+assert text.count(anchor) == 1
+text = text.replace(anchor, '    private var chatPresentation: some View {\n', 1)
+anchor = '        .onAppear(perform: chatDidAppear)'
+assert text.count(anchor) == 1
+text = text.replace(anchor, '    }\n\n    private var chatLifecycle: some View {\n        chatPresentation\n' + anchor, 1)
+anchor = '        .ignoresSafeArea(\n            .keyboard,'
+assert text.count(anchor) == 1
+text = text.replace(anchor, '    }\n\n    var body: some View {\n        chatLifecycle\n' + anchor, 1)
+path.write_text(text)
+
 print('Remaining archive repairs:', len(changed), flush=True)
 for path in sorted(changed):
     print(path, flush=True)
