@@ -81,6 +81,8 @@ jobs:
       - name: Prepare existing build tools
         timeout-minutes: 15
         run: python3 "$GITHUB_WORKSPACE/build-kit/prepare_ci_tools.py"
+      - name: Repair 1.16 compatibility merge
+        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
       - name: Parse extension Swift sources
         run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'xcrun swiftc -frontend -parse app/src/ios/iSH/Terminal/ModKit/*.swift'
       - name: Build LAME
@@ -100,6 +102,18 @@ jobs:
       - name: Build Rclone
         if: steps.cache.outputs.cache-hit != 'true'
         run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ./deps/build_rclone_ios.sh'
+      - name: Save completed native dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            app/deps/libs
+            app/deps/include
+            app/deps/frameworks
+            app/deps/resources
+            app/deps/lame-build
+            app/deps/build
+          key: minis-116-${{ runner.os }}-${{ runner.arch }}-b5d612c0-pro-safe
       - name: Build Minis archive
         run: |
           cd app
