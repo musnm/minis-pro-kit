@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import os
 import pathlib
 import shutil
@@ -29,12 +30,13 @@ os.environ['HOMEBREW_NO_AUTO_UPDATE'] = '1'
 os.environ['HOMEBREW_NO_INSTALL_CLEANUP'] = '1'
 run(['brew', 'list', '--versions'], 30)
 prefix = pathlib.Path(subprocess.check_output(['brew', '--prefix'], text=True).strip())
+temp = pathlib.Path(os.environ['RUNNER_TEMP'])
 for tool in ['meson', 'ninja']:
     if not shutil.which(tool):
         run(['python3', '-m', 'pip', 'install', '--user', '--break-system-packages', tool])
 user_bin = pathlib.Path(subprocess.check_output(['python3', '-m', 'site', '--user-base'], text=True).strip()) / 'bin'
 os.environ['PATH'] = str(user_bin) + os.pathsep + os.environ['PATH']
-candidates = [prefix / 'opt/llvm', *sorted((prefix / 'opt').glob('llvm@*'), reverse=True)]
+candidates = [prefix / 'opt/llvm@20', prefix / 'opt/llvm', *sorted((prefix / 'opt').glob('llvm@*'), reverse=True)]
 llvm = next((p for p in candidates if (p / 'bin/clang').is_file()), None)
 if llvm is None:
     run(['brew', 'install', '--force-bottle', 'llvm@20'])
@@ -42,13 +44,21 @@ if llvm is None:
 linkers = [llvm / 'bin/ld.lld', prefix / 'opt/lld@20/bin/ld.lld', prefix / 'opt/lld/bin/ld.lld']
 lld = next((p for p in linkers if p.is_file()), None)
 if lld is None:
-    run(['brew', 'install', '--force-bottle', 'lld@20'])
-    lld = prefix / 'opt/lld@20/bin/ld.lld'
+    run(['brew', 'fetch', '--bottle-tag=sonoma', 'lld@20'], 240)
+    bottle = pathlib.Path(subprocess.check_output(['brew', '--cache', '--bottle-tag=sonoma', 'lld@20'], text=True).strip())
+    expected = 'd4a01c675382bd918542b3a035a8731dd338c94cf1d67769fa2aa5cc84ef4a15'
+    assert hashlib.sha256(bottle.read_bytes()).hexdigest() == expected, 'LLD bottle checksum mismatch'
+    destination = temp / 'lld20-bottle'
+    destination.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(bottle) as source:
+        source.extractall(destination, filter='data')
+    found = list(destination.glob('lld@20/*/bin/ld.lld'))
+    assert len(found) == 1, 'Expected one ELF linker in LLD bottle: ' + str(found)
+    lld = found[0]
 assert lld.is_file(), 'ELF linker was not installed: ' + str(lld)
 run([str(lld), '--version'], 30)
 archive = prefix / 'opt/libarchive'
 if not (archive / 'lib/libarchive.dylib').is_file():
-    temp = pathlib.Path(os.environ['RUNNER_TEMP'])
     download = temp / 'libarchive-3.7.7.tar.xz'
     run(['curl', '-fL', '--retry', '3', '--connect-timeout', '20', '--max-time', '180', '-o', str(download), 'https://www.libarchive.org/downloads/libarchive-3.7.7.tar.xz'], 200)
     with tarfile.open(download) as source:
