@@ -37,8 +37,7 @@ jobs:
               target = pathlib.Path(f'overlay-{i}.patch').resolve()
               target.write_bytes(data)
               subprocess.run(['git', '-C', 'app', 'apply', str(target)], check=True)
-          sys.argv = ['patch_appgroup.py', 'app']
-          runpy.run_path(str(kit / 'patch_appgroup.py'), run_name='__main__')
+          subprocess.run([sys.executable, str(kit / 'patch_appgroup.py'), 'app'], check=True)
           def skip_swift_parser(command, **kwargs):
               assert command[:4] == ['xcrun', 'swiftc', '-frontend', '-parse'], command
               print('Source inspection only: Swift parser not run on Linux')
