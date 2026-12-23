@@ -168,6 +168,47 @@ assert text.count(anchor) == 1
 text = text.replace(anchor, '    }\n\n    var body: some View {\n        chatLifecycle\n' + anchor, 1)
 path.write_text(text)
 
+# The merge kept the partial callback state and use, but upstream's spawn
+# counter displaced the overload introducing its parameter. Restore only
+# that overload; the 1.16 launch body, leak guard and UTF-8 decoder stay intact.
+shell_path = root / 'iSH/ISHShellExecutor.m'
+shell_text = shell_path.read_text()
+shell_header = (root / 'iSH/ISHShellExecutor.h').read_text()
+old_shell_signature = '''+ (int)executeExecutable:(NSString *)executable
+               arguments:(NSArray<NSString *> *)arguments
+             environment:(NSDictionary<NSString *, NSString *> *)environment
+               stdinData:(NSData *)stdinData
+               fsContext:(uint64_t)fsContext
+            lineCallback:(ISHShellLineCallback)lineCallback
+              completion:(ISHShellCompletionCallback)completion {'''
+partial_shell_signature = old_shell_signature.replace(
+    '              completion:',
+    '         partialCallback:(ISHShellPartialCallback)partialCallback\n              completion:',
+)
+assert shell_text.count(old_shell_signature) == 1
+assert partial_shell_signature not in shell_text
+assert shell_text.count('ctx.partialCallback = partialCallback;') == 1
+assert 'partialCallback:(nullable ISHShellPartialCallback)partialCallback' in shell_header
+shell_forwarder = '''
+    return [self executeExecutable:executable
+                         arguments:arguments
+                       environment:environment
+                         stdinData:stdinData
+                         fsContext:fsContext
+                      lineCallback:lineCallback
+                   partialCallback:nil
+                        completion:completion];
+}
+
+'''
+shell_text = shell_text.replace(
+    old_shell_signature,
+    old_shell_signature + shell_forwarder + partial_shell_signature,
+    1,
+)
+shell_path.write_text(shell_text)
+print('Restored partial-callback overload:', shell_path, flush=True)
+
 print('Remaining archive repairs:', len(changed), flush=True)
 for path in sorted(changed):
     print(path, flush=True)
