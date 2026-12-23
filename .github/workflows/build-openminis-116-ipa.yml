@@ -85,6 +85,7 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
           python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive.py" app
+          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive2.py" app
       - name: Parse extension Swift sources
         run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'xcrun swiftc -frontend -parse app/src/ios/iSH/Terminal/ModKit/*.swift'
       - name: Build LAME
