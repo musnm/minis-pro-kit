@@ -98,6 +98,16 @@ text = text.replace(anchor, method + anchor, 1)
 text = once(text, '            }        } destination: { dest in', '            }\n        } destination: { dest in', relative)
 save(relative, text)
 
+# Bound the type-checker's expression at the panel's layout and gesture
+# stages; the modifier order and callbacks stay unchanged.
+relative = 'Views/Chat/Voice/InlineVoiceInputView.swift'
+text = once(read(relative), '    var body: some View {\n        Group {\n            if expanded {', '    private var panelLayout: some View {\n        Group {\n            if expanded {', relative)
+anchor = '        .coordinateSpace(name: Self.panelSpace)\n'
+text = once(text, anchor, '    }\n\n    private var panelGestures: some View {\n        panelLayout\n' + anchor, relative)
+anchor = '        .onChange(of: transcriptScroll.pullDownCount) { _ in\n'
+text = once(text, anchor, '    }\n\n    var body: some View {\n        panelGestures\n' + anchor, relative)
+save(relative, text)
+
 # An unavailable App Group is allowed on some TrollStore/re-signed installs.
 # Do not trap on the first SOUL.md lookup: keep FileProvider-backed paths when
 # present, and use durable app-private storage otherwise.
