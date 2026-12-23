@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Resolve the remaining diagnostics from archive run 51258962248."""
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else 'app') / 'src/ios'
+changed = set()
+
+def repair(relative, replacements):
+    path = root / relative
+    text = path.read_text()
+    for old, new, expected in replacements:
+        assert text.count(old) == expected, f'{relative}: expected {expected} sites for {old!r}, got {text.count(old)}'
+        text = text.replace(old, new)
+    path.write_text(text)
+    changed.add(path)
+
+# The 1.16 streams cancel the native URLSession task through LLMCancelGate.
+# Their HTTP error helper must consume that same native byte sequence.
+repair('Providers/Antigravity/AntigravityProvider.swift', [
+    ('.compat14Bytes(for: request)', '.bytes(for: request)', 2),
+    ('bytes: Compat14AsyncBytes', 'bytes: URLSession.AsyncBytes', 1),
+    ('return AsyncThrowingStream { continuation in\n            Task { [self] in', 'return AsyncThrowingStream<LLMStreamChunk, Error> { continuation in\n            Task { [self] in', 1),
+    ('return AsyncThrowingStream { continuation in\n            Task {\n', 'return AsyncThrowingStream<GeminiStreamEvent, Error> { continuation in\n            Task {\n', 1),
+])
+
+# coreRole contains only plain catalog keys, so retain value equality and
+# resolve the selected key against the app language when showing the alert.
+repair('Agent/ISH/AOJITCatalog.swift', [
+    ('let coreRole: Compat14LocalizationValue?', 'let coreRole: String?', 1),
+])
+repair('Views/Rootfs/AOJITSettingsView.swift', [
+    ('let role: String = image.coreRole?.resolved(in: AppBundle.current) ?? ""',
+     'let role: String = image.coreRole.map { AppLocalized(Compat14LocalizationValue($0)) } ?? ""', 1),
+])
+repair('Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift', [
+    ('.environment(\\.toolCapsuleCap, previewTuck.capsuleCap)', '.environment(\\.toolCapsuleCap, self.previewTuck.capsuleCap)', 2),
+])
+
+# Separate the large onAppear procedure from the view's generic expression.
+relative = 'Views/Chat/AIChatView/AIChatView.swift'
+path = root / relative
+text = path.read_text()
+start_marker = '        .onAppear {\n            wireComposerActions()'
+end_marker = '\n        }\n        .observingQuickActions(modifier: quickActionObserver)'
+assert text.count(start_marker) == 1
+start = text.index(start_marker)
+end = text.index(end_marker, start)
+body = text[start + len('        .onAppear {\n'):end]
+old = '                    let loadLog = "🔄SESSION AIChatView.onAppear loading session \\(sessionId) isNew=\\(cached.isNew) msgs=\\(vm.messages.count)"'
+assert body.count(old) == 1
+body = body.replace(old, '                    let loadIsNew: String = String(cached.isNew)\n                    let loadMessageCount: String = String(vm.messages.count)\n                    var loadLog: String = "🔄SESSION AIChatView.onAppear loading session "\n                    loadLog += sessionId\n                    loadLog += " isNew=" + loadIsNew\n                    loadLog += " msgs=" + loadMessageCount')
+text = text[:start] + '        .onAppear(perform: chatDidAppear)' + text[end + len('\n        }'):]
+method_body = '\n'.join(line[4:] if line.startswith('    ') else line for line in body.splitlines())
+assert text.endswith('}\n')
+text = text[:-2] + '\n    private func chatDidAppear() {\n' + method_body + '\n    }\n}\n'
+path.write_text(text)
+changed.add(path)
+
+print('Remaining archive repairs:', len(changed), flush=True)
+for path in sorted(changed):
+    print(path, flush=True)
+subprocess.run(['xcrun', 'swiftc', '-frontend', '-parse', *map(str, sorted(changed))], check=True, timeout=180)
