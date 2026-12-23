@@ -16,7 +16,7 @@ jobs:
       - name: Assemble the same 1.16 sources
         run: |
           git clone --quiet --single-branch --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
-          git -C app apply --binary build-kit/ios-only.patch
+          git -C app apply --binary "$GITHUB_WORKSPACE/build-kit/ios-only.patch"
           git -C app add -A
           git -C app -c user.name=Build -c user.email=build@localhost commit --quiet -m 'Apply pro-kit'
           git -C app fetch --quiet https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
