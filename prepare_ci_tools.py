@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Use the Intel image's existing LLVM; build only the missing native libarchive."""
 import os
 import pathlib
 import shutil
@@ -8,16 +7,12 @@ import tarfile
 import sys
 import traceback
 
-
 def annotate_exception(kind, value, tb):
     message = ''.join(traceback.format_exception(kind, value, tb))
     message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
     print('::error title=Build tool preparation failed::' + message, flush=True)
     sys.__excepthook__(kind, value, tb)
-
-
 sys.excepthook = annotate_exception
-
 
 def run(args, timeout=600):
     print('+', ' '.join(map(str, args)), flush=True)
@@ -30,7 +25,6 @@ def run(args, timeout=600):
         result.check_returncode()
     return result
 
-
 os.environ['HOMEBREW_NO_AUTO_UPDATE'] = '1'
 os.environ['HOMEBREW_NO_INSTALL_CLEANUP'] = '1'
 run(['brew', 'list', '--versions'], 30)
@@ -40,13 +34,18 @@ for tool in ['meson', 'ninja']:
         run(['python3', '-m', 'pip', 'install', '--user', '--break-system-packages', tool])
 user_bin = pathlib.Path(subprocess.check_output(['python3', '-m', 'site', '--user-base'], text=True).strip()) / 'bin'
 os.environ['PATH'] = str(user_bin) + os.pathsep + os.environ['PATH']
-with open(os.environ['GITHUB_PATH'], 'a') as stream:
-    stream.write(str(user_bin) + '\n')
 candidates = [prefix / 'opt/llvm', *sorted((prefix / 'opt').glob('llvm@*'), reverse=True)]
-llvm = next((p for p in candidates if (p / 'bin/clang').is_file() and (p / 'bin/ld.lld').is_file()), None)
+llvm = next((p for p in candidates if (p / 'bin/clang').is_file()), None)
 if llvm is None:
     run(['brew', 'install', '--force-bottle', 'llvm@20'])
     llvm = prefix / 'opt/llvm@20'
+linkers = [llvm / 'bin/ld.lld', prefix / 'opt/lld@20/bin/ld.lld', prefix / 'opt/lld/bin/ld.lld']
+lld = next((p for p in linkers if p.is_file()), None)
+if lld is None:
+    run(['brew', 'install', '--force-bottle', 'lld@20'])
+    lld = prefix / 'opt/lld@20/bin/ld.lld'
+assert lld.is_file(), 'ELF linker was not installed: ' + str(lld)
+run([str(lld), '--version'], 30)
 archive = prefix / 'opt/libarchive'
 if not (archive / 'lib/libarchive.dylib').is_file():
     temp = pathlib.Path(os.environ['RUNNER_TEMP'])
@@ -63,13 +62,19 @@ if not (archive / 'lib/libarchive.dylib').is_file():
 if not shutil.which('pkg-config'):
     run(['brew', 'install', '--force-bottle', 'pkgconf'])
 with open(os.environ['GITHUB_PATH'], 'a') as stream:
-    stream.write(str(llvm / 'bin') + '\n')
+    stream.write(str(user_bin) + '\n' + str(llvm / 'bin') + '\n' + str(lld.parent) + '\n')
 with open(os.environ['GITHUB_ENV'], 'a') as stream:
     stream.write('PKG_CONFIG_PATH=' + str(archive / 'lib/pkgconfig') + '\n')
-os.environ['PATH'] = str(llvm / 'bin') + os.pathsep + os.environ['PATH']
+os.environ['PATH'] = str(llvm / 'bin') + os.pathsep + str(lld.parent) + os.pathsep + os.environ['PATH']
 source = pathlib.Path('app/deps/build_ish.sh')
 source.write_text(source.read_text().replace('"/usr/local/opt/llvm/bin/clang"', '"/usr/local/opt/llvm/bin/clang" "' + str(llvm / 'bin/clang') + '"'))
 source = pathlib.Path('app/deps/prepare_alpine_rootfs.sh')
 source.write_text(source.read_text().replace('for dir in ', 'for dir in "' + str(archive) + '" '))
+source = pathlib.Path('app/deps/ish/vdso/arm64/meson.build')
+text = source.read_text()
+text = text.replace("clang = find_program(", "clang = find_program('" + str(llvm / 'bin/clang') + "', ", 1)
+assert text.count("'-fuse-ld=lld'") == 1
+text = text.replace("'-fuse-ld=lld'", "'-fuse-ld=" + str(lld) + "'")
+source.write_text(text)
 for args in [['meson', '--version'], ['ninja', '--version'], ['go', 'version'], [str(llvm / 'bin/clang'), '--version']]:
     run(args, 30)
