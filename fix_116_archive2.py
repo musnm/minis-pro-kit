@@ -91,6 +91,24 @@ assert text.endswith('}\n')
 text = text[:-2] + methods + '}\n'
 path.write_text(text)
 
+# Split the TTS retry log diagnosed by archive run 51270901970.
+# Locate the exact expression because compiler source locations can be remapped.
+old_retry_log = r'                VoiceLog.log("TTS synth retry #\(seq) attempt \(attempt + 1)/\(synthRetriesSameText + 1) failed: \(error.localizedDescription)")'
+new_retry_log = '''                let retryAttempt: Int = attempt + 1
+                let retryLimit: Int = synthRetriesSameText + 1
+                var retryLog: String = "TTS synth retry #"
+                retryLog += String(seq)
+                retryLog += " attempt "
+                retryLog += String(retryAttempt)
+                retryLog += "/"
+                retryLog += String(retryLimit)
+                retryLog += " failed: "
+                retryLog += error.localizedDescription
+                VoiceLog.log(retryLog)'''
+retry_sites = [p for p in root.rglob('*.swift') if old_retry_log in p.read_text()]
+assert len(retry_sites) == 1, f'Expected one TTS retry log file, got {len(retry_sites)}'
+repair(str(retry_sites[0].relative_to(root)), [(old_retry_log, new_retry_log, 1)])
+
 print('Remaining archive repairs:', len(changed), flush=True)
 for path in sorted(changed):
     print(path, flush=True)
