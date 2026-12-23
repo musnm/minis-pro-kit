@@ -55,6 +55,14 @@ if lld is None:
     found = list(destination.glob('lld@20/*/bin/ld.lld'))
     assert len(found) == 1, 'Expected one ELF linker in LLD bottle: ' + str(found)
     lld = found[0]
+    binaries = [lld.resolve(), *sorted(lld.parent.parent.joinpath('lib').glob('*.dylib'))]
+    for binary in binaries:
+        dependencies = run(['otool', '-L', str(binary)], 30).stdout.splitlines()[1:]
+        for dependency in dependencies:
+            original = dependency.strip().split(' (compatibility version', 1)[0]
+            relocated = original.replace('@@HOMEBREW_PREFIX@@', str(prefix)).replace('@@HOMEBREW_CELLAR@@', str(prefix / 'Cellar'))
+            if relocated != original:
+                run(['install_name_tool', '-change', original, relocated, str(binary)], 30)
 assert lld.is_file(), 'ELF linker was not installed: ' + str(lld)
 run([str(lld), '--version'], 30)
 archive = prefix / 'opt/libarchive'
