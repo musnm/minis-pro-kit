@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve remaining diagnostics from the 1.16 archive."""
+"""Resolve the remaining diagnostics from archive run 51258962248."""
 from pathlib import Path
 import subprocess
 import sys
@@ -107,6 +107,14 @@ new_share_log = '''            let shareVersionText: String = String(describing:
             lifecycleLog2 += " hasBuffer="
             lifecycleLog2 += String(shareBufferPresent)'''
 repair('Views/Chat/AIChatView/AIChatView.swift', [(old_share_log, new_share_log, 1)])
+
+# The archive's next diagnostic points at the interpolated Terminal mount log.
+# Keep the same message while giving the Swift type checker concrete strings.
+old_terminal_log = r'                            minisLogger.info("🔍MOUNT Terminal onAppear — re-mounting minis for session \(sid)")'
+new_terminal_log = '''                            let terminalSessionText: String = sid
+                            let terminalMountLog: String = "🔍MOUNT Terminal onAppear — re-mounting minis for session " + terminalSessionText
+                            minisLogger.info(terminalMountLog)'''
+repair('Views/Chat/AIChatView/AIChatView.swift', [(old_terminal_log, new_terminal_log, 1)])
 
 # Run 21 reached the exit callback: isolate it and its optional session keys.
 path = root / 'Views/Chat/AIChatView/AIChatView.swift'
