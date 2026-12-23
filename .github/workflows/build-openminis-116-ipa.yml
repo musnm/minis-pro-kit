@@ -82,7 +82,9 @@ jobs:
         timeout-minutes: 15
         run: python3 "$GITHUB_WORKSPACE/build-kit/prepare_ci_tools.py"
       - name: Repair 1.16 compatibility merge
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
+        run: |
+          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
+          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive.py" app
       - name: Parse extension Swift sources
         run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'xcrun swiftc -frontend -parse app/src/ios/iSH/Terminal/ModKit/*.swift'
       - name: Build LAME
