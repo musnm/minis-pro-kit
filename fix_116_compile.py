@@ -98,14 +98,52 @@ text = text.replace(anchor, method + anchor, 1)
 text = once(text, '            }        } destination: { dest in', '            }\n        } destination: { dest in', relative)
 save(relative, text)
 
-# Bound the type-checker's expression at the panel's layout and gesture
-# stages; the modifier order and callbacks stay unchanged.
-relative = 'Views/Chat/Voice/InlineVoiceInputView.swift'
-text = once(read(relative), '    var body: some View {\n        Group {\n            if expanded {', '    private var panelLayout: some View {\n        Group {\n            if expanded {', relative)
-anchor = '        .coordinateSpace(name: Self.panelSpace)\n'
-text = once(text, anchor, '    }\n\n    private var panelGestures: some View {\n        panelLayout\n' + anchor, relative)
-anchor = '        .onChange(of: transcriptScroll.pullDownCount) { _ in\n'
-text = once(text, anchor, '    }\n\n    var body: some View {\n        panelGestures\n' + anchor, relative)
+# An unavailable App Group is allowed on some TrollStore/re-signed installs.
+# Do not trap on the first SOUL.md lookup: keep FileProvider-backed paths when
+# present, and use durable app-private storage otherwise.
+relative = 'Agent/Chat/AIChatViewModel+RequestBudget.swift'
+text = once(read(relative), '''    /// App Group container root for FileProvider-visible directories.
+    /// Everything under this path is exposed to iOS Files via the replicated
+    /// FileProvider extension. Keep ONLY user-facing subdirs (shared, skills,
+    /// memory) here — anything else leaks into "On My iPhone → Minis".
+    nonisolated static var minisAppGroupRoot: URL {
+        AppDirectories.appGroupContainer(SharedContainerStore.appGroupID)!
+            .appendingPathComponent("MinisFileProvider", isDirectory: true)
+    }
+
+    /// App Group subdirectory for private metadata that must NOT be exposed
+    /// to iOS Files (mounted-folders.json, FileProvider extension logs, etc).
+    /// Sibling of `minisAppGroupRoot` inside the same App Group container.
+    nonisolated static var minisConfigRoot: URL {
+        let url = AppDirectories.appGroupContainer(SharedContainerStore.appGroupID)!
+            .appendingPathComponent("MinisConfig", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }''', '''    /// App Group container when its entitlement is present. TrollStore or a
+    /// re-signing tool can omit that entitlement; keep the main app usable with
+    /// durable private storage instead of trapping on a nil container.
+    nonisolated static var minisAppGroupContainer: URL {
+        if let container = AppDirectories.appGroupContainer(SharedContainerStore.appGroupID) {
+            return container
+        }
+        let fallback = AppDirectories.applicationSupport
+            .appendingPathComponent("OpenMinisFallback", isDirectory: true)
+        try? FileManager.default.createDirectory(at: fallback, withIntermediateDirectories: true)
+        return fallback
+    }
+
+    /// FileProvider-visible directories use the shared container when it is
+    /// available, and app-private storage otherwise.
+    nonisolated static var minisAppGroupRoot: URL {
+        minisAppGroupContainer.appendingPathComponent("MinisFileProvider", isDirectory: true)
+    }
+
+    /// Private metadata root, outside the FileProvider-visible tree.
+    nonisolated static var minisConfigRoot: URL {
+        let url = minisAppGroupContainer.appendingPathComponent("MinisConfig", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }''', relative)
 save(relative, text)
 
 print('Repaired Swift files:', len(changed), flush=True)
