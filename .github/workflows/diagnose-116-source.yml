@@ -48,8 +48,8 @@ jobs:
                   runpy.run_path(str(kit / name), run_name='__main__')
           path = pathlib.Path('app/src/ios/Views/Chat/AIChatView/AIChatView.swift')
           lines = path.read_text().splitlines()
-          print('ASSEMBLED CHAT SOURCE: lines 1640-1700', flush=True)
-          for i in range(1639, min(1700, len(lines))):
+          print('ASSEMBLED CHAT SOURCE: lines 1490-1540', flush=True)
+          for i in range(1489, min(1540, len(lines))):
               print(f'{i+1}: {lines[i]}', flush=True)
           print('ASSEMBLED CHAT BODY BOUNDARIES', flush=True)
           for i, line in enumerate(lines):
