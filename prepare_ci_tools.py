@@ -87,12 +87,16 @@ os.environ['PATH'] = str(llvm / 'bin') + os.pathsep + str(lld.parent) + os.paths
 source = pathlib.Path('app/deps/build_ish.sh')
 source.write_text(source.read_text().replace('"/usr/local/opt/llvm/bin/clang"', '"/usr/local/opt/llvm/bin/clang" "' + str(llvm / 'bin/clang') + '"'))
 source = pathlib.Path('app/deps/prepare_alpine_rootfs.sh')
-source.write_text(source.read_text().replace('for dir in ', 'for dir in "' + str(archive) + '" '))
-source = pathlib.Path('app/deps/ish/vdso/arm64/meson.build')
-text = source.read_text()
-text = text.replace("clang = find_program(", "clang = find_program('" + str(llvm / 'bin/clang') + "', ", 1)
-assert text.count("'-fuse-ld=lld'") == 1
-text = text.replace("'-fuse-ld=lld'", "'-fuse-ld=" + str(lld) + "'")
+text = source.read_text().replace('for dir in ', 'for dir in "' + str(archive) + '" ')
+assert text.count('-Dguest_arch=arm64') == 1
+text = text.replace('-Dguest_arch=arm64', '-Dguest_arch=x86')
 source.write_text(text)
+for arch in ['arm64', 'x86']:
+    source = pathlib.Path('app/deps/ish/vdso') / arch / 'meson.build'
+    text = source.read_text()
+    text = text.replace("clang = find_program(", "clang = find_program('" + str(llvm / 'bin/clang') + "', ", 1)
+    assert text.count("'-fuse-ld=lld'") == 1
+    text = text.replace("'-fuse-ld=lld'", "'-fuse-ld=" + str(lld) + "'")
+    source.write_text(text)
 for args in [['meson', '--version'], ['ninja', '--version'], ['go', 'version'], [str(llvm / 'bin/clang'), '--version']]:
     run(args, 30)
