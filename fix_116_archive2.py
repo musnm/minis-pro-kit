@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve the remaining diagnostics from archive run 51258962248."""
+"""Resolve remaining diagnostics from the 1.16 archive."""
 from pathlib import Path
 import subprocess
 import sys
@@ -91,23 +91,22 @@ assert text.endswith('}\n')
 text = text[:-2] + methods + '}\n'
 path.write_text(text)
 
-# Split the TTS retry log diagnosed by archive run 51270901970.
-# Locate the exact expression because compiler source locations can be remapped.
-old_retry_log = r'                VoiceLog.log("TTS synth retry #\(seq) attempt \(attempt + 1)/\(synthRetriesSameText + 1) failed: \(error.localizedDescription)")'
-new_retry_log = '''                let retryAttempt: Int = attempt + 1
-                let retryLimit: Int = synthRetriesSameText + 1
-                var retryLog: String = "TTS synth retry #"
-                retryLog += String(seq)
-                retryLog += " attempt "
-                retryLog += String(retryAttempt)
-                retryLog += "/"
-                retryLog += String(retryLimit)
-                retryLog += " failed: "
-                retryLog += error.localizedDescription
-                VoiceLog.log(retryLog)'''
-retry_sites = [p for p in root.rglob('*.swift') if old_retry_log in p.read_text()]
-assert len(retry_sites) == 1, f'Expected one TTS retry log file, got {len(retry_sites)}'
-repair(str(retry_sites[0].relative_to(root)), [(old_retry_log, new_retry_log, 1)])
+# The assembled source confirms the persistent diagnostic at chat line 1668.
+# Keep the same message and observer; bound each interpolation separately.
+old_share_log = r'            let lifecycleLog2: String = "[Share] AIChatView.onChange(bufferVersion)=\(newVersion) sessionId=\(sessionId ?? "nil") draftId=\(draftId ?? "nil") hasBuffer=\(shareCoordinator.pendingShareBuffer != nil)"'
+new_share_log = '''            let shareVersionText: String = String(describing: newVersion)
+            let shareSessionText: String = sessionId ?? "nil"
+            let shareDraftText: String = draftId ?? "nil"
+            let shareBufferPresent: Bool = shareCoordinator.pendingShareBuffer != nil
+            var lifecycleLog2: String = "[Share] AIChatView.onChange(bufferVersion)="
+            lifecycleLog2 += shareVersionText
+            lifecycleLog2 += " sessionId="
+            lifecycleLog2 += shareSessionText
+            lifecycleLog2 += " draftId="
+            lifecycleLog2 += shareDraftText
+            lifecycleLog2 += " hasBuffer="
+            lifecycleLog2 += String(shareBufferPresent)'''
+repair('Views/Chat/AIChatView/AIChatView.swift', [(old_share_log, new_share_log, 1)])
 
 print('Remaining archive repairs:', len(changed), flush=True)
 for path in sorted(changed):
