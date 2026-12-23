@@ -100,3 +100,72 @@ for arch in ['arm64', 'x86']:
     source.write_text(text)
 for args in [['meson', '--version'], ['ninja', '--version'], ['go', 'version'], [str(llvm / 'bin/clang'), '--version']]:
     run(args, 30)
+
+# Resolve syntax left by the 1.15 compatibility / 1.16 source merge.
+repairs = [
+    ('Agent/Background/BackgroundKeepAliveManager.swift', [(
+        '''        UNUserNotificationCenter.current().setBadgeCount(total) { err in
+            if let err {
+                logger.error("[Badge] setBadgeCount failed: \\(err.localizedDescription)")
+            }
+        } else {''',
+        '''        if #available(iOS 16.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(total) { err in
+                if let err {
+                    logger.error("[Badge] setBadgeCount failed: \\(err.localizedDescription)")
+                }
+            }
+        } else {''')]),
+    ('Views/Skills/SkillsManagementView.swift', [(
+        '            }, alignment: .bottom)\n            .navigationTitle(fileName)',
+        '            }\n            .navigationTitle(fileName)')]),
+    ('Views/ContentView/ContentView+SectionHeaders.swift', [(
+        '                    }, alignment: .bottomTrailing)\n                    .overlay(Group {',
+        '                    }\n                    .overlay(Group {')]),
+    ('Views/Chat/ScheduledTaskDetailView.swift', [(
+        '        }, alignment: .bottom)\n        .compatTask { await store.load() }',
+        '        }\n        .compatTask { await store.load() }')]),
+    ('Views/ContentView/Sidebar/SessionRow.swift', [(
+        '                }\n                .animation(reduceMotion ? .easeInOut(duration: 0.15)',
+        '                }, alignment: .topTrailing)\n                .animation(reduceMotion ? .easeInOut(duration: 0.15)')]),
+    ('Views/Chat/Media/ImagePreview.swift', [(
+        '                .padding(.top, 2)\n            }\n            .task {',
+        '                .padding(.top, 2)\n            }, alignment: .topLeading)\n            .task {')]),
+    ('Agent/Chat/AIChatViewModel+ConcurrentTools.swift', [(
+        'executeCommand(command, timeout: timeout) { [weak self] line in',
+        'executeCommand(command, timeout: timeout, lineCallback: { [weak self] line in'),
+        ('import Foundation\n', 'import Foundation\nimport UIKit\n')]),
+    ('Views/Chat/OffloadPermissionDialog.swift', [(
+        '''                    header
+
+                        Text("Permission Request")
+                            .font(.title3.bold())
+
+                        Text("The agent wants to use **\\(request.commandName)**")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.top, 24)
+                    .padding(.bottom, 16)
+''',
+        '                    header\n'), (
+        '''                    if !request.description.isEmpty {
+                        Text(request.description)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                    }
+''', '')]),
+]
+swift_sources = []
+for relative, replacements in repairs:
+    source = pathlib.Path('app/src/ios') / relative
+    text = source.read_text()
+    for old, new in replacements:
+        assert text.count(old) == 1, 'Expected one merge repair site: ' + relative
+        text = text.replace(old, new, 1)
+    source.write_text(text)
+    swift_sources.append(str(source))
+run(['xcrun', 'swiftc', '-frontend', '-parse', *swift_sources], 120)
