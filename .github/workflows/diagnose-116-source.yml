@@ -1,0 +1,59 @@
+name: diagnose-116-source
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/openminis-116-safe
+          path: build-kit
+          persist-credentials: false
+      - name: Assemble the same 1.16 sources
+        run: |
+          git clone --quiet --single-branch --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
+          git -C app apply --binary build-kit/ios-only.patch
+          git -C app add -A
+          git -C app -c user.name=Build -c user.email=build@localhost commit --quiet -m 'Apply pro-kit'
+          git -C app fetch --quiet https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
+          if ! git -C app -c user.name=Build -c user.email=build@localhost merge --quiet --no-edit -X theirs FETCH_HEAD; then
+            git -C app checkout --theirs -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
+            git -C app add -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
+            test -z "$(git -C app diff --name-only --diff-filter=U)"
+            git -C app -c user.name=Build -c user.email=build@localhost commit --quiet --no-edit
+          fi
+          python3 - <<'PY'
+          import base64, gzip, hashlib, pathlib, runpy, subprocess, sys
+          from unittest.mock import patch
+          kit = pathlib.Path('build-kit')
+          overlays = [(kit.joinpath('openminis-116-safe.patch.gz.b64').read_bytes(), 'fe633273302f347d28f3e38a8a86d4adc4f69db8d2f29201d06fd158ee042bc9'), (b''.join((kit / 'overlays' / f'fixes-{i:02d}.b64').read_bytes() for i in range(4)), '48b2b98ed601b5c0c1b4d76efd3ec10d2cc8fbcb02654ec9d48fb74c09ad9313')]
+          for i, (encoded, digest) in enumerate(overlays):
+              data = gzip.decompress(base64.b64decode(encoded, validate=True))
+              assert hashlib.sha256(data).hexdigest() == digest
+              target = pathlib.Path(f'overlay-{i}.patch').resolve()
+              target.write_bytes(data)
+              subprocess.run(['git', '-C', 'app', 'apply', str(target)], check=True)
+          sys.argv = ['patch_appgroup.py', 'app']
+          runpy.run_path(str(kit / 'patch_appgroup.py'), run_name='__main__')
+          def skip_swift_parser(command, **kwargs):
+              assert command[:4] == ['xcrun', 'swiftc', '-frontend', '-parse'], command
+              print('Source inspection only: Swift parser not run on Linux')
+              return subprocess.CompletedProcess(command, 0)
+          for name in ['fix_116_compile.py', 'fix_116_archive.py', 'fix_116_archive2.py']:
+              sys.argv = [name, 'app']
+              with patch('subprocess.run', side_effect=skip_swift_parser):
+                  runpy.run_path(str(kit / name), run_name='__main__')
+          path = pathlib.Path('app/src/ios/Views/Chat/AIChatView/AIChatView.swift')
+          lines = path.read_text().splitlines()
+          print('ASSEMBLED CHAT SOURCE: lines 1640-1700', flush=True)
+          for i in range(1639, min(1700, len(lines))):
+              print(f'{i+1}: {lines[i]}', flush=True)
+          print('ASSEMBLED CHAT BODY BOUNDARIES', flush=True)
+          for i, line in enumerate(lines):
+              if any(s in line for s in ['var body:', 'private var ', 'private func ', '.onChange(of: shareCoordinator.bufferVersion)', '.onDisappear {', '.observingQuickActions', '.fileImporter(']):
+                  print(f'{i+1}: {line}', flush=True)
+          PY
