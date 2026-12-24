@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: musnm/minis-pro-kit
-          ref: agent/openminis-116-safe
+          ref: 0fac2694364a6765fd70543c83bc84e9527530f6
           path: build-kit
           persist-credentials: false
       - name: Checkout OpenMinis 1.15 base
@@ -86,6 +86,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
           python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive.py" app
           python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive2.py" app
+      - name: Restore product localization and settings
+        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_product.py" app
       - name: Parse extension Swift sources
         run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'xcrun swiftc -frontend -parse app/src/ios/iSH/Terminal/ModKit/*.swift'
       - name: Build LAME
@@ -126,6 +128,8 @@ jobs:
           mkdir -p out/Payload
           APP=$(find "$RUNNER_TEMP/Minis.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
           test -n "$APP"
+          python3 "$GITHUB_WORKSPACE/build-kit/fix_116_product.py" "$APP" --verify-archive app
+          git -C build-kit rev-parse HEAD > out/build-kit-commit.txt
           cp -R "$APP" out/Payload/
           cd out && zip -qry OpenMinis-1.16-safe-unsigned.ipa Payload
           shasum -a 256 OpenMinis-1.16-safe-unsigned.ipa > OpenMinis-1.16-safe-unsigned.ipa.sha256
@@ -135,5 +139,6 @@ jobs:
           path: |
             out/*.ipa
             out/*.sha256
+            out/build-kit-commit.txt
           if-no-files-found: error
           retention-days: 30
