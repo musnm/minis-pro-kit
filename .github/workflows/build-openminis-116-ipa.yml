@@ -1,9 +1,6 @@
 name: OpenMinis 1.16 clean source port
 on:
   workflow_dispatch:
-  push:
-    branches: [clean-rebuild-openminis-116]
-    paths: [clean116/**, .github/workflows/build-openminis-116-ipa.yml]
 permissions:
   contents: write
 concurrency:
