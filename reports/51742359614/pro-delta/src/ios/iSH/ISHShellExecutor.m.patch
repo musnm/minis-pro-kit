@@ -1,0 +1,169 @@
+diff --git a/src/ios/iSH/ISHShellExecutor.m b/src/ios/iSH/ISHShellExecutor.m
+index 60cfc3a..6544c44 100644
+--- a/src/ios/iSH/ISHShellExecutor.m
++++ b/src/ios/iSH/ISHShellExecutor.m
+@@ -67,6 +67,15 @@ static const NSTimeInterval ISHShellExecutorStaleContextAge = 7200.0; // 2h
+ @property (nonatomic) int guestPid;
+ @property (nonatomic) NSDate *startTime;
+ @property (nonatomic, copy) ISHShellLineCallback lineCallback;
++/// `\r`-terminated progress segments. nil = old behaviour (no partials).
++@property (nonatomic, copy) ISHShellPartialCallback partialCallback;
++/// Last time a partial was dispatched, for ISHShellPartialDispatchInterval.
++@property (nonatomic) NSTimeInterval lastPartialDispatch;
++/// Coalescing state: only the newest partial matters, so a burst of updates
++/// collapses into one main-queue delivery per interval.
++@property (nonatomic, copy) NSString *pendingPartial;
++@property (nonatomic) BOOL pendingPartialIsStdErr;
++@property (nonatomic) BOOL partialScheduled;
+ @property (nonatomic, copy) ISHShellCompletionCallback completion;
+ @property (nonatomic) NSMutableString *stdoutBuffer;
+ @property (nonatomic) NSMutableString *stderrBuffer;
+@@ -338,6 +347,24 @@ static int32_t _sweptContexts = 0;
+                fsContext:(uint64_t)fsContext
+             lineCallback:(ISHShellLineCallback)lineCallback
+               completion:(ISHShellCompletionCallback)completion {
++    return [self executeExecutable:executable
++                         arguments:arguments
++                       environment:environment
++                         stdinData:stdinData
++                         fsContext:fsContext
++                      lineCallback:lineCallback
++                   partialCallback:nil
++                        completion:completion];
++}
++
+++ (int)executeExecutable:(NSString *)executable
++               arguments:(NSArray<NSString *> *)arguments
++             environment:(NSDictionary<NSString *, NSString *> *)environment
++               stdinData:(NSData *)stdinData
++               fsContext:(uint64_t)fsContext
++            lineCallback:(ISHShellLineCallback)lineCallback
++         partialCallback:(ISHShellPartialCallback)partialCallback
++              completion:(ISHShellCompletionCallback)completion {
+ 
+     // Bail out if the iSH kernel hasn't booted yet. become_new_init_child()
+     // calls pid_get_task(1) and then assert(init != NULL); on a non-booted
+@@ -351,6 +378,7 @@ static int32_t _sweptContexts = 0;
+ 
+     ISHShellExecutionContext *ctx = [[ISHShellExecutionContext alloc] init];
+     ctx.lineCallback = lineCallback;
++    ctx.partialCallback = partialCallback;
+     ctx.completion = completion;
+     ctx.startTime = [NSDate date];
+ 
+@@ -1289,34 +1317,94 @@ static NSString *ISHDecodeUTF8Chunk(const uint8_t *b, NSUInteger len) {
+     }
+ }
+ 
++/// Coalesced delivery of a `\r` progress segment.
++///
++/// A download can emit dozens of updates per second; one main-queue block per
++/// update is exactly the starvation pattern the line callback comment warns
++/// about. Only the newest text is kept, and at most one delivery is scheduled
++/// per ISHShellPartialDispatchInterval.
++static void ISHDeliverPartial(ISHShellExecutionContext *ctx, NSString *text, BOOL isStdErr) {
++    if (ctx.partialCallback == nil) return;
++    @synchronized (ctx) {
++        ctx.pendingPartial = text;
++        ctx.pendingPartialIsStdErr = isStdErr;
++        if (ctx.partialScheduled) return;
++        ctx.partialScheduled = YES;
++        NSTimeInterval elapsed = CFAbsoluteTimeGetCurrent() - ctx.lastPartialDispatch;
++        NSTimeInterval wait = MAX(0, ISHShellPartialDispatchInterval - elapsed);
++        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)),
++                       dispatch_get_main_queue(), ^{
++            NSString *payload = nil;
++            BOOL payloadErr = NO;
++            @synchronized (ctx) {
++                payload = ctx.pendingPartial;
++                payloadErr = ctx.pendingPartialIsStdErr;
++                ctx.pendingPartial = nil;
++                ctx.partialScheduled = NO;
++                ctx.lastPartialDispatch = CFAbsoluteTimeGetCurrent();
++            }
++            if (payload.length > 0) ctx.partialCallback(payload, payloadErr);
++        });
++    }
++}
++
+ + (void)processLines:(NSMutableString *)lineBuffer
+              context:(ISHShellExecutionContext *)ctx
+         outputBuffer:(NSMutableString *)outputBuffer
+             isStdErr:(BOOL)isStdErr {
+ 
++    // [T-shell-progress-cr] Split on BOTH separators.
++    //
++    // Progress bars (curl, wget, pip, yt-dlp) write "\r<status>" and never a
++    // newline, so the old "\n"-only loop held the entire download in
++    // lineBuffer and emitted nothing until exit. Output bytes are preserved:
++    // a partial segment is appended to outputBuffer followed by "\r", which
++    // is exactly what the old code accumulated, and sanitizeTerminalOutput
++    // still folds it the same way. CRLF is consumed as one terminator so no
++    // spurious empty line is produced.
+     while (YES) {
+-        NSRange newlineRange = [lineBuffer rangeOfString:@"\n"];
+-        if (newlineRange.location == NSNotFound) {
+-            break;
+-        }
+-
+-        // Extract line without newline
+-        NSString *line = [lineBuffer substringToIndex:newlineRange.location];
+-
+-        // Remove processed line from buffer
+-        [lineBuffer deleteCharactersInRange:NSMakeRange(0, newlineRange.location + 1)];
+-
+-        // Add to output buffer
+-        @synchronized(outputBuffer) {
+-            [outputBuffer appendString:line];
+-            [outputBuffer appendString:@"\n"];
+-        }
++        NSRange nl = [lineBuffer rangeOfString:@"\n"];
++        NSRange cr = [lineBuffer rangeOfString:@"\r"];
++        if (nl.location == NSNotFound && cr.location == NSNotFound) break;
++
++        BOOL atCR = (cr.location != NSNotFound) &&
++                    (nl.location == NSNotFound || cr.location < nl.location);
++        NSUInteger cut = atCR ? cr.location : nl.location;
++        NSString *segment = [lineBuffer substringToIndex:cut];
++
++        if (atCR) {
++            BOOL crlf = (cut + 1 < lineBuffer.length) &&
++                        ([lineBuffer characterAtIndex:cut + 1] == '\n');
++            [lineBuffer deleteCharactersInRange:NSMakeRange(0, cut + (crlf ? 2 : 1))];
++
++            @synchronized(outputBuffer) {
++                [outputBuffer appendString:segment];
++                [outputBuffer appendString:crlf ? @"\r\n" : @"\r"];
++            }
+ 
+-        // Call line callback
+-        if (ctx.lineCallback) {
+-            dispatch_async(dispatch_get_main_queue(), ^{
+-                ctx.lineCallback(line, isStdErr);
+-            });
++            if (crlf) {
++                // A CRLF-terminated segment is a real line, not a progress
++                // update (Windows-style output, or a progress bar's final
++                // newline). Hand it to the line callback like any other line.
++                if (ctx.lineCallback) {
++                    dispatch_async(dispatch_get_main_queue(), ^{
++                        ctx.lineCallback(segment, isStdErr);
++                    });
++                }
++            } else {
++                ISHDeliverPartial(ctx, segment, isStdErr);
++            }
++        } else {
++            [lineBuffer deleteCharactersInRange:NSMakeRange(0, cut + 1)];
++            @synchronized(outputBuffer) {
++                [outputBuffer appendString:segment];
++                [outputBuffer appendString:@"\n"];
++            }
++            if (ctx.lineCallback) {
++                dispatch_async(dispatch_get_main_queue(), ^{
++                    ctx.lineCallback(segment, isStdErr);
++                });
++            }
+         }
+     }
+ }

@@ -1,0 +1,20 @@
+diff --git a/src/ios/iSH/ISHKernel.h b/src/ios/iSH/ISHKernel.h
+index a70cd20..945837b 100644
+--- a/src/ios/iSH/ISHKernel.h
++++ b/src/ios/iSH/ISHKernel.h
+@@ -35,6 +35,15 @@ typedef void (^ISHCommandCompletionCallback)(NSString *output, NSError * _Nullab
+ /// @return 0 on success, negative error code on failure
+ - (int)bootWithRootPath:(NSString *)rootPath;
+ 
++/// YES when a debugger (StikDebug / the built-in StikJIT helper) is attached
++/// and servicing the breakpoint JIT protocol. Safe to call when none is: the
++/// unserviced trap is stepped over and reported as NO.
+++ (BOOL)jitDebuggerAttached;
++
++/// Install a prepared executable region into libish, if the user enabled JIT
++/// (`agent.jit.enabled`) and a debugger is attached. Called from boot, before
++/// the first translated block. NO means "run gadgets", never an error state.
+++ (BOOL)installJITRegionIfEnabled;
+ /// [T-ios-aojit] AOJIT: run the AOT images linked into the app (libish_aot.a)
+ /// instead of the gadget engine for the guest modules they cover. On by
+ /// default (an unset key reads YES; a stored value wins). Persisted under `AOJITEnabledDefaultsKey`; applied before the
