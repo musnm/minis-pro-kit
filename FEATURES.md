@@ -1,57 +1,52 @@
-# iOS 端新增功能清单
+# OpenMinis 1.16 功能迁移状态
 
-全部来自 `ios-only.patch`，基线 OpenMinis **1.15**，去掉改名/贡献者区块。
-入口均在 iOS 设置或聊天界面，**没有任何内购 / 授权 / 破解相关代码**。
+本分支唯一应用基线是官方 `OpenMinis/OpenMinis@91901db77349579890c2449d607a19e93caf5274`。旧 1.15 仅用于还原补丁祖先；`ios-only.patch` 是历史文件，不是本次应用构建入口。产品仍为 Minis，不采用“Minis Pro”身份。原始许可证声明保留，个人贡献者页面、图片与产品改名不迁移。
 
-## 一、越狱/巨魔设备能力
+## 检查级别
 
-| 功能 | 入口 | 存储键 | 说明 |
-|---|---|---|---|
-| JIT 内核加速 | 设置 › Agent Tools › Linux Acceleration › JIT Kernel | `agent.linux.acceleration.mode` = `jit` | 重新启用 iSH ARM64 JIT 发射器；`ISHKernel.m` 用 `brk #0xf00d` 向 StikDebug 申请 RX 区域 → `vm_remap` 建 RW 别名 → 写 `mov w0,#42; ret` 自检 → 交给 libish。无调试器时 SIGTRAP/SIGBUS handler 兜底不崩 |
-| JIT 引导 UI | 同上 › Set Up JIT… | — | 检测 `stikjit://` / `stikdebug://` / `apple-magnifier://`；Code Region 16–96MB；显示 Debugger 是否附加 |
-| 设备环境 shell | 设置 › Agent Tools › Runtime Environment | `agent.run.environment` = `app` / `device` / `hybrid` | 越狱/TrollStore 检测（有根/无根/隐根/巨魔）后才出现；device 用 `posix_spawn` 直调真机 `/var/jb/bin/sh`；hybrid 先 `command -v` 再回退 iSH |
-| 真机文件读写 | 同上 | — | device 模式下 `file_read` / `file_write` / `file_edit` 直通 iOS 文件系统：白名单 + 敏感路径 deny + `/System /usr /bin` 写保护；`/var/minis` 仍映射 App 沙盒 |
-| TrollStore entitlements | `src/ios/Minis-TrollStore.entitlements` | — | `platform-application`、`no-sandbox`、`dynamic-codesigning`、`allow-jit`、`disable-library-validation`、`get-task-allow`、`increased-memory-limit` |
+- 源码组装、官方服务商/首页源码与本地化断言：已通过。
+- 77 个变更范围 Swift 文件语法解析及 Web 模块针对性检查：已通过。
+- 原生依赖与分析工具 rootfs：已构建成功。
+- 应用完整归档、签名、IPA：尚未通过。
+- 真机 JIT、服务商添加、环境识别及界面行为：未验证。
 
-## 二、权限与工具
+以上依据为源码 run [51805137985](https://github.com/musnm/minis-pro-kit/actions/runs/51805137985)、原生 run [51744966885](https://github.com/musnm/minis-pro-kit/actions/runs/51744966885)。本次归档见 [51806096513](https://github.com/musnm/minis-pro-kit/actions/runs/51806096513)。**源码存在、语法通过不等于功能已经可用。**
 
-| 功能 | 入口 | 存储键 | 说明 |
-|---|---|---|---|
-| 权限系统 V2 | 设置 › Permissions › Approval Mode / Action Categories | `agent.permission.mode`、`agent.permission.override.<类别>` | 五级授权（跟随全局/总是允许/每会话一次/总是询问/从不）、三全局模式（自动/手动/允许全部）、四级风险 low/medium/high/**blocked**（blocked 永不被 Allow All 绕过）、8 类 override、`ShellCommandAnalyzer` 14 种风险原因并看穿 `sh -c '…'` |
-| 工具按需加载 | 设置 › Agent Tools › Tool Loading | `agent.tools.loadingMode` | `auto` / `onDemand` / `alwaysOn`；onDemand 只保留 4 个核心工具完整 schema，其余 stub + 新增 `load_tool_docs`；模式冻结在会话上保 prompt cache |
+## 原补丁的功能性迁移
 
-## 三、LLM 请求链路优化
-
-| 功能 | 存储键 | 说明 |
+| 功能 | 当前实现范围 | 尚需证明 |
 |---|---|---|
-| 系统提示静态/动态拆分 | — | `stableSystemPrompt` + `buildDynamicPrompt()`，动态半每会话冻结 `frozenDynamicPrompt` |
-| 日期粒度 | `agent.model.optimization.global` | `yyyy-MM-dd HH:00` → `yyyy-MM-dd`，免得每小时掉前缀缓存 |
-| Anthropic cache breakpoint 预算 | — | 最多 4 个 breakpoint 的 `AnthropicCacheBudget.plan` |
-| 图片回收迟滞 | — | 老图片一次回收 20→10，减少前缀重写 |
-| 优化开关与 Linux 加速解耦 | `agent.model.optimization.global` / per-model `agent.model.optimization.<modelID>` | DeepSeek/Claude 有 per-model 开关 |
-| 会话内冻结 | `SessionInferenceConfig.optimizationMode` | 切换开关不影响正在跑的会话 |
+| iSH JIT | ARM64 发射器接入、签名授权的 RW/RX 区域申请与返回 42 自检、调试器供区后备路径 | 真机申请执行区成功，并实际执行 iSH 翻译代码 |
+| JIT 设置入口 | Agent Tools 的 Linux Acceleration、区域大小、Debugger、JIT 状态与引导入口 | 状态与实际引擎一致；不同安装环境行为 |
+| 设备/混合 shell | App / Device / Hybrid 路由，异步环境探测与刷新，设备文件操作约束 | 越狱/TrollStore 标签与真实 shell 能力匹配 |
+| TrollStore entitlement | 保留原权限，归档后正常 ad-hoc 签名并逐项核对主应用/扩展权限 | 新归档上的签名检查通过及真机效果 |
+| 权限系统 V2 | 授权模式、动作类别、风险分析与阻断规则的源码迁移 | 真机交互与调用行为 |
+| 工具按需加载 | auto / onDemand / alwaysOn、load_tool_docs 及会话冻结 | 完整模型请求链路 |
+| 模型优化 | 静态/动态提示、日期粒度、cache breakpoint 预算、图片回收迟滞、全局/模型开关与会话冻结 | 实际请求与会话行为 |
+| 聊天功能 | 工具折叠、思考阅读、搜索和 shell 进度的功能性增量；保留官方页面基线 | 运行时与官方界面/本地化对照 |
 
-## 四、聊天 UI
+不迁移旧补丁的 iOS 14 兼容层、部署目标回退或禁用 VAD 设置。本次构建对 Xcode 26.5 无法编译的 iOS 27 fold/toolbar API 使用明确的无操作后备；这不代表 iOS 27 对应行为已保持一致。
 
-| 功能 | 存储键 | 说明 |
-|---|---|---|
-| 连续工具调用折叠 | `chat.collapseToolRuns` | 一组工具调用折成一条 |
-| 思考块全屏 | — | 长 reasoning 全屏阅读 + 一键复制 |
-| 会话内搜索 | — | 搜索消息并跳转 |
-| shell 进度条 | — | 工具卡内显示进度 |
+## ModKit 集成范围
 
-## 五、iOS 14 兼容（行李，不算功能，但补丁里最大的一块）
+固定输入：`musnm/minis-mod-kit@ed1f10e5807918f3492157519a2ba228b8768e8b`。准确机器报告：[modkit-integration.json](reports/51805137985/modkit-integration.json)。
 
-- 部署目标 16 → **14.0**（Xcode 所有配置 + Theos Makefile）
-- `Shared/Compat/` 9 个 + `Shared/Compat14/` 4 个兼容层（约 4.6k 行）
-- **VAD 被编译掉**：`RealTimeCutVADLibrary` 的 xcframework 最低 15.6 → `-DIOS14_NO_VAD`，
-  `VADWrapper.init?()` 返回 nil；iOS 14 上**麦克风语音输入不可用**，TTS/播报不受影响
-- SPM 本地化：`SwiftAnthropic 2.2.0` 从远程改 `deps/spm/` 本地，`.iOS(.v13)`，
-  `URLSession.data(for:)` / `bytes(for:)` 换成 continuation + delegate 重写
-- 10 个 Python 迁移/审计脚本进 `tools/`
+| 模块 | 状态 |
+|---|---|
+| 03 host access | 文件/目录与宿主访问源码、实际工具分派及写操作确认入口已接入；真机未验证 |
+| 05 reverse toolchain | 分析工具分派、iSH 运行路由与工具 rootfs 已接入；应用内执行未验证 |
+| 07 persona injection | 提示词注入挂接到实际请求站点；运行时未验证 |
+| 08 browser scripts | 浏览器 document-start 脚本挂接与 JS 语法检查通过；设备未验证 |
+| 09 relay/quota | 账号编辑、登录/额度客户端、系统信任与可选账号 pin；针对性客户端检查通过，设备未验证 |
+| 15 GitHub | 模块源码与实际工具分派已接入；设备未验证 |
+| 16 terminal | 终端设置与 shell 调用钩子已接入；设备未验证 |
+| 17 context window | 上下文窗口与压缩决策调用钩子已接入；模型会话未验证 |
+| 10 cloud backup / 11 Live Activity | 沿用官方功能，不以重复实现替代 |
+| 06 proxy | 部分：设置/CA 文件处理已接入；上游缺 HTTPS issuer，未实现 HTTPS 解密；转发/规则/CONNECT 未做运行检查 |
+| 01 / 02 / 04 / 12 / 13 / 14 | 未集成，详见机器报告；不把占位入口或文档计为完成 |
 
-## 六、未包含（已按要求剔除）
+App 加密保护绕过、签名验证绕过、内核利用和信任缓存修改不在交付范围内。正常签名与非绕过功能继续保留。**完整 ModKit 请求仍未完成。**
 
-- ❌ `Minis → Minis Pro` 改名：`Info.plist` / pbxproj / 30 个 Swift 文件 / 88 条 xcstrings 键
-- ❌ AboutView 贡献者区块：`sakknn` / QQ 群链接 / `minis-pro-contributor.jpg`
-- ❌ Android 端（原仓库里整体回退到 1.14，这里完全不包含）
+## 服务商卡死
+
+官方 Add Provider 视图、sheet 层级与本地化通过源码一致性断言，没有恢复旧版“移动页面/改写本地化”的绕路方案。但这不等于已复现并修好卡死：必须在本次构建上实际添加、取消和重新打开服务商后才能给出结论。
