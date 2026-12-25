@@ -33,8 +33,19 @@ jobs:
           ref: ed1f10e5807918f3492157519a2ba228b8768e8b
           path: modkit
           persist-credentials: false
-      - name: Port original iOS features onto official 1.16
-        run: python3 kit/clean116/port_sources.py
+      - name: Port and register functional source changes
+        run: |
+          set -euo pipefail
+          mkdir -p "reports/$GITHUB_RUN_ID"
+          python3 kit/clean116/port_sources.py 2>&1 | tee "reports/$GITHUB_RUN_ID/port.log"
+          python3 kit/clean116/finalize_sources.py app pro-donor "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/finalize.log"
+          mkdir -p out
+          tar --exclude=.git --exclude=deps/spm --exclude=MinisTests -czf out/ported-source.tar.gz -C app src/ios deps/build_ish.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clean116-ported-source
+          path: out/ported-source.tar.gz
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,6 +65,57 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add reports
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Record clean 1.16 source merge report $GITHUB_RUN_ID"
+          git commit -m "Record clean 1.16 source port $GITHUB_RUN_ID"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+  compile-sources:
+    needs: sources
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          path: in
+      - name: Parse real production Swift files
+        run: |
+          set -euo pipefail
+          mkdir -p app "reports/$GITHUB_RUN_ID"
+          tar -xzf in/ported-source.tar.gz -C app
+          python3 - <<'PY' 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
+          from pathlib import Path
+          import subprocess
+          root = Path('app/src/ios')
+          failures = []
+          for path in sorted(root.rglob('*.swift')):
+              if any(x in path.parts for x in ('MinisTests','MinisUITests','MinisTestHost','.build')):
+                  continue
+              p = subprocess.run(['xcrun','swiftc','-frontend','-parse',str(path)], capture_output=True, text=True, timeout=60)
+              if p.returncode:
+                  failures.append(str(path))
+                  print(p.stdout + p.stderr)
+          print('Swift parse failures:', len(failures))
+          if failures: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-compile-report-${{ github.run_id }}
+          path: reports
+          retention-days: 14
+      - name: Publish compile report
+        if: always()
+        run: |
+          set -euo pipefail
+          cp -R reports/. kit/reports/
+          cd kit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record clean source parse $GITHUB_RUN_ID"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
