@@ -1,0 +1,21 @@
+4958:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4976:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4994:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5012:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5024:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5042:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5059:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5077:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5096:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5930:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5948:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5966:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5984:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5996:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6014:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6031:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6049:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6068:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+23915:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:4114:1: error: extraneous closing brace ('}')
+23918:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:4116:1: error: '@end' must appear in an Objective-C context
+25776:** ARCHIVE FAILED **

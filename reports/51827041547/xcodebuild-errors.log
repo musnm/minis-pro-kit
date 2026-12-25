@@ -1,0 +1,258 @@
+4955-    |                                           |- note: insert '_Nullable' if the pointer may be null
+4956-    |                                           `- note: insert '_Nonnull' if the pointer should never be null
+4957-108 | 
+4958:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4959-
+4960-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4961-29 | #import "FFmpegOffload.h"
+4962-30 | #import "MinisAppDirectories.h"
+4963-31 | #import "NativeOffloadUtils.h"
+4964-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4965-32 | #import "CalendarOffload.h"
+4966-33 | #import "LocationOffload.h"
+--
+4973-    |                                                           |- note: insert '_Nullable' if the pointer may be null
+4974-    |                                                           `- note: insert '_Nonnull' if the pointer should never be null
+4975-108 | 
+4976:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4977-
+4978-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4979-29 | #import "FFmpegOffload.h"
+4980-30 | #import "MinisAppDirectories.h"
+4981-31 | #import "NativeOffloadUtils.h"
+4982-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4983-32 | #import "CalendarOffload.h"
+4984-33 | #import "LocationOffload.h"
+--
+4991-    |                                                                    |- note: insert '_Nullable' if the pointer may be null
+4992-    |                                                                    `- note: insert '_Nonnull' if the pointer should never be null
+4993-108 | 
+4994:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4995-
+4996-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4997-29 | #import "FFmpegOffload.h"
+4998-30 | #import "MinisAppDirectories.h"
+4999-31 | #import "NativeOffloadUtils.h"
+5000-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5001-32 | #import "CalendarOffload.h"
+5002-33 | #import "LocationOffload.h"
+--
+5009-    |              |- note: insert '_Nullable' if the pointer may be null
+5010-    |              `- note: insert '_Nonnull' if the pointer should never be null
+5011-108 | 
+5012:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5013-
+5014-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5015-29 | #import "FFmpegOffload.h"
+5016-30 | #import "MinisAppDirectories.h"
+5017-31 | #import "NativeOffloadUtils.h"
+5018-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5019-32 | #import "CalendarOffload.h"
+5020-33 | #import "LocationOffload.h"
+5021-
+5022-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:40: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5023-108 | 
+5024:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5025-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5026-    |                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5027-    |                                        |- note: insert '_Nullable' if the pointer may be null
+5028-    |                                        `- note: insert '_Nonnull' if the pointer should never be null
+5029-111 |                                NSString *code, NSString *message);
+5030-112 | 
+5031-
+5032-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+5039-
+5040-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:56: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5041-108 | 
+5042:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5043-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5044-    |                                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5045-    |                                                        |- note: insert '_Nullable' if the pointer may be null
+5046-    |                                                        `- note: insert '_Nonnull' if the pointer should never be null
+5047-111 |                                NSString *code, NSString *message);
+5048-112 | 
+5049-
+5050-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+5056-33 | #import "LocationOffload.h"
+5057-
+5058-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:41: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5059:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5060-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5061-111 |                                NSString *code, NSString *message);
+5062-    |                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5063-    |                                         |- note: insert '_Nullable' if the pointer may be null
+5064-    |                                         `- note: insert '_Nonnull' if the pointer should never be null
+5065-112 | 
+5066-113 | /// Serialize dict to JSON and write to fd.
+5067-
+--
+5074-33 | #import "LocationOffload.h"
+5075-
+5076-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:57: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5077:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5078-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5079-111 |                                NSString *code, NSString *message);
+5080-    |                                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5081-    |                                                         |- note: insert '_Nullable' if the pointer may be null
+5082-    |                                                         `- note: insert '_Nonnull' if the pointer should never be null
+5083-112 | 
+5084-113 | /// Serialize dict to JSON and write to fd.
+5085-
+--
+5093-
+5094-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:14: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5095-108 | 
+5096:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5097-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5098-    |              |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5099-    |              |- note: insert '_Nullable' if the pointer may be null
+5100-    |              `- note: insert '_Nonnull' if the pointer should never be null
+5101-111 |                                NSString *code, NSString *message);
+5102-112 | 
+5103-
+5104-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+5927-    |                                           |- note: insert '_Nullable' if the pointer may be null
+5928-    |                                           `- note: insert '_Nonnull' if the pointer should never be null
+5929-108 | 
+5930:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5931-
+5932-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5933-29 | #import "FFmpegOffload.h"
+5934-30 | #import "MinisAppDirectories.h"
+5935-31 | #import "NativeOffloadUtils.h"
+5936-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5937-32 | #import "CalendarOffload.h"
+5938-33 | #import "LocationOffload.h"
+--
+5945-    |                                                           |- note: insert '_Nullable' if the pointer may be null
+5946-    |                                                           `- note: insert '_Nonnull' if the pointer should never be null
+5947-108 | 
+5948:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5949-
+5950-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5951-29 | #import "FFmpegOffload.h"
+5952-30 | #import "MinisAppDirectories.h"
+5953-31 | #import "NativeOffloadUtils.h"
+5954-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5955-32 | #import "CalendarOffload.h"
+5956-33 | #import "LocationOffload.h"
+--
+5963-    |                                                                    |- note: insert '_Nullable' if the pointer may be null
+5964-    |                                                                    `- note: insert '_Nonnull' if the pointer should never be null
+5965-108 | 
+5966:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5967-
+5968-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5969-29 | #import "FFmpegOffload.h"
+5970-30 | #import "MinisAppDirectories.h"
+5971-31 | #import "NativeOffloadUtils.h"
+5972-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5973-32 | #import "CalendarOffload.h"
+5974-33 | #import "LocationOffload.h"
+--
+5981-    |              |- note: insert '_Nullable' if the pointer may be null
+5982-    |              `- note: insert '_Nonnull' if the pointer should never be null
+5983-108 | 
+5984:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5985-
+5986-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5987-29 | #import "FFmpegOffload.h"
+5988-30 | #import "MinisAppDirectories.h"
+5989-31 | #import "NativeOffloadUtils.h"
+5990-   |         `- note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5991-32 | #import "CalendarOffload.h"
+5992-33 | #import "LocationOffload.h"
+5993-
+5994-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:40: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5995-108 | 
+5996:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5997-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5998-    |                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5999-    |                                        |- note: insert '_Nullable' if the pointer may be null
+6000-    |                                        `- note: insert '_Nonnull' if the pointer should never be null
+6001-111 |                                NSString *code, NSString *message);
+6002-112 | 
+6003-
+6004-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+6011-
+6012-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:56: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6013-108 | 
+6014:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6015-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6016-    |                                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6017-    |                                                        |- note: insert '_Nullable' if the pointer may be null
+6018-    |                                                        `- note: insert '_Nonnull' if the pointer should never be null
+6019-111 |                                NSString *code, NSString *message);
+6020-112 | 
+6021-
+6022-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+6028-33 | #import "LocationOffload.h"
+6029-
+6030-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:41: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6031:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6032-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6033-111 |                                NSString *code, NSString *message);
+6034-    |                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6035-    |                                         |- note: insert '_Nullable' if the pointer may be null
+6036-    |                                         `- note: insert '_Nonnull' if the pointer should never be null
+6037-112 | 
+6038-113 | /// Serialize dict to JSON and write to fd.
+6039-
+--
+6046-33 | #import "LocationOffload.h"
+6047-
+6048-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:57: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6049:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6050-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6051-111 |                                NSString *code, NSString *message);
+6052-    |                                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6053-    |                                                         |- note: insert '_Nullable' if the pointer may be null
+6054-    |                                                         `- note: insert '_Nonnull' if the pointer should never be null
+6055-112 | 
+6056-113 | /// Serialize dict to JSON and write to fd.
+6057-
+--
+6065-
+6066-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:14: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6067-108 | 
+6068:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6069-110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6070-    |              |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6071-    |              |- note: insert '_Nullable' if the pointer may be null
+6072-    |              `- note: insert '_Nonnull' if the pointer should never be null
+6073-111 |                                NSString *code, NSString *message);
+6074-112 | 
+6075-
+6076-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+--
+23912-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.h:49:1: note: method 'installJITRegionIfEnabled' declared here
+23913-   49 | + (BOOL)installJITRegionIfEnabled;
+23914-      | ^
+23915:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:4114:1: error: extraneous closing brace ('}')
+23916- 4114 | }
+23917-      | ^
+23918:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:4116:1: error: '@end' must appear in an Objective-C context
+23919- 4116 | @end
+23920-      | ^
+23921-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:4124:1: warning: category is implementing a method which will also be implemented by its primary class [-Wobjc-protocol-method-implementation]
+23922- 4124 | + (BOOL)jitDebuggerAttached {
+23923-      | ^
+23924-In file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m:9:
+23925-/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.h:44:1: note: method 'jitDebuggerAttached' declared here
+23926-   44 | + (BOOL)jitDebuggerAttached;
+--
+25773-note: Run script build phase 'Generate Debug Skill' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+25774-note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+25775-note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+25776:** ARCHIVE FAILED **
+25777-
+25778-
+25779-The following build commands failed:
+25780-	CompileC /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/IntermediateBuildFilesPath/Minis.build/Release-iphoneos/Minis.build/Objects-normal/arm64/ISHKernel.o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/iSH/ISHKernel.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Minis' from project 'Minis')
+25781-	Archiving project Minis with scheme Minis
+25782-(2 failures)
