@@ -35,14 +35,12 @@ assert base.startswith("6eda552"), base
 run("git", "worktree", "add", "--detach", str(pro), base)
 patch = root / "pro-input" / "feature.patch"
 run("git", "apply", "--binary", "--whitespace=nowarn", "--include=src/ios/*", "--include=deps/spm/*", "--include=deps/build_ish.sh", str(patch), cwd=pro)
-# These are exclusively the contributor's personal artwork and About block.
+# Exclusively the contributor's personal artwork and About block.
 about = "src/ios/Views/Settings/AboutView.swift"
 (pro / about).write_bytes(git_bytes(base, about))
-art = pro / "src/ios/Resources/minis-pro-contributor.jpg"
-art.unlink(missing_ok=True)
+(pro / "src/ios/Resources/minis-pro-contributor.jpg").unlink(missing_ok=True)
 pbx = pro / "src/ios/Minis.xcodeproj/project.pbxproj"
 pbx.write_text("\n".join(line for line in pbx.read_text().split("\n") if "minis-pro-contributor" not in line))
-# De-brand text without removing or replacing feature implementations.
 for folder in (pro / "src/ios", pro / "deps/spm"):
     for path in folder.rglob("*"):
         if not path.is_file():
@@ -53,10 +51,11 @@ for folder in (pro / "src/ios", pro / "deps/spm"):
             continue
         if "Minis Pro" in text:
             path.write_text(text.replace("Minis Pro", "Minis"))
+subprocess.run([sys.executable, str(root / "kit/clean116/normalize_compat.py"), str(app), str(pro), base, str(reports)], check=True)
 run("git", "add", "-A", cwd=pro)
-run("git", "-c", "user.name=OpenMinis build", "-c", "user.email=build@localhost", "commit", "-qm", "Original Pro iOS feature donor, product identity normalized", cwd=pro)
+run("git", "-c", "user.name=OpenMinis build", "-c", "user.email=build@localhost", "commit", "-qm", "Original Pro iOS functional donor", cwd=pro)
 donor = run("git", "rev-parse", "HEAD", cwd=pro).stdout.decode().strip()
-# Git's normal merge preserves both sides. No -X ours/theirs and no old overlays.
+run("git", "config", "merge.conflictStyle", "diff3")
 merge = run("git", "merge", "--no-commit", "--no-ff", donor, check=False)
 (reports / "merge.txt").write_bytes(merge.stdout)
 conflicts = run("git", "diff", "--name-only", "--diff-filter=U").stdout.decode().splitlines()
@@ -71,9 +70,14 @@ for rel in conflicts:
             out.write_bytes(path.read_bytes())
         except UnicodeDecodeError:
             pass
-    diff = run("git", "diff", "--cc", "--", rel, check=False).stdout
-    (out.parent / (out.name + ".diff.txt")).write_bytes(diff)
-# Keep the full selected delta available for auditing even when the merge fails.
+    (out.parent / (out.name + ".diff.txt")).write_bytes(run("git", "diff", "--cc", "--", rel, check=False).stdout)
+# Readable per-file functional delta, for explicit conflict resolution.
+for rel in run("git", "diff", "--name-only", base, donor).stdout.decode().splitlines():
+    if not rel.startswith("src/ios/") or not rel.endswith((".swift", ".m", ".h")):
+        continue
+    out = reports / "pro-delta" / (rel + ".patch")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(run("git", "diff", "--unified=3", base, donor, "--", rel).stdout)
 (reports / "changed-paths.txt").write_bytes(run("git", "diff", "--name-status", base, donor).stdout)
 (reports / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 print(json.dumps(summary, indent=2, ensure_ascii=False))
