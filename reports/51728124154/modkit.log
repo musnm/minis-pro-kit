@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/integrate_modkit.py", line 59, in <module>
+    patch(ios / 'Agent/Chat/AIChatViewModel+ConcurrentTools.swift', '        switch tu.name {\n        case "shell_execute":', '''        switch tu.name {
+  File "/home/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/integrate_modkit.py", line 40, in patch
+    assert s.count(old) == 1, (str(path), old[:120], s.count(old))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('app/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift', '        switch tu.name {\n        case "shell_execute":', 0)
