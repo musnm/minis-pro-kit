@@ -119,13 +119,28 @@ patch(proxy_view, '''    func exportCA() {}
         exportedCAURL = url
     }
 ''')
-# Add the missing stored CA data next to the published proxy state.
 patch(proxy_view, '    @Published var hasCA = false\n', '    @Published var hasCA = false\n    private var caData: Data?\n')
 
-# Connect the local proxy and its capture/rule UI from the existing ModKit page.
+# integrate_modkit.py recreates ModKitIntegration.swift immediately before this
+# script runs. Insert all web modules from its stable persona settings row;
+# do not depend on output from an earlier invocation.
 integration = dest/'ModKitIntegration.swift'
-patch(integration, '            NavigationLink("中转站与额度") { MMKRelaySettingsView() }', '''            NavigationLink("中转站与额度") { MMKRelaySettingsView() }
-            NavigationLink("抓包代理") { MMKProxySettingsView() }''')
+anchor = '            NavigationLink("思维注入") { ModKitPersonaView() }'
+text = integration.read_text()
+if 'NavigationLink("中转站与额度")' not in text:
+    if text.count(anchor) != 1:
+        raise SystemExit(f'{integration}: persona settings anchor not found exactly once')
+    text = text.replace(anchor, anchor + '''
+            NavigationLink("中转站与额度") { MMKRelaySettingsView() }
+            NavigationLink("抓包代理") { MMKProxySettingsView() }
+            Toggle("浏览器反指纹脚本（新标签页生效）", isOn: $browserPrivacyEnabled)''', 1)
+if '@AppStorage("reverse.stealth.enabled")' not in text:
+    state_anchor = '@MainActor struct ModKitSettingsView: View {'
+    if text.count(state_anchor) != 1:
+        raise SystemExit(f'{integration}: ModKit settings declaration not found exactly once')
+    text = text.replace(state_anchor, state_anchor + '''
+    @AppStorage("reverse.stealth.enabled") private var browserPrivacyEnabled = true''', 1)
+integration.write_text(text)
 
 report = a.report/'modkit-integration.json'
 data = json.loads(report.read_text())
