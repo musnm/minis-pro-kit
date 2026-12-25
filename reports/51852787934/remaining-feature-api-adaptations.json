@@ -1,0 +1,27 @@
+[
+  {
+    "path": "Providers/Anthropic/AnthropicAgentProvider.swift",
+    "line": 1414,
+    "code": "    /// [T-cache-breakpoint-budget] Compatibility with the split task:"
+  },
+  {
+    "path": "Views/Settings/OffloadPermissionSettingsView.swift",
+    "line": 53,
+    "code": "                CompatRoleButton(.destructive) {"
+  },
+  {
+    "path": "Views/Settings/OffloadPermissionSettingsView.swift",
+    "line": 71,
+    "code": "                CompatAlertAction(AppLocalized(\"Clear All\", comment: \"Confirm clearing correction data\"), role: .destructive) {"
+  },
+  {
+    "path": "Views/Settings/OffloadPermissionSettingsView.swift",
+    "line": 82,
+    "code": "                CompatAlertAction(AppLocalized(\"Cancel\", comment: \"Cancel\"), role: .cancel) {"
+  },
+  {
+    "path": "Views/Settings/OffloadPermissionSettingsView.swift",
+    "line": 90,
+    "code": "                CompatAlertAction(AppLocalized(\"OK\")) {"
+  }
+]
