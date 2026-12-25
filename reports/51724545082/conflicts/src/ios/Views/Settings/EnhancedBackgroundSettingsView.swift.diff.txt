@@ -1,0 +1,54 @@
+diff --cc src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift
+index 2cefaee,99283e7..0000000
+--- a/src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift
++++ b/src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift
+@@@ -56,7 -56,7 +56,11 @@@ struct EnhancedBackgroundSettingsView: 
+                      // leg the app suspends ~30s after backgrounding and the
+                      // Live Activity freezes; the location heartbeat is what
+                      // keeps it refreshing.
+++<<<<<<< HEAD
+ +                    Text("Show agent task progress on the Lock Screen and in the Dynamic Island. Turning this off also removes the currently displayed Live Activity. Tip: allow Minis to use your location so the Live Activity keeps refreshing while the app stays in the background — without it, updates pause about 30 seconds after you leave the app.")
+++=======
++                     Text(AppLocalized("Show agent task progress on the Lock Screen and in the Dynamic Island. Turning this off also removes the currently displayed Live Activity. Tip: enable Location Tracking below so the Live Activity keeps refreshing while the app stays in the background — without it, updates pause about 30 seconds after you leave the app."))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+  
+@@@ -119,14 -119,12 +123,14 @@@
+                          Spacer()
+                          Text(String(format: "%.1f", keepAlive.speechVolume))
+                              .foregroundColor(.secondary)
+-                             .monospacedDigit()
++ 
+                      }
+ -                    Slider(value: $keepAlive.speechVolume, in: 0.0...1.0, step: 0.1)
+ +                    // [T-readaloud-boost] The same value as the read-aloud
+ +                    // capsule's slider, which goes to 200%.
+ +                    Slider(value: $keepAlive.speechVolume, in: 0.0...ReadAloudVolume.maxValue, step: 0.1)
+                  }
+              } header: {
+-                 Text("Speech")
++                 Text(AppLocalized("Speech"))
+              }
+  
+              Section {
+@@@ -159,15 -157,7 +163,19 @@@
+                          }
+                      }
+              } footer: {
+++<<<<<<< HEAD
+ +                // [FIX-261106-08] Says what the switch does. It only adds the
+ +                // 5 s location requests of the continuous mode
+ +                // (evaluateLocationUpdates); the background location session
+ +                // that keeps tasks alive runs with Enhanced Background +
+ +                // permission whatever it says (BackgroundKeepAliveManager).
+ +                // Gating that session on this switch would be one condition,
+ +                // but the switch is off by default, so it would silently stop
+ +                // the Live Activity refresh for every user who never touched it.
+ +                Text("Adds a location request every few seconds while a task runs in the background. It does not decide whether Minis uses location to stay alive: with Enhanced Background Execution on and location access allowed, Minis keeps a coarse background location session while a task runs (you see the location arrow), whatever this switch says. To stop that, set Location to Never for Minis in iPhone Settings. Location is used only as a heartbeat; it is not tracked or stored.")
+++=======
++                 Text(AppLocalized("Lets the agent keep working in the background and keeps the task Live Activity refreshing in real time. Uses coarse, low-accuracy location only as a background heartbeat — it does not track or store your precise location."))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+  
+              Section {

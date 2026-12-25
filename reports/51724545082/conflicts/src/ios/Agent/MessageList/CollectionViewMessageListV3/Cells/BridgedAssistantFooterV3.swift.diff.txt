@@ -1,0 +1,32 @@
+diff --cc src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift
+index 58128be,5e8ef82..0000000
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift
+@@@ -99,9 -96,9 +99,9 @@@ struct BridgedAssistantFooterV3: View 
+                      // Gated on showUsage too, so it reveals and hides with the
+                      // capsule rather than lingering on its own after a tap.
+                      if bridge.showUsage, let completedAt = message.completedAt {
+ -                        Text(Self.completedAtFormatter.string(from: completedAt))
+ +                        Text(CompletedAtFormat.string(from: completedAt))
+                              .font(.system(size: 10, design: .monospaced))
+-                             .foregroundStyle(ChatColors.tertiaryText)
++                             .foregroundColor(ChatColors.tertiaryText)
+                              .opacity(bridge.usageContentVisible ? 1 : 0)
+                      }
+                  }
+@@@ -213,10 -206,8 +209,15 @@@
+              }
+              Spacer()
+              if bridge.autoRetryAttempt > 0 {
+++<<<<<<< HEAD
+ +                // [FIX-261106-07] The running ladder's length, not the static 5.
+ +                let total = bridge.autoRetryMax > 0 ? bridge.autoRetryMax : AIChatViewModel.retryDelays.count
+ +                Text("Retry in \(bridge.autoRetryCountdown)s (\(bridge.autoRetryAttempt)/\(total))")
+ +                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+++=======
++                 Text("Retry in \(bridge.autoRetryCountdown)s (\(bridge.autoRetryAttempt)/\(AIChatViewModel.retryDelays.count))")
++                     .font(.caption.weight(.semibold)).foregroundColor(.secondary)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      .padding(.horizontal, 12).padding(.vertical, 6)
+                      .background(Color.secondary.opacity(0.12)).clipShape(Capsule())
+              } else if let onRetry = bridge.onRetry {

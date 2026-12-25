@@ -1,0 +1,73 @@
+diff --cc src/ios/Views/Chat/SessionMemoryView.swift
+index 4c29bdf,3eb9c15..0000000
+--- a/src/ios/Views/Chat/SessionMemoryView.swift
++++ b/src/ios/Views/Chat/SessionMemoryView.swift
+@@@ -290,6 -291,17 +290,20 @@@ private struct MemoryContentView: View 
+                  }
+              }
+          }
+++<<<<<<< HEAD
+++=======
++         .overlay(Group {
++             if saved {
++                 Text(AppLocalized("Saved"))
++                     .font(.caption)
++                     .padding(.horizontal, 12)
++                     .padding(.vertical, 6)
++                     .compatBackground(CompatMaterial.ultraThin, in: Capsule())
++                     .padding(.bottom, 8)
++                     .transition(.move(edge: .bottom).combined(with: .opacity))
++             }
++         }, alignment: .bottom)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+      }
+  
+      private func save() {
+@@@ -380,20 -395,36 +394,42 @@@ private struct MemoryWriteDetailView: V
+                  }
+              }
+          }
+++<<<<<<< HEAD
+ +        .alert("Revoke Memory", isPresented: $showRevokeAlert) {
+ +            Button("Cancel", role: .cancel) {}
+ +            Button("Revoke", role: .destructive) {
+++=======
++         .overlay(Group {
++             if saved {
++                 Text(AppLocalized("Saved"))
++                     .font(.caption)
++                     .padding(.horizontal, 12)
++                     .padding(.vertical, 6)
++                     .compatBackground(CompatMaterial.ultraThin, in: Capsule())
++                     .padding(.bottom, 8)
++                     .transition(.move(edge: .bottom).combined(with: .opacity))
++             }
++         }, alignment: .bottom)
++         .compatAlert(AppLocalized("Revoke Memory"), isPresented: $showRevokeAlert,
++             message: AppLocalized("Remove this memory entry from the daily log? This cannot be undone.")) {
++ 
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
++             }
++             CompatAlertAction(AppLocalized("Revoke"), role: .destructive) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  revokeResult = revokeEntry()
+                  showResultAlert = true
++ 
+              }
+-         } message: {
+-             Text("Remove this memory entry from the daily log? This cannot be undone.")
+          }
+-         .alert(revokeResult ?? "", isPresented: $showResultAlert) {
+-             Button("OK") {
++         .compatAlert(revokeResult ?? "", isPresented: $showResultAlert) {
++ 
++             CompatAlertAction(AppLocalized("OK")) {
+                  if revokeResult?.hasPrefix("Removed") == true {
+-                     dismiss()
++                     presentationMode.wrappedValue.dismiss()
+                  }
++ 
+              }
+          }
+      }

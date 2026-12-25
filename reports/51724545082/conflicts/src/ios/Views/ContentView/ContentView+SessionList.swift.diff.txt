@@ -1,0 +1,125 @@
+diff --cc src/ios/Views/ContentView/ContentView+SessionList.swift
+index 4947b98,bad243a..0000000
+--- a/src/ios/Views/ContentView/ContentView+SessionList.swift
++++ b/src/ios/Views/ContentView/ContentView+SessionList.swift
+@@@ -374,14 -267,10 +374,14 @@@ extension ContentView 
+                      if group.folderId == nil || isSelecting {
+                          sectionHeader(index: index, group: group)
+                      } else if group.showsGroupsHeader {
+-                         Text("Groups")
++                         Text(AppLocalized("Groups"))
+                              .font(.subheadline.weight(.semibold))
+-                             .foregroundStyle(Color(UIColor.secondaryLabel))
++                             .foregroundColor(Color(UIColor.secondaryLabel))
+                              .textCase(nil)
+ +                            .frame(maxWidth: .infinity, alignment: .leading)
+ +                            // [FIX-261103-10] A drop just above the first card lands
+ +                            // here; the zone fills the header's insets too.
+ +                            .background { FolderDropZone(role: .catcher).padding(FolderDropZone.headerBleed) }
+                      }
+                  }
+              }
+@@@ -399,19 -285,10 +399,25 @@@
+          .modifier(ScrollPhaseProbe())
+          #endif
+          .opacity(didInitialLoad ? 1 : 0)
+++<<<<<<< HEAD
+ +        .overlay { if didInitialLoad, filteredSessions.isEmpty, !isSearching { emptyState } }
+ +        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+ +        // [FIX-261107-10] iOS 16 only: transaction size into the crash context.
+ +        .modifier(IOS16TransactionProbeModifier())
+ +        .safeAreaInset(edge: .bottom) {
+++=======
++         .compatOverlay { if didInitialLoad, filteredSessions.isEmpty, !isSearching { emptyState } }
++         .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
++         .compatSafeAreaInset(edge: .bottom) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              if isSelecting { selectionToolbar }
+ +            // [UI-261025-02] In the vertical bar search and new chat are bar
+ +            // items; only the search bar, while searching, sits at the bottom
+ +            // of the list.
+ +            else if homeUsesVerticalBar { homeSearchRow }
+ +            // [FIX-261027-01] One column on a horizontal bar (every other
+ +            // iPhone, Slide Over): the floating buttons in the bottom corners,
+ +            // with the search bar beside new chat while searching.
+              else if !hidesFABForOnboarding(listIsEmpty: filteredSessions.isEmpty) { fabRow }
+          }
+          // [T-home-fab-keyboard-inset] Mirror of the voice panel's structural
+@@@ -506,59 -361,33 +512,69 @@@
+                      if group.folderId == nil || isSelecting {
+                          sectionHeader(index: index, group: group)
+                      } else if group.showsGroupsHeader {
+-                         Text("Groups")
++                         Text(AppLocalized("Groups"))
+                              .font(.subheadline.weight(.semibold))
+-                             .foregroundStyle(Color(UIColor.secondaryLabel))
++                             .foregroundColor(Color(UIColor.secondaryLabel))
+                              .textCase(nil)
+ +                            .frame(maxWidth: .infinity, alignment: .leading)
+ +                            // [FIX-261103-10] A drop just above the first card lands
+ +                            // here; the zone fills the header's insets too.
+ +                            .background { FolderDropZone(role: .catcher).padding(FolderDropZone.headerBleed) }
+                      }
+                  }
+              }
+  
+          }
+          .listStyle(.plain)
+++<<<<<<< HEAD
+ +        // [FIX-261026-04] Dark mode: the column's own near-black background
+ +        // in place of the system sidebar's grey material.
+ +        .modifier(SplitColumnSurface())
+ +        .background(UnreadListProbe().allowsHitTesting(false))
+ +        // [UI-261025-04] The width the user dragged the boundary to (stored),
+ +        // or the drag's live width; was min 340 / ideal 380 / max 500.
+ +        .navigationSplitViewColumnWidth(SidebarResizeHandle.clamp(sidebarDragWidth ?? CGFloat(sidebarColumnWidth)))
+ +        // [UI-261025-04] The boundary line and its resize grip.
+ +        // [UI-261025-09] Only while the columns are side by side - not over
+ +        // the list as a drawer over the dimmed detail.
+ +        .overlay(alignment: .trailing) {
+ +            if splitColumnsSideBySide {
+ +                SidebarResizeHandle(committed: $sidebarColumnWidth, live: $sidebarDragWidth)
+ +            }
+ +        }
+ +        .background(SplitColumnsProbe(sideBySide: $splitColumnsSideBySide, drawer: $splitListIsDrawer,
+ +                                      presence: listDrawerPresence))
+++=======
++         .compatNavigationSplitViewColumnWidth(min: 340, ideal: 380, max: 500)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          // [T-macos27-liquid-glass-navbar] See MacOS27GlassWorkaround. Applied to
+          // the Mac sidebar List only; the iPhone compact list (the other branch
+          // of sessionList) is unaffected and does not get it.
+-         .modifier(MacOS27OpaqueNavigationBar(background: Material.bar))
++         .macos27OpaqueNavigationBar()
+          .opacity(didInitialLoad ? 1 : 0)
+++<<<<<<< HEAD
+ +        .overlay { if didInitialLoad, displaySessions.isEmpty, !isSearching { emptyState } }
+ +        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+ +        // [FIX-261107-10] iOS 16 only: transaction size into the crash context.
+ +        .modifier(IOS16TransactionProbeModifier())
+ +        .safeAreaInset(edge: .bottom) {
+++=======
++         .compatOverlay { if didInitialLoad, displaySessions.isEmpty, !isSearching { emptyState } }
++         .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
++         .compatSafeAreaInset(edge: .bottom) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              if isSelecting { selectionToolbar }
+ +            // [UI-261025-04] Two columns: the floating buttons, in the list
+ +            // column's bottom corner.
+              else if !hidesFABForOnboarding(listIsEmpty: displaySessions.isEmpty) { fabRow }
+          }
+ -        // [T-home-fab-keyboard-inset] Same structural immunity as the compact
+ -        // list above — see that call site for the full rationale. On iPad the
+ -        // sidebar column never hosts a keyboard unless the inline search bar
+ -        // is open (the chat column's composer avoidance is its own subtree).
+ -        .ignoresSafeArea(.keyboard, edges: showSearchBar ? [] : .bottom)
+ +        // [UI-261025-04] No keyboard immunity in two columns (it was
+ +        // [T-home-fab-keyboard-inset], as the compact list above): the
+ +        // keyboard of the chat column's composer covers this column's bottom
+ +        // too, and the floating buttons have to rise above it - the inset
+ +        // they live in follows the keyboard. The cost is the case that
+ +        // immunity guarded: a stale keyboard inset (stranded responder)
+ +        // lifts the buttons until it clears.
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar { sidebarToolbarContent }
+          }

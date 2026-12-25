@@ -1,0 +1,95 @@
+diff --cc src/ios/Views/Settings/LogManagementView.swift
+index d7b94f2,16aa076..0000000
+--- a/src/ios/Views/Settings/LogManagementView.swift
++++ b/src/ios/Views/Settings/LogManagementView.swift
+@@@ -64,13 -57,11 +64,13 @@@ struct LogManagementView: View 
+  
+      var body: some View {
+          VStack(spacing: 0) {
+-             Picker("Tab", selection: $tab) {
+-                 Text("Logs").tag("logs")
+-                 Text("Config Changes").tag("config-audit")
++             Picker(AppLocalized("Tab"), selection: $tab) {
++                 Text(AppLocalized("Logs")).tag("logs")
++                 Text(AppLocalized("Config Changes")).tag("config-audit")
+              }
+              .pickerStyle(.segmented)
+ +            // A segmented picker shows its label beside the segments on the Mac.
+ +            .labelsHidden()
+              .padding(.horizontal)
+              .padding(.vertical, 8)
+  
+@@@ -213,40 -204,30 +213,43 @@@
+              }
+          }
+          .toolbar {
+-             if !vm.logFiles.isEmpty && tab == "logs" {
+-                 ToolbarItem(placement: .topBarTrailing) {
++             ToolbarItemGroup(placement: .compatTopBarTrailing) {
++                 if !vm.logFiles.isEmpty && tab == "logs" {
+                      Button {
+ -                        showShareSheet = true
+ +                        // [FIX-261106-07] Share the same redaction Export
+ +                        // Diagnostics applies, not the raw files.
+ +                        preparingShare = true
+ +                        let urls = vm.logFiles.map(\.url)
+ +                        Task.detached(priority: .userInitiated) {
+ +                            let copies = LogRedaction.sanitizedCopies(of: urls)
+ +                            await MainActor.run {
+ +                                preparingShare = false
+ +                                shareURLs = copies
+ +                                showShareSheet = !copies.isEmpty
+ +                            }
+ +                        }
+                      } label: {
+ -                        Image(systemName: "square.and.arrow.up")
+ +                        if preparingShare { ProgressView() } else { Image(systemName: "square.and.arrow.up") }
+                      }
+ +                    .disabled(preparingShare)
+ +                    .accessibilityLabel(Text("Share Logs (redacted)"))
+                  }
+              }
+          }
+          .sheet(isPresented: $showShareSheet) {
+ -            LogShareSheet(urls: vm.logFiles.map(\.url))
+ +            LogShareSheet(urls: shareURLs)
+          }
+-         .alert("Delete All Logs?", isPresented: $showDeleteAllConfirm) {
+-             Button("Delete All", role: .destructive) {
++         .compatAlert(AppLocalized("Delete All Logs?"), isPresented: $showDeleteAllConfirm,
++             message: "This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.") {
++ 
++             CompatAlertAction(AppLocalized("Delete All"), role: .destructive) {
+                  LoggingManager.shared.deleteAllLogs()
+                  vm.load()
++ 
++             }
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
+              }
+-             Button("Cancel", role: .cancel) {}
+-         } message: {
+-             Text("This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.")
+          }
+      }
+  }
+@@@ -274,13 -251,11 +277,18 @@@ struct LogDetailView: View 
+          .navigationTitle(name)
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+++<<<<<<< HEAD
+ +            ToolbarItem(placement: .topBarTrailing) {
+ +                // [FIX-261106-07] The same redaction as the list's Share and
+ +                // Export Diagnostics; the button appears once the copy exists.
+ +                if let shareCopy { ShareLink(item: shareCopy) } else { ProgressView() }
+++=======
++             ToolbarItem(placement: .compatTopBarTrailing) {
++                 CompatShareLink(item: url)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+          }
+-         .task {
++         .compatTask {
+              let fileURL = url
+              let loaded = await Task.detached(priority: .userInitiated) {
+                  LoggingManager.shared.readLog(at: fileURL)

@@ -1,0 +1,64 @@
+diff --cc src/ios/Views/Sync/SyncMigrationDetailView.swift
+index 929108b,a675412..0000000
+--- a/src/ios/Views/Sync/SyncMigrationDetailView.swift
++++ b/src/ios/Views/Sync/SyncMigrationDetailView.swift
+@@@ -269,22 -269,17 +269,26 @@@ struct SyncMigrationDetailView: View 
+                  Section {
+                      if let err = vm.lastFailureMessage {
+                          VStack(alignment: .leading, spacing: 4) {
+-                             Text("Last attempt failed")
++                             Text(AppLocalized("Last attempt failed"))
+                                  .font(.caption.weight(.medium))
+++<<<<<<< HEAD
+ +                                .foregroundStyle(.red)
+ +                            if CloudSessionCount.isCountFailure(err) {
+ +                                Text("iCloud could not count the conversations already uploaded, so the old iCloud data was not deleted. Retrying will not help until this error is fixed.")
+ +                                    .font(.caption)
+ +                                    .foregroundStyle(.secondary)
+ +                            }
+++=======
++                                 .foregroundColor(.red)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              Text(err)
+-                                 .font(.caption.monospaced())
+-                                 .foregroundStyle(.secondary)
++                                 .font(.system(.caption, design: .monospaced))
++                                 .foregroundColor(.secondary)
+                          }
+                      } else if vm.isCanceledByUser {
+-                         Text("Migration canceled. Tap to resume backfilling local history.")
++                         Text(AppLocalized("Migration canceled. Tap to resume backfilling local history."))
+                              .font(.caption)
+-                             .foregroundStyle(.secondary)
++                             .foregroundColor(.secondary)
+                      }
+                      Button {
+                          showRequestMigrationConfirm = true
+@@@ -320,20 -315,10 +324,27 @@@
+                      if m.isSuspended {
+                          HStack(alignment: .top, spacing: 8) {
+                              Image(systemName: "pause.circle.fill")
+++<<<<<<< HEAD
+ +                                .foregroundStyle(.orange)
+ +                            // [#475] Only Phase 3 suspends after a 30-minute
+ +                            // window; a v1ZoneDelete suspension is iCloud not
+ +                            // confirming the upload right now.
+ +                            Group {
+ +                                switch CloudSessionCount.suspendKind(reason: m.suspendedReason) {
+ +                                case .noProgress:
+ +                                    Text("Paused — no progress for 30 minutes. Minis continues automatically when you come back to the app.")
+ +                                case .cloudCountUnconfirmed:
+ +                                    Text("Paused — iCloud is temporarily unavailable, so Minis could not confirm your conversations were uploaded. The old iCloud data is kept. Minis tries again when you come back to the app.")
+ +                                }
+ +                            }
+ +                            .font(.caption)
+ +                            .foregroundStyle(.secondary)
+++=======
++                                 .foregroundColor(.orange)
++                             Text("Paused — no progress for 30 minutes. Minis continues automatically when you come back to the app.")
++                                 .font(.caption)
++                                 .foregroundColor(.secondary)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          }
+                          Button {
+                              Task { await MigrationEngine.shared.resumeIfSuspended(trigger: "continueButton", force: true) }

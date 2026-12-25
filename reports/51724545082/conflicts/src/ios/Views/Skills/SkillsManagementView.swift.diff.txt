@@ -1,0 +1,182 @@
+diff --cc src/ios/Views/Skills/SkillsManagementView.swift
+index 321360b,e52e297..0000000
+--- a/src/ios/Views/Skills/SkillsManagementView.swift
++++ b/src/ios/Views/Skills/SkillsManagementView.swift
+@@@ -88,13 -86,12 +88,13 @@@ struct SkillsManagementView: View 
+                              if !skill.description.isEmpty {
+                                  Text(skill.description)
+                                      .font(.caption)
+-                                     .foregroundStyle(.secondary)
++                                     .foregroundColor(.secondary)
+                                      .lineLimit(2)
+                              }
+ +                            SkillPromptLengthNote(description: skill.description, triggers: skill.triggers)
+                          }
+                          Spacer()
+-                         Toggle("", isOn: Binding(
++                         Toggle(AppLocalized(""), isOn: Binding(
+                              get: { skill.isEnabled },
+                              set: { store.setEnabled(skill.id, enabled: $0) }
+                          ))
+@@@ -314,17 -296,16 +316,17 @@@ private struct ImportSkillSheet: View 
+                      }
+  
+                  case .paste:
+-                     Section("SKILL.md Content") {
++                     Section(header: Text(LKey("SKILL.md Content"))) {
+                          TextEditor(text: $pastedContent)
+                              .font(.system(.caption, design: .monospaced))
+ +                            .keepsLeftToRight()  // [FEAT-261105-11]
+                              .frame(minHeight: 200)
+                      }
+  
+                  case .file:
+-                     Section(footer: Text(AppLocalized("Supports SKILL.md, .skill, and .zip files."))) {
++                     Section(footer: Text(LKey("Supports SKILL.md, .skill, and .zip files."))) {
+                          Button(AppLocalized("Choose File…")) {
+ -                            showFilePicker = true
+ +                            SkillFileDocumentPicker.choose(present: { showFilePicker = true }, onImport: importPicked)
+                          }
+                      }
+                  }
+@@@ -337,13 -318,13 +339,20 @@@
+                      }
+                  }
+              }
+-             .navigationTitle(AppLocalized("Import Skill"))
++             .navigationTitle(LKey("Import Skill"))
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+++<<<<<<< HEAD
+ +                ToolbarItem(placement: .sheetCancel) {
+ +                    Button(AppLocalized("Cancel")) { dismiss() }
+ +                }
+ +                ToolbarItem(placement: .sheetConfirm) {
+++=======
++                 ToolbarItem(placement: .compatTopBarLeading) {
++                     Button(AppLocalized("Cancel")) { presentationMode.wrappedValue.dismiss() }
++                 }
++                 ToolbarItem(placement: .compatTopBarTrailing) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      if importMode != .file {
+                          Button(AppLocalized("Import")) { performImport() }
+                              .disabled(isImporting || (importMode == .url ? urlText.isEmpty : pastedContent.isEmpty))
+@@@ -358,25 -339,22 +367,42 @@@
+                  }
+              }
+              .sheet(isPresented: $showFilePicker) {
+++<<<<<<< HEAD
+ +                SkillFileDocumentPicker(onImport: importPicked)
+++=======
++                 SkillFileDocumentPicker { result in
++                     do {
++                         switch result {
++                         case .text(let content):
++                             _ = try SkillStore.shared.importSkill(content: content, source: .file)
++                         case .archiveURL(let url):
++                             _ = try SkillStore.shared.importFromArchive(at: url)
++                             try? FileManager.default.removeItem(at: url)
++                         }
++                         presentationMode.wrappedValue.dismiss()
++                     } catch {
++                         errorMessage = error.localizedDescription
++                     }
++                 }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+          }
+ +        .settingsSheetForm()
+ +    }
+ +
+ +    private func importPicked(_ result: SkillFilePickResult) {
+ +        do {
+ +            switch result {
+ +            case .text(let content):
+ +                _ = try SkillStore.shared.importSkill(content: content, source: .file)
+ +            case .archiveURL(let url):
+ +                _ = try SkillStore.shared.importFromArchive(at: url)
+ +                try? FileManager.default.removeItem(at: url)
+ +            }
+ +            dismiss()
+ +        } catch {
+ +            errorMessage = error.localizedDescription
+ +        }
+      }
+  
+      private func performImport() {
+@@@ -644,24 -552,14 +670,28 @@@ private struct SkillDetailView: View 
+                              .buttonStyle(.plain)
+                          }
+                      }
+++<<<<<<< HEAD
+ +                    LabeledContent("Version", value: skill.version)
+ +                    // [FEAT-261107-01] What the model is told besides the name.
+ +                    if !skill.triggers.isEmpty {
+ +                        LabeledContent(AppLocalized("Triggers")) {
+ +                            Text(skill.triggers.joined(separator: ", "))
+ +                                .font(.caption)
+ +                                .foregroundStyle(.secondary)
+ +                                .multilineTextAlignment(.trailing)
+ +                        }
+ +                    }
+ +                    SkillPromptLengthNote(description: skill.description, triggers: skill.triggers, explains: true)
+++=======
++                     CompatLabeledContent("Version", value: skill.version)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      if let modDate = latestFileModDate {
+-                         LabeledContent("Last Modified") {
++                         CompatLabeledContent("Last Modified") {
+                              Text(Self.relativeTime(modDate))
+-                                 .foregroundStyle(.secondary)
++                                 .foregroundColor(.secondary)
+                          }
+                      }
+-                     LabeledContent("Source") {
++                     CompatLabeledContent("Source") {
+                          switch skill.importSource {
+                          case .url(let url):
+                              if showSourceURLCopied {
+@@@ -771,11 -669,10 +801,15 @@@
+  
+                  // ── Body preview ──────────────────────────────────────
+                  if !bodyPreview.isEmpty {
+-                     Section("Description") {
++                     Section(header: Text(LKey("Description"))) {
+                          Text(bodyPreview)
+                              .font(.system(.caption, design: .monospaced))
+++<<<<<<< HEAD
+ +                            .keepsLeftToRight()  // [FEAT-261105-11]
+ +                            .foregroundStyle(.secondary)
+++=======
++                             .foregroundColor(.secondary)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              .lineLimit(nil)
+                      }
+                  }
+@@@ -1035,18 -929,18 +1072,23 @@@ private struct SkillFileDetailView: Vie
+      var body: some View {
+          TextEditor(text: $content)
+              .font(.system(.caption, design: .monospaced))
+ +            .keepsLeftToRight()  // [FEAT-261105-11] skill file source
+              .padding(.horizontal, 8)
+++<<<<<<< HEAD
+ +            .overlay(alignment: .bottom) {
+++=======
++             .onChange(of: content) { _ in hasChanges = true }
++             .overlay(Group {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  if let saveError {
+                      Text(saveError)
+-                         .foregroundStyle(.red)
++                         .foregroundColor(.red)
+                          .font(.caption)
+                          .padding(8)
+-                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
++                         .compatBackground(CompatMaterial.ultraThin, in: RoundedRectangle(cornerRadius: 8))
+                          .padding()
+                  }
+-             }
++             }, alignment: .bottom)
+              .navigationTitle(fileName)
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {

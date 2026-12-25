@@ -1,0 +1,27 @@
+diff --cc src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+index 4772928,9f23820..0000000
+--- a/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
++++ b/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+@@@ -117,6 -119,19 +119,22 @@@ struct ConfigConfirmSheet: View 
+      }
+  }
+  
+++<<<<<<< HEAD
+++=======
++ /// [T-config-readable] Hairline between a change's raw values (path, old →
++ /// new) and its readable sentence. System separator color: legible in light
++ /// and dark mode without competing with the row separators between items.
++ struct ConfigReadableDivider: View {
++     var body: some View {
++         Rectangle()
++             .fill(Color(UIColor.separator))
++             .frame(height: 1 / UIScreen.main.scale)
++             .padding(.vertical, 2)
++             .accessibilityHidden(true)
++     }
++ }
++ 
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+  private struct ConfigConfirmRow: View {
+      @Binding var item: PendingConfigChangeItem
+  

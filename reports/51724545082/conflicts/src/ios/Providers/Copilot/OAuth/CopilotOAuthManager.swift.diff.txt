@@ -1,0 +1,40 @@
+diff --cc src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift
+index 220681f,903ea46..0000000
+--- a/src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift
++++ b/src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift
+@@@ -78,7 -78,7 +78,11 @@@ final class CopilotOAuthManager: Observ
+              "client_id": CopilotConstants.clientId,
+              "scope": CopilotConstants.scope,
+          ])
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: req)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
+                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+              throw CopilotError.deviceFlow(AppLocalized("GitHub did not return a device code."))
+@@@ -116,7 -116,7 +120,11 @@@
+                  "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+              ])
+  
+++<<<<<<< HEAD
+ +            let (data, response) = try await NetworkSessionFactory.plain().data(for: req)
+++=======
++             let (data, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+              let httpOK = (200...299).contains(status)
+              let json = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+@@@ -233,7 -224,7 +241,11 @@@
+          req.setValue(CopilotConstants.editorPluginVersion, forHTTPHeaderField: "Editor-Plugin-Version")
+          req.setValue(CopilotConstants.apiVersion, forHTTPHeaderField: "X-GitHub-Api-Version")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: req)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+          guard (200...299).contains(code),
+                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

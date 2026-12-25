@@ -1,0 +1,33 @@
+diff --cc src/ios/Views/Chat/Media/ImagePreview.swift
+index c90161c,3e8260e..0000000
+--- a/src/ios/Views/Chat/Media/ImagePreview.swift
++++ b/src/ios/Views/Chat/Media/ImagePreview.swift
+@@@ -447,8 -414,7 +447,12 @@@ struct ImagePreviewView: View 
+              Color.black.ignoresSafeArea()
+              ImagePreviewContent(
+                  image: image,
+++<<<<<<< HEAD
+ +                onDismiss: { dismiss() },
+ +                onFloat: FloatingWindowStore.shared.canFloatInActiveChat ? { floatImage() } : nil
+++=======
++                 onDismiss: { presentationMode.wrappedValue.dismiss() }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              )
+              .ignoresSafeArea()
+  
+@@@ -634,9 -569,9 +638,15 @@@ struct AsyncImagePreviewView: View 
+                  }
+                  .padding(.horizontal)
+                  .padding(.top, 2)
+++<<<<<<< HEAD
+ +            }
+ +            .task {
+ +                if let (data, _) = try? await NetworkSessionFactory.plain().data(from: url),
+++=======
++             }, alignment: .topLeading)
++             .compatTask {
++                 if let (data, _) = try? await URLSession.shared.data(from: url),
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                     let img = UIImage(data: data) {
+                      loadedImage = img
+                  }

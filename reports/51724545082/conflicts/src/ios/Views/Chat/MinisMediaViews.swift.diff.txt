@@ -1,0 +1,205 @@
+diff --cc src/ios/Views/Chat/MinisMediaViews.swift
+index dc3d52d,cb16f44..0000000
+--- a/src/ios/Views/Chat/MinisMediaViews.swift
++++ b/src/ios/Views/Chat/MinisMediaViews.swift
+@@@ -703,8 -685,8 +703,13 @@@ private struct MinisImageView: View 
+              }
+          } else if let url {
+              // Fall through to default async loading for non-minis URLs
+++<<<<<<< HEAD
+ +            let maxH = SceneMetrics.bounds.height / 2
+ +            AsyncImage(url: url) { phase in
+++=======
++             let maxH = UIScreen.main.bounds.height / 2
++             Compat14AsyncImage(url: url) { phase in
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  switch phase {
+                  case .success(let image):
+                      image
+@@@ -1069,81 -1021,9 +1074,85 @@@ struct WideSheetSizingModifier: ViewMod
+      }
+  }
+  
+ +// BEGIN MarkdownPreviewLink
+ +/// [T-md-preview-links] Where a link tapped inside a markdown FILE preview
+ +/// points. The chat's own handler (AIChatView.handleMinisURLTap) is not in
+ +/// scope inside the preview sheet, so without this a `minis://workspace/…`
+ +/// link went to the system (DeepLinkRouter drops the unknown host) and a
+ +/// relative `docs/guide.md` link had no scheme to go anywhere.
+ +enum MarkdownPreviewLinkTarget: Equatable {
+ +    /// http(s), mailto, … — let the system open it.
+ +    case external
+ +    /// Same-document anchor (`#section`) or nothing to open.
+ +    case ignore
+ +    /// An existing local file or folder.
+ +    case file(URL)
+ +    /// Resolved to a path that does not exist; carries a display name.
+ +    case missing(String)
+ +}
+ +
+ +enum MarkdownPreviewLink {
+ +    /// - documentURL: the local file of the markdown being shown; relative
+ +    ///   links resolve against its folder, as in any markdown viewer.
+ +    /// - resolveMinis: maps a `minis://scope/path` URL to a local file
+ +    ///   (session-scoped), nil when it does not exist.
+ +    /// - rootfsRoot: host folder that a guest absolute path (`/etc/x`) lives under.
+ +    /// - exists: file-existence check (injected for tests).
+ +    static func target(for url: URL,
+ +                       documentURL: URL,
+ +                       resolveMinis: (URL) -> URL?,
+ +                       rootfsRoot: URL,
+ +                       exists: (URL) -> Bool) -> MarkdownPreviewLinkTarget {
+ +        let scheme = url.scheme?.lowercased()
+ +        if scheme == "minis" {
+ +            if let local = resolveMinis(url) { return .file(local) }
+ +            return .missing(displayName(url))
+ +        }
+ +        if scheme == "file" {
+ +            return exists(url) ? .file(url) : .missing(displayName(url))
+ +        }
+ +        if scheme != nil { return .external }
+ +
+ +        // Scheme-less: a path relative to the document, or a guest absolute path.
+ +        let rawPath = url.path
+ +        if rawPath.isEmpty { return .ignore }
+ +        if rawPath.hasPrefix("/var/minis/") {
+ +            let rest = String(rawPath.dropFirst("/var/minis/".count))
+ +            let encoded = rest.split(separator: "/", omittingEmptySubsequences: false)
+ +                .map { String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }
+ +                .joined(separator: "/")
+ +            guard !rest.isEmpty, let minis = URL(string: "minis://" + encoded) else {
+ +                return .missing(displayName(url))
+ +            }
+ +            if let local = resolveMinis(minis) { return .file(local) }
+ +            return .missing(displayName(url))
+ +        }
+ +        let local: URL
+ +        if rawPath.hasPrefix("/") {
+ +            local = rootfsRoot.appendingPathComponent(String(rawPath.dropFirst())).standardizedFileURL
+ +        } else {
+ +            local = documentURL.deletingLastPathComponent()
+ +                .appendingPathComponent(rawPath).standardizedFileURL
+ +        }
+ +        return exists(local) ? .file(local) : .missing(displayName(url))
+ +    }
+ +
+ +    private static func displayName(_ url: URL) -> String {
+ +        let name = url.lastPathComponent
+ +        return name.isEmpty || name == "/" ? url.absoluteString : name
+ +    }
+ +}
+ +// END MarkdownPreviewLink
+ +
+  struct MinisMarkdownPreviewView: View {
+      let fileURL: URL
+++<<<<<<< HEAD
+ +    /// Session that owns the document, for resolving `minis://` links in it.
+ +    var sessionId: String? = nil
+ +    @Environment(\.dismiss) private var dismiss
+++=======
++     @Environment(\.presentationMode) private var presentationMode
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+      @State private var markdownContent: String = ""
+      @State private var isLoading = true
+      @State private var showShareSheet = false
+@@@ -1181,35 -1047,21 +1190,40 @@@
+              }
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+++<<<<<<< HEAD
+ +                ToolbarItemGroup(placement: .cancellationAction) {
+ +                    Button { dismiss() } label: {
+++=======
++                 ToolbarItem(placement: .cancellationAction) {
++                     Button { presentationMode.wrappedValue.dismiss() } label: {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          Image(systemName: "xmark.circle.fill")
+-                             .foregroundStyle(ChatColors.secondaryText)
++                             .foregroundColor(ChatColors.secondaryText)
+                      }
+ +                    if !history.isEmpty {
+ +                        Button {
+ +                            isLoading = true
+ +                            history.removeLast()
+ +                        } label: {
+ +                            Image(systemName: "chevron.backward")
+ +                        }
+ +                        .accessibilityLabel(AppLocalized("Back"))
+ +                    }
+                  }
+                  ToolbarItem(placement: .principal) {
+ -                    PreviewTitleToggle(fileURL: fileURL, showFullPath: $showFullPath)
+ +                    PreviewTitleToggle(fileURL: currentURL, showFullPath: $showFullPath)
+                  }
+ -                ToolbarItem(placement: .primaryAction) {
+ +                ToolbarItemGroup(placement: .primaryAction) {
+ +                    // [FEAT-261108-03 G12] Collapse into a floating window.
+ +                    if FloatingWindowStore.shared.canFloatInActiveChat {
+ +                        FloatingDocumentButton(fileURL: fileURL, form: .markdown, sessionId: sessionId) { dismiss() }
+ +                    }
+ +                    PreviewCopyAllButton(text: isLoading ? "" : markdownContent)
+                      Menu {
+                          Button {
+ -                            PrintHelper.printText(markdownContent, jobName: fileURL.lastPathComponent)
+ +                            PrintHelper.printText(markdownContent, jobName: currentURL.lastPathComponent)
+                          } label: {
+-                             Label(AppLocalized("Print"), systemImage: "printer")
++                             Label(LKey("Print"), systemImage: "printer")
+                          }
+                          .disabled(markdownContent.isEmpty)
+                          Button { showShareSheet = true } label: {
+@@@ -1254,9 -1084,9 +1268,15 @@@
+              }
+          }
+          .modifier(WideSheetSizingModifier())
+++<<<<<<< HEAD
+ +        // Re-read on in-place rewrite (mtime/size change) and on link
+ +        // navigation, not just first appearance. [T-ios-file-preview-stale-cache]
+ +        .task(id: filePreviewFingerprint(currentURL)) {
+++=======
++         // Re-read on in-place rewrite (mtime/size change), not just first
++         // appearance. [T-ios-file-preview-stale-cache]
++         .compatTask(id: filePreviewFingerprint(fileURL)) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              await loadFileContent()
+          }
+      }
+@@@ -1371,9 -1131,9 +1391,13 @@@ struct MinisHTMLPreviewView: View 
+                  .navigationBarTitleDisplayMode(.inline)
+                  .toolbar {
+                      ToolbarItem(placement: .cancellationAction) {
+++<<<<<<< HEAD
+ +                        Button { pull.disarm(); dismiss() } label: {
+++=======
++                         Button { presentationMode.wrappedValue.dismiss() } label: {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              Image(systemName: "xmark.circle.fill")
+-                                 .foregroundStyle(ChatColors.secondaryText)
++                                 .foregroundColor(ChatColors.secondaryText)
+                          }
+                      }
+                      ToolbarItem(placement: .principal) {
+@@@ -1423,22 -1174,9 +1447,22 @@@
+          // [T-ios-html-preview-wide-sheet] Widen to a page-style sheet on
+          // iPad/Mac, matching MinisMarkdownPreviewView. iPhone unaffected.
+          .modifier(WideSheetSizingModifier())
+-         .presentationDragIndicator(.hidden)
++         .compatDragIndicator(.hidden)
+          .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+      }
+ +
+ +    /// [FEAT-261108-03] The sheet goes away and the same web view moves into
+ +    /// a floating window.
+ +    private func floatPage() {
+ +        let content = FloatingWebContent(holder: holder, url: fileURL, isLocalFile: true)
+ +        if FloatingWindowStore.shared.openInActiveChat(content, after: 0.45) { dismiss() }
+ +    }
+ +
+ +    /// The sheet was pulled away: it is already gone, so the page moves now.
+ +    private func floatAfterPull() {
+ +        let content = FloatingWebContent(holder: holder, url: fileURL, isLocalFile: true)
+ +        FloatingWindowStore.shared.openInActiveChat(content, after: 0.1)
+ +    }
+  }
+  
+  

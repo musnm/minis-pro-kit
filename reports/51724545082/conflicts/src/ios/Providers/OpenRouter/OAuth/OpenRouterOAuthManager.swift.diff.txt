@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift
+index 74394e0,d1c5f24..0000000
+--- a/src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift
++++ b/src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift
+@@@ -133,7 -136,7 +133,11 @@@ final class OpenRouterOAuthManager: NSO
+  
+          logger.info("POST \(self.keysURL)")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          let http = response as? HTTPURLResponse
+          let statusCode = http?.statusCode ?? -1
+          let responseBody = String(data: data, encoding: .utf8) ?? "<binary>"

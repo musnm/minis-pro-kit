@@ -1,0 +1,35 @@
+diff --cc src/ios/iSH/ISHShellExecutor.m
+index c8cd049,6544c44..0000000
+--- a/src/ios/iSH/ISHShellExecutor.m
++++ b/src/ios/iSH/ISHShellExecutor.m
+@@@ -368,9 -347,24 +377,30 @@@ static void spawn_pending_leave(int *un
+                 fsContext:(uint64_t)fsContext
+              lineCallback:(ISHShellLineCallback)lineCallback
+                completion:(ISHShellCompletionCallback)completion {
+++<<<<<<< HEAD
+ +    // Counted on every return path, including the early ones.
+ +    __attribute__((cleanup(spawn_pending_leave))) int spawnPending = spawn_pending_enter();
+ +    (void)spawnPending;
+++=======
++     return [self executeExecutable:executable
++                          arguments:arguments
++                        environment:environment
++                          stdinData:stdinData
++                          fsContext:fsContext
++                       lineCallback:lineCallback
++                    partialCallback:nil
++                         completion:completion];
++ }
++ 
++ + (int)executeExecutable:(NSString *)executable
++                arguments:(NSArray<NSString *> *)arguments
++              environment:(NSDictionary<NSString *, NSString *> *)environment
++                stdinData:(NSData *)stdinData
++                fsContext:(uint64_t)fsContext
++             lineCallback:(ISHShellLineCallback)lineCallback
++          partialCallback:(ISHShellPartialCallback)partialCallback
++               completion:(ISHShellCompletionCallback)completion {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+  
+      // Bail out if the iSH kernel hasn't booted yet. become_new_init_child()
+      // calls pid_get_task(1) and then assert(init != NULL); on a non-booted

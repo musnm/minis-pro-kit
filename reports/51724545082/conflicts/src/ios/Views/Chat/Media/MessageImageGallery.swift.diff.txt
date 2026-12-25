@@ -1,0 +1,23 @@
+diff --cc src/ios/Views/Chat/Media/MessageImageGallery.swift
+index 395494f,717fa02..0000000
+--- a/src/ios/Views/Chat/Media/MessageImageGallery.swift
++++ b/src/ios/Views/Chat/Media/MessageImageGallery.swift
+@@@ -257,12 -253,11 +257,17 @@@ struct MessageImageGallery: View 
+                      GalleryPage(
+                          item: item,
+                          image: loaded[item.id],
+++<<<<<<< HEAD
+ +                        onDismiss: { dismiss() },
+ +                        onSingleTap: { toggleChrome() },
+ +                        onFloat: FloatingWindowStore.shared.canFloatInActiveChat ? { floatGallery() } : nil
+++=======
++                         onDismiss: { presentationMode.wrappedValue.dismiss() },
++                         onSingleTap: { toggleChrome() }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      )
+                      .tag(index)
+-                     .task(id: item.id) {
++                     .compatTask(id: item.id) {
+                          await loadIfNeeded(item: item)
+                      }
+                  }

@@ -1,0 +1,280 @@
+diff --cc src/ios/Views/Settings/StorageManagementView.swift
+index 605070c,02911ac..0000000
+--- a/src/ios/Views/Settings/StorageManagementView.swift
++++ b/src/ios/Views/Settings/StorageManagementView.swift
+@@@ -794,98 -568,51 +794,117 @@@ struct StorageManagementView: View 
+      /// clean-up. They hang here and not on `storageContent`'s own chain: with
+      /// five alerts on one expression the type checker gave up on it.
+      var body: some View {
+++<<<<<<< HEAD
+ +        temporaryCleanupAlerts
+ +            .alert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation) {
+ +                Button("Clean Up", role: .destructive) {
+++=======
++         storageContent
++             .compatAlert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation,
++                 message: orphanConfirmationMessage) {
++ 
++                 CompatAlertAction("Clean Up", role: .destructive) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      Task { orphanCleanupResult = await vm.cleanOrphanedSessions() }
++ 
++                 }
++                 CompatAlertAction("Cancel", role: .cancel) {
++ 
+                  }
+-                 Button("Cancel", role: .cancel) { }
+-             } message: {
+-                 Text(orphanConfirmationMessage)
+              }
+-             .alert(orphanCleanupResult.map(orphanResultTitle) ?? "", isPresented: Binding(
++             .compatAlert(orphanCleanupResult.map(orphanResultTitle) ?? "", isPresented: Binding(
+                  get: { orphanCleanupResult != nil },
+                  set: { if !$0 { orphanCleanupResult = nil } }
+-             ), presenting: orphanCleanupResult) { _ in
+-                 Button("OK", role: .cancel) { }
+-             } message: { result in
+-                 Text(orphanResultMessage(result))
++             ), presenting: orphanCleanupResult,
++                 message: { result in orphanResultMessage(result) }) { _ in
++ 
++                 CompatAlertAction("OK", role: .cancel) {
++ 
++                 }
+              }
+      }
+  
+ +    /// [T-storage-clear-temp] The two alerts of "Clear Temporary Files", on
+ +    /// their own layer for the same type-checker reason as the orphan ones.
+ +    private var temporaryCleanupAlerts: some View {
+ +        storageContent
+ +            .alert("Clear Temporary Files?", isPresented: $showClearTempConfirmation) {
+ +                Button("Clear", role: .destructive) {
+ +                    Task { tempCleanupResult = await vm.clearTemporaryFiles() }
+ +                }
+ +                Button("Cancel", role: .cancel) { }
+ +            } message: {
+ +                Text("Some temporary files may still be in use. Clearing them can disrupt tasks that are running, such as background services, proxies, logs being written, and backups, exports or shares in progress. Stop those tasks first if you can.")
+ +            }
+ +            .alert(tempCleanupResult.map(tempResultTitle) ?? "", isPresented: Binding(
+ +                get: { tempCleanupResult != nil },
+ +                set: { if !$0 { tempCleanupResult = nil } }
+ +            ), presenting: tempCleanupResult) { _ in
+ +                Button("OK", role: .cancel) { }
+ +            } message: { result in
+ +                Text(tempResultMessage(result))
+ +            }
+ +    }
+ +
+ +    private func tempResultTitle(_ result: StorageManagementViewModel.TemporaryCleanupResult) -> String {
+ +        AppLocalized("Freed \(vm.format(result.freedBytes))")
+ +    }
+ +
+ +    private func tempResultMessage(_ result: StorageManagementViewModel.TemporaryCleanupResult) -> String {
+ +        var lines: [String] = []
+ +        switch result.shell {
+ +        case .cleaned:
+ +            break
+ +        case .notRunning:
+ +            lines.append(AppLocalized("The Shell Container is not running yet, so its temporary files were not cleared. Open the terminal once, then try again."))
+ +        case .failed:
+ +            lines.append(AppLocalized("The Shell Container's temporary files could not be cleared. Try again later."))
+ +        }
+ +        if result.failedCount > 0 {
+ +            lines.append(AppLocalized("\(result.failedCount) items could not be removed."))
+ +        }
+ +        if result.skippedCount > 0 {
+ +            lines.append(AppLocalized("\(result.skippedCount) items still in use were kept."))
+ +        }
+ +        return lines.isEmpty ? AppLocalized("Temporary files were cleared.") : lines.joined(separator: "\n\n")
+ +    }
+ +
+      private var storageContent: some View {
+ -        List {
+ +        SettingsList {
+              Section {
+                  storageRow(icon: "terminal", color: .gray, label: "Shell Container", value: vm.format(vm.shellContainerSize))
+ +                storageRow(icon: "clock.arrow.circlepath", color: .gray, label: "Shell Temporary Files", value: vm.format(vm.shellTemporarySize))
+                  storageRow(icon: "cylinder", color: .blue, label: "Chat Database", value: vm.format(vm.chatDatabaseSize))
+-                 storageRow(icon: "doc", color: .indigo, label: "Session Files", value: vm.format(vm.totalSessionSize))
++                 storageRow(icon: "doc", color: Color(UIColor.systemIndigo), label: "Session Files", value: vm.format(vm.totalSessionSize))
+                  storageRow(icon: "doc.text", color: .orange, label: "Logs & Caches", value: vm.format(vm.logsAndCachesSize))
+++<<<<<<< HEAD
+ +                if StorageManagementViewModel.hasAppTemporaryDirectory {
+ +                    storageRow(icon: "clock", color: .teal, label: "Temporary Files", value: vm.format(vm.temporarySize))
+ +                }
+++=======
++                 storageRow(icon: "clock", color: Color(UIColor.systemTeal), label: "Temporary Files", value: vm.format(vm.temporarySize))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  conditionalOverviewRows
+                  storageRow(icon: "ellipsis", color: .gray, label: "Other", value: vm.format(vm.otherSize))
+                  HStack {
+-                     Text("Total")
+-                         .fontWeight(.semibold)
++                     Text(AppLocalized("Total"))
++                         .bold()
+                      Spacer()
+                      Text(vm.format(vm.containerTotalSize))
+-                         .fontWeight(.semibold)
++                         .bold()
+                  }
+              } header: {
+-                 Text("Overview")
++                 Text(AppLocalized("Overview"))
+              } footer: {
+++<<<<<<< HEAD
+ +                #if os(macOS)
+ +                Text("Total is the space Minis's data takes up on this Mac. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+ +                #else
+ +                Text("Total is the app's full container size and should match the figure iOS Settings shows for Minis. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+ +                #endif
+++=======
++                 Text(AppLocalized("Total is the app's full container size and should match the figure iOS Settings shows for Minis. \"Other\" covers everything not itemized above, so the categories always add up to the total."))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+  
+              // [T-storage-clear-logs-caches]
+@@@ -908,33 -635,9 +927,33 @@@
+                  Text("Deletes all logs, including crash reports, and cached data such as model lists and web page caches. Logs older than 15 days are also deleted automatically. Chats, files and settings are not affected.")
+              }
+  
+ +            // [T-storage-clear-temp]
+ +            Section {
+ +                Button(role: .destructive) {
+ +                    showClearTempConfirmation = true
+ +                } label: {
+ +                    HStack {
+ +                        if vm.isClearingTemporaryFiles {
+ +                            ProgressView()
+ +                                .controlSize(.small)
+ +                            Text("Clearing…")
+ +                        } else {
+ +                            Label("Clear Temporary Files", systemImage: "trash")
+ +                        }
+ +                    }
+ +                }
+ +                .disabled(vm.isClearingTemporaryFiles || vm.isLoading)
+ +            } footer: {
+ +                if StorageManagementViewModel.hasAppTemporaryDirectory {
+ +                    Text("Deletes the app's temporary files and the files in the Shell Container's /tmp. Sockets used by running programs are kept. Chats, files and settings are not affected.")
+ +                } else {
+ +                    Text("Deletes the files in the Shell Container's /tmp. Sockets used by running programs are kept. Chats, files and settings are not affected.")
+ +                }
+ +            }
+ +
+              orphanCleanupSection
+  
+-             Section("Sessions") {
++             Section(header: Text("Sessions")) {
+                  if vm.isLoading {
+                      HStack {
+                          Spacer()
+@@@ -957,8 -660,8 +976,13 @@@
+          // when a session's detail page is popped, and that used to rescan
+          // the whole container. Pull to refresh forces a full rescan.
+          .onAppear { vm.loadIfNeeded() }
+++<<<<<<< HEAD
+ +        .refreshable {
+ +            guard !isSelecting, vm.processingIds.isEmpty, !vm.isCleaningOrphans, !vm.isClearingTemporaryFiles else { return }
+++=======
++         .compatRefreshable {
++             guard !isSelecting, vm.processingIds.isEmpty, !vm.isCleaningOrphans else { return }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              await vm.load().value
+          }
+          .toolbar {
+@@@ -1123,40 -821,17 +1155,38 @@@
+                  sessionLabel(session, busy: busy)
+              }
+              .disabled(busy)
+++<<<<<<< HEAD
+ +            #if os(macOS)
+ +            // The Mac's row menu; a grouped form has no swipe actions.
+ +            .contextMenu {
+ +                Button {
+ +                    confirm(.clearFiles, [session.id])
+ +                } label: {
+ +                    Label("Clear Files", systemImage: "xmark.bin")
+ +                }
+ +                .disabled(session.totalSize == 0)
+ +                Button(role: .destructive) {
+ +                    confirm(.delete, [session.id])
+ +                } label: {
+ +                    Label("Delete", systemImage: "trash")
+ +                }
+ +            }
+ +            #else
+ +            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+++=======
++             .compatSwipeActions(edge: .trailing, allowsFullSwipe: false) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  // Not `role: .destructive`: that animates the row away before
+                  // the confirmation is answered.
+-                 Button {
++ 
++                 CompatSwipeAction("Delete", systemImage: "trash", tint: .red) {
+                      confirm(.delete, [session.id])
+-                 } label: {
+-                     Label("Delete", systemImage: "trash")
+                  }
+-                 .tint(.red)
+-                 Button {
++                 CompatSwipeAction("Clear Files", systemImage: "xmark.bin", tint: .orange) {
+                      confirm(.clearFiles, [session.id])
+-                 } label: {
+-                     Label("Clear Files", systemImage: "xmark.bin")
+-                 }
+-                 .tint(.orange)
+-                 .disabled(session.totalSize == 0)
++                 }.disabled(session.totalSize == 0)
+              }
+ +            #endif
+          }
+      }
+  
+@@@ -1339,36 -1015,22 +1369,41 @@@ struct SessionStorageDetailView: View 
+      private var hasFiles: Bool { totalFileSize > 0 }
+  
+      var body: some View {
+++<<<<<<< HEAD
+ +        SettingsList {
+ +            Section("Minis Files") {
+++=======
++         List {
++             Section(header: Text(LKey("Minis Files"))) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  if currentMinisSize > 0 {
+ +                    #if os(macOS)
+ +                    // Until the file browser is on the Mac (SETTINGS_PARITY #14a).
+ +                    Button {
+ +                        MacStorageSupport.showInFinder(minisURL)
+ +                    } label: {
+ +                        HStack {
+ +                            Label("Show in Finder", systemImage: "folder")
+ +                            Spacer()
+ +                            Text(formatter.string(fromByteCount: currentMinisSize))
+ +                                .foregroundStyle(.secondary)
+ +                        }
+ +                    }
+ +                    #else
+                      NavigationLink {
+                          FileBrowserView(rootPath: minisURL)
+                      } label: {
+                          HStack {
+-                             Label("Browse Files", systemImage: "folder")
++                             Label(LKey("Browse Files"), systemImage: "folder")
+                              Spacer()
+                              Text(formatter.string(fromByteCount: currentMinisSize))
+-                                 .foregroundStyle(.secondary)
++                                 .foregroundColor(.secondary)
+                          }
+                      }
+ +                    #endif
+                  } else {
+-                     Text("No minis files")
+-                         .foregroundStyle(.secondary)
++                     Text(AppLocalized("No minis files"))
++                         .foregroundColor(.secondary)
+                  }
+              }
+  

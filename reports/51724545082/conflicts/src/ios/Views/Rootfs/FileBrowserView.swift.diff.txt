@@ -1,0 +1,105 @@
+diff --cc src/ios/Views/Rootfs/FileBrowserView.swift
+index a987476,fbcc86a..0000000
+--- a/src/ios/Views/Rootfs/FileBrowserView.swift
++++ b/src/ios/Views/Rootfs/FileBrowserView.swift
+@@@ -31,11 -29,8 +31,11 @@@ enum FileSortKey: String, CaseIterable
+      }
+  }
+  
+ +// The browser's views are iOS's; the Mac draws its own over the same view
+ +// model (src/macos/FileBrowser, task Y2).
+ +#if os(iOS)
+  struct FileBrowserView: View {
+-     @Environment(\.dismiss) private var dismiss
++     @Environment(\.presentationMode) private var presentationMode
+      @StateObject private var viewModel: FileBrowserViewModel
+      @AppStorage("fileBrowser.sortKey") private var sortKeyRaw: String = FileSortKey.name.rawValue
+      @AppStorage("fileBrowser.sortAscending") private var sortAscending: Bool = true
+@@@ -308,14 -321,12 +314,21 @@@
+                  }
+                  Divider()
+              }
+++<<<<<<< HEAD
+ +            if viewModel.networkLocation == nil {  // [T-netmount-p2] read-only
+ +                Button {
+ +                    showImportPicker = true
+ +                } label: {
+ +                    Label("Import File", systemImage: "plus")
+ +                }
+ +                Divider()
+++=======
++             Button {
++                 showImportPicker = true
++             } label: {
++                 Label(LKey("Import File"), systemImage: "plus")
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+ -            Divider()
+              Picker(selection: $sortKeyRaw) {
+                  ForEach(FileSortKey.allCases) { key in
+                      Text(key.label).tag(key.rawValue)
+@@@ -745,15 -756,52 +758,64 @@@ private struct FileBrowserRow: View 
+      }
+  
+      var body: some View {
+++<<<<<<< HEAD
+ +        FileItemRow(item: item, onTap: onTap, onExport: onExport) { actions }
+ +            .contextMenu { actions }
+ +            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+ +                if !item.isRemote {
+ +                    Button(role: .destructive) {
+ +                        itemToDelete = item
+ +                    } label: {
+ +                        Label("Delete", systemImage: "trash")
+ +                    }
+++=======
++         FileItemRow(item: item, onTap: onTap, onExport: onExport)
++             .contextMenu {
++                 Button {
++                     // [T-ios-file-context-copy-abs-path] Copy the file's guest
++                     // absolute path (e.g. /var/minis/workspace/.../L3_0001.png)
++                     // to the system clipboard. displayPath() is the same
++                     // host-URL → guest-path mapping the breadcrumb uses, so we
++                     // reuse it instead of reconstructing the path by hand.
++                     UIPasteboard.general.string = viewModel.displayPath(for: item.url)
++                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
++                     onCopiedPath()
++                 } label: {
++                     Label(LKey("Copy Absolute Path"), systemImage: "document.on.clipboard")
++                 }
++                 Button { onCopy() } label: {
++                     Label(LKey("Copy to…"), systemImage: "doc.on.doc")
++                 }
++                 Button { onMove() } label: {
++                     Label(LKey("Move to…"), systemImage: "folder")
++                 }
++                 Divider()
++                 if !item.isDirectory {
++                     Button { onExport() } label: {
++                         Label(LKey("Export"), systemImage: "square.and.arrow.up")
++                     }
++                     if isHTML {
++                         // WebApp entry point — file browser surfaces both
++                         // shared and mounted folders, so this single hook
++                         // covers two of the three required entry points.
++                         Button {
++                             showAddWebApp = true
++                         } label: {
++                             Label(LKey("Add to Home Screen"), systemImage: "rectangle.stack.badge.plus")
++                         }
++                     }
++                 }
++                 CompatRoleButton(.destructive) {
++                     itemToDelete = item
++                 } label: {
++                     Label(LKey("Delete"), systemImage: "trash")
++                 }
++             }
++             .compatSwipeActions(edge: .trailing, allowsFullSwipe: false) {
++ 
++                 CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
++                     itemToDelete = item
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+              .sheet(isPresented: $showAddWebApp) {

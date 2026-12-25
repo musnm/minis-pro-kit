@@ -1,0 +1,55 @@
+diff --cc src/ios/Views/ContentView/ContentView+SidebarGrouping.swift
+index 96ab0fa,798ea6d..0000000
+--- a/src/ios/Views/ContentView/ContentView+SidebarGrouping.swift
++++ b/src/ios/Views/ContentView/ContentView+SidebarGrouping.swift
+@@@ -725,26 -531,28 +725,50 @@@ extension ContentView 
+              }
+              .buttonStyle(.plain)
+  
+++<<<<<<< HEAD
+ +            // [T-search-folder-collapse] In search this folds the result
+ +            // folder for the current search only (see toggleFolderCollapsed).
+ +            Button {
+ +                // Retract the mark ourselves: if the header cell is culled
+ +                // there is no probe alive to do it, and the display guard
+ +                // alone would leave a stale entry pinning the NEXT
+ +                // expansion's bar on.
+ +                withAnimation(.easeInOut(duration: 0.2)) {
+ +                    _ = offscreenFolderHeaderIds.remove(folder.id)
+ +                }
+ +                toggleFolderCollapsed(folder.id)
+ +            } label: {
+ +                Image(systemName: "chevron.up")
+ +                    .font(.system(size: 13, weight: .semibold))
+ +                    .foregroundStyle(Color(UIColor.secondaryLabel))
+ +                    .frame(width: 32, height: 32)
+ +                    .background(Circle().fill(Color(UIColor.tertiarySystemFill)))
+++=======
++             // [T-search-folder-expand] No collapse while search results are on
++             // screen — folders stay open there (see toggleFolderCollapsed).
++             if !searchResultsActive {
++                 Button {
++                     // Retract the mark ourselves: if the header cell is culled
++                     // there is no probe alive to do it, and the display guard
++                     // alone would leave a stale entry pinning the NEXT
++                     // expansion's bar on.
++                     withAnimation(.easeInOut(duration: 0.2)) {
++                         _ = offscreenFolderHeaderIds.remove(folder.id)
++                     }
++                     toggleFolderCollapsed(folder.id)
++                 } label: {
++                     Image(systemName: "chevron.up")
++                         .font(.system(size: 13, weight: .semibold))
++                         .foregroundColor(Color(UIColor.secondaryLabel))
++                         .frame(width: 32, height: 32)
++                         .background(Circle().fill(Color(UIColor.tertiarySystemFill)))
++                 }
++                 .buttonStyle(.plain)
++                 .accessibilityLabel(Text(AppLocalized("Collapse Group")))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              }
+ +            .buttonStyle(.plain)
+ +            .accessibilityLabel(Text("Collapse Group"))
+          }
+          .padding(.leading, 10)
+          .padding(.trailing, 8)

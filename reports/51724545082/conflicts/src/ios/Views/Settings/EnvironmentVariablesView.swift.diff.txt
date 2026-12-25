@@ -1,0 +1,104 @@
+diff --cc src/ios/Views/Settings/EnvironmentVariablesView.swift
+index 617222d,9feb8b2..0000000
+--- a/src/ios/Views/Settings/EnvironmentVariablesView.swift
++++ b/src/ios/Views/Settings/EnvironmentVariablesView.swift
+@@@ -39,17 -29,14 +41,17 @@@ struct EnvironmentVariablesView: View 
+      }
+  
+      var body: some View {
+ -        List {
+ +        SettingsList {
+              Section {
+-                 Toggle("Privacy Mode", isOn: $privacy.enabled)
++                 Toggle(AppLocalized("Privacy Mode"), isOn: $privacy.enabled)
+              } footer: {
+-                 Text("When enabled, any environment variable value that appears in shell-execute output is replaced with a masked form (e.g. `sk-1********ajhks`) before reaching the model. Values shorter than 8 characters become all `*`. The user-visible output in chat is unchanged.")
++                 Text(AppLocalized("When enabled, any environment variable value that appears in shell-execute output is replaced with a masked form (e.g. `sk-1********ajhks`) before reaching the model. Values shorter than 8 characters become all `*`. The user-visible output in chat is unchanged."))
+              }
+  
+ -            if store.entries.isEmpty {
+ +            // [FIX-261019-19] Not "no variables": the list was not readable yet.
+ +            if store.waitingForProtectedData {
+ +                ProtectedDataWaitingNotice()
+ +            } else if store.entries.isEmpty {
+                  Section {
+                      VStack(spacing: 8) {
+                          Image(systemName: "terminal")
+@@@ -321,9 -257,7 +331,13 @@@ private struct EnvVarFormSheet: View 
+      @State private var note = ""
+      @State private var enabled = true
+      @State private var showingDeleteConfirm = false
+++<<<<<<< HEAD
+ +    /// [FEAT-261029-01] Value typed into a password field; see the Value section.
+ +    @State private var valueHidden = true
+ +    @FocusState private var focusedField: Field?
+++=======
++     @State private var focusedField: Field?
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+  
+      private enum Field: Hashable { case key, value, note }
+  
+@@@ -359,48 -293,18 +373,60 @@@
+                          // [T-shortcut-envvar] Shortcut-stored text (an SMS, a
+                          // note) can span lines; a single-line field would
+                          // flatten it on save.
+++<<<<<<< HEAD
+ +                        TextField("Value", text: $value, axis: .vertical)
+ +                            .lineLimit(1...8)
+ +                            .monospacedInput(value)
+++=======
++                         TextField("Value", text: $value)
++                             .lineLimit(8)
++                             .font(.system(.body, design: .monospaced))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              .autocorrectionDisabled()
+-                             .focused($focusedField, equals: .value)
++                             .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .value))
+                      } else {
+ -                        TextField("Value", text: $value)
+ -                            .font(.system(.body, design: .monospaced))
+ +                        // [FEAT-261029-01] The value can be typed into a
+ +                        // password field so a secret is not shown on screen
+ +                        // (screen sharing, someone looking over a shoulder).
+ +                        // Always starts hidden, adding and editing alike; the
+ +                        // eye shows it as plain text for reading and typing.
+ +                        HStack {
+ +                            Group {
+ +                                if valueHidden {
+ +                                    SecureField("Value", text: $value)
+ +                                } else {
+ +                                    TextField("Value", text: $value)
+ +                                }
+ +                            }
+ +                            .monospacedInput(value)
+                              .autocorrectionDisabled()
+++<<<<<<< HEAD
+ +                            .textInputAutocapitalization(.never)
+ +                            .focused($focusedField, equals: .value)
+ +                            .submitLabel(.next)
+ +                            .onSubmit { focusedField = .note }
+ +
+ +                            Button {
+ +                                // Swapping the field drops focus; give it back
+ +                                // so the keyboard stays up while typing.
+ +                                let wasFocused = focusedField == .value
+ +                                valueHidden.toggle()
+ +                                if wasFocused {
+ +                                    DispatchQueue.main.async { focusedField = .value }
+ +                                }
+ +                            } label: {
+ +                                Image(systemName: valueHidden ? "eye" : "eye.slash")
+ +                                    .font(.system(size: 14))
+ +                                    .foregroundStyle(.secondary)
+ +                            }
+ +                            .buttonStyle(.plain)
+ +                            .accessibilityLabel(valueHidden ? AppLocalized("Show Value") : AppLocalized("Hide Value"))
+ +                        }
+++=======
++                             .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .value))
++                             .compat14SubmitLabel(.next)
++                             .compat14OnSubmit { focusedField = .note }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      }
+                  }
+  

@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift
+index 92fc26e,2221ca2..0000000
+--- a/src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift
++++ b/src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift
+@@@ -381,7 -375,7 +381,11 @@@ final class ClaudeOAuthManager: NSObjec
+          // files that are exported and readable through the debug server.
+          logger.info("\(context) Body keys: \(body.keys.sorted().joined(separator: ", "))")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          let http = response as? HTTPURLResponse
+          let statusCode = http?.statusCode ?? -1
+          let responseBody = String(data: data, encoding: .utf8) ?? "<binary>"

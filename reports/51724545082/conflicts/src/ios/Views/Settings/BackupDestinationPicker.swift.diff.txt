@@ -1,0 +1,42 @@
+diff --cc src/ios/Views/Settings/BackupDestinationPicker.swift
+index ed6b987,3fc9a07..0000000
+--- a/src/ios/Views/Settings/BackupDestinationPicker.swift
++++ b/src/ios/Views/Settings/BackupDestinationPicker.swift
+@@@ -45,9 -45,7 +45,13 @@@ struct BackupDestinationPicker: View 
+                      }
+                  }
+              }
+++<<<<<<< HEAD
+ +            // Mac: grouped, with a size of its own (iOS: unchanged).
+ +            .settingsSheetForm()
+ +            .navigationTitle("Backup Destination")
+++=======
++             .navigationTitle(LKey("Backup Destination"))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                  ToolbarItem(placement: .cancellationAction) {
+@@@ -185,16 -181,14 +187,20 @@@
+                  showFolderPicker = true
+              } label: {
+                  HStack(spacing: 12) {
+-                     icon("folder.badge.plus", .indigo)
++                     icon("folder.badge.plus", Color(UIColor.systemIndigo))
+                      VStack(alignment: .leading, spacing: 2) {
+-                         Text("Add Folder…").foregroundStyle(.primary)
++                         Text(AppLocalized("Add Folder…")).foregroundColor(.primary)
+                          // Names both cases, because "folder" alone reads as
+                          // on-device only and hides the more useful half.
+++<<<<<<< HEAD
+ +                        Text(DeviceInfo.isNativeMac
+ +                             ? AppLocalized("On this Mac, iCloud Drive, or a connected server")
+ +                             : AppLocalized("On this iPhone, iCloud Drive, or a server connected in Files"))
+++=======
++                         Text(AppLocalized("On this iPhone, iCloud Drive, or a server connected in Files"))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              .font(.caption)
+-                             .foregroundStyle(.secondary)
++                             .foregroundColor(.secondary)
+                      }
+                  }
+              }

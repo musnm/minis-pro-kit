@@ -1,0 +1,49 @@
+diff --cc src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+index db36bf6,f72fe70..0000000
+--- a/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
++++ b/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+@@@ -107,11 -78,11 +107,19 @@@ struct FolderPickerSheet: View 
+  
+      @State private var newFolderName = ""
+      @State private var newFolderDesc = ""
+++<<<<<<< HEAD
+ +    /// [FIX-261108-01] The global switch (first Groups row). Same key as
+ +    /// Settings and minis-config `chat.autoGrouping`; @AppStorage observes it.
+ +    @AppStorage(AutoGroupingSetting.key) private var autoGroupingOn = AutoGroupingSetting.defaultValue
+ +    @FocusState private var nameFieldFocused: Bool
+ +    @Environment(\.dismiss) private var dismiss
+++=======
++     // [T-ios14-memberwise] Default value keeps the synthesized memberwise
++     // initializer internal; without it the whole init is private and callers
++     // outside this file cannot construct the sheet.
++     @State private var nameFieldFocused: Bool = false
++     @Environment(\.presentationMode) private var presentationMode
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+      @State private var suggesting = false
+      @State private var suggestedMerge: (folderId: String, folderName: String)?
+      @State private var suggestFailed = false
+@@@ -209,14 -177,15 +216,23 @@@
+                      }
+                  }
+  
+++<<<<<<< HEAD
+ +                // [FIX-261108-01] Always rendered: its first row is the global
+ +                // auto-grouping switch, so the section is never empty.
+ +                Section("Groups") {
+ +                    GlobalAutoGroupingRow(isOn: $autoGroupingOn)
+++=======
++                 // Rendered when there is anything to put in it: existing groups to
++                 // pick from, or a membership the "No Group" row can clear. Both
++                 // empty (no folders and the target is unfiled) means no section at
++                 // all, rather than a bare "Groups" header over nothing.
++                 if !items.isEmpty || anyFiled {
++                     Section(header: Text(LKey("Groups"))) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      // "No Group" — the explicit way to end up ungrouped.
+                      //
+ -                    // FIRST row of the Groups section, not a trailing section, for
+ +                    // First destination row of the Groups section (right under the
+ +                    // global auto-grouping switch), not a trailing section, for
+                      // two reasons. (1) Reachability: measured on an iPhone 11, a
+                      // trailing section put this row at y≈940 while the .medium
+                      // detent ends at 896 — the accessibility tree reported

@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/Voice/VoiceProvider.swift
+index 9cd7c67,0d9f5a9..0000000
+--- a/src/ios/Providers/Voice/VoiceProvider.swift
++++ b/src/ios/Providers/Voice/VoiceProvider.swift
+@@@ -195,7 -187,7 +195,11 @@@ class VoiceProvider: VoiceInputCapable
+      }
+  
+      func executeRequest(_ request: URLRequest) async throws -> Data {
+++<<<<<<< HEAD
+ +        let (data, response) = try await session.data(for: request)
+++=======
++         let (data, response) = try await Self.session.compat14Data(for: request)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          guard let http = response as? HTTPURLResponse else {
+              throw VoiceProviderError.parseError("Non-HTTP response")
+          }

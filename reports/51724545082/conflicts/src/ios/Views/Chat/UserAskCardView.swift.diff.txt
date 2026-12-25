@@ -1,0 +1,21 @@
+diff --cc src/ios/Views/Chat/UserAskCardView.swift
+index 27178f1,4f43fd7..0000000
+--- a/src/ios/Views/Chat/UserAskCardView.swift
++++ b/src/ios/Views/Chat/UserAskCardView.swift
+@@@ -453,9 -752,11 +453,15 @@@ private struct UserAskPendingCard: Vie
+                      if abs(h - questionFullHeight) > 0.5 { questionFullHeight = h }
+                  }
+                  .padding(q.type == .confirm ? 8 : 0)
+++<<<<<<< HEAD
+ +                .background(q.type == .confirm ? AnyShapeStyle(UserAskTint.confirmFill) : AnyShapeStyle(Color.clear),
+++=======
++                 // [ios14] `AnyShapeStyle` is iOS 15 and both branches are plain
++                 // colours, so the ternary returns a Color directly.
++                 .compatBackground(q.type == .confirm ? Color(UIColor.tertiarySystemFill) : Color.clear,
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+-                 .textSelection(.enabled)
++                 .compatTextSelection(.enabled)
+                  .padding(.bottom, 6)
+              // [T-user-ask-expand-measured] Shown when the collapsed question
+              // is actually truncated. It used to be `question.count > 140`,

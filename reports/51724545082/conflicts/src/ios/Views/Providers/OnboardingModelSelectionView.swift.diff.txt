@@ -1,0 +1,51 @@
+diff --cc src/ios/Views/Providers/OnboardingModelSelectionView.swift
+index 501fb79,3a873b1..0000000
+--- a/src/ios/Views/Providers/OnboardingModelSelectionView.swift
++++ b/src/ios/Views/Providers/OnboardingModelSelectionView.swift
+@@@ -2,19 -2,8 +2,19 @@@ import SwiftU
+  
+  /// Onboarding step 2: pick one or more models from all configured providers and create a "Default Models" group.
+  struct OnboardingModelSelectionView: View {
+ +    /// [FEAT-261108-16] A Mac sheet draws only the system placements: at the
+ +    /// iOS bar corners (`.navigation` / `.primaryAction` there) Skip and Next
+ +    /// never appeared, so the Mac's first-run step 2 had no way to finish.
+ +    #if os(macOS)
+ +    static let skipPlacement: ToolbarItemPlacement = .cancellationAction
+ +    static let nextPlacement: ToolbarItemPlacement = .confirmationAction
+ +    #else
+ +    static let skipPlacement: ToolbarItemPlacement = .topBarLeading
+ +    static let nextPlacement: ToolbarItemPlacement = .topBarTrailing
+ +    #endif
+ +
+      @ObservedObject private var store = ProviderConfigStore.shared
+-     @Environment(\.dismiss) private var dismiss
++     @Environment(\.presentationMode) private var presentationMode
+  
+      @State private var selectedModelEntryIds: [String] = []
+      @State private var searchText: String = ""
+@@@ -115,15 -104,15 +115,23 @@@
+  
+              }
+          }
+-         .searchable(text: $searchText, prompt: "Filter models")
+-         .navigationTitle("Select Models")
++         .compatSearchable(text: $searchText, prompt: "Filter models")
++         .navigationTitle(LKey("Select Models"))
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+++<<<<<<< HEAD
+ +            ToolbarItem(placement: Self.skipPlacement) {
+ +                Button("Skip") { dismiss() }
+ +            }
+ +            ToolbarItem(placement: Self.nextPlacement) {
+ +                Button("Next") { createGroupAndDismiss() }
+++=======
++             ToolbarItem(placement: .compatTopBarLeading) {
++                 Button(AppLocalized("Skip")) { presentationMode.wrappedValue.dismiss() }
++             }
++             ToolbarItem(placement: .compatTopBarTrailing) {
++                 Button(AppLocalized("Next")) { createGroupAndDismiss() }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      .disabled(selectedModelEntryIds.isEmpty)
+              }
+          }

@@ -1,0 +1,100 @@
+diff --cc src/ios/Views/Settings/SoulSettingsView.swift
+index 15df728,0663430..0000000
+--- a/src/ios/Views/Settings/SoulSettingsView.swift
++++ b/src/ios/Views/Settings/SoulSettingsView.swift
+@@@ -44,16 -45,15 +44,27 @@@ struct SoulSettingsView: View 
+                  previewCard
+              }
+  
+++<<<<<<< HEAD
+ +            Section(AppLocalized("Identity")) {
+ +                LabeledContent(AppLocalized("Name")) {
+ +                    SettingsFormField("Minis", text: $name, name: Text(AppLocalized("Name")))
+++=======
++             Section(header: Text(LKey("Identity"))) {
++                 CompatLabeledContent(AppLocalized("Name")) {
++                     TextField(AppLocalized("Minis"), text: $name)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          .multilineTextAlignment(.trailing)
+-                         .textInputAutocapitalization(.words)
+-                         .submitLabel(.done)
++                         .compat14TextInputAutocapitalization(.words)
++                         .compat14SubmitLabel(.done)
+                  }
+++<<<<<<< HEAD
+ +                LabeledContent(AppLocalized("Style")) {
+ +                    SettingsFormField(AppLocalized("e.g. Warm, direct, opinionated"), text: $style,
+ +                                      name: Text(AppLocalized("Style")))
+++=======
++                 CompatLabeledContent(AppLocalized("Style")) {
++                     TextField(AppLocalized("e.g. Warm, direct, opinionated"), text: $style)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          .multilineTextAlignment(.trailing)
+                  }
+                  Picker(AppLocalized("Language"), selection: $lang) {
+@@@ -138,6 -141,17 +152,20 @@@
+              photoItem: $photoItem,
+              iconError: $iconError
+          ))
+++<<<<<<< HEAD
+++=======
++         .overlay(Group {
++             if didJustSave {
++                 Text(AppLocalized("Saved"))
++                     .font(.footnote.weight(.medium))
++                     .padding(.horizontal, 14).padding(.vertical, 8)
++                     .compatBackground(Color.green.opacity(0.85), in: Capsule())
++                     .foregroundColor(.white)
++                     .padding(.bottom, 24)
++                     .transition(.opacity)
++             }
++         }, alignment: .bottom)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+      }
+  
+      // MARK: - Subviews
+@@@ -235,18 -252,15 +266,27 @@@
+              TextEditor(text: $bodyText)
+                  .frame(minHeight: 220)
+                  .font(.system(.body, design: .monospaced))
+++<<<<<<< HEAD
+ +                .settingsFieldAccessibilityLabel(AppLocalized("Personality Prompt"))
+ +                .scrollContentBackground(.hidden)
+++=======
++                 .compat14ScrollContentBackground(.hidden)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              // SwiftUI's TextEditor has no native placeholder. We render
+              // a greyed hint on top when the body is empty + not being
+              // typed into. allowsHitTesting(false) so taps fall through
+              // to the editor below.
+              if bodyText.isEmpty {
+                  Text(AppLocalized("Describe the personality and voice you want for your agent"))
+++<<<<<<< HEAD
+ +                    // Proportional in Arabic / Persian, which the
+ +                    // monospaced font draws as unjoined letters.
+ +                    .monospacedInput("")
+ +                    .foregroundStyle(.tertiary)
+++=======
++                     .font(.system(.body, design: .monospaced))
++                     .foregroundColor(Color(UIColor.tertiaryLabel))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      .padding(.top, 8)
+                      .padding(.leading, 5)
+                      .allowsHitTesting(false)
+@@@ -562,10 -577,10 +604,15 @@@ private struct SoulIconEditing: ViewMod
+      }
+  
+      /// Load, validate and normalize a picked photo into the stored form.
+-     private func applyPickedImage(_ item: PhotosPickerItem) async {
++     private func applyPickedImage(_ item: CompatPhotoItem) async {
+          defer { photoItem = nil }
+++<<<<<<< HEAD
+ +        guard let data = try? await item.loadTransferable(type: Data.self),
+ +              let image = PlatformImage(data: data) else {
+++=======
++         guard let data = await item.loadData(),
++               let image = UIImage(data: data) else {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              await MainActor.run { iconError = AppLocalized("That image couldn't be read.") }
+              return
+          }

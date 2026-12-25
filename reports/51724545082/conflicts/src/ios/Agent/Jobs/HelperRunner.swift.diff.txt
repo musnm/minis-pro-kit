@@ -1,0 +1,109 @@
+diff --cc src/ios/Agent/Jobs/HelperRunner.swift
+index 3d1d151,9c5059d..0000000
+--- a/src/ios/Agent/Jobs/HelperRunner.swift
++++ b/src/ios/Agent/Jobs/HelperRunner.swift
+@@@ -1125,46 -925,52 +1129,70 @@@ extension AIChatViewModel 
+          }
+  
+          // Budget + watcher. `job.task` is cancelled by markFinished, so the
+++<<<<<<< HEAD
+ +        // watcher dies with the job. [FEAT-261028-04] One poll over the job's
+ +        // budget clock instead of a single fixed sleep, so an extension moves
+ +        // the deadline and the warning goes out shortly before it.
+ +        job.task = Task { @MainActor [weak self] in
+++=======
++         // sleeper dies with the job.
++         job.task = Task { @MainActor in
++             let watcher = Task { @MainActor in
++                 // Current value first: the child can fail between `.sent` and
++                 // this task starting, and `.values` only yields on the next
++                 // publish — waiting for one that never comes would leave the
++                 // job `running` forever.
++                 if !child.isProcessing { return }
++                 for await processing in child.$isProcessing.compat14Values where !processing { break }
++             }
++             let budget = Task { @MainActor () -> Bool in
++                 do { try await Task.sleep(nanoseconds: UInt64(minutes) * 60 * 1_000_000_000); return true }
++                 catch { return false }
++             }
++             let timedOut: Bool = await withTaskGroup(of: Bool.self) { group -> Bool in
++                 group.addTask { await watcher.value; return false }
++                 group.addTask { await budget.value }
++                 let first = await group.next() ?? false
++                 budget.cancel(); watcher.cancel(); group.cancelAll()
++                 return first
++             }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              var cancelledForTimeout = false
+ -            if timedOut, child.isProcessing {
+ -                // [T-agent-wrapup-turn] Ask for the deliverable first; cancel
+ -                // only if the wrap-up turn does not finish within the grace.
+ -                logger.warning("[delegate_task] BACKGROUND budget over after \(minutes)m — asking child \(childId.prefix(8)) to wrap up")
+ -                if await !Self.awaitHelperWrapUp(child, childId: childId) {
+ -                    logger.warning("[delegate_task] BACKGROUND TIMEOUT (+grace) — cancelling child \(childId.prefix(8))")
+ -                    cancelledForTimeout = true
+ -                    // [T-subagent-timeout-reason] Before cancel(): the loop-end
+ -                    // observer and the termination record read it.
+ -                    child.helperStoppedForTimeout = true
+ -                    child.cancel()
+ -                    // [T-sub-agents-busy] Bounded wait, NOT a bare
+ -                    // `for await …$isProcessing.values`: that waits for the
+ -                    // next PUBLISH, so if cancel() already settled the child
+ -                    // (or it finished on its own in the same instant) nothing
+ -                    // is ever emitted and this task hangs — leaving the job
+ -                    // pinned to `running` for the life of the process, which
+ -                    // now also pins the composer to Stop. awaitChildIdle
+ -                    // checks the current value first and gives up after the
+ -                    // grace period regardless.
+ -                    if await !Self.awaitChildIdle(child, seconds: Self.helperWrapUpGraceSeconds) {
+ -                        logger.warning("[delegate_task] child \(childId.prefix(8)) still processing after cancel — closing the job anyway")
+ +            // Current value first: the child can fail between `.sent` and
+ +            // this task starting.
+ +            watch: while child.isProcessing, !Task.isCancelled {
+ +                switch job.budgetClock?.tick(now: Date()) ?? .none {
+ +                case .warn:
+ +                    self?.deliverExpiringWarning(job: job, child: child, childId: childId, title: title)
+ +                case .askWrapUp:
+ +                    // [T-agent-wrapup-turn] Ask for the deliverable first;
+ +                    // cancel only if the wrap-up turn does not finish within
+ +                    // the grace.
+ +                    child.helperWrapUpRequested = true
+ +                    logger.warning("[delegate_task] BACKGROUND budget over after \(job.budgetClock?.totalMinutes ?? minutes)m — asking child \(childId.prefix(8)) to wrap up")
+ +                case .stopTool:
+ +                    if Self.patienceOver(job: job, child: child, childId: childId) {
+ +                        cancelledForTimeout = true
+ +                    }
+ +                case .cancel:
+ +                    if Self.cutChildForBudget(job: job, child: child, childId: childId, why: "(+grace)") {
+ +                        cancelledForTimeout = true
+ +                    }
+ +                case .none:
+ +                    break
+ +                }
+ +                if cancelledForTimeout {
+ +                    // [T-sub-agents-busy] Bounded wait: a child that does not
+ +                    // settle must not pin the job to `running` for the life of
+ +                    // the process (and the composer to Stop with it).
+ +                    // [FIX-261102-13] The result is due now: reported whatever
+ +                    // the child is doing.
+ +                    if await !Self.awaitChildSettled(child) {
+ +                        logger.warning("[delegate_task] child \(childId.prefix(8)) still stopping after the cut — reporting what it left")
+                      }
+ +                    break watch
+                  }
+ +                try? await Task.sleep(nanoseconds: 500_000_000)
+              }
+              // Idempotent with the registry's loop-end observer.
+              let text = await AgentJobRegistry.lastAssistantText(sessionId: childId)
+@@@ -1455,7 -1075,7 +1483,11 @@@
+                  guard !Task.isCancelled, let self, child.isProcessing,
+                        job.state == .running else { return }
+                  let info = SessionActivityTracker.shared.sessionToolInfo[childId]
+++<<<<<<< HEAD
+ +                let lastMessage = Self.runningAgentText(child)
+++=======
++                 let lastMessage = IntentResponseText.extract(from: child)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  let signature = "\(info?.toolName ?? "")|\(info?.toolStatus ?? "")|\(info?.loopIteration ?? 0)|\(lastMessage.prefix(200))"
+                  if onlyOnChange, signature == job.lastProgressSignature {
+                      logger.info("[delegate_task] progress \(job.id.prefix(8)) unchanged — skipped")

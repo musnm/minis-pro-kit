@@ -1,0 +1,22 @@
+diff --cc src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+index 3ad2153,b134348..0000000
+--- a/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
++++ b/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+@@@ -233,11 -222,9 +237,17 @@@ struct ChatToolbarHost<Title: View, Tra
+              .allowsHitTesting(false)
+              .toolbar {
+                  ToolbarItem(placement: .principal) { title() }
+++<<<<<<< HEAD
+ +                if showsTrailing {
+ +                    if trailingCollapsed {
+ +                        ChatCollapsedTrailingItem(content: trailing)
+ +                    } else {
+ +                        ToolbarItem(placement: .topBarTrailing) { trailing() }
+++=======
++                 ToolbarItemGroup(placement: .compatTopBarTrailing) {
++                     if showsTrailing {
++                         trailing()
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      }
+                  }
+              }

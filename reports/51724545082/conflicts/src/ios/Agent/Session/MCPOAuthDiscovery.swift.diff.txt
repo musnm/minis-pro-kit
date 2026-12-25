@@ -1,0 +1,40 @@
+diff --cc src/ios/Agent/Session/MCPOAuthDiscovery.swift
+index bde056d,b441962..0000000
+--- a/src/ios/Agent/Session/MCPOAuthDiscovery.swift
++++ b/src/ios/Agent/Session/MCPOAuthDiscovery.swift
+@@@ -504,7 -246,7 +504,11 @@@ enum MCPOAuthDiscovery 
+  
+          let (_, response): (Data, URLResponse)
+          do {
+++<<<<<<< HEAD
+ +            (_, response) = try await NetworkSessionFactory.plain(tag: NetworkScope.mcp.tag).data(for: req)
+++=======
++             (_, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          } catch {
+              throw DiscoveryError.network(error.localizedDescription)
+          }
+@@@ -585,7 -322,7 +589,11 @@@
+  
+          let (respData, response): (Data, URLResponse)
+          do {
+++<<<<<<< HEAD
+ +            (respData, response) = try await NetworkSessionFactory.plain(tag: NetworkScope.mcp.tag).data(for: req)
+++=======
++             (respData, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          } catch {
+              throw DiscoveryError.network(error.localizedDescription)
+          }
+@@@ -610,7 -347,7 +618,11 @@@
+          req.timeoutInterval = 20
+          let (data, response): (Data, URLResponse)
+          do {
+++<<<<<<< HEAD
+ +            (data, response) = try await NetworkSessionFactory.plain(tag: NetworkScope.mcp.tag).data(for: req)
+++=======
++             (data, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+          } catch {
+              throw DiscoveryError.network(error.localizedDescription)
+          }

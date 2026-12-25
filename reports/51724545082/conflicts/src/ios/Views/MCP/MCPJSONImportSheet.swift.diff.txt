@@ -1,0 +1,29 @@
+diff --cc src/ios/Views/MCP/MCPJSONImportSheet.swift
+index 6a4528b,a3a477b..0000000
+--- a/src/ios/Views/MCP/MCPJSONImportSheet.swift
++++ b/src/ios/Views/MCP/MCPJSONImportSheet.swift
+@@@ -24,9 -24,8 +24,9 @@@ struct MCPJSONImportSheet: View 
+                      TextEditor(text: $text)
+                          .font(.system(.footnote, design: .monospaced))
+                          .frame(minHeight: 220)
+ +                        .settingsTextEditorBox()
+                          .autocorrectionDisabled()
+-                         .textInputAutocapitalization(.never)
++                         .compat14TextInputAutocapitalization(.never)
+                          .onChange(of: text) { _ in
+                              parsed = []
+                              errorMessage = nil
+@@@ -59,9 -58,7 +59,13 @@@
+                      }
+                  }
+              }
+++<<<<<<< HEAD
+ +            // Mac: grouped and sized, so the text box reads as a box (iOS: unchanged).
+ +            .settingsSheetForm()
+ +            .navigationTitle(Text("Import JSON"))
+++=======
++             .navigationTitle(Text(AppLocalized("Import JSON")))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                  ToolbarItem(placement: .cancellationAction) {

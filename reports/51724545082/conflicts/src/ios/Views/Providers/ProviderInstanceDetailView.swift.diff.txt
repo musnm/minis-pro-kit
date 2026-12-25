@@ -1,0 +1,442 @@
+diff --cc src/ios/Views/Providers/ProviderInstanceDetailView.swift
+index 54e8a67,e7df690..0000000
+--- a/src/ios/Views/Providers/ProviderInstanceDetailView.swift
++++ b/src/ios/Views/Providers/ProviderInstanceDetailView.swift
+@@@ -118,11 -116,11 +118,16 @@@ struct ProviderInstanceDetailView: Vie
+              }
+          }
+          .sheet(isPresented: $showManualTokenInput) {
+-             NavigationStack {
++             CompatNavigationStack {
+                  Form {
+                      Section {
+++<<<<<<< HEAD
+ +                        SecureField("Bearer token", text: $manualTokenInputText)
+ +                            .monospacedInput(manualTokenInputText)
+++=======
++                         SecureField(AppLocalized("Bearer token"), text: $manualTokenInputText)
++                             .font(.system(.body, design: .monospaced))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              // [T-provider-label-keyboard issue #364] Opt this
+                              // field OUT of AutoFill's password association, the
+                              // same declaration AddProviderView has carried since
+@@@ -196,10 -198,10 +205,10 @@@
+  
+      @ViewBuilder
+      private func instanceContent(_ instance: ProviderInstance) -> some View {
+ -        List {
+ +        SettingsList {
+              // MARK: Label
+-             Section("Label") {
+-                 TextField("Label", text: $editingLabel)
++             Section(header: Text(LKey("Label"))) {
++                 TextField(AppLocalized("Label"), text: $editingLabel)
+                      // [T-provider-label-keyboard] Same reason as the Add flow: this
+                      // screen also hosts `.numberPad` fields (Context Window, Max
+                      // Output Tokens), and an undeclared keyboardType can inherit
+@@@ -217,10 -219,9 +226,14 @@@
+                      // replacement for it — the earlier attempt proved the
+                      // Label-side declaration alone does not break the pairing.
+                      .textContentType(.nickname)
+++<<<<<<< HEAD
+ +                    .textInputAutocapitalization(.words)
+ +                    .settingsFieldLabelHidden()
+++=======
++                     .compat14TextInputAutocapitalization(.words)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      .onAppear { editingLabel = instance.label }
+-                     .onSubmit { saveLabel(instance) }
++                     .compat14OnSubmit { saveLabel(instance) }
+                      .onChange(of: editingLabel) { _ in saveLabel(instance) }
+              }
+  
+@@@ -228,14 -229,8 +241,14 @@@
+              Section {
+                  credentialSection(instance)
+              } header: {
+-                 Text("Credential")
++                 Text(AppLocalized("Credential"))
+              } footer: {
+ +                // The Mac's Keychain is not "the iOS Keychain".
+ +                #if os(macOS)
+ +                Text(instance.credentialType == .apiKey
+ +                     ? "API key is stored securely in the Keychain."
+ +                     : "OAuth tokens are stored per-instance in the Keychain.")
+ +                #else
+                  Text(instance.credentialType == .apiKey
+                       ? "API key is stored securely in the iOS Keychain."
+                       : "OAuth tokens are stored per-instance in the iOS Keychain.")
+@@@ -459,15 -446,8 +472,20 @@@
+                          }
+                      }
+                  } footer: {
+++<<<<<<< HEAD
+ +                    VStack(alignment: .leading, spacing: 4) {
+ +                        Text("Manage ASR/TTS models and Voice Services visibility.",
+ +                             comment: "Voice service section footer")
+ +                        // [FEAT-261105-05]
+ +                        if CustomVoiceEntryPolicy.offersCustomVoice(instance.customVoiceVendor) {
+ +                            Text(AppLocalized("Add a custom voice there with Add Custom Voice.",
+ +                                              comment: "Provider detail: Voice Service footer pointing at the Add Custom Voice entry"))
+ +                        }
+ +                    }
+++=======
++                     Text(LKey("Manage ASR/TTS models and Voice Services visibility."),
++                          comment: "Voice service section footer")
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+  
+@@@ -510,18 -490,45 +528,60 @@@
+          let rawKey = ProviderKeychainHelper.loadAPIKey(instanceId: instance.id)
+  
+          HStack {
+++<<<<<<< HEAD
+ +            // [issue #441] Was a plain TextField with its glyphs cleared and a
+ +            // bullet overlay, chosen to avoid the "password keyboard". That kept
+ +            // the normal keyboard, including third-party IMEs, while the user
+ +            // typed a hidden key. `ProviderSecretField` is a real secure field
+ +            // while it is edited with the eye closed and a plain field once the
+ +            // eye is open. It is unfocused-masked by drawn bullets, so the field
+ +            // stays tappable without revealing first
+ +            // ([T-provider-key-field-masked-untappable]), and it is never secure
+ +            // while the Label above is edited (see `ProviderSecretEntryPolicy`).
+ +            ProviderSecretField(placeholder: keyPlaceholder(instance.providerType),
+ +                                text: $keyInputText,
+ +                                revealed: showKeyRevealed)
+++=======
++             // Always use TextField to keep the normal keyboard (SecureField
++             // switches to a password keyboard that blocks some characters).
++             // When hidden, overlay bullet characters to mask the value.
++             //
++             // [T-provider-key-field-masked-untappable] Masking via
++             // `.opacity(0)` made the field UNEDITABLE while hidden: UIKit's
++             // hit-testing ignores views with alpha < 0.01, so taps never
++             // reached the text field and the user had to press the eye first
++             // to get a cursor. Mask by making the GLYPHS clear instead — the
++             // field stays fully tappable/focusable (and the caret stays
++             // visible as feedback), while the bullet overlay keeps the value
++             // unreadable.
++             ZStack(alignment: .leading) {
++                 TextField(keyPlaceholder(instance.providerType), text: $keyInputText)
++                     // [T-provider-label-keyboard issue #364] The credential half of
++                     // the AutoFill opt-out. This field and the Label field live in
++                     // the SAME List (Section "Label", then Section "Credential"),
++                     // which is the shape that makes iOS offer the password bar on
++                     // the Label. AddProviderView declared this on all three of its
++                     // credential fields; this screen was left with only the Label
++                     // half, so the pairing was never actually broken here.
++                     //
++                     // Declared even though this is a plain TextField rather than a
++                     // SecureField (masking is done by clearing the glyph colour —
++                     // see [T-provider-key-field-masked-untappable]): the field still
++                     // holds a credential, and saying so costs nothing.
++                     .textContentType(.oneTimeCode)
++                     .compat14TextInputAutocapitalization(.never)
++                     .autocorrectionDisabled()
++                     .foregroundColor(showKeyRevealed ? Color.primary : Color.clear)
++ 
++                 if !showKeyRevealed {
++                     // Show bullet mask over the clear-glyph text field
++                     Text(keyInputText.isEmpty ? "" : String(repeating: "•", count: keyInputText.count))
++                         .foregroundColor(.primary)
++                         .allowsHitTesting(false)
++                 }
++             }
++             .font(.system(.body, design: .monospaced))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+              .onAppear {
+                  AppLogger(category: "Provider").info("apiKeyTextField onAppear instanceId=\(instance.id.prefix(8)) rawKeyHit=\(rawKey != nil) rawKeyLen=\(rawKey?.count ?? 0) prevTextLen=\(keyInputText.count)")
+                  keyInputText = rawKey ?? ""
+@@@ -548,9 -555,9 +608,9 @@@
+          .contextMenu {
+              if let key = rawKey {
+                  Button {
+ -                    UIPasteboard.general.string = key
+ +                    Pasteboard.string = key
+                  } label: {
+-                     Label("Copy API Key", systemImage: "doc.on.doc")
++                     Label(LKey("Copy API Key"), systemImage: "doc.on.doc")
+                  }
+              }
+          }
+@@@ -657,10 -664,9 +717,16 @@@
+      @ViewBuilder
+      private func customBaseURLSection(_ instance: ProviderInstance) -> some View {
+          Section {
+++<<<<<<< HEAD
+ +            SettingsFormField(customBaseURLPlaceholder(instance), text: $editingCustomBaseURL,
+ +                              name: Text("Custom API Base"))
+ +                .monospacedInput(editingCustomBaseURL)
+ +                .textInputAutocapitalization(.never)
+++=======
++             TextField(customBaseURLPlaceholder(instance), text: $editingCustomBaseURL)
++                 .font(.system(.body, design: .monospaced))
++                 .compat14TextInputAutocapitalization(.never)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  .autocorrectionDisabled()
+                  .keyboardType(.URL)
+                  .onAppear { editingCustomBaseURL = instance.customBaseURL ?? "" }
+@@@ -710,13 -716,12 +776,19 @@@
+  
+      private func customUserAgentSection(_ instance: ProviderInstance) -> some View {
+          Section {
+++<<<<<<< HEAD
+ +            SettingsFormField(AppLocalized("Default"), text: $editingCustomUserAgent,
+ +                              name: Text(AppLocalized("Custom User-Agent")))
+ +                .monospacedInput(editingCustomUserAgent)
+ +                .textInputAutocapitalization(.never)
+++=======
++             TextField(AppLocalized("Default"), text: $editingCustomUserAgent)
++                 .font(.system(.body, design: .monospaced))
++                 .compat14TextInputAutocapitalization(.never)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  .autocorrectionDisabled()
+                  .onAppear { editingCustomUserAgent = instance.customUserAgent ?? "" }
+-                 .onSubmit { saveCustomUserAgent(instance) }
++                 .compat14OnSubmit { saveCustomUserAgent(instance) }
+                  .onDisappear { saveCustomUserAgent(instance) }
+          } header: {
+              Text(AppLocalized("Custom User-Agent"))
+@@@ -954,18 -942,27 +1026,34 @@@
+                  HStack(spacing: 5) {
+                      Text(entry.model.displayName)
+                          .font(.subheadline)
+++<<<<<<< HEAD
+ +                        .foregroundStyle(isHidden ? .secondary : .primary)
+++=======
++                         .foregroundColor(isHidden || entry.isUnavailableFromProvider ? .secondary : .primary)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      modalityIcons(for: entry.model)
+                  }
+                  HStack(spacing: 4) {
+                      Text(entry.model.id)
+                          .font(.caption2)
+-                         .foregroundStyle(.tertiary)
++                         .foregroundColor(Color(UIColor.tertiaryLabel))
+                      if entry.isCustom {
+-                         Text("Custom")
++                         Text(AppLocalized("Custom"))
++                             .font(.caption2.weight(.medium))
++                             .foregroundColor(.orange)
++                     }
+++<<<<<<< HEAD
+++=======
++                     // [T-model-absence-grace] The provider stopped listing this
++                     // model. The entry (and its overrides) is kept for the grace
++                     // window, so say why it is greyed out instead of letting it
++                     // look normal — or, as before, letting it silently vanish.
++                     if entry.isUnavailableFromProvider {
++                         Text(AppLocalized("Not listed by provider"))
+                              .font(.caption2.weight(.medium))
+-                             .foregroundStyle(.orange)
++                             .foregroundColor(.orange)
+                      }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+              Spacer()
+@@@ -1001,10 -998,10 +1089,10 @@@
+          }
+          .contextMenu {
+              Button {
+ -                UIPasteboard.general.string = "entry:\(entry.compositeKey)"
+ +                Pasteboard.string = "entry:\(entry.compositeKey)"
+                  MinisToast.show(AppLocalized("Copied: \(entry.model.displayName)"))
+              } label: {
+-                 Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
++                 Label(LKey("Copy Shortcut Model ID"), systemImage: "link")
+              }
+          }
+      }
+@@@ -1322,12 -1319,8 +1410,12 @@@
+  
+  struct AddCustomModelSheet: View {
+      let instanceId: String
+ +    /// [FEAT-261105-05] Add Custom Voice: the same form and the same saved
+ +    /// entry, worded for a voice id, with Audio output fixed on and the
+ +    /// unrelated settings hidden. false = Add Custom Model exactly as before.
+ +    var voiceMode: Bool = false
+      @ObservedObject private var store = ProviderConfigStore.shared
+-     @Environment(\.dismiss) private var dismiss
++     @Environment(\.presentationMode) private var presentationMode
+  
+      @State private var modelId = ""
+      @State private var displayName = ""
+@@@ -1345,156 -1336,27 +1433,173 @@@
+  
+      private var instance: ProviderInstance? { store.instance(for: instanceId) }
+  
+ +    /// [FEAT-261104-04] The speech vendor behind this instance, for the
+ +    /// custom-voice hint. Same base-URL routing as VoiceProviderFactory.
+ +    private var voiceVendor: OpenAICompatibleVoiceVendor? { instance?.customVoiceVendor }
+ +
+ +    /// Where a voice vendor's custom voice ID comes from and what to type.
+ +    /// A voice cloned at the vendor is added here as an entry with Audio output.
+ +    /// [FEAT-261105-05] One copy of the text, shared with Add Custom Voice.
+ +    private var customVoiceHint: String? { CustomVoiceEntryPolicy.hint(for: voiceVendor) }
+ +
+ +    /// MiniMax voice_id naming rules, as a hint only: the entry is saved anyway.
+ +    private var customVoiceWarning: String? {
+ +        guard voiceVendor == .minimax, audioOutput else { return nil }
+ +        let id = modelId.trimmingCharacters(in: .whitespaces)
+ +        guard !id.isEmpty, !CustomVoiceProtocols.miniMaxIsModelId(id),
+ +              !CustomVoiceProtocols.miniMaxVoiceIdLooksValid(id) else { return nil }
+ +        return AppLocalized("MiniMax voice IDs are 8–256 letters, digits, - or _, start with a letter and do not end with - or _. Check this ID if reading aloud fails.",
+ +                            comment: "Add Custom Model warning for a MiniMax voice id that breaks the naming rules; saving is still allowed")
+ +    }
+ +
+      var body: some View {
+++<<<<<<< HEAD
+ +        if voiceMode { voiceBody } else { modelBody }
+ +    }
+ +
+ +    /// [FEAT-261105-05] Add Custom Voice: voice id, display name, the vendor
+ +    /// hint and an optional listen-first Quick Test. Saving goes through the
+ +    /// same `addModel()` with the same entry shape.
+ +    private var voiceBody: some View {
+ +        NavigationStack {
+ +            List {
+ +                Section {
+ +                    TextField(CustomVoiceEntryPolicy.placeholder(for: voiceVendor)
+ +                                ?? AppLocalized("Voice ID", comment: "Add Custom Voice: voice id field"),
+ +                              text: $modelId)
+ +                        .monospacedInput(modelId, style: .subheadline)
+ +                        .textInputAutocapitalization(.never)
+ +                        .autocorrectionDisabled()
+ +                        .onChange(of: modelId) { _ in duplicateError = nil }
+ +
+ +                    TextField("Display name (optional)", text: $displayName)
+ +                        .textInputAutocapitalization(.never)
+ +                        .autocorrectionDisabled()
+ +                } header: {
+ +                    Text(AppLocalized("Voice ID", comment: "Add Custom Voice: voice id field"))
+ +                } footer: {
+ +                    VStack(alignment: .leading, spacing: 6) {
+ +                        if let duplicateError {
+ +                            Text(duplicateError)
+ +                                .foregroundColor(.red)
+ +                        } else {
+ +                            Text(AppLocalized("Leave display name empty to use the voice ID.",
+ +                                              comment: "Add Custom Voice: display name field footer"))
+ +                        }
+ +                        if let customVoiceHint {
+ +                            Text(customVoiceHint)
+ +                        }
+ +                        if let customVoiceWarning {
+ +                            Text(customVoiceWarning)
+ +                                .foregroundColor(.orange)
+ +                        }
+ +                    }
+ +                }
+ +
+ +                Section {
+ +                    Button {
+ +                        auditionEntry = makeAuditionEntry()
+ +                    } label: {
+ +                        Label(AppLocalized("Test Voice", comment: "Add Custom Voice: synthesize a sample with this voice before saving"),
+ +                              systemImage: "play.circle")
+ +                    }
+ +                    .disabled(modelId.trimmingCharacters(in: .whitespaces).isEmpty)
+ +                } footer: {
+ +                    Text(AppLocalized("Reads a short sample with this voice. The voice is saved even if the test fails.",
+ +                                      comment: "Add Custom Voice: footer of the Test Voice button"))
+ +                }
+ +            }
+ +            .navigationTitle(AppLocalized("Add Custom Voice", comment: "Title of the form that adds a custom voice id"))
+ +            .navigationBarTitleDisplayMode(.inline)
+ +            .toolbar {
+ +                ToolbarItem(placement: .topBarLeading) {
+ +                    Button("Cancel") { dismiss() }
+ +                }
+ +                ToolbarItem(placement: .topBarTrailing) {
+ +                    Button("Add") { addModel() }
+ +                        .font(.body.weight(.semibold))
+ +                        .disabled(modelId.trimmingCharacters(in: .whitespaces).isEmpty)
+ +                }
+ +            }
+ +            .onAppear { applyVoiceFlags() }
+ +            .sheet(item: $auditionEntry) { entry in
+ +                ModelQuickTestSheet(entry: entry)
+ +                    .id(entry.id)
+ +                    .presentationDetents([.medium, .large])
+ +            }
+ +        }
+ +    }
+ +
+ +    /// Audio output on, everything else as a fresh form leaves it (off / empty).
+ +    private func applyVoiceFlags() {
+ +        let f = CustomVoiceEntryPolicy.voiceFlags
+ +        imageInput = f.imageInput
+ +        pdfInput = f.pdfInput
+ +        audioInput = f.audioInput
+ +        videoInput = f.videoInput
+ +        imageOutput = f.imageOutput
+ +        audioOutput = f.audioOutput
+ +    }
+ +
+ +    /// A speech-only copy of the voice, never saved: Quick Test picks its test
+ +    /// from the modality, so this runs exactly one speech synthesis through the
+ +    /// vendor's normal path (its own error text on failure).
+ +    private func makeAuditionEntry() -> ModelEntry? {
+ +        guard let instance else { return nil }
+ +        let trimmedId = modelId.trimmingCharacters(in: .whitespaces)
+ +        guard !trimmedId.isEmpty else { return nil }
+ +        let name = displayName.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedId : displayName
+ +        let model = LLMModel(id: trimmedId, displayName: name, provider: instance.label,
+ +                             modalityOverride: [.audioOutput])
+ +        return ModelEntry(providerInstanceId: instance.id, model: model, isCustom: true)
+ +    }
+ +
+ +    private var modelBody: some View {
+ +        NavigationStack {
+ +            List {
+ +                Section {
+ +                    TextField("Model ID (e.g. claude-3-opus-latest)", text: $modelId)
+ +                        .monospacedInput(modelId, style: .subheadline)
+ +                        .textInputAutocapitalization(.never)
+++=======
++         CompatNavigationStack {
++             List {
++                 Section {
++                     TextField(AppLocalized("Model ID (e.g. claude-3-opus-latest)"), text: $modelId)
++                         .font(.system(.subheadline, design: .monospaced))
++                         .compat14TextInputAutocapitalization(.never)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          .autocorrectionDisabled()
+                          .onChange(of: modelId) { _ in duplicateError = nil }
+  
+-                     TextField("Display name (optional)", text: $displayName)
+-                         .textInputAutocapitalization(.never)
++                     TextField(AppLocalized("Display name (optional)"), text: $displayName)
++                         .compat14TextInputAutocapitalization(.never)
+                          .autocorrectionDisabled()
+                  } header: {
+-                     Text("Model")
++                     Text(AppLocalized("Model"))
+                  } footer: {
+++<<<<<<< HEAD
+ +                    VStack(alignment: .leading, spacing: 6) {
+ +                        if let duplicateError {
+ +                            Text(duplicateError)
+ +                                .foregroundColor(.red)
+ +                        } else {
+ +                            Text("Leave display name empty to use the model ID.")
+ +                        }
+ +                        if let customVoiceHint {
+ +                            Text(customVoiceHint)
+ +                        }
+ +                        if let customVoiceWarning {
+ +                            Text(customVoiceWarning)
+ +                                .foregroundColor(.orange)
+ +                        }
+++=======
++                     if let duplicateError {
++                         Text(duplicateError)
++                             .foregroundColor(.red)
++                     } else {
++                         Text(AppLocalized("Leave display name empty to use the model ID."))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      }
+                  }
+  

@@ -1,0 +1,21 @@
+diff --cc src/ios/Views/Settings/FaceIDProtectionSettingsView.swift
+index 0f4d714,f35ab50..0000000
+--- a/src/ios/Views/Settings/FaceIDProtectionSettingsView.swift
++++ b/src/ios/Views/Settings/FaceIDProtectionSettingsView.swift
+@@@ -80,10 -72,10 +80,15 @@@ struct FaceIDProtectionSettingsView: Vi
+              Section {
+                  Toggle(isOn: $enabled) {
+                      VStack(alignment: .leading, spacing: 2) {
+++<<<<<<< HEAD
+ +                        Text("Lock Sessions")
+ +                        Text(Self.lockHint)
+++=======
++                         Text(AppLocalized("Lock Sessions"))
++                         Text(AppLocalized("Long-press a session in the list to lock it."))
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                              .font(.system(size: 12))
+-                             .foregroundStyle(.secondary)
++                             .foregroundColor(.secondary)
+                      }
+                  }
+                  .onChange(of: enabled) { newValue in

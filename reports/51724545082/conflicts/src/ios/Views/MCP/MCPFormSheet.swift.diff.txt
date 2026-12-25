@@ -1,0 +1,447 @@
+diff --cc src/ios/Views/MCP/MCPFormSheet.swift
+index 7a9e6ca,783d270..0000000
+--- a/src/ios/Views/MCP/MCPFormSheet.swift
++++ b/src/ios/Views/MCP/MCPFormSheet.swift
+@@@ -103,37 -93,14 +103,37 @@@ struct MCPFormSheet: View 
+          }
+      }
+  
+ +    /// Copy / Share the server's JSON config.
+ +    private var exportMenu: some View {
+ +        Menu {
+ +            Button {
+ +                // Defer the side effect to the next runloop tick: on
+ +                // iPad the toolbar Menu's own dismissal otherwise races
+ +                // the pasteboard write / sheet present and swallows it,
+ +                // so the tap appeared to do nothing.
+ +                DispatchQueue.main.async { copyJSON() }
+ +            } label: {
+ +                Label(AppLocalized("Copy JSON"), systemImage: "doc.on.doc")
+ +            }
+ +            Button {
+ +                DispatchQueue.main.async { shareJSON() }
+ +            } label: {
+ +                Label(AppLocalized("Share JSON"), systemImage: "square.and.arrow.up")
+ +            }
+ +        } label: {
+ +            Image(systemName: "ellipsis.circle")
+ +        }
+ +        .disabled(!canSave)   // need a name + a transport to export anything
+ +    }
+ +
+      var body: some View {
+-         NavigationStack {
++         CompatNavigationStack {
+              Form {
+                  Section {
+ -                    TextField(AppLocalized("Server name"), text: $name)
+ +                    SettingsFormField(AppLocalized("Server name"), text: $name)
+                          .disabled(isEditing)   // id is the key; renaming = delete+add
+                          .autocorrectionDisabled()
+-                         .textInputAutocapitalization(.never)
++                         .compat14TextInputAutocapitalization(.never)
+                      Picker(AppLocalized("Transport"), selection: $transport) {
+                          ForEach(Transport.allCases) { t in
+                              Text(t.rawValue).tag(t)
+@@@ -147,21 -114,37 +147,50 @@@
+                      httpSection
+                  }
+  
+++<<<<<<< HEAD
+ +                Section(AppLocalized("Note (shown to the agent)")) {
+ +                    SettingsFormField(AppLocalized("Optional description"), text: $note, axis: .vertical,
+ +                                      name: Text(AppLocalized("Note (shown to the agent)")))
+ +                        .lineLimit(1...4)
+++=======
++                 Section(header: Text(LKey("Note (shown to the agent)"))) {
++                     TextField(AppLocalized("Optional description"), text: $note)
++                         .lineLimit(4)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+              .navigationTitle(Text(isEditing ? "Edit Server" : "Add Server"))
+              .navigationBarTitleDisplayMode(.inline)
+ +            #if os(iOS)
+              .toolbar {
+                  ToolbarItem(placement: .cancellationAction) {
+-                     Button(AppLocalized("Cancel")) { dismiss() }
++                     Button(AppLocalized("Cancel")) { presentationMode.wrappedValue.dismiss() }
+                  }
+++<<<<<<< HEAD
+ +                ToolbarItem(placement: .topBarTrailing) {
+ +                    exportMenu
+++=======
++                 ToolbarItem(placement: .compatTopBarTrailing) {
++                     Menu {
++                         Button {
++                             // Defer the side effect to the next runloop tick: on
++                             // iPad the toolbar Menu's own dismissal otherwise races
++                             // the pasteboard write / sheet present and swallows it,
++                             // so the tap appeared to do nothing.
++                             DispatchQueue.main.async { copyJSON() }
++                         } label: {
++                             Label(LKey("Copy JSON"), systemImage: "doc.on.doc")
++                         }
++                         Button {
++                             DispatchQueue.main.async { shareJSON() }
++                         } label: {
++                             Label(LKey("Share JSON"), systemImage: "square.and.arrow.up")
++                         }
++                     } label: {
++                         Image(systemName: "ellipsis.circle")
++                     }
++                     .disabled(!canSave)   // need a name + a transport to export anything
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  }
+              }
+              // Full-width primary Save pinned to the bottom, above the keyboard.
+@@@ -176,39 -159,17 +205,39 @@@
+                  .disabled(!canSave)
+                  .padding(.horizontal)
+                  .padding(.vertical, 12)
+-                 .background(.bar)
++                 .compatBackground(CompatMaterial.bar)
+              }
+ +            #else
+ +            // The Mac sheet's toolbar shows one view per bottom-bar placement:
+ +            // a ToolbarItemGroup drew only its first item, and a .primaryAction
+ +            // item vanished once a confirm button was there. So the sheet draws
+ +            // its own bar - More leading, Cancel and the default Save trailing,
+ +            // with Esc and Return as in any Mac dialog.
+ +            .safeAreaInset(edge: .bottom) {
+ +                HStack {
+ +                    exportMenu
+ +                        .fixedSize()
+ +                    Spacer()
+ +                    Button(AppLocalized("Cancel")) { dismiss() }
+ +                        .keyboardShortcut(.cancelAction)
+ +                    Button("Save", action: save)
+ +                        .keyboardShortcut(.defaultAction)
+ +                        .disabled(!canSave)
+ +                }
+ +                .padding(.horizontal, 20)
+ +                .padding(.vertical, 12)
+ +                .background(.bar)
+ +            }
+ +            #endif
+              // Self-dismissing "Copied" capsule, mirroring FileBrowserView.
+-             .overlay(alignment: .bottom) {
++             .overlay(Group {
+                  if copiedToast {
+-                     Label(AppLocalized("Copied"), systemImage: "checkmark.circle.fill")
++                     Label(LKey("Copied"), systemImage: "checkmark.circle.fill")
+                          .font(.subheadline.weight(.medium))
+-                         .foregroundStyle(.white)
++                         .foregroundColor(.white)
+                          .padding(.horizontal, 16)
+                          .padding(.vertical, 10)
+-                         .background(.black.opacity(0.8), in: Capsule())
++                         .compatBackground(.black.opacity(0.8), in: Capsule())
+                          .padding(.bottom, 32)
+                          .transition(.move(edge: .bottom).combined(with: .opacity))
+                  }
+@@@ -225,11 -184,11 +254,15 @@@
+  
+      private var httpSection: some View {
+          Group {
+-             Section(AppLocalized("Server URL")) {
++             Section(header: Text(LKey("Server URL"))) {
+                  HStack {
+++<<<<<<< HEAD
+ +                    SettingsFormField("https://…", text: $url, name: Text(AppLocalized("Server URL")))
+++=======
++                     TextField(AppLocalized("https://…"), text: $url)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                          .autocorrectionDisabled()
+-                         .textInputAutocapitalization(.never)
++                         .compat14TextInputAutocapitalization(.never)
+                          .keyboardType(.URL)
+                      // URL references join with no separator (a URL is a base +
+                      // token segment); header/env values join with a space.
+@@@ -267,14 -226,9 +300,14 @@@
+                  browserAuthRows
+              }
+              if authMode == .oauthStatic {
+ -                TextField(AppLocalized("Client ID"), text: $oauthClientId)
+ +                if let manualFallbackNote {
+ +                    Label(manualFallbackNote, systemImage: "info.circle")
+ +                        .font(.caption)
+ +                        .foregroundStyle(.secondary)
+ +                }
+ +                SettingsFormField(AppLocalized("Client ID"), text: $oauthClientId)
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
+                  SecureField(AppLocalized("Client Secret (optional)"), text: $oauthClientSecret)
+                      // [T-provider-label-keyboard] Same AutoFill opt-out as the
+                      // provider form. This is the textbook trigger shape: a
+@@@ -283,29 -237,27 +316,33 @@@
+                      // password bar on the Client ID field. Unreported so far,
+                      // but structurally identical to the provider-Label report.
+                      .textContentType(.oneTimeCode)
+++<<<<<<< HEAD
+ +                    .settingsFieldAccessibilityLabel(AppLocalized("Client Secret (optional)"))
+ +                    .textInputAutocapitalization(.never)
+++=======
++                     .compat14TextInputAutocapitalization(.never)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                      .autocorrectionDisabled()
+ -                TextField(AppLocalized("Authorization Endpoint (https://…/authorize)"), text: $oauthAuthEndpoint)
+ +                SettingsFormField(AppLocalized("Authorization Endpoint (https://…/authorize)"), text: $oauthAuthEndpoint)
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
+                      .keyboardType(.URL)
+ -                TextField(AppLocalized("Token Endpoint (https://…/token)"), text: $oauthTokenEndpoint)
+ +                SettingsFormField(AppLocalized("Token Endpoint (https://…/token)"), text: $oauthTokenEndpoint)
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
+                      .keyboardType(.URL)
+ -                TextField(AppLocalized("Scopes (space-separated)"), text: $oauthScopes)
+ +                SettingsFormField(AppLocalized("Scopes (space-separated)"), text: $oauthScopes)
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
+                  // [T-mcp-oauth-loopback] Default is the standardized loopback
+                  // address — shown as the placeholder; leave empty to use it.
+                  // Editable for providers that need a different port/path or a
+                  // custom-scheme redirect (auto-falls back to
+                  // ASWebAuthenticationSession for non-localhost schemes).
+ -                TextField(MCPOAuthController.defaultRedirectURI, text: $oauthRedirectURI)
+ +                SettingsFormField(MCPOAuthController.defaultRedirectURI, text: $oauthRedirectURI,
+ +                                  name: Text(AppLocalized("Redirect URI")))
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
+                      .keyboardType(.URL)
+  
+                  HStack {
+@@@ -336,19 -288,9 +373,19 @@@
+                          }
+                      }
+                      .disabled(isAuthorizing || !canSave || oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty)
+-                     .buttonStyle(.borderedProminent)
+-                     .controlSize(.small)
++                     .buttonStyle(Compat14BorderedProminentButtonStyle())
++                     .compatControlSize(.small)
+                  }
+ +            }
+ +            // [T-mcp-oauth-signin] Shown under either mode: the note that sent
+ +            // the user from the browser sign-in to the manual form used to sit
+ +            // in the browser rows, which that very switch had just hidden.
+ +            if authMode != .none {
+ +                if let discoveryNote {
+ +                    Text(discoveryNote)
+ +                        .font(.caption)
+ +                        .foregroundStyle(.secondary)
+ +                }
+                  if let oauthError {
+                      Text(oauthError)
+                          .font(.caption)
+@@@ -364,85 -306,67 +401,142 @@@
+          }
+      }
+  
+ -    /// Save first (the guest transport keys everything off the persisted
+ -    /// server), then run the interactive flow.
+ -    // [T-mcp-oauth-dcr] The browser path's rows: a one-line explanation, the
+ -    // Connect button, then — once discovery has run — the native confirmation
+ -    // card naming the service before any system sheet appears.
+ +    // [T-mcp-oauth-signin] The browser path's rows: one line of explanation,
+ +    // the state, and ONE button that finds the service, registers this app,
+ +    // opens the sign-in page and stores the result. The card that used to
+ +    // stand between "found" and "sign in" is gone: its Continue button did
+ +    // nothing (GitHub #432), and no other client asks for that second tap.
+      @ViewBuilder
+      private var browserAuthRows: some View {
+++<<<<<<< HEAD
+ +        VStack(alignment: .leading, spacing: 8) {
+ +            Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
+ +                .font(.caption)
+ +                .foregroundStyle(.secondary)
+ +            HStack {
+ +                if isAuthorized {
+ +                    Label(AppLocalized("Signed in"), systemImage: "checkmark.seal.fill")
+ +                        .foregroundStyle(.green)
+ +                        .font(.subheadline)
+ +                } else if needsSignInAgain {
+ +                    Label(AppLocalized("Sign-in expired"), systemImage: "exclamationmark.triangle.fill")
+ +                        .foregroundStyle(.orange)
+ +                        .font(.subheadline)
+ +                } else {
+ +                    Label(AppLocalized("Not signed in"), systemImage: "xmark.seal")
+ +                        .foregroundStyle(.secondary)
+ +                        .font(.subheadline)
+ +                }
+ +                Spacer()
+ +                Button {
+ +                    Task { await runBrowserSignIn() }
+ +                } label: {
+ +                    if isAuthorizing {
+ +                        ProgressView()
+ +                    } else {
+ +                        Text(isAuthorized || needsSignInAgain ? AppLocalized("Sign In Again") : AppLocalized("Sign In"))
+ +                    }
+ +                }
+ +                .disabled(!MCPOAuthSignInLogic.canSignIn(name: name, url: url, busy: isAuthorizing))
+ +                .buttonStyle(.borderedProminent)
+ +                .controlSize(.small)
+ +            }
+ +            if let signInPhase {
+ +                Text(Self.phaseText(signInPhase))
+ +                    .font(.caption)
+ +                    .foregroundStyle(.secondary)
+ +            }
+ +        }
+ +        // Each button is its own row: two buttons in one Form row share the
+ +        // row's tap.
+ +        if isAuthorized && !isAuthorizing {
+ +            Button(AppLocalized("Sign Out"), role: .destructive) {
+ +                MCPOAuthController.signOut(server: name.trimmingCharacters(in: .whitespaces))
+ +                isAuthorized = false
+ +                discoveryNote = nil
+ +            }
+ +            .font(.subheadline)
+ +        }
+ +        if (isAuthorized || needsSignInAgain || !(browserOAuth?.clientId.isEmpty ?? true)) && !isAuthorizing {
+ +            Button(AppLocalized("Reset Sign-In…"), role: .destructive) {
+ +                confirmResetSignIn = true
+ +            }
+ +            .font(.subheadline)
+ +            .confirmationDialog(
+ +                AppLocalized("Reset the sign-in for this service?"),
+ +                isPresented: $confirmResetSignIn,
+ +                titleVisibility: .visible
+ +            ) {
+ +                Button(AppLocalized("Reset"), role: .destructive) { resetBrowserSignIn() }
+ +                Button(AppLocalized("Cancel"), role: .cancel) {}
+ +            } message: {
+ +                Text(AppLocalized("You are signed out and Minis forgets its registration with the service. The next sign-in registers again."))
+ +            }
+++=======
++         if let outcome = pendingDiscovery {
++             VStack(alignment: .leading, spacing: 8) {
++                 Label(LKey("Ready to sign in"), systemImage: "checkmark.shield")
++                     .font(.subheadline.weight(.semibold))
++                     .foregroundColor(.green)
++                 // Naming the issuer is the point of this card: the user should
++                 // know WHICH service is about to ask for their password before
++                 // the system sheet takes over the screen.
++                 Text(outcome.issuer)
++                     .font(.caption)
++                     .foregroundColor(.secondary)
++                     .lineLimit(2)
++                     .truncationMode(.middle)
++                 if outcome.reusedCachedClient {
++                     Text(AppLocalized("Reusing this app's existing registration."))
++                         .font(.caption2)
++                         .foregroundColor(Color(UIColor.tertiaryLabel))
++                 }
++                 Button {
++                     Task { await continueBrowserAuthorize(outcome) }
++                 } label: {
++                     if isAuthorizing {
++                         ProgressView()
++                     } else {
++                         Text(AppLocalized("Continue"))
++                     }
++                 }
++                 .disabled(isAuthorizing)
++                 .buttonStyle(Compat14BorderedProminentButtonStyle())
++                 .compatControlSize(.small)
++             }
++         } else {
++             VStack(alignment: .leading, spacing: 8) {
++                 Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
++                     .font(.caption)
++                     .foregroundColor(.secondary)
++                 Button {
++                     Task { await runDiscovery() }
++                 } label: {
++                     if isAuthorizing {
++                         ProgressView()
++                     } else {
++                         Text(AppLocalized("Connect…"))
++                     }
++                 }
++                 .disabled(isAuthorizing || url.trimmingCharacters(in: .whitespaces).isEmpty)
++                 .buttonStyle(Compat14BorderedProminentButtonStyle())
++                 .compatControlSize(.small)
++             }
++         }
++         if let discoveryNote {
++             Text(discoveryNote)
++                 .font(.caption)
++                 .foregroundColor(.secondary)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+ +        }
+ +    }
+ +
+ +    private static func phaseText(_ phase: MCPOAuthController.SignInPhase) -> String {
+ +        switch phase {
+ +        case .discovering: return AppLocalized("Finding the sign-in page…")
+ +        case .registeringAgain: return AppLocalized("The service no longer knew this app. Registering again…")
+ +        case .waitingForBrowser: return AppLocalized("Waiting for you to sign in in the browser…")
+ +        case .finishing: return AppLocalized("Finishing sign-in…")
+          }
+      }
+  
+@@@ -575,13 -448,13 +669,21 @@@
+  
+      private var stdioSection: some View {
+          Group {
+++<<<<<<< HEAD
+ +            Section(AppLocalized("Command")) {
+ +                SettingsFormField("npx", text: $command, name: Text(AppLocalized("Command")))
+ +                    .autocorrectionDisabled()
+ +                    .textInputAutocapitalization(.never)
+ +                SettingsFormField(AppLocalized("Arguments (space-separated)"), text: $argsText)
+++=======
++             Section(header: Text(LKey("Command"))) {
++                 TextField(AppLocalized("npx"), text: $command)
+                      .autocorrectionDisabled()
+-                     .textInputAutocapitalization(.never)
++                     .compat14TextInputAutocapitalization(.never)
++                 TextField(AppLocalized("Arguments (space-separated)"), text: $argsText)
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
++                     .autocorrectionDisabled()
++                     .compat14TextInputAutocapitalization(.never)
+              }
+              Section {
+                  keyValueEditor($env, keyPlaceholder: AppLocalized("Name"),
+@@@ -596,13 -469,12 +698,13 @@@
+                  }
+              }
+              Section {
+ -                TextField(AppLocalized("Default 60"), text: $startupTimeoutText)
+ +                SettingsFormField(AppLocalized("Default 60"), text: $startupTimeoutText,
+ +                                  name: Text("Startup timeout (seconds)"))
+                      .keyboardType(.numberPad)
+              } header: {
+-                 Text("Startup timeout (seconds)")
++                 Text(AppLocalized("Startup timeout (seconds)"))
+              } footer: {
+-                 Text("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). Minis setting, not part of the MCP protocol.")
++                 Text(AppLocalized("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). Minis setting, not part of the MCP protocol."))
+              }
+          }
+      }
+@@@ -666,13 -538,13 +768,13 @@@
+              ForEach(pairs.wrappedValue.map(\.id), id: \.self) { id in
+                  let pair = rowBinding(pairs, id: id)
+                  HStack {
+ -                    TextField(keyPlaceholder, text: pair.key)
+ +                    SettingsFormField(keyPlaceholder, text: pair.key)
+                          .autocorrectionDisabled()
+-                         .textInputAutocapitalization(.never)
++                         .compat14TextInputAutocapitalization(.never)
+                      Divider()
+ -                    TextField(valuePlaceholder, text: pair.value)
+ +                    SettingsFormField(valuePlaceholder, text: pair.value)
+                          .autocorrectionDisabled()
+-                         .textInputAutocapitalization(.never)
++                         .compat14TextInputAutocapitalization(.never)
+                      if showEnvPicker {
+                          envReferenceMenu(into: pair.value)
+                      }

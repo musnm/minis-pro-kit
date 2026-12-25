@@ -1,0 +1,32 @@
+diff --cc src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+index 77bd521,2960b23..0000000
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+@@@ -141,10 -141,7 +141,14 @@@ extension CollectionViewMessageListV3.C
+                      .transaction { $0.disablesAnimations = true }
+                      .environmentObject(vm)
+                      .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
+++<<<<<<< HEAD
+ +                    // [FIX-261026-08] Tool capsules end short of a trailing
+ +                    // preview thumbnail.
+ +                    .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
+ +                }.minSize(width: 0, height: 0).margins(.all, 0)
+++=======
++                 }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  cell.applyContentConfiguration(config)
+  
+              case .toolGroup(let msgId, let firstBlockId):
+@@@ -166,8 -163,7 +170,12 @@@
+                          maxWidth: width
+                      )
+                      .transaction { $0.disablesAnimations = true }
+++<<<<<<< HEAD
+ +                    .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
+ +                }.minSize(width: 0, height: 0).margins(.all, 0)
+++=======
++                 }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  cell.applyContentConfiguration(config)
+  
+              case .assistantFooter(let msgId):

@@ -1,0 +1,238 @@
+diff --cc src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+index 7bef224,2d122ae..0000000
+--- a/src/ios/Views/Settings/OffloadPermissionSettingsView.swift
++++ b/src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+@@@ -8,27 -17,27 +17,35 @@@ struct OffloadPermissionSettingsView: V
+      @State private var correctionDataCleared = false
+  
+      var body: some View {
+++<<<<<<< HEAD
+ +        PermissionsList {
+ +            // iOS background keep-alive; the Mac keeps running in the background.
+ +            #if os(iOS)
+ +            Section("Background") {
+++=======
++         List {
++             Section(header: Text(LKey("Background"))) {
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+                  NavigationLink {
+                      EnhancedBackgroundSettingsView()
+                  } label: {
+-                     Label("Background", systemImage: "location.circle.fill")
++                     Label(LKey("Background"), systemImage: "location.circle.fill")
+                  }
+              }
+ +            #endif
+  
+              Section {
+-                 Toggle("Allow minis-config", isOn: $configGate.enabled)
++                 Toggle(AppLocalized("Allow minis-config"), isOn: $configGate.enabled)
+              } header: {
+-                 Text("Configuration Tool")
++                 Text(AppLocalized("Configuration Tool"))
+              } footer: {
+-                 Text("When disabled, the agent cannot read or modify any settings via minis-config. The change history at Logs → Config Changes remains accessible. The agent will receive a permission_denied error and can guide you via deep links instead.")
++                 Text(AppLocalized("When disabled, the agent cannot read or modify any settings via minis-config. The change history at Logs → Config Changes remains accessible. The agent will receive a permission_denied error and can guide you via deep links instead."))
+              }
+  
+-             Section("Privacy") {
++             approvalModeSection
++             actionCategorySection
++ 
++             Section(header: Text(LKey("Privacy"))) {
+                  ForEach(settingsCommands, id: \.name) { cmd in
+                      CommandPermissionRow(command: cmd)
+                  }
+@@@ -91,15 -111,96 +119,101 @@@
+                  }
+              }
+          }
++         .onAppear { device.probe() }
++     }
++ 
++     // MARK: - Section 1: approval mode
++ 
++     private var approvalModeSection: some View {
++         Section {
++             ForEach(AgentPermissionMode.allCases) { mode in
++                 Button {
++                     manager.setMode(mode)
++                 } label: {
++                     HStack(spacing: 12) {
++                         VStack(alignment: .leading, spacing: 2) {
++                             Text(mode.title)
++                                 .foregroundColor(.primary)
++                             Text(mode.subtitle)
++                                 .font(.caption)
++                                 .foregroundColor(.secondary)
++                                 .fixedSize(horizontal: false, vertical: true)
++                         }
++                         Spacer()
++                         if manager.mode == mode {
++                             Image(systemName: "checkmark")
++                                 .font(.body.bold())
++                                 .foregroundColor(.accentColor)
++                         }
++                     }
++                     .contentShape(Rectangle())
++                 }
++                 .buttonStyle(PlainButtonStyle())
++             }
++         } header: {
++             Text(AppLocalized("Approval Mode"))
++         } footer: {
++             Text(AppLocalized("Automatic asks once per session for medium-risk actions and every time for high-risk ones. Allow All never asks — except for blocked-level actions, which always require approval."))
++         }
++     }
++ 
++     // MARK: - Section 2: action categories
++ 
++     private var actionCategorySection: some View {
++         Section {
++             ForEach(PermissionCategory.allCases) { category in
++                 if !category.isJailbreakOnly || device.isJailbroken {
++                     CategoryPermissionRow(category: category)
++                 }
++             }
++         } header: {
++             Text(AppLocalized("Action Categories"))
++         } footer: {
++             Text(AppLocalized("Follow Global uses the approval mode above. An explicit choice here overrides it for that action category."))
++         }
++     }
++ 
++     // MARK: - Section 4: device capabilities (jailbreak only)
++ 
++     private var deviceCapabilitiesSection: some View {
++         Section {
++             HStack {
++                 Text(AppLocalized("JIT Acceleration"))
++                 Spacer()
++                 Text(device.jitEnabled ? AppLocalized("Enabled") : AppLocalized("Off"))
++                     .foregroundColor(.secondary)
++             }
++             HStack {
++                 Text(AppLocalized("System File Access"))
++                 Spacer()
++                 Text(AppLocalized("Read-only"))
++                     .foregroundColor(.secondary)
++             }
++             HStack {
++                 Text(AppLocalized("Root Execution"))
++                 Spacer()
++                 Text(AppLocalized("Off"))
++                     .foregroundColor(.secondary)
++             }
++             Button {
++                 device.probe()
++             } label: {
++                 Label(AppLocalized("Probe Again"), systemImage: "arrow.clockwise")
++             }
++         } header: {
++             Text(AppLocalized("Device Capabilities"))
++         } footer: {
++             Text(AppLocalized("Only shown on a Jailbroken device. These capabilities are detected, not granted here."))
++         }
+      }
+  
+ +    /// The Mac leaves out the commands it does not provide (HealthKit,
+ +    /// HomeKit, Clipboard: PLATFORM_DIFFS M-1); on iOS every tool is listed.
+      private var settingsCommands: [OffloadCommandInfo] {
+ -        OffloadPermissionManager.allCommands.filter { $0.showInSettings }
+ +        OffloadPermissionManager.allCommands.filter {
+ +            $0.showInSettings
+ +                && PlatformCapabilities.current.state(String($0.name.dropFirst("apple-".count))) != .unavailable
+ +        }
+      }
+  }
+  
+@@@ -117,18 -220,15 +233,18 @@@ private struct CommandPermissionRow: Vi
+      var body: some View {
+          HStack {
+              VStack(alignment: .leading, spacing: 2) {
+ -                Text(command.displayLabel)
+ -                Text(command.description)
+ +                // [T-i18n-runtime-keys] These are String values, and
+ +                // Text(String) is shown verbatim - never looked up - so every
+ +                // language saw the English names although the catalog has them.
+ +                Text(AppLocalized(String.LocalizationValue(command.displayLabel)))
+ +                Text(AppLocalized(String.LocalizationValue(command.description)))
+                      .font(.caption)
+-                     .foregroundStyle(.secondary)
++                     .foregroundColor(.secondary)
+              }
+              Spacer()
+-             Picker("", selection: $level) {
++             Picker(AppLocalized(""), selection: $level) {
+                  ForEach(OffloadPermissionLevel.allCases, id: \.self) { lvl in
+ -                    Text(lvl.displayName).tag(lvl)
+ +                    Text(AppLocalized(String.LocalizationValue(lvl.displayName))).tag(lvl)
+                  }
+              }
+              .pickerStyle(.menu)
+@@@ -139,16 -239,51 +255,65 @@@
+      }
+  }
+  
+++<<<<<<< HEAD
+ +/// iOS's List; a grouped Form on the Mac, where a List row cuts a section
+ +/// footer to one line whatever its text asks for (SETTINGS_PARITY #24).
+ +private struct PermissionsList<Content: View>: View {
+ +    @ViewBuilder var content: Content
+ +
+ +    var body: some View {
+ +        #if os(macOS)
+ +        Form { content }.formStyle(.grouped)
+ +        #else
+ +        List { content }
+ +        #endif
+++=======
++ /// One action category with a Menu on the right (spec §5.5 Section 2).
++ private struct CategoryPermissionRow: View {
++     let category: PermissionCategory
++     @ObservedObject private var manager = OffloadPermissionManager.shared
++     @State private var selection: OffloadPermissionLevel
++ 
++     init(category: PermissionCategory) {
++         self.category = category
++         _selection = State(initialValue: OffloadPermissionManager.shared.overrideLevel(for: category))
++     }
++ 
++     var body: some View {
++         HStack {
++             Text(category.title)
++             Spacer()
++             Menu {
++                 option(.followGlobal)
++                 Divider()
++                 option(.bypass)
++                 option(.askOnce)
++                 option(.askEveryTime)
++                 option(.notAllowed)
++             } label: {
++                 HStack(spacing: 4) {
++                     Text(selection.displayName)
++                         .foregroundColor(.accentColor)
++                     Image(systemName: "chevron.up.chevron.down")
++                         .font(.caption2)
++                         .foregroundColor(.secondary)
++                 }
++             }
++         }
++     }
++ 
++     @ViewBuilder
++     private func option(_ level: OffloadPermissionLevel) -> some View {
++         Button {
++             selection = level
++             manager.setOverride(level, for: category)
++         } label: {
++             if selection == level {
++                 Label(level.displayName, systemImage: "checkmark")
++             } else {
++                 Text(level.displayName)
++             }
++         }
+++>>>>>>> 8cae45d49023a854ac3975111decc1a01605755f
+      }
+  }
