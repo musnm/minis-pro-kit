@@ -1,0 +1,48 @@
+app/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift:490:9: error: expected declaration
+ 22 | import WebKit
+ 23 | 
+ 24 | extension AIChatView {
+    | `- note: in extension of 'AIChatView'
+ 25 |     // MARK: - Navigation Title + Model Selector
+ 26 | 
+    :
+488 |         // resizing any individual row. iOS 26 leaves at 0 (liquid
+489 |         // glass centers correctly).
+490 |         .padding(.top, legacyLayout ? 6 : 0)
+    |         `- error: expected declaration
+491 |         // iOS 26+: fix height to match liquid-glass navbar; older OS: let it size naturally
+492 |         .modifier(NavTitleFrameModifier())
+
+app/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift:607:1: error: extraneous '}' at top level
+605 |         }
+606 |     }
+607 | }
+    | `- error: extraneous '}' at top level
+608 | 
+609 | /// [FIX-261025-21] Centres the chat title between the navigation bar's
+
+app/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift:554:56: error: expected expression path in Swift key path
+552 |         // updateUIView runs on each SwiftUI body re-evaluation, so it
+553 |         // multiplies during streaming and self-sizing measurement loops).
+554 |         let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)
+    |                                                        `- error: expected expression path in Swift key path
+555 |         if !imageMatches.isEmpty {
+556 |             for match in imageMatches {
+
+app/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift:554:60: error: expected ',' separator
+552 |         // updateUIView runs on each SwiftUI body re-evaluation, so it
+553 |         // multiplies during streaming and self-sizing measurement loops).
+554 |         let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)
+    |                                                            `- error: expected ',' separator
+555 |         if !imageMatches.isEmpty {
+556 |             for match in imageMatches {
+
+app/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift:554:61: error: expected expression path in Swift key path
+552 |         // updateUIView runs on each SwiftUI body re-evaluation, so it
+553 |         // multiplies during streaming and self-sizing measurement loops).
+554 |         let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)
+    |                                                             `- error: expected expression path in Swift key path
+555 |         if !imageMatches.isEmpty {
+556 |             for match in imageMatches {
+
+Swift parse failures: 2
