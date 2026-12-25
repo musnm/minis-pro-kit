@@ -5,11 +5,11 @@ on:
       source_run:
         description: Successful clean source assembly run ID
         required: true
-        default: '51728674295'
+        default: '51736263765'
       native_run:
         description: Successful clean native dependency run ID
         required: true
-        default: '51728376097'
+        default: '51735212942'
 permissions:
   contents: write
   actions: read
@@ -102,7 +102,7 @@ jobs:
           if [ -d reports ]; then cp -R reports/. kit/reports/; fi
           cd kit
           git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git config user.email 41898282+users.noreply.github.com
           git add reports
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record archive and signature checks $GITHUB_RUN_ID"
