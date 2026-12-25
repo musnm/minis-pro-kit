@@ -1,0 +1,22 @@
+diff --git a/src/ios/MinisTests/Standalone/AlwaysOnModeTests.swift b/src/ios/MinisTests/Standalone/AlwaysOnModeTests.swift
+index cdb8e57..d0e590f 100644
+--- a/src/ios/MinisTests/Standalone/AlwaysOnModeTests.swift
++++ b/src/ios/MinisTests/Standalone/AlwaysOnModeTests.swift
+@@ -369,7 +369,7 @@ check("menu rebuild keys carry the state (toolbar host key, UIKit Key, SwiftUI =
+       chat.contains("keepAwakeEnabled: keepAwakeThisChat,\n            screenSaverNowEnabled: screenSaverNowThisChat\n        )")
+       && chat.contains("        let keepAwakeEnabled: Bool\n        let screenSaverNowEnabled: Bool")
+       && chat.contains("&& lhs.keepAwakeEnabled == rhs.keepAwakeEnabled") && chat.contains("diffs.append(\"keepAwakeEnabled\")"))
+-check("SwiftUI fallback menu mirrors the submenu", chat.contains("Label(AppLocalized(\"Keep Screen On\"), systemImage: \"sun.max\")"))
++check("SwiftUI fallback menu mirrors the submenu", chat.contains("Label(LKey(\"Keep Screen On\"), systemImage: \"sun.max\")"))
+ check("the call site writes a per-chat override (memory only)",
+       chat.contains("AlwaysOnController.shared.setSessionOverride(on, for: key)"))
+ check("AIChatView follows one de-duplicated Bool, not the whole controller",
+@@ -546,7 +546,7 @@ do {
+           && chatView.contains("image: UIImage(systemName: keepAwakeOn ? \"sun.max.fill\" : \"sun.max\")")
+           && chatView.contains("if keepAwakeOn { keepAwakeMenu.subtitle = AppLocalized(\"On\") }")
+           && chatView.contains("systemImage: keepAwakeEnabled || screenSaverNowEnabled ? \"sun.max.fill\" : \"sun.max\")"))
+-    check("SwiftUI fallback mirrors the submenu", chatView.contains("Label(AppLocalized(\"Use Screen Saver\"), systemImage: \"moon.stars\")")
++    check("SwiftUI fallback mirrors the submenu", chatView.contains("Label(LKey(\"Use Screen Saver\"), systemImage: \"moon.stars\")")
+           && chatView.contains("Menu {\n                    Toggle(isOn: Binding(\n                        get: { keepAwakeEnabled },"))
+     check("menu rebuild keys carry the checkmark (toolbar host, UIKit Key, SwiftUI ==)",
+           chatView.contains("diffs.append(\"screenSaverNowEnabled\")")

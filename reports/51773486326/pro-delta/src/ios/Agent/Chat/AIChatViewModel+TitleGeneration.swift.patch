@@ -1,0 +1,13 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift b/src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift
+index 4332962..d0221ee 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift
+@@ -810,7 +810,7 @@ extension AIChatViewModel {
+         let preferred: String = !userSelected.isEmpty
+             ? userSelected
+             : (Bundle.main.preferredLocalizations.first
+-               ?? Locale.current.language.languageCode?.identifier
++               ?? Locale.current.compat14LanguageCode
+                ?? "en")
+         let locale = Locale(identifier: preferred)
+         let localizedName = locale.localizedString(forIdentifier: preferred)
