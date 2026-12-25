@@ -16,6 +16,23 @@ def api(path):
  request=urllib.request.Request('https://api.github.com'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
  with urllib.request.urlopen(request,timeout=60) as response:return json.load(response)
 
+def patch_host_rootfs_compat(script):
+    """Adapt only the host-side fakefsify build for an Intel macOS runner.
+
+    The rootfs payload remains Alpine aarch64. fakefsify itself is a host
+    utility, while the pinned Meson invocation otherwise tries to compile the
+    ARM64 guest emulator and selects a nonexistent guest-arm64/gadgets-x86_64
+    directory on Intel. Building the host utility with the existing x86 guest
+    gadget set does not alter the generated rootfs or shipped iOS sources.
+    """
+    text=script.read_text()
+    old='            -Dguest_arch=arm64\n'
+    new='            -Dguest_arch=x86\n'
+    if text.count(old) != 1:
+        raise RuntimeError('unexpected rootfs guest_arch setting count')
+    script.write_text(text.replace(old,new))
+    print('Selected host-compatible guest_arch for fakefsify build', flush=True)
+
 def patch_system_libarchive_stub(script):
     """Let the host prerequisite check find Apple's selected macOS SDK.
 
@@ -59,9 +76,12 @@ for archive in [root/'source-payload/ported-source.tar.gz',native]:
   for member in tf:
    assert not Path(member.name).is_absolute() and '..' not in Path(member.name).parts,member.name
   tf.extractall(app,filter='fully_trusted')
-# Host-only adaptation: the pinned prerequisite check predates SDK-only
-# linker stubs. Keep its file checks honest; do not skip dependency checking.
-patch_system_libarchive_stub(app/'deps/prepare_alpine_rootfs.sh')
+# Host-only adaptations: the pinned prerequisite check predates SDK-only
+# linker stubs, and its fakefsify build assumes an Apple ARM64 host. Keep
+# dependency checking enabled and leave the generated aarch64 rootfs intact.
+rootfs_script=app/'deps/prepare_alpine_rootfs.sh'
+patch_system_libarchive_stub(rootfs_script)
+patch_host_rootfs_compat(rootfs_script)
 # Complete JIT script resource lookup without touching the official pbxproj.
 jit=ios/'Resources/husk-jit.js';assert jit.is_file()
 resources=ios/'iSH/Terminal/ProFeatures/Resources';resources.mkdir(exist_ok=True)
