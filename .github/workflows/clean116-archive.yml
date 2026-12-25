@@ -53,6 +53,15 @@ jobs:
           run-id: ${{ inputs.native_run }}
           github-token: ${{ github.token }}
           path: reverse-payload
+      - name: Install rootfs assembly tools
+        run: |
+          set -euo pipefail
+          for tool in ninja libarchive pkg-config; do
+            if ! brew list "$tool" >/dev/null 2>&1; then brew install "$tool"; fi
+          done
+          python3 -m venv "$RUNNER_TEMP/archive-tools"
+          "$RUNNER_TEMP/archive-tools/bin/pip" install --disable-pip-version-check meson
+          echo "$RUNNER_TEMP/archive-tools/bin" >> "$GITHUB_PATH"
       - name: Assemble pinned source and freshly compiled dependencies
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +70,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "reports/$GITHUB_RUN_ID"
+          command -v meson
+          command -v ninja
           python3 kit/clean116/assemble_archive.py 2>&1 | tee "reports/$GITHUB_RUN_ID/assembly.log"
           python3 kit/clean116/parse_swift.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
           cp app/src/ios/Configs/ProviderCustomization.xcconfig.example app/src/ios/Configs/ProviderCustomization.xcconfig
