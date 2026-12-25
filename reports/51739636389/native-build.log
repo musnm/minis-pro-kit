@@ -1,0 +1,2998 @@
++ xcodebuild -version
+Xcode 26.6
+Build version 17F113
++ brew install llvm
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest llvm (23.1.7_1)
+[34m==>[0m [1mWould install 1 formula:[0m
+llvm 23.1.7_1 (457.1MB)
+[34m==>[0m [1mWould install 1 dependency for llvm:[0m
+z3 5.5.0
+[32m==>[0m [1mFetching downloads for: [32mllvm[39m[0m
+✔︎ Bottle Manifest z3 (5.5.0)
+✔︎ Bottle z3 (5.5.0)
+✔︎ Bottle llvm (23.1.7_1)
+[32m==>[0m [1mInstalling llvm dependency: [32mz3[39m (5.5.0)[0m
+[34m==>[0m [1mPouring z3--5.5.0.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/z3/5.5.0: 173 files, 48.7MB
+[32m==>[0m [1mInstalling [32mllvm[39m[0m
+[34m==>[0m [1mPouring llvm--23.1.7_1.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/llvm/23.1.7_1: 9,338 files, 1.9GB
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mllvm[0m
+CLANG_CONFIG_FILE_SYSTEM_DIR: /opt/homebrew/etc/clang
+CLANG_CONFIG_FILE_USER_DIR:   ~/.config/clang
+
+LLD and LLDB are now provided in separate formulae:
+  brew install lld
+  brew install lldb
+
+Z3 solver support will be removed in LLVM 24 as it is unsupported upstream,
+see https://github.com/llvm/llvm-project/pull/205370
+
+Using `clang`, `clang++`, etc., requires a CLT installation at `/Library/Developer/CommandLineTools`.
+If you don't want to install the CLT, you can write appropriate configuration files pointing to your
+SDK at ~/.config/clang.
+
+To use the bundled libunwind please use the following LDFLAGS:
+  LDFLAGS="-L/opt/homebrew/opt/llvm/lib/unwind -lunwind"
+
+To use the bundled libc++ please use the following LDFLAGS:
+  LDFLAGS="-L/opt/homebrew/opt/llvm/lib/c++ -L/opt/homebrew/opt/llvm/lib/unwind -lunwind"
+Features newer than system libc++ will require the following define to enable
+(support for this may be removed in a future major LLVM release):
+  CPPFLAGS="-D_LIBCPP_DISABLE_AVAILABILITY"
+
+NOTE: You probably want to use the libunwind and libc++ provided by macOS unless you know what you're doing.
+
+llvm is keg-only, which means it was not symlinked into /opt/homebrew,
+because macOS already provides this software and installing another version in
+parallel can cause all kinds of trouble.
+
+If you need to have llvm first in your PATH, run:
+  printf '%s\n' export\ PATH\=/opt/homebrew/opt/llvm/bin:\$PATH >> /Users/runner/.bash_profile
+
+For compilers to find llvm you may need to set:
+  export LDFLAGS=-L/opt/homebrew/opt/llvm/lib
+  export CPPFLAGS=-I/opt/homebrew/opt/llvm/include
+
+For cmake to find llvm you may need to set:
+  export CMAKE_PREFIX_PATH=/opt/homebrew/opt/llvm
++ brew install libarchive
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest libarchive (3.8.11)
+[34m==>[0m [1mWould install 1 formula:[0m
+libarchive 3.8.11 (1.6MB)
+[34m==>[0m [1mWould install 1 dependency for libarchive:[0m
+libb2 0.98.1
+[32m==>[0m [1mFetching downloads for: [32mlibarchive[39m[0m
+✔︎ Bottle Manifest libb2 (0.98.1)
+✔︎ Bottle libb2 (0.98.1)
+✔︎ Bottle libarchive (3.8.11)
+[32m==>[0m [1mInstalling libarchive dependency: [32mlibb2[39m (0.98.1)[0m
+[34m==>[0m [1mPouring libb2--0.98.1.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libb2/0.98.1: 9 files, 112.7KB
+[32m==>[0m [1mInstalling [32mlibarchive[39m[0m
+[34m==>[0m [1mPouring libarchive--3.8.11.arm64_tahoe.bottle.1.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libarchive/3.8.11: 65 files, 4.1MB
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mlibarchive[0m
+libarchive is keg-only, which means it was not symlinked into /opt/homebrew,
+because macOS already provides this software and installing another version in
+parallel can cause all kinds of trouble.
+
+If you need to have libarchive first in your PATH, run:
+  printf '%s\n' export\ PATH\=/opt/homebrew/opt/libarchive/bin:\$PATH >> /Users/runner/.bash_profile
+
+For compilers to find libarchive you may need to set:
+  export LDFLAGS=-L/opt/homebrew/opt/libarchive/lib
+  export CPPFLAGS=-I/opt/homebrew/opt/libarchive/include
+
+For pkgconf to find libarchive you may need to set:
+  export PKG_CONFIG_PATH=/opt/homebrew/opt/libarchive/lib/pkgconfig
++ brew install lld
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest lld (23.1.7)
+[32m==>[0m [1mFetching downloads for: [32mlld[39m[0m
+✔︎ Bottle lld (23.1.7)
+[34m==>[0m [1mPouring lld--23.1.7.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/lld/23.1.7: 44 files, 6MB
++ python3 -m venv /Users/runner/work/_temp/build-tools
++ /Users/runner/work/_temp/build-tools/bin/pip install meson
+Collecting meson
+  Downloading meson-1.13.1-py3-none-any.whl.metadata (1.7 kB)
+Downloading meson-1.13.1-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 34.0 MB/s  0:00:00
+Installing collected packages: meson
+Successfully installed meson-1.13.1
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /Users/runner/work/_temp/build-tools/bin/python3.15 -m pip install --upgrade pip
++ git apply --check /Users/runner/work/minis-pro-kit/minis-pro-kit/pro-input/ish-jit.patch
++ git apply /Users/runner/work/minis-pro-kit/minis-pro-kit/pro-input/ish-jit.patch
++ python3 modkit/build/prepare_ish_ci.py --upstream /Users/runner/work/minis-pro-kit/minis-pro-kit/app
+[33mWarning:[0m lld 23.1.7 is already installed and up-to-date.
+To reinstall 23.1.7, run:
+  brew reinstall lld
+iSH Apple clang + explicit Linux LLD configured: /opt/homebrew/bin/ld.lld
+[0;34mℹ️  LAME source already present, skipping download[0m
+[0;34mℹ️  Configuring LAME for iphoneos arm64...[0m
+checking build system type... arm-apple-darwin25.6.0
+checking host system type... aarch64-apple-darwin
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for aarch64-apple-darwin-strip... no
+checking for strip... strip
+checking for a thread-safe mkdir -p... ./install-sh -c -d
+checking for gawk... no
+checking for mawk... no
+checking for nawk... no
+checking for awk... awk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking whether to enable maintainer-specific portions of Makefiles... no
+checking for style of include used by make... GNU
+checking for aarch64-apple-darwin-gcc... /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang accepts -g... yes
+checking for /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang option to accept ISO C89... none needed
+checking whether /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang understands -c and -o together... yes
+checking dependency style of /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang... gcc3
+checking how to run the C preprocessor... /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for ANSI C header files... no
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking minix/config.h usability... no
+checking minix/config.h presence... no
+checking for minix/config.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking for library containing strerror... none required
+checking how to print strings... printf
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang... /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld
+checking if the linker (/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld) is GNU ld... no
+checking for BSD- or MS-compatible name lister (nm)... no
+checking for aarch64-apple-darwin-dumpbin... no
+checking for aarch64-apple-darwin-link... no
+checking for dumpbin... no
+checking for link... link -dump
+configure: WARNING: using cross tools not prefixed with host triplet
+checking the name lister (nm) interface... BSD nm
+checking whether ln -s works... yes
+checking the maximum length of command line arguments... 786432
+checking how to convert arm-apple-darwin25.6.0 file names to aarch64-apple-darwin format... func_convert_file_noop
+checking how to convert arm-apple-darwin25.6.0 file names to toolchain format... func_convert_file_noop
+checking for /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld option to reload object files... -r
+checking for aarch64-apple-darwin-objdump... no
+checking for objdump... objdump
+checking how to recognize dependent libraries... pass_all
+checking for aarch64-apple-darwin-dlltool... no
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for aarch64-apple-darwin-ar... no
+checking for ar... ar
+checking for archiver @FILE support... no
+checking for aarch64-apple-darwin-strip... strip
+checking for aarch64-apple-darwin-ranlib... no
+checking for ranlib... ranlib
+checking command to parse nm output from /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang object... ok
+checking for sysroot... no
+checking for a working dd... /bin/dd
+checking how to truncate binary pipes... /bin/dd bs=4096 count=1
+checking for aarch64-apple-darwin-mt... no
+checking for mt... no
+checking if : is a manifest tool... no
+checking for aarch64-apple-darwin-dsymutil... no
+checking for dsymutil... dsymutil
+checking for aarch64-apple-darwin-nmedit... no
+checking for nmedit... nmedit
+checking for aarch64-apple-darwin-lipo... no
+checking for lipo... lipo
+checking for aarch64-apple-darwin-otool... no
+checking for otool... otool
+checking for aarch64-apple-darwin-otool64... no
+checking for otool64... no
+checking for -single_module linker flag... ld: warning: -single_module is obsolete
+no
+checking for -exported_symbols_list linker flag... yes
+checking for -force_load linker flag... yes
+checking for dlfcn.h... yes
+checking for objdir... .libs
+checking if /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang supports -fno-rtti -fno-exceptions... yes
+checking for /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang option to produce PIC... -fno-common -DPIC
+checking if /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang PIC flag -fno-common -DPIC works... yes
+checking if /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang static flag -static works... no
+checking if /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang supports -c -o file.o... yes
+checking if /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang supports -c -o file.o... (cached) yes
+checking whether the /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang linker (/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld) supports shared libraries... yes
+checking dynamic linker characteristics... darwin dyld
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... no
+checking whether to build static libraries... yes
+checking for aarch64-apple-darwin-gcc... (cached) /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
+checking whether we are using the GNU C compiler... (cached) yes
+checking whether /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang accepts -g... (cached) yes
+checking for /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang option to accept ISO C89... (cached) none needed
+checking whether /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang understands -c and -o together... (cached) yes
+checking dependency style of /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang... (cached) gcc3
+checking compiler... clang
+checking version of clang... 21.0.0
+checking dmalloc.h usability... no
+checking dmalloc.h presence... no
+checking for dmalloc.h... no
+checking for ANSI C header files... (cached) no
+checking errno.h usability... yes
+checking errno.h presence... no
+configure: WARNING: errno.h: accepted by the compiler, rejected by the preprocessor!
+configure: WARNING: errno.h: proceeding with the compiler's result
+checking for errno.h... yes
+checking fcntl.h usability... yes
+checking fcntl.h presence... no
+configure: WARNING: fcntl.h: accepted by the compiler, rejected by the preprocessor!
+configure: WARNING: fcntl.h: proceeding with the compiler's result
+checking for fcntl.h... yes
+checking limits.h usability... yes
+checking limits.h presence... yes
+checking for limits.h... yes
+checking for stdint.h... (cached) yes
+checking for string.h... (cached) yes
+checking sys/soundcard.h usability... no
+checking sys/soundcard.h presence... no
+checking for sys/soundcard.h... no
+checking sys/time.h usability... yes
+checking sys/time.h presence... no
+configure: WARNING: sys/time.h: accepted by the compiler, rejected by the preprocessor!
+configure: WARNING: sys/time.h: proceeding with the compiler's result
+checking for sys/time.h... yes
+checking for unistd.h... (cached) yes
+checking linux/soundcard.h usability... no
+checking linux/soundcard.h presence... no
+checking for linux/soundcard.h... no
+checking working SSE intrinsics... no
+checking for an ANSI C-conforming const... yes
+checking for inline... inline
+checking for special C compiler options needed for large files... no
+checking for _FILE_OFFSET_BITS value needed for large files... no
+checking size of short... 2
+checking size of unsigned short... 2
+checking size of int... 4
+checking size of unsigned int... 4
+checking size of long... 8
+checking size of unsigned long... 8
+checking size of long long... 8
+checking size of unsigned long long... 8
+checking size of float... 4
+checking size of double... 8
+checking for long double with more range or precision than double... no
+checking for uint8_t... yes
+checking for int8_t... yes
+checking for uint16_t... yes
+checking for int16_t... yes
+checking for uint32_t... yes
+checking for int32_t... yes
+checking for uint64_t... yes
+checking for int64_t... yes
+checking for IEEE854 compliant 80 bit floats... configure: WARNING: can't check for IEEE854 compliant 80 bit floats
+
+checking for ieee754_float64_t... no
+checking for ieee754_float32_t... no
+configure: WARNING:
+  **************************************************************************
+  *                                                                        *
+  * You are cross compiling:                                               *
+  *   - I did not have a change to determine                               *
+  *     + the size of:                                                     *
+  *       - short                                                          *
+  *       - unsigned short                                                 *
+  *       - int                                                            *
+  *       - unsigned int                                                   *
+  *       - long                                                           *
+  *       - unsigned long                                                  *
+  *       - float                                                          *
+  *       - double                                                         *
+  *       - long double                                                    *
+  *     + the endianess of the system                                      *
+  *   - You have to provide appropriate defines for them in config.h, e.g. *
+  *     + define SIZEOF_SHORT to 2 if the size of a short is 2             *
+  *     + define WORDS_BIGENDIAN if your system is a big endian system     *
+  *                                                                        *
+  **************************************************************************
+checking for size_t... yes
+checking whether time.h and sys/time.h may both be included... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking for gettimeofday... yes
+checking for strtol... yes
+checking for socket... yes
+checking termcap.h usability... no
+checking termcap.h presence... no
+checking for termcap.h... no
+checking ncurses/termcap.h usability... no
+checking ncurses/termcap.h presence... no
+checking for ncurses/termcap.h... no
+checking for initscr in -ltermcap... yes
+checking for initscr in -lcurses... yes
+checking for initscr in -lncurses... yes
+checking for ld used by /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang... /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld
+checking if the linker (/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld) is GNU ld... no
+checking for shared library run path origin... done
+checking for iconv... yes
+checking for working iconv... guessing yes
+checking how to link with libiconv... -liconv
+checking for iconv declaration... 
+         extern size_t iconv (iconv_t cd, char * *inbuf, size_t *inbytesleft, char * *outbuf, size_t *outbytesleft);
+checking for cos in -lm... yes
+checking for cos in -lffm... no
+checking for cos in -lcpml... no
+checking for gtk-config... no
+checking for GTK - version >= 1.2.0... no
+*** The gtk-config script installed by GTK could not be found
+*** If GTK was installed in PREFIX, make sure PREFIX/bin is in
+*** your path, or set the GTK_CONFIG environment variable to the
+*** full path to gtk-config.
+checking use of ElectricFence malloc debugging... no
+checking use of file io... lame
+checking use of analyzer hooks... yes
+checking use of mpg123 decoder... no
+checking if the lame frontend should be build... no
+checking if mp3x is requested... no
+checking if mp3rtp is requested... no
+checking if dynamic linking of the frontends is requested... no
+checking for termcap... yes
+checking if I have to build the internal vector lib... no
+checking for nasm... no
+checking for additional optimizations... no
+checking for debug options... no
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating libmp3lame/Makefile
+config.status: creating libmp3lame/i386/Makefile
+config.status: creating libmp3lame/vector/Makefile
+config.status: creating frontend/Makefile
+config.status: creating mpglib/Makefile
+config.status: creating doc/Makefile
+config.status: creating doc/html/Makefile
+config.status: creating doc/man/Makefile
+config.status: creating include/Makefile
+config.status: creating Dll/Makefile
+config.status: creating misc/Makefile
+config.status: creating dshow/Makefile
+config.status: creating ACM/Makefile
+config.status: creating ACM/ADbg/Makefile
+config.status: creating ACM/ddk/Makefile
+config.status: creating ACM/tinyxml/Makefile
+config.status: creating lame.spec
+config.status: creating mac/Makefile
+config.status: creating macosx/Makefile
+config.status: creating macosx/English.lproj/Makefile
+config.status: creating macosx/LAME.xcodeproj/Makefile
+config.status: creating vc_solution/Makefile
+config.status: creating config.h
+config.status: executing depfiles commands
+config.status: executing libtool commands
+[0;34mℹ️  Building LAME...[0m
+/Applications/Xcode_26.6.app/Contents/Developer/usr/bin/make  all-recursive
+Making all in mpglib
+/bin/sh ../libtool  --tag=CC   --mode=link /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang  -O3 -Wall -arch arm64 -miphoneos-version-min=14.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -fembed-bitcode -Oz -fPIC -Wno-implicit-function-declaration -fno-common  -arch arm64 -miphoneos-version-min=14.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -o libmpgdecoder.la  common.lo dct64_i386.lo decode_i386.lo interface.lo layer1.lo layer2.lo layer3.lo tabinit.lo  
+libtool: link: ar cru .libs/libmpgdecoder.a  common.o dct64_i386.o decode_i386.o interface.o layer1.o layer2.o layer3.o tabinit.o
+libtool: link: ranlib .libs/libmpgdecoder.a
+libtool: link: ( cd ".libs" && rm -f "libmpgdecoder.la" && ln -s "../libmpgdecoder.la" "libmpgdecoder.la" )
+Making all in libmp3lame
+Making all in i386
+make[3]: Nothing to be done for `all'.
+Making all in vector
+make[3]: Nothing to be done for `all'.
+/bin/sh ../libtool  --tag=CC   --mode=link /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang  -O3 -Wall -arch arm64 -miphoneos-version-min=14.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -fembed-bitcode -Oz -fPIC -Wno-implicit-function-declaration -fno-common -version-info 0:0 -export-symbols ../include/libmp3lame.sym -no-undefined -arch arm64 -miphoneos-version-min=14.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -o libmp3lame.la -rpath /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib VbrTag.lo bitstream.lo encoder.lo fft.lo gain_analysis.lo id3tag.lo lame.lo newmdct.lo presets.lo psymodel.lo quantize.lo quantize_pvt.lo reservoir.lo set_get.lo tables.lo takehiro.lo util.lo vbrquantize.lo version.lo mpglib_interface.lo    -lm 
+libtool: link: ar cru .libs/libmp3lame.a  VbrTag.o bitstream.o encoder.o fft.o gain_analysis.o id3tag.o lame.o newmdct.o presets.o psymodel.o quantize.o quantize_pvt.o reservoir.o set_get.o tables.o takehiro.o util.o vbrquantize.o version.o mpglib_interface.o
+libtool: link: ranlib .libs/libmp3lame.a
+libtool: link: ( cd ".libs" && rm -f "libmp3lame.la" && ln -s "../libmp3lame.la" "libmp3lame.la" )
+Making all in frontend
+make[2]: Nothing to be done for `all'.
+Making all in Dll
+make[2]: Nothing to be done for `all'.
+Making all in doc
+Making all in html
+make[3]: Nothing to be done for `all'.
+Making all in man
+make[3]: Nothing to be done for `all'.
+make[3]: Nothing to be done for `all-am'.
+Making all in include
+make[2]: Nothing to be done for `all'.
+Making all in misc
+make[2]: Nothing to be done for `all'.
+Making all in dshow
+make[2]: Nothing to be done for `all'.
+Making all in ACM
+Making all in ADbg
+make[3]: Nothing to be done for `all'.
+Making all in ddk
+make[3]: Nothing to be done for `all'.
+Making all in tinyxml
+make[3]: Nothing to be done for `all'.
+make[3]: Nothing to be done for `all-am'.
+Making all in mac
+make[2]: Nothing to be done for `all'.
+Making all in macosx
+Making all in English.lproj
+make[3]: Nothing to be done for `all'.
+Making all in LAME.xcodeproj
+make[3]: Nothing to be done for `all'.
+make[3]: Nothing to be done for `all-am'.
+Making all in vc_solution
+make[2]: Nothing to be done for `all'.
+make[2]: Nothing to be done for `all-am'.
+Making install in mpglib
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in libmp3lame
+Making install in i386
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vector
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib'
+ /bin/sh ../libtool   --mode=install /usr/bin/install -c   libmp3lame.la '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib'
+libtool: install: /usr/bin/install -c .libs/libmp3lame.lai /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.la
+libtool: install: /usr/bin/install -c .libs/libmp3lame.a /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.a
+libtool: install: chmod 644 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.a
+libtool: install: ranlib /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.a
+make[3]: Nothing to be done for `install-data-am'.
+Making install in frontend
+make[2]: Nothing to be done for `install-data-am'.
+Making install in Dll
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in doc
+Making install in html
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/share/doc/lame/html'
+ /usr/bin/install -c -m 644 about.html abr.html cbr.html contact.html contributors.html detailed.html history.html index.html introduction.html links.html list.html ms_stereo.html usage.html vbr.html '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/share/doc/lame/html'
+Making install in man
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/share/man/man1'
+ /usr/bin/install -c -m 644 lame.1 '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/share/man/man1'
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in include
+make[2]: Nothing to be done for `install-exec-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/include/lame'
+ /usr/bin/install -c -m 644 lame.h '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/include/lame'
+Making install in misc
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in dshow
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in ACM
+Making install in ADbg
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in ddk
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in tinyxml
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in mac
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in macosx
+Making install in English.lproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in LAME.xcodeproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vc_solution
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+[0;32m✅ LAME 3.100 built successfully[0m
+
+  Static library: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.a
+  Headers:        /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/include/lame/lame.h
+
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build/lib/libmp3lame.a: current ar archive random library
+
+============================================================
+  FFmpeg 6.1.2 iOS Dynamic Framework Builder
+  Target: arm64, iOS 14.0+
+  Features: VideoToolbox hardware encoding/decoding
+============================================================
+
+[0;34mℹ️  Checking prerequisites...[0m
+[0;34mℹ️  FFmpeg source not present — downloading 6.1.2...[0m
+#=#=#                                                                          ##O#-#                                                                         ##O=#  #                                                                       #=#=-#  #                                                                                                                                                 0.3%                                                                           0.9%#                                                                          2.0%###                                                                        4.5%######                                                                     8.8%############                                                              17.5%#########################                                                 35.4%#############################################                             63.8%#####################################################################     97.0%######################################################################    98.1%######################################################################## 100.0%
+[0;34mℹ️  Extracting...[0m
+[0;32m✅ FFmpeg 6.1.2 source ready at /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ffmpeg-6.1.2[0m
+[0;32m✅ Prerequisites check passed[0m
+[0;34mℹ️  Patching main() -> ffmpeg_main() in fftools/ffmpeg.c...[0m
+[0;32m✅ main() renamed to ffmpeg_main()[0m
+[0;34mℹ️  Applying FFmpeg source patches...[0m
+[0;32m✅   0001-ffmpeg-reset-statics.patch[0m
+[0;34mℹ️  Configuring FFmpeg for iphoneos arm64...[0m
+[0;34mℹ️  Found libmp3lame — enabling MP3 encoding[0m
+install prefix            /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ffmpeg-6.1.2/build-ios/install
+source path               .
+C compiler                /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
+C library                 
+host C compiler           gcc
+host C library            
+ARCH                      aarch64 (generic)
+big-endian                no
+runtime cpu detection     yes
+NEON enabled              yes
+DOTPROD enabled           yes
+I8MM enabled              yes
+debug symbols             no
+strip symbols             yes
+optimize for size         yes
+optimizations             yes
+static                    no
+shared                    yes
+postprocessing support    no
+network support           yes
+threading support         pthreads
+safe bitstream reader     yes
+texi2html enabled         no
+perl enabled              yes
+pod2man enabled           yes
+makeinfo enabled          no
+makeinfo supports HTML    no
+xmllint enabled           yes
+
+External libraries:
+avfoundation            iconv                   securetransport
+bzlib                   libmp3lame              zlib
+coreimage               metal
+
+External libraries providing hardware acceleration:
+audiotoolbox            cuda_llvm               videotoolbox
+
+Libraries:
+avcodec                 avformat                swresample
+avfilter                avutil                  swscale
+
+Programs:
+
+Enabled decoders:
+aac                     ffwavesynth             pfm
+aac_at                  fic                     pgm
+aac_fixed               fits                    pgmyuv
+aac_latm                flac                    pgssub
+aasc                    flashsv                 pgx
+ac3                     flashsv2                phm
+ac3_at                  flic                    photocd
+ac3_fixed               flv                     pictor
+acelp_kelvin            fmvc                    pixlet
+adpcm_4xm               fourxm                  pjs
+adpcm_adx               fraps                   png
+adpcm_afc               frwu                    ppm
+adpcm_agm               ftr                     prores
+adpcm_aica              g2m                     prosumer
+adpcm_argo              g723_1                  psd
+adpcm_ct                g729                    ptx
+adpcm_dtk               gdv                     qcelp
+adpcm_ea                gem                     qdm2
+adpcm_ea_maxis_xa       gif                     qdm2_at
+adpcm_ea_r1             gremlin_dpcm            qdmc
+adpcm_ea_r2             gsm                     qdmc_at
+adpcm_ea_r3             gsm_ms                  qdraw
+adpcm_ea_xas            gsm_ms_at               qoi
+adpcm_g722              h261                    qpeg
+adpcm_g726              h263                    qtrle
+adpcm_g726le            h263i                   r10k
+adpcm_ima_acorn         h263p                   r210
+adpcm_ima_alp           h264                    ra_144
+adpcm_ima_amv           hap                     ra_288
+adpcm_ima_apc           hca                     ralf
+adpcm_ima_apm           hcom                    rasc
+adpcm_ima_cunning       hdr                     rawvideo
+adpcm_ima_dat4          hevc                    realtext
+adpcm_ima_dk3           hnm4_video              rka
+adpcm_ima_dk4           hq_hqa                  rl2
+adpcm_ima_ea_eacs       hqx                     roq
+adpcm_ima_ea_sead       huffyuv                 roq_dpcm
+adpcm_ima_iss           hymt                    rpza
+adpcm_ima_moflex        iac                     rscc
+adpcm_ima_mtf           idcin                   rtv1
+adpcm_ima_oki           idf                     rv10
+adpcm_ima_qt            iff_ilbm                rv20
+adpcm_ima_qt_at         ilbc                    rv30
+adpcm_ima_rad           ilbc_at                 rv40
+adpcm_ima_smjpeg        imc                     s302m
+adpcm_ima_ssi           imm4                    sami
+adpcm_ima_wav           imm5                    sanm
+adpcm_ima_ws            indeo2                  sbc
+adpcm_ms                indeo3                  scpr
+adpcm_mtaf              indeo4                  screenpresso
+adpcm_psx               indeo5                  sdx2_dpcm
+adpcm_sbpro_2           interplay_acm           sga
+adpcm_sbpro_3           interplay_dpcm          sgi
+adpcm_sbpro_4           interplay_video         sgirle
+adpcm_swf               ipu                     sheervideo
+adpcm_thp               jacosub                 shorten
+adpcm_thp_le            jpeg2000                simbiosis_imx
+adpcm_vima              jpegls                  sipr
+adpcm_xa                jv                      siren
+adpcm_xmd               kgv1                    smackaud
+adpcm_yamaha            kmvc                    smacker
+adpcm_zork              lagarith                smc
+agm                     loco                    smvjpeg
+aic                     lscr                    snow
+alac                    m101                    sol_dpcm
+alac_at                 mace3                   sonic
+alias_pix               mace6                   sp5x
+als                     magicyuv                speedhq
+amr_nb_at               mdec                    speex
+amrnb                   media100                srgc
+amrwb                   metasound               srt
+amv                     microdvd                ssa
+anm                     mimic                   stl
+ansi                    misc4                   subrip
+anull                   mjpeg                   subviewer
+apac                    mjpegb                  subviewer1
+ape                     mlp                     sunrast
+apng                    mmvideo                 svq1
+aptx                    mobiclip                svq3
+aptx_hd                 motionpixels            tak
+arbc                    movtext                 targa
+argo                    mp1                     targa_y216
+ass                     mp1_at                  tdsc
+asv1                    mp1float                text
+asv2                    mp2                     theora
+atrac1                  mp2_at                  thp
+atrac3                  mp2float                tiertexseqvideo
+atrac3al                mp3                     tiff
+atrac3p                 mp3_at                  tmv
+atrac3pal               mp3adu                  truehd
+atrac9                  mp3adufloat             truemotion1
+aura                    mp3float                truemotion2
+aura2                   mp3on4                  truemotion2rt
+av1                     mp3on4float             truespeech
+avrn                    mpc7                    tscc
+avrp                    mpc8                    tscc2
+avs                     mpeg1video              tta
+avui                    mpeg2video              twinvq
+ayuv                    mpeg4                   txd
+bethsoftvid             mpegvideo               ulti
+bfi                     mpl2                    utvideo
+bink                    msa1                    v210
+binkaudio_dct           mscc                    v210x
+binkaudio_rdft          msmpeg4v1               v308
+bintext                 msmpeg4v2               v408
+bitpacked               msmpeg4v3               v410
+bmp                     msnsiren                vb
+bmv_audio               msp2                    vble
+bmv_video               msrle                   vbn
+bonk                    mss1                    vc1
+brender_pix             mss2                    vc1image
+c93                     msvideo1                vcr1
+cavs                    mszh                    vmdaudio
+cbd2_dpcm               mts2                    vmdvideo
+ccaption                mv30                    vmix
+cdgraphics              mvc1                    vmnc
+cdtoons                 mvc2                    vnull
+cdxl                    mvdv                    vorbis
+cfhd                    mvha                    vp3
+cinepak                 mwsc                    vp4
+clearvideo              mxpeg                   vp5
+cljr                    nellymoser              vp6
+cllc                    notchlc                 vp6a
+comfortnoise            nuv                     vp6f
+cook                    on2avc                  vp7
+cpia                    opus                    vp8
+cri                     osq                     vp9
+cscd                    paf_audio               vplayer
+cyuv                    paf_video               vqa
+dca                     pam                     vqc
+dds                     pbm                     wady_dpcm
+derf_dpcm               pcm_alaw                wavarc
+dfa                     pcm_alaw_at             wavpack
+dfpwm                   pcm_bluray              wbmp
+dirac                   pcm_dvd                 wcmv
+dnxhd                   pcm_f16le               webp
+dolby_e                 pcm_f24le               webvtt
+dpx                     pcm_f32be               wmalossless
+dsd_lsbf                pcm_f32le               wmapro
+dsd_lsbf_planar         pcm_f64be               wmav1
+dsd_msbf                pcm_f64le               wmav2
+dsd_msbf_planar         pcm_lxf                 wmavoice
+dsicinaudio             pcm_mulaw               wmv1
+dsicinvideo             pcm_mulaw_at            wmv2
+dss_sp                  pcm_s16be               wmv3
+dst                     pcm_s16be_planar        wmv3image
+dvaudio                 pcm_s16le               wnv1
+dvbsub                  pcm_s16le_planar        wrapped_avframe
+dvdsub                  pcm_s24be               ws_snd1
+dvvideo                 pcm_s24daud             xan_dpcm
+dxa                     pcm_s24le               xan_wc3
+dxtory                  pcm_s24le_planar        xan_wc4
+dxv                     pcm_s32be               xbin
+eac3                    pcm_s32le               xbm
+eac3_at                 pcm_s32le_planar        xface
+eacmv                   pcm_s64be               xl
+eamad                   pcm_s64le               xma1
+eatgq                   pcm_s8                  xma2
+eatgv                   pcm_s8_planar           xpm
+eatqi                   pcm_sga                 xsub
+eightbps                pcm_u16be               xwd
+eightsvx_exp            pcm_u16le               y41p
+eightsvx_fib            pcm_u24be               ylc
+escape124               pcm_u24le               yop
+escape130               pcm_u32be               yuv4
+evrc                    pcm_u32le               zero12v
+exr                     pcm_u8                  zerocodec
+fastaudio               pcm_vidc                zlib
+ffv1                    pcx                     zmbv
+ffvhuff                 pdv
+
+Enabled encoders:
+a64multi                hdr                     png
+a64multi5               hevc_videotoolbox       ppm
+aac                     huffyuv                 prores
+aac_at                  ilbc_at                 prores_aw
+ac3                     jpeg2000                prores_ks
+ac3_fixed               jpegls                  prores_videotoolbox
+adpcm_adx               libmp3lame              qoi
+adpcm_argo              ljpeg                   qtrle
+adpcm_g722              magicyuv                r10k
+adpcm_g726              mjpeg                   r210
+adpcm_g726le            mlp                     ra_144
+adpcm_ima_alp           movtext                 rawvideo
+adpcm_ima_amv           mp2                     roq
+adpcm_ima_apm           mp2fixed                roq_dpcm
+adpcm_ima_qt            mpeg1video              rpza
+adpcm_ima_ssi           mpeg2video              rv10
+adpcm_ima_wav           mpeg4                   rv20
+adpcm_ima_ws            msmpeg4v2               s302m
+adpcm_ms                msmpeg4v3               sbc
+adpcm_swf               msrle                   sgi
+adpcm_yamaha            msvideo1                smc
+alac                    nellymoser              snow
+alac_at                 opus                    sonic
+alias_pix               pam                     sonic_ls
+amv                     pbm                     speedhq
+anull                   pcm_alaw                srt
+apng                    pcm_alaw_at             ssa
+aptx                    pcm_bluray              subrip
+aptx_hd                 pcm_dvd                 sunrast
+ass                     pcm_f32be               svq1
+asv1                    pcm_f32le               targa
+asv2                    pcm_f64be               text
+avrp                    pcm_f64le               tiff
+avui                    pcm_mulaw               truehd
+ayuv                    pcm_mulaw_at            tta
+bitpacked               pcm_s16be               ttml
+bmp                     pcm_s16be_planar        utvideo
+cfhd                    pcm_s16le               v210
+cinepak                 pcm_s16le_planar        v308
+cljr                    pcm_s24be               v408
+comfortnoise            pcm_s24daud             v410
+dca                     pcm_s24le               vbn
+dfpwm                   pcm_s24le_planar        vc2
+dnxhd                   pcm_s32be               vnull
+dpx                     pcm_s32le               vorbis
+dvbsub                  pcm_s32le_planar        wavpack
+dvdsub                  pcm_s64be               wbmp
+dvvideo                 pcm_s64le               webvtt
+eac3                    pcm_s8                  wmav1
+exr                     pcm_s8_planar           wmav2
+ffv1                    pcm_u16be               wmv1
+ffvhuff                 pcm_u16le               wmv2
+fits                    pcm_u24be               wrapped_avframe
+flac                    pcm_u24le               xbm
+flashsv                 pcm_u32be               xface
+flashsv2                pcm_u32le               xsub
+flv                     pcm_u8                  xwd
+g723_1                  pcm_vidc                y41p
+gif                     pcx                     yuv4
+h261                    pfm                     zlib
+h263                    pgm                     zmbv
+h263p                   pgmyuv
+h264_videotoolbox       phm
+
+Enabled hwaccels:
+h263_videotoolbox       mpeg1_videotoolbox      prores_videotoolbox
+h264_videotoolbox       mpeg2_videotoolbox      vp9_videotoolbox
+hevc_videotoolbox       mpeg4_videotoolbox
+
+Enabled parsers:
+aac                     dvdsub                  mpegaudio
+aac_latm                evc                     mpegvideo
+ac3                     flac                    opus
+adx                     ftr                     png
+amr                     g723_1                  pnm
+av1                     g729                    qoi
+avs2                    gif                     rv34
+avs3                    gsm                     sbc
+bmp                     h261                    sipr
+cavsvideo               h263                    tak
+cook                    h264                    vc1
+cri                     hdr                     vorbis
+dca                     hevc                    vp3
+dirac                   ipu                     vp8
+dnxhd                   jpeg2000                vp9
+dolby_e                 jpegxl                  vvc
+dpx                     misc4                   webp
+dvaudio                 mjpeg                   xbm
+dvbsub                  mlp                     xma
+dvd_nav                 mpeg4video              xwd
+
+Enabled demuxers:
+aa                      idf                     pcm_s16be
+aac                     iff                     pcm_s16le
+aax                     ifv                     pcm_s24be
+ac3                     ilbc                    pcm_s24le
+ac4                     image2                  pcm_s32be
+ace                     image2_alias_pix        pcm_s32le
+acm                     image2_brender_pix      pcm_s8
+act                     image2pipe              pcm_u16be
+adf                     image_bmp_pipe          pcm_u16le
+adp                     image_cri_pipe          pcm_u24be
+ads                     image_dds_pipe          pcm_u24le
+adx                     image_dpx_pipe          pcm_u32be
+aea                     image_exr_pipe          pcm_u32le
+afc                     image_gem_pipe          pcm_u8
+aiff                    image_gif_pipe          pcm_vidc
+aix                     image_hdr_pipe          pdv
+alp                     image_j2k_pipe          pjs
+amr                     image_jpeg_pipe         pmp
+amrnb                   image_jpegls_pipe       pp_bnk
+amrwb                   image_jpegxl_pipe       pva
+anm                     image_pam_pipe          pvf
+apac                    image_pbm_pipe          qcp
+apc                     image_pcx_pipe          r3d
+ape                     image_pfm_pipe          rawvideo
+apm                     image_pgm_pipe          realtext
+apng                    image_pgmyuv_pipe       redspark
+aptx                    image_pgx_pipe          rka
+aptx_hd                 image_phm_pipe          rl2
+aqtitle                 image_photocd_pipe      rm
+argo_asf                image_pictor_pipe       roq
+argo_brp                image_png_pipe          rpl
+argo_cvg                image_ppm_pipe          rsd
+asf                     image_psd_pipe          rso
+asf_o                   image_qdraw_pipe        rtp
+ass                     image_qoi_pipe          rtsp
+ast                     image_sgi_pipe          s337m
+au                      image_sunrast_pipe      sami
+av1                     image_svg_pipe          sap
+avi                     image_tiff_pipe         sbc
+avr                     image_vbn_pipe          sbg
+avs                     image_webp_pipe         scc
+avs2                    image_xbm_pipe          scd
+avs3                    image_xpm_pipe          sdns
+bethsoftvid             image_xwd_pipe          sdp
+bfi                     ingenient               sdr2
+bfstm                   ipmovie                 sds
+bink                    ipu                     sdx
+binka                   ircam                   segafilm
+bintext                 iss                     ser
+bit                     iv8                     sga
+bitpacked               ivf                     shorten
+bmv                     ivr                     siff
+boa                     jacosub                 simbiosis_imx
+bonk                    jpegxl_anim             sln
+brstm                   jv                      smacker
+c93                     kux                     smjpeg
+caf                     kvag                    smush
+cavsvideo               laf                     sol
+cdg                     live_flv                sox
+cdxl                    lmlm4                   spdif
+cine                    loas                    srt
+codec2                  lrc                     stl
+codec2raw               luodat                  str
+concat                  lvf                     subviewer
+data                    lxf                     subviewer1
+daud                    m4v                     sup
+dcstr                   matroska                svag
+derf                    mca                     svs
+dfa                     mcc                     swf
+dfpwm                   mgsts                   tak
+dhav                    microdvd                tedcaptions
+dirac                   mjpeg                   thp
+dnxhd                   mjpeg_2000              threedostr
+dsf                     mlp                     tiertexseq
+dsicin                  mlv                     tmv
+dss                     mm                      truehd
+dts                     mmf                     tta
+dtshd                   mods                    tty
+dv                      moflex                  txd
+dvbsub                  mov                     ty
+dvbtxt                  mp3                     usm
+dxa                     mpc                     v210
+ea                      mpc8                    v210x
+ea_cdata                mpegps                  vag
+eac3                    mpegts                  vc1
+epaf                    mpegtsraw               vc1t
+evc                     mpegvideo               vividas
+ffmetadata              mpjpeg                  vivo
+filmstrip               mpl2                    vmd
+fits                    mpsub                   vobsub
+flac                    msf                     voc
+flic                    msnwc_tcp               vpk
+flv                     msp                     vplayer
+fourxm                  mtaf                    vqf
+frm                     mtv                     vvc
+fsb                     musx                    w64
+fwse                    mv                      wady
+g722                    mvi                     wav
+g723_1                  mxf                     wavarc
+g726                    mxg                     wc3
+g726le                  nc                      webm_dash_manifest
+g729                    nistsphere              webvtt
+gdv                     nsp                     wsaud
+genh                    nsv                     wsd
+gif                     nut                     wsvqa
+gsm                     nuv                     wtv
+gxf                     obu                     wv
+h261                    ogg                     wve
+h263                    oma                     xa
+h264                    osq                     xbin
+hca                     paf                     xmd
+hcom                    pcm_alaw                xmv
+hevc                    pcm_f32be               xvag
+hls                     pcm_f32le               xwma
+hnm                     pcm_f64be               yop
+ico                     pcm_f64le               yuv4mpegpipe
+idcin                   pcm_mulaw
+
+Enabled muxers:
+a64                     h261                    pcm_s16le
+ac3                     h263                    pcm_s24be
+ac4                     h264                    pcm_s24le
+adts                    hash                    pcm_s32be
+adx                     hds                     pcm_s32le
+aiff                    hevc                    pcm_s8
+alp                     hls                     pcm_u16be
+amr                     ico                     pcm_u16le
+amv                     ilbc                    pcm_u24be
+apm                     image2                  pcm_u24le
+apng                    image2pipe              pcm_u32be
+aptx                    ipod                    pcm_u32le
+aptx_hd                 ircam                   pcm_u8
+argo_asf                ismv                    pcm_vidc
+argo_cvg                ivf                     psp
+asf                     jacosub                 rawvideo
+asf_stream              kvag                    rm
+ass                     latm                    roq
+ast                     lrc                     rso
+au                      m4v                     rtp
+avi                     matroska                rtp_mpegts
+avif                    matroska_audio          rtsp
+avm2                    md5                     sap
+avs2                    microdvd                sbc
+avs3                    mjpeg                   scc
+bit                     mkvtimestamp_v2         segafilm
+caf                     mlp                     segment
+cavsvideo               mmf                     smjpeg
+codec2                  mov                     smoothstreaming
+codec2raw               mp2                     sox
+crc                     mp3                     spdif
+dash                    mp4                     spx
+data                    mpeg1system             srt
+daud                    mpeg1vcd                stream_segment
+dfpwm                   mpeg1video              streamhash
+dirac                   mpeg2dvd                sup
+dnxhd                   mpeg2svcd               swf
+dts                     mpeg2video              tee
+dv                      mpeg2vob                tg2
+eac3                    mpegts                  tgp
+evc                     mpjpeg                  truehd
+f4v                     mxf                     tta
+ffmetadata              mxf_d10                 ttml
+fifo                    mxf_opatom              uncodedframecrc
+fifo_test               null                    vc1
+filmstrip               nut                     vc1t
+fits                    obu                     voc
+flac                    oga                     vvc
+flv                     ogg                     w64
+framecrc                ogv                     wav
+framehash               oma                     webm
+framemd5                opus                    webm_chunk
+g722                    pcm_alaw                webm_dash_manifest
+g723_1                  pcm_f32be               webp
+g726                    pcm_f32le               webvtt
+g726le                  pcm_f64be               wsaud
+gif                     pcm_f64le               wtv
+gsm                     pcm_mulaw               wv
+gxf                     pcm_s16be               yuv4mpegpipe
+
+Enabled protocols:
+file                    https                   tcp
+hls                     pipe                    tls
+http                    rtp                     udp
+
+Enabled filters:
+a3dscope                colortemperature        nlmeans
+abench                  compand                 noformat
+abitscope               compensationdelay       noise
+acompressor             concat                  normalize
+acontrast               convolution             null
+acopy                   convolve                nullsink
+acrossfade              copy                    nullsrc
+acrossover              corr                    oscilloscope
+acrusher                crop                    overlay
+acue                    crossfeed               pad
+addroi                  crystalizer             pal100bars
+adeclick                cue                     pal75bars
+adeclip                 curves                  palettegen
+adecorrelate            datascope               paletteuse
+adelay                  dblur                   pan
+adenorm                 dcshift                 perms
+aderivative             dctdnoiz                photosensitivity
+adrawgraph              deband                  pixdesctest
+adrc                    deblock                 pixelize
+adynamicequalizer       decimate                pixscope
+adynamicsmooth          deconvolve              premultiply
+aecho                   dedot                   prewitt
+aemphasis               deesser                 pseudocolor
+aeval                   deflate                 psnr
+aevalsrc                deflicker               qp
+aexciter                dejudder                random
+afade                   derain                  readeia608
+afdelaysrc              deshake                 readvitc
+afftdn                  despill                 realtime
+afftfilt                detelecine              remap
+afifo                   dialoguenhance          removegrain
+afir                    dilation                removelogo
+afireqsrc               displace                replaygain
+afirsrc                 dnn_classify            reverse
+aformat                 dnn_detect              rgbashift
+afreqshift              dnn_processing          rgbtestsrc
+afwtdn                  doubleweave             roberts
+agate                   drawbox                 rotate
+agraphmonitor           drawgraph               scale
+ahistogram              drawgrid                scale2ref
+aiir                    drmeter                 scdet
+aintegral               dynaudnorm              scharr
+ainterleave             earwax                  scroll
+alatency                ebur128                 segment
+alimiter                edgedetect              select
+allpass                 elbg                    selectivecolor
+allrgb                  entropy                 sendcmd
+allyuv                  epx                     separatefields
+aloop                   equalizer               setdar
+alphaextract            erosion                 setfield
+alphamerge              estdif                  setparams
+amerge                  exposure                setpts
+ametadata               extractplanes           setrange
+amix                    extrastereo             setsar
+amovie                  fade                    settb
+amplify                 feedback                shear
+amultiply               fftdnoiz                showcqt
+anequalizer             fftfilt                 showcwt
+anlmdn                  field                   showfreqs
+anlmf                   fieldhint               showinfo
+anlms                   fieldmatch              showpalette
+anoisesrc               fieldorder              showspatial
+anull                   fifo                    showspectrum
+anullsink               fillborders             showspectrumpic
+anullsrc                firequalizer            showvolume
+apad                    flanger                 showwaves
+aperms                  floodfill               showwavespic
+aphasemeter             format                  shuffleframes
+aphaser                 fps                     shufflepixels
+aphaseshift             framepack               shuffleplanes
+apsnr                   framerate               sidechaincompress
+apsyclip                framestep               sidechaingate
+apulsator               freezedetect            sidedata
+arealtime               freezeframes            sierpinski
+aresample               gblur                   signalstats
+areverse                geq                     silencedetect
+arls                    gradfun                 silenceremove
+arnndn                  gradients               sinc
+asdr                    graphmonitor            sine
+asegment                grayworld               siti
+aselect                 greyedge                smptebars
+asendcmd                guided                  smptehdbars
+asetnsamples            haas                    sobel
+asetpts                 haldclut                spectrumsynth
+asetrate                haldclutsrc             speechnorm
+asettb                  hdcd                    split
+ashowinfo               headphone               sr
+asidedata               hflip                   ssim
+asisdr                  highpass                ssim360
+asoftclip               highshelf               stereotools
+aspectralstats          hilbert                 stereowiden
+asplit                  histogram               streamselect
+astats                  hqx                     superequalizer
+astreamselect           hstack                  surround
+asubboost               hsvhold                 swaprect
+asubcut                 hsvkey                  swapuv
+asupercut               hue                     tblend
+asuperpass              huesaturation           telecine
+asuperstop              hwdownload              testsrc
+atadenoise              hwmap                   testsrc2
+atempo                  hwupload                thistogram
+atilt                   hysteresis              threshold
+atrim                   identity                thumbnail
+avectorscope            idet                    tile
+avgblur                 il                      tiltshelf
+avsynctest              inflate                 tlut2
+axcorrelate             interleave              tmedian
+backgroundkey           join                    tmidequalizer
+bandpass                kirsch                  tmix
+bandreject              lagfun                  tonemap
+bass                    latency                 tpad
+bbox                    lenscorrection          transpose
+bench                   life                    treble
+bilateral               limitdiff               tremolo
+biquad                  limiter                 trim
+bitplanenoise           loop                    unpremultiply
+blackdetect             loudnorm                unsharp
+blend                   lowpass                 untile
+blockdetect             lowshelf                v360
+blurdetect              lumakey                 varblur
+bm3d                    lut                     vectorscope
+bwdif                   lut1d                   vflip
+cas                     lut2                    vfrdet
+ccrepack                lut3d                   vibrance
+cellauto                lutrgb                  vibrato
+channelmap              lutyuv                  vif
+channelsplit            mandelbrot              vignette
+chorus                  maskedclamp             virtualbass
+chromahold              maskedmax               vmafmotion
+chromakey               maskedmerge             volume
+chromanr                maskedmin               volumedetect
+chromashift             maskedthreshold         vstack
+ciescope                maskfun                 w3fdif
+codecview               mcompand                waveform
+color                   median                  weave
+colorbalance            mergeplanes             xbr
+colorchannelmixer       mestimate               xcorrelate
+colorchart              metadata                xfade
+colorcontrast           midequalizer            xmedian
+colorcorrect            minterpolate            xstack
+colorhold               mix                     yadif
+colorize                monochrome              yadif_videotoolbox
+colorkey                morpho                  yaepblur
+colorlevels             movie                   yuvtestsrc
+colormap                msad                    zoneplate
+colorspace              multiply                zoompan
+colorspectrum           negate
+
+Enabled bsfs:
+aac_adtstoasc           h264_redundant_pps      pcm_rechunk
+av1_frame_merge         hapqa_extract           pgs_frame_merge
+av1_frame_split         hevc_metadata           prores_metadata
+av1_metadata            hevc_mp4toannexb        remove_extradata
+chomp                   imx_dump_header         setts
+dca_core                media100_to_mjpegb      text2movsub
+dts2pts                 mjpeg2jpeg              trace_headers
+dump_extradata          mjpega_dump_header      truehd_core
+dv_error_marker         mov2textsub             vp9_metadata
+eac3_core               mp3_header_decompress   vp9_raw_reorder
+evc_frame_merge         mpeg2_metadata          vp9_superframe
+extract_extradata       mpeg4_unpack_bframes    vp9_superframe_split
+filter_units            noise                   vvc_metadata
+h264_metadata           null                    vvc_mp4toannexb
+h264_mp4toannexb        opus_metadata
+
+Enabled indevs:
+
+Enabled outdevs:
+
+License: LGPL version 2.1 or later
+[0;32m✅ FFmpeg configured[0m
+[0;34mℹ️  Building FFmpeg...[0m
+GEN	libavutil/libavutil.version
+GEN	libswscale/libswscale.version
+GEN	libavcodec/libavcodec.version
+GEN	libswresample/libswresample.version
+GEN	libavformat/libavformat.version
+GEN	libavfilter/libavfilter.version
+AS	libavfilter/aarch64/vf_bwdif_neon.o
+CC	libavfilter/aarch64/vf_bwdif_init_aarch64.o
+CC	libavfilter/aarch64/vf_nlmeans_init.o
+AS	libavfilter/aarch64/vf_nlmeans_neon.o
+CC	libavfilter/aeval.o
+CC	libavfilter/af_acontrast.o
+CC	libavfilter/af_acopy.o
+libavfilter/aeval.c:97:101: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   97 |     { "d",           "set audio duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },
+      |     ~                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/aeval.c:96:101: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   96 |     { "duration",    "set audio duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },
+      |     ~                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+CC	libavfilter/af_acrossover.o
+CC	libavfilter/af_acrusher.o
+CC	libavfilter/af_adeclick.o
+CC	libavfilter/af_adecorrelate.o
+CC	libavfilter/af_adelay.o
+CC	libavfilter/af_adenorm.o
+CC	libavfilter/af_aderivative.o
+CC	libavfilter/af_adrc.o
+CC	libavfilter/af_adynamicequalizer.o
+CC	libavfilter/af_adynamicsmooth.o
+CC	libavfilter/af_aecho.o
+CC	libavfilter/af_aemphasis.o
+CC	libavfilter/af_aexciter.o
+CC	libavfilter/af_afade.o
+CC	libavfilter/af_afftdn.o
+CC	libavfilter/af_afftfilt.o
+libavfilter/af_afftdn.c:379:9: warning: variable 'mag' is used uninitialized whenever switch default is taken [-Wsometimes-uninitialized]
+  379 |         default:
+      |         ^~~~~~~
+libavfilter/af_afftdn.c:383:17: note: uninitialized use occurs here
+  383 |         power = mag * mag;
+      |                 ^~~
+libavfilter/af_afftdn.c:370:50: note: initialize the variable 'mag' to silence this warning
+  370 |         double sqr_new_gain, new_gain, power, mag, mag_abs_var, new_mag_abs_var;
+      |                                                  ^
+      |                                                   = 0.0
+libavfilter/af_afade.c:308:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  308 |     { "d",            "set fade duration",                           OFFSET(duration),     AV_OPT_TYPE_DURATION, {.i64 = 0 },  0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:307:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  307 |     { "duration",     "set fade duration",                           OFFSET(duration),     AV_OPT_TYPE_DURATION, {.i64 = 0 },  0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:306:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  306 |     { "st",           "set time to start fading",                    OFFSET(start_time),   AV_OPT_TYPE_DURATION, {.i64 = 0 },  0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:305:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  305 |     { "start_time",   "set time to start fading",                    OFFSET(start_time),   AV_OPT_TYPE_DURATION, {.i64 = 0 },  0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:304:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  304 |     { "ns",           "set number of samples for fade duration",     OFFSET(nb_samples),   AV_OPT_TYPE_INT64,  {.i64 = 44100}, 1, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:303:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  303 |     { "nb_samples",   "set number of samples for fade duration",     OFFSET(nb_samples),   AV_OPT_TYPE_INT64,  {.i64 = 44100}, 1, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:302:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  302 |     { "ss",           "set number of first sample to start fading",  OFFSET(start_sample), AV_OPT_TYPE_INT64,  {.i64 = 0    }, 0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_afade.c:301:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  301 |     { "start_sample", "set number of first sample to start fading",  OFFSET(start_sample), AV_OPT_TYPE_INT64,  {.i64 = 0    }, 0, INT64_MAX, TFLAGS },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+8 warnings generated.
+CC	libavfilter/af_afir.o
+CC	libavfilter/af_aformat.o
+1 warning generated.
+CC	libavfilter/af_afreqshift.o
+CC	libavfilter/af_afwtdn.o
+CC	libavfilter/af_agate.o
+CC	libavfilter/af_aiir.o
+CC	libavfilter/af_alimiter.o
+CC	libavfilter/af_amerge.o
+CC	libavfilter/af_amix.o
+CC	libavfilter/af_amultiply.o
+CC	libavfilter/af_anequalizer.o
+CC	libavfilter/af_anlmdn.o
+CC	libavfilter/af_anlms.o
+CC	libavfilter/af_anull.o
+CC	libavfilter/af_apad.o
+CC	libavfilter/af_aphaser.o
+libavfilter/af_apad.c:58:144: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   58 |     { "whole_dur",   "set minimum target duration in the audio stream",          OFFSET(whole_dur),   AV_OPT_TYPE_DURATION, { .i64 = -1 }, -1, INT64_MAX, A },
+      |     ~                                                                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_apad.c:57:144: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   57 |     { "pad_dur",     "set duration of silence to add",                           OFFSET(pad_dur),     AV_OPT_TYPE_DURATION, { .i64 = -1 }, -1, INT64_MAX, A },
+      |     ~                                                                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_apad.c:56:141: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   56 |     { "whole_len",   "set minimum target number of samples in the audio stream", OFFSET(whole_len),   AV_OPT_TYPE_INT64, { .i64 = -1 }, -1, INT64_MAX, A },
+      |     ~                                                                                                                                       ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/af_apad.c:55:141: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   55 |     { "pad_len",     "set number of samples of silence to add",                  OFFSET(pad_len),     AV_OPT_TYPE_INT64, { .i64 = -1 }, -1, INT64_MAX, A },
+      |     ~                                                                                                                                       ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+4 warnings generated.
+CC	libavfilter/af_apsyclip.o
+CC	libavfilter/af_apulsator.o
+CC	libavfilter/af_aresample.o
+CC	libavfilter/af_arls.o
+CC	libavfilter/af_arnndn.o
+CC	libavfilter/af_asdr.o
+CC	libavfilter/af_asetnsamples.o
+CC	libavfilter/af_asetrate.o
+CC	libavfilter/af_ashowinfo.o
+libavfilter/af_ashowinfo.c:126:54: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+  126 |         av_log(ctx, AV_LOG_INFO, "%f", (float)peak / UINT32_MAX);
+      |                                                    ~ ^~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:109:27: note: expanded from macro 'UINT32_MAX'
+  109 | #define UINT32_MAX        4294967295U
+      |                           ^~~~~~~~~~~
+CC	libavfilter/af_asoftclip.o
+1 warning generated.
+CC	libavfilter/af_aspectralstats.o
+CC	libavfilter/af_astats.o
+CC	libavfilter/af_asubboost.o
+CC	libavfilter/af_asupercut.o
+CC	libavfilter/af_atempo.o
+CC	libavfilter/af_atilt.o
+CC	libavfilter/af_axcorrelate.o
+CC	libavfilter/af_biquads.o
+CC	libavfilter/af_channelmap.o
+CC	libavfilter/af_channelsplit.o
+libavfilter/af_channelsplit.c:167:14: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  167 |     AVFrame *buf_out = av_frame_clone(buf);
+      |              ^
+1 warning generated.
+CC	libavfilter/af_chorus.o
+CC	libavfilter/af_compand.o
+CC	libavfilter/af_compensationdelay.o
+CC	libavfilter/af_crossfeed.o
+CC	libavfilter/af_crystalizer.o
+CC	libavfilter/af_dcshift.o
+CC	libavfilter/af_deesser.o
+CC	libavfilter/af_dialoguenhance.o
+CC	libavfilter/af_drmeter.o
+CC	libavfilter/af_dynaudnorm.o
+CC	libavfilter/af_earwax.o
+CC	libavfilter/af_extrastereo.o
+CC	libavfilter/af_firequalizer.o
+CC	libavfilter/af_flanger.o
+CC	libavfilter/af_haas.o
+CC	libavfilter/af_hdcd.o
+CC	libavfilter/af_headphone.o
+CC	libavfilter/af_join.o
+CC	libavfilter/af_loudnorm.o
+CC	libavfilter/af_mcompand.o
+CC	libavfilter/af_pan.o
+CC	libavfilter/af_sidechaincompress.o
+CC	libavfilter/af_replaygain.o
+CC	libavfilter/af_silencedetect.o
+CC	libavfilter/af_silenceremove.o
+CC	libavfilter/af_speechnorm.o
+CC	libavfilter/af_stereotools.o
+CC	libavfilter/af_stereowiden.o
+CC	libavfilter/af_superequalizer.o
+CC	libavfilter/af_surround.o
+CC	libavfilter/af_tremolo.o
+CC	libavfilter/af_vibrato.o
+CC	libavfilter/af_virtualbass.o
+CC	libavfilter/af_volume.o
+CC	libavfilter/af_volumedetect.o
+CC	libavfilter/allfilters.o
+CC	libavfilter/asink_anullsink.o
+CC	libavfilter/asrc_afdelaysrc.o
+CC	libavfilter/asrc_afirsrc.o
+CC	libavfilter/asrc_anoisesrc.o
+CC	libavfilter/asrc_anullsrc.o
+libavfilter/asrc_anoisesrc.c:67:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   67 |     { "d",            "set duration",     OFFSET(duration),     AV_OPT_TYPE_DURATION,  {.i64 =  0},         0,  INT64_MAX,  FLAGS },
+      |     ~                                                                                                           ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_anoisesrc.c:66:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   66 |     { "duration",     "set duration",     OFFSET(duration),     AV_OPT_TYPE_DURATION,  {.i64 =  0},         0,  INT64_MAX,  FLAGS },
+      |     ~                                                                                                           ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+libavfilter/asrc_anullsrc.c:61:133: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   61 |     { "d",              "set the audio duration",                        OFFSET(duration),   AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },
+      |     ~                                                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_anullsrc.c:60:133: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   60 |     { "duration",       "set the audio duration",                        OFFSET(duration),   AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },
+      |     ~                                                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/asrc_hilbert.o
+2 warnings generated.
+CC	libavfilter/asrc_sinc.o
+CC	libavfilter/asrc_sine.o
+libavfilter/asrc_sine.c:79:64: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   79 |     OPT_DUR("d",                 duration,               0, 0, INT64_MAX, "set the audio duration",),
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_sine.c:66:40: note: expanded from macro 'OPT_DUR'
+   66 |     OPT_GENERIC(name, field, def, min, max, descr, DURATION, str, __VA_ARGS__)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_sine.c:57:33: note: expanded from macro 'OPT_GENERIC'
+   56 |     { name, descr, offsetof(CONTEXT, field), AV_OPT_TYPE_ ## type,          \
+      |     ~
+   57 |       { .deffield = def }, min, max, FLAGS, __VA_ARGS__ }
+      |                                 ^~~
+libavfilter/asrc_sine.c:78:64: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   78 |     OPT_DUR("duration",          duration,               0, 0, INT64_MAX, "set the audio duration",),
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_sine.c:66:40: note: expanded from macro 'OPT_DUR'
+   66 |     OPT_GENERIC(name, field, def, min, max, descr, DURATION, str, __VA_ARGS__)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+libavfilter/asrc_sine.c:57:33: note: expanded from macro 'OPT_GENERIC'
+   56 |     { name, descr, offsetof(CONTEXT, field), AV_OPT_TYPE_ ## type,          \
+      |     ~
+   57 |       { .deffield = def }, min, max, FLAGS, __VA_ARGS__ }
+      |                                 ^~~
+2 warnings generated.
+CC	libavfilter/audio.o
+CC	libavfilter/avf_a3dscope.o
+CC	libavfilter/avf_abitscope.o
+CC	libavfilter/avf_ahistogram.o
+CC	libavfilter/avf_aphasemeter.o
+CC	libavfilter/avf_avectorscope.o
+CC	libavfilter/avf_concat.o
+CC	libavfilter/avf_showcqt.o
+CC	libavfilter/avf_showcwt.o
+CC	libavfilter/avf_showfreqs.o
+CC	libavfilter/avf_showspatial.o
+CC	libavfilter/avf_showspectrum.o
+CC	libavfilter/avf_showvolume.o
+CC	libavfilter/avf_showwaves.o
+CC	libavfilter/avfilter.o
+CC	libavfilter/avfiltergraph.o
+CC	libavfilter/bbox.o
+CC	libavfilter/buffersink.o
+CC	libavfilter/buffersrc.o
+CC	libavfilter/bwdifdsp.o
+CC	libavfilter/ccfifo.o
+CC	libavfilter/colorspacedsp.o
+CC	libavfilter/colorspace.o
+CC	libavfilter/dnn/dnn_backend_common.o
+CC	libavfilter/dnn/dnn_interface.o
+CC	libavfilter/dnn/dnn_io_proc.o
+CC	libavfilter/dnn/queue.o
+CC	libavfilter/dnn/safe_queue.o
+CC	libavfilter/dnn_filter_common.o
+CC	libavfilter/drawutils.o
+CC	libavfilter/ebur128.o
+CC	libavfilter/edge_common.o
+CC	libavfilter/f_bench.o
+CC	libavfilter/f_cue.o
+libavfilter/f_cue.c:97:102: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   97 |     { "buffer", "buffer duration in seconds", OFFSET(buffer), AV_OPT_TYPE_DURATION, { .i64 = 0 }, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                                ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/f_cue.c:96:105: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   96 |     { "preroll", "preroll duration in seconds", OFFSET(preroll), AV_OPT_TYPE_DURATION, { .i64 = 0 }, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/f_cue.c:95:101: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   95 |     { "cue", "cue unix timestamp in microseconds", OFFSET(cue), AV_OPT_TYPE_INT64, { .i64 = 0 }, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+CC	libavfilter/f_drawgraph.o
+CC	libavfilter/f_ebur128.o
+CC	libavfilter/f_graphmonitor.o
+CC	libavfilter/f_interleave.o
+CC	libavfilter/f_latency.o
+CC	libavfilter/f_loop.o
+CC	libavfilter/f_metadata.o
+CC	libavfilter/f_perms.o
+libavfilter/f_loop.c:287:115: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  287 |     { "time",  "set the loop start time",       OFFSET(time),  AV_OPT_TYPE_DURATION, {.i64=INT64_MAX}, INT64_MIN, INT64_MAX, AFLAGS },
+      |     ~                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/f_loop.c:286:100: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  286 |     { "start", "set the loop start sample",     OFFSET(start), AV_OPT_TYPE_INT64, {.i64 = 0 }, -1, INT64_MAX, AFLAGS },
+      |     ~                                                                                              ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/f_loop.c:465:114: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  465 |     { "time",  "set the loop start time",      OFFSET(time),  AV_OPT_TYPE_DURATION, {.i64=INT64_MAX}, INT64_MIN, INT64_MAX, VFLAGS },
+      |     ~                                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/f_loop.c:464:99: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  464 |     { "start", "set the loop start frame",     OFFSET(start), AV_OPT_TYPE_INT64, {.i64 = 0 }, -1, INT64_MAX, VFLAGS },
+      |     ~                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/f_realtime.o
+CC	libavfilter/f_reverse.o
+4 warnings generated.
+libavfilter/f_realtime.c:73:96: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   73 |     { "limit", "sleep time limit", OFFSET(limit), AV_OPT_TYPE_DURATION, { .i64 = 2000000 }, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/f_segment.o
+1 warning generated.
+CC	libavfilter/f_select.o
+CC	libavfilter/f_sendcmd.o
+CC	libavfilter/f_sidedata.o
+CC	libavfilter/f_streamselect.o
+CC	libavfilter/fifo.o
+CC	libavfilter/formats.o
+CC	libavfilter/framepool.o
+CC	libavfilter/framequeue.o
+CC	libavfilter/framesync.o
+CC	libavfilter/generate_wave_table.o
+CC	libavfilter/graphdump.o
+CC	libavfilter/graphparser.o
+CC	libavfilter/lavfutils.o
+CC	libavfilter/lswsutils.o
+OBJCC	libavfilter/metal/utils.o
+HOSTCC	ffbuild/bin2c_host.o
+xcrun -sdk macosx metal libavfilter/metal/vf_yadif_videotoolbox.metal -o libavfilter/metal/vf_yadif_videotoolbox.metal.air
+libavfilter/metal/utils.m:28:16: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+   28 |     NSUInteger w = pipeline.threadExecutionWidth;
+      |                ^
+1 warning generated.
+CC	libavfilter/motion_estimation.o
+CC	libavfilter/palette.o
+CC	libavfilter/pthread.o
+CC	libavfilter/qp_table.o
+CC	libavfilter/scale_eval.o
+CC	libavfilter/scene_sad.o
+CC	libavfilter/setpts.o
+CC	libavfilter/settb.o
+CC	libavfilter/split.o
+CC	libavfilter/src_avsynctest.o
+libavfilter/src_avsynctest.c:88:106: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   88 |     {"d",          "set duration",    OFFSET(duration),     AV_OPT_TYPE_DURATION,   {.i64=0},         0, INT64_MAX, V|A },
+      |     ~                                                                                                    ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/src_avsynctest.c:87:106: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   87 |     {"duration",   "set duration",    OFFSET(duration),     AV_OPT_TYPE_DURATION,   {.i64=0},         0, INT64_MAX, V|A },
+      |     ~                                                                                                    ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+CC	libavfilter/src_movie.o
+libavfilter/src_movie.c:101:125: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  101 |     { "discontinuity", "set discontinuity threshold", OFFSET(discontinuity_threshold), AV_OPT_TYPE_DURATION, {.i64 = 0}, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                                                       ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+CC	libavfilter/transform.o
+CC	libavfilter/trim.o
+libavfilter/trim.c:345:140: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  344 |     { "end_frame",   "Number of the first frame that should be dropped "
+      |     ~
+  345 |         "again",                                                         OFFSET(end_frame),   AV_OPT_TYPE_INT64,  { .i64 = INT64_MAX }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:343:140: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  342 |     { "start_frame", "Number of the first frame that should be passed "
+      |     ~
+  343 |         "to the output",                                                 OFFSET(start_frame), AV_OPT_TYPE_INT64,  { .i64 = -1 },       -1, INT64_MAX, FLAGS },
+      |                                                                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:334:153: note: expanded from macro 'COMMON_OPTS'
+  334 |     { "durationi",   "Maximum duration of the output",                   OFFSET(duration),    AV_OPT_TYPE_DURATION, { .i64 = 0 },                    0, INT64_MAX, FLAGS },
+      |     ~                                                                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:333:153: note: expanded from macro 'COMMON_OPTS'
+  333 |     { "duration",    "Maximum duration of the output",                   OFFSET(duration),    AV_OPT_TYPE_DURATION, { .i64 = 0 },                    0, INT64_MAX, FLAGS }, \
+      |     ~                                                                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:332:153: note: expanded from macro 'COMMON_OPTS'
+  331 |     { "end_pts",     "Timestamp of the first frame that should be "                                                                                                         \
+      |     ~
+  332 |         "dropped again",                                                 OFFSET(end_pts),     AV_OPT_TYPE_INT64,  { .i64 = AV_NOPTS_VALUE }, INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:330:153: note: expanded from macro 'COMMON_OPTS'
+  329 |     { "start_pts",   "Timestamp of the first frame that should be "                                                                                                         \
+      |     ~
+  330 |        " passed",                                                        OFFSET(start_pts),   AV_OPT_TYPE_INT64,  { .i64 = AV_NOPTS_VALUE }, INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:328:153: note: expanded from macro 'COMMON_OPTS'
+  327 |     { "endi",        "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  328 |         "should be dropped again",                                       OFFSET(end_time),    AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:326:153: note: expanded from macro 'COMMON_OPTS'
+  325 |     { "end",         "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  326 |         "should be dropped again",                                       OFFSET(end_time),    AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:324:153: note: expanded from macro 'COMMON_OPTS'
+  323 |     { "starti",      "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  324 |         "should be passed",                                              OFFSET(start_time),  AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:341:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  341 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:322:153: note: expanded from macro 'COMMON_OPTS'
+  321 |     { "start",       "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  322 |         "should be passed",                                              OFFSET(start_time),  AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:380:141: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  379 |     { "end_sample",   "Number of the first audio sample that should be "
+      |     ~
+  380 |         "dropped again",                                                 OFFSET(end_sample),   AV_OPT_TYPE_INT64,  { .i64 = INT64_MAX }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:378:141: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  377 |     { "start_sample", "Number of the first audio sample that should be "
+      |     ~
+  378 |         "passed to the output",                                          OFFSET(start_sample), AV_OPT_TYPE_INT64,  { .i64 = -1 },       -1, INT64_MAX, FLAGS },
+      |                                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:334:153: note: expanded from macro 'COMMON_OPTS'
+  334 |     { "durationi",   "Maximum duration of the output",                   OFFSET(duration),    AV_OPT_TYPE_DURATION, { .i64 = 0 },                    0, INT64_MAX, FLAGS },
+      |     ~                                                                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:333:153: note: expanded from macro 'COMMON_OPTS'
+  333 |     { "duration",    "Maximum duration of the output",                   OFFSET(duration),    AV_OPT_TYPE_DURATION, { .i64 = 0 },                    0, INT64_MAX, FLAGS }, \
+      |     ~                                                                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:332:153: note: expanded from macro 'COMMON_OPTS'
+  331 |     { "end_pts",     "Timestamp of the first frame that should be "                                                                                                         \
+      |     ~
+  332 |         "dropped again",                                                 OFFSET(end_pts),     AV_OPT_TYPE_INT64,  { .i64 = AV_NOPTS_VALUE }, INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:330:153: note: expanded from macro 'COMMON_OPTS'
+  329 |     { "start_pts",   "Timestamp of the first frame that should be "                                                                                                         \
+      |     ~
+  330 |        " passed",                                                        OFFSET(start_pts),   AV_OPT_TYPE_INT64,  { .i64 = AV_NOPTS_VALUE }, INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:328:153: note: expanded from macro 'COMMON_OPTS'
+  327 |     { "endi",        "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  328 |         "should be dropped again",                                       OFFSET(end_time),    AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:326:153: note: expanded from macro 'COMMON_OPTS'
+  325 |     { "end",         "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  326 |         "should be dropped again",                                       OFFSET(end_time),    AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:324:153: note: expanded from macro 'COMMON_OPTS'
+  323 |     { "starti",      "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  324 |         "should be passed",                                              OFFSET(start_time),  AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/trim.c:376:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  376 |     COMMON_OPTS
+      |     ^~~~~~~~~~~
+libavfilter/trim.c:322:153: note: expanded from macro 'COMMON_OPTS'
+  321 |     { "start",       "Timestamp of the first frame that "                                                                                                        \
+      |     ~
+  322 |         "should be passed",                                              OFFSET(start_time),  AV_OPT_TYPE_DURATION, { .i64 = INT64_MAX },    INT64_MIN, INT64_MAX, FLAGS }, \
+      |                                                                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+20 warnings generated.
+CC	libavfilter/vaf_spectrumsynth.o
+libavfilter/vaf_spectrumsynth.c:184:76: warning: variable 'scale' is uninitialized when passed as a const pointer argument here [-Wuninitialized-const-pointer]
+  184 |     ret = av_tx_init(&s->fft, &s->tx_fn, AV_TX_FLOAT_FFT, 1, s->win_size, &scale, 0);
+      |                                                                            ^~~~~
+1 warning generated.
+CC	libavfilter/version.o
+CC	libavfilter/vf_addroi.o
+CC	libavfilter/vf_alphamerge.o
+CC	libavfilter/vf_amplify.o
+CC	libavfilter/vf_aspect.o
+CC	libavfilter/vf_atadenoise.o
+CC	libavfilter/vf_avgblur.o
+CC	libavfilter/vf_backgroundkey.o
+CC	libavfilter/vf_bbox.o
+CC	libavfilter/vf_bilateral.o
+CC	libavfilter/vf_bitplanenoise.o
+CC	libavfilter/vf_blackdetect.o
+CC	libavfilter/vf_blend.o
+CC	libavfilter/vf_blockdetect.o
+CC	libavfilter/vf_blurdetect.o
+CC	libavfilter/vf_bm3d.o
+CC	libavfilter/vf_bwdif.o
+CC	libavfilter/vf_cas.o
+CC	libavfilter/vf_ccrepack.o
+CC	libavfilter/vf_chromakey.o
+CC	libavfilter/vf_chromanr.o
+CC	libavfilter/vf_chromashift.o
+CC	libavfilter/vf_ciescope.o
+CC	libavfilter/vf_codecview.o
+CC	libavfilter/vf_colorbalance.o
+CC	libavfilter/vf_colorchannelmixer.o
+CC	libavfilter/vf_colorconstancy.o
+CC	libavfilter/vf_colorcontrast.o
+CC	libavfilter/vf_colorcorrect.o
+CC	libavfilter/vf_colorize.o
+CC	libavfilter/vf_colorkey.o
+CC	libavfilter/vf_colorlevels.o
+CC	libavfilter/vf_colormap.o
+CC	libavfilter/vf_colorspace.o
+CC	libavfilter/vf_colortemperature.o
+CC	libavfilter/vf_convolution.o
+CC	libavfilter/vf_convolve.o
+CC	libavfilter/vf_copy.o
+CC	libavfilter/vf_corr.o
+CC	libavfilter/vf_crop.o
+CC	libavfilter/vf_curves.o
+CC	libavfilter/vf_datascope.o
+CC	libavfilter/vf_dblur.o
+CC	libavfilter/vf_dctdnoiz.o
+CC	libavfilter/vf_deband.o
+CC	libavfilter/vf_deblock.o
+CC	libavfilter/vf_decimate.o
+CC	libavfilter/vf_dedot.o
+CC	libavfilter/vf_deflicker.o
+CC	libavfilter/vf_dejudder.o
+CC	libavfilter/vf_derain.o
+CC	libavfilter/vf_deshake.o
+CC	libavfilter/vf_despill.o
+CC	libavfilter/vf_detelecine.o
+CC	libavfilter/vf_displace.o
+CC	libavfilter/vf_dnn_classify.o
+CC	libavfilter/vf_dnn_detect.o
+CC	libavfilter/vf_dnn_processing.o
+CC	libavfilter/vf_drawbox.o
+CC	libavfilter/vf_edgedetect.o
+CC	libavfilter/vf_elbg.o
+CC	libavfilter/vf_entropy.o
+CC	libavfilter/vf_epx.o
+CC	libavfilter/vf_estdif.o
+CC	libavfilter/vf_exposure.o
+CC	libavfilter/vf_extractplanes.o
+CC	libavfilter/vf_fade.o
+CC	libavfilter/vf_feedback.o
+libavfilter/vf_fade.c:542:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  541 |     { "d",           "Duration of the effect in seconds.",
+      |     ~
+  542 |                                                     OFFSET(duration),    AV_OPT_TYPE_DURATION, {.i64 = 0. }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                 ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_fade.c:540:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  539 |     { "duration",    "Duration of the effect in seconds.",
+      |     ~
+  540 |                                                     OFFSET(duration),    AV_OPT_TYPE_DURATION, {.i64 = 0. }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                 ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_fade.c:538:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  537 |     { "st",          "Number of seconds of the beginning of the effect.",
+      |     ~
+  538 |                                                     OFFSET(start_time),  AV_OPT_TYPE_DURATION, {.i64 = 0. }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                 ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_fade.c:536:113: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  535 |     { "start_time",  "Number of seconds of the beginning of the effect.",
+      |     ~
+  536 |                                                     OFFSET(start_time),  AV_OPT_TYPE_DURATION, {.i64 = 0. }, 0, INT64_MAX, FLAGS },
+      |                                                                                                                 ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/vf_fftdnoiz.o
+4 warnings generated.
+CC	libavfilter/vf_fftfilt.o
+CC	libavfilter/vf_field.o
+CC	libavfilter/vf_fieldhint.o
+CC	libavfilter/vf_fieldmatch.o
+CC	libavfilter/vf_fieldorder.o
+CC	libavfilter/vf_fillborders.o
+CC	libavfilter/vf_floodfill.o
+CC	libavfilter/vf_format.o
+CC	libavfilter/vf_fps.o
+CC	libavfilter/vf_framepack.o
+libavfilter/vf_fps.c:203:50: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  203 |         if (first_pts < INT64_MIN || first_pts > INT64_MAX) {
+      |                                                ~ ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+CC	libavfilter/vf_framerate.o
+CC	libavfilter/vf_framestep.o
+CC	libavfilter/vf_freezedetect.o
+CC	libavfilter/vf_freezeframes.o
+CC	libavfilter/vf_gblur.o
+libavfilter/vf_freezedetect.c:58:134: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   58 |     { "duration",            "set minimum duration in seconds",        OFFSET(duration),  AV_OPT_TYPE_DURATION, {.i64=2000000},   0, INT64_MAX, V|F },
+      |     ~                                                                                                                                ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_freezedetect.c:57:134: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   57 |     { "d",                   "set minimum duration in seconds",        OFFSET(duration),  AV_OPT_TYPE_DURATION, {.i64=2000000},   0, INT64_MAX, V|F },
+      |     ~                                                                                                                                ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+libavfilter/vf_freezeframes.c:44:96: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   44 |     { "replace", "set frame to replace",      OFFSET(replace), AV_OPT_TYPE_INT64, {.i64=0}, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_freezeframes.c:43:96: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   43 |     { "last",    "set last frame to freeze",  OFFSET(last),    AV_OPT_TYPE_INT64, {.i64=0}, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_freezeframes.c:42:96: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   42 |     { "first",   "set first frame to freeze", OFFSET(first),   AV_OPT_TYPE_INT64, {.i64=0}, 0, INT64_MAX, FLAGS },
+      |     ~                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+CC	libavfilter/vf_geq.o
+CC	libavfilter/vf_gradfun.o
+CC	libavfilter/vf_grayworld.o
+CC	libavfilter/vf_guided.o
+CC	libavfilter/vf_hflip.o
+CC	libavfilter/vf_histogram.o
+CC	libavfilter/vf_hqx.o
+CC	libavfilter/vf_hsvkey.o
+CC	libavfilter/vf_hue.o
+CC	libavfilter/vf_huesaturation.o
+CC	libavfilter/vf_hwdownload.o
+CC	libavfilter/vf_hwmap.o
+CC	libavfilter/vf_hwupload.o
+CC	libavfilter/vf_hysteresis.o
+CC	libavfilter/vf_identity.o
+CC	libavfilter/vf_idet.o
+CC	libavfilter/vf_il.o
+CC	libavfilter/vf_lagfun.o
+CC	libavfilter/vf_lenscorrection.o
+CC	libavfilter/vf_limitdiff.o
+CC	libavfilter/vf_limiter.o
+CC	libavfilter/vf_lumakey.o
+CC	libavfilter/vf_lut.o
+CC	libavfilter/vf_lut2.o
+CC	libavfilter/vf_lut3d.o
+CC	libavfilter/vf_maskedclamp.o
+CC	libavfilter/vf_maskedmerge.o
+CC	libavfilter/vf_maskedminmax.o
+CC	libavfilter/vf_maskedthreshold.o
+CC	libavfilter/vf_maskfun.o
+CC	libavfilter/vf_median.o
+CC	libavfilter/vf_mergeplanes.o
+CC	libavfilter/vf_mestimate.o
+CC	libavfilter/vf_midequalizer.o
+CC	libavfilter/vf_minterpolate.o
+CC	libavfilter/vf_mix.o
+CC	libavfilter/vf_monochrome.o
+CC	libavfilter/vf_morpho.o
+CC	libavfilter/vf_multiply.o
+CC	libavfilter/vf_negate.o
+CC	libavfilter/vf_neighbor.o
+CC	libavfilter/vf_nlmeans.o
+CC	libavfilter/vf_noise.o
+CC	libavfilter/vf_normalize.o
+CC	libavfilter/vf_null.o
+CC	libavfilter/vf_overlay.o
+CC	libavfilter/vf_pad.o
+CC	libavfilter/vf_palettegen.o
+CC	libavfilter/vf_paletteuse.o
+CC	libavfilter/vf_photosensitivity.o
+CC	libavfilter/vf_pixdesctest.o
+CC	libavfilter/vf_pixelize.o
+CC	libavfilter/vf_premultiply.o
+CC	libavfilter/vf_pseudocolor.o
+CC	libavfilter/vf_psnr.o
+CC	libavfilter/vf_qp.o
+CC	libavfilter/vf_random.o
+CC	libavfilter/vf_readeia608.o
+CC	libavfilter/vf_readvitc.o
+CC	libavfilter/vf_remap.o
+CC	libavfilter/vf_removegrain.o
+CC	libavfilter/vf_removelogo.o
+CC	libavfilter/vf_rotate.o
+CC	libavfilter/vf_scale.o
+CC	libavfilter/vf_scdet.o
+CC	libavfilter/vf_scroll.o
+CC	libavfilter/vf_selectivecolor.o
+CC	libavfilter/vf_separatefields.o
+CC	libavfilter/vf_setparams.o
+CC	libavfilter/vf_shear.o
+CC	libavfilter/vf_showinfo.o
+CC	libavfilter/vf_showpalette.o
+CC	libavfilter/vf_shuffleframes.o
+CC	libavfilter/vf_shufflepixels.o
+CC	libavfilter/vf_shuffleplanes.o
+CC	libavfilter/vf_signalstats.o
+CC	libavfilter/vf_siti.o
+CC	libavfilter/vf_sr.o
+CC	libavfilter/vf_ssim.o
+CC	libavfilter/vf_ssim360.o
+CC	libavfilter/vf_stack.o
+CC	libavfilter/vf_swaprect.o
+CC	libavfilter/vf_swapuv.o
+CC	libavfilter/vf_telecine.o
+CC	libavfilter/vf_threshold.o
+CC	libavfilter/vf_thumbnail.o
+CC	libavfilter/vf_tile.o
+CC	libavfilter/vf_tmidequalizer.o
+CC	libavfilter/vf_tonemap.o
+CC	libavfilter/vf_tpad.o
+libavfilter/vf_tpad.c:66:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   66 |     { "stop_duration",  "set the duration to pad input",               OFFSET(stop_duration),  AV_OPT_TYPE_DURATION, {.i64=0}, 0, INT64_MAX, VF },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vf_tpad.c:65:131: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   65 |     { "start_duration", "set the duration to delay input",             OFFSET(start_duration), AV_OPT_TYPE_DURATION, {.i64=0}, 0, INT64_MAX, VF },
+      |     ~                                                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+CC	libavfilter/vf_transpose.o
+CC	libavfilter/vf_unsharp.o
+CC	libavfilter/vf_untile.o
+CC	libavfilter/vf_v360.o
+CC	libavfilter/vf_varblur.o
+CC	libavfilter/vf_vectorscope.o
+CC	libavfilter/vf_vflip.o
+CC	libavfilter/vf_vfrdet.o
+CC	libavfilter/vf_vibrance.o
+CC	libavfilter/vf_vif.o
+CC	libavfilter/vf_vignette.o
+CC	libavfilter/vf_vmafmotion.o
+CC	libavfilter/vf_w3fdif.o
+CC	libavfilter/vf_waveform.o
+CC	libavfilter/vf_weave.o
+CC	libavfilter/vf_xbr.o
+CC	libavfilter/vf_xfade.o
+libavfilter/vf_xfade.c:233:133: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  233 |     { "offset",   "set cross fade start relative to first input stream", OFFSET(offset), AV_OPT_TYPE_DURATION, {.i64=0}, INT64_MIN, INT64_MAX, FLAGS },
+      |     ~                                                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/vf_xmedian.o
+CC	libavfilter/vf_yadif.o
+1 warning generated.
+OBJCC	libavfilter/vf_yadif_videotoolbox.o
+CC	libavfilter/vf_yaepblur.o
+CC	libavfilter/vf_zoompan.o
+CC	libavfilter/video.o
+CC	libavfilter/vsink_nullsink.o
+libavfilter/vf_yadif_videotoolbox.m:220:21: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  220 |     dispatch_data_t libData = dispatch_data_create(
+      |                     ^
+1 warning generated.
+CC	libavfilter/vsrc_cellauto.o
+CC	libavfilter/vsrc_gradients.o
+CC	libavfilter/vsrc_life.o
+libavfilter/vsrc_gradients.c:77:106: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   77 |     {"d",         "set video duration", OFFSET(duration),  AV_OPT_TYPE_DURATION,   {.i64=-1},        -1, INT64_MAX, FLAGS },
+      |     ~                                                                                                    ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_gradients.c:76:106: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   76 |     {"duration",  "set video duration", OFFSET(duration),  AV_OPT_TYPE_DURATION,   {.i64=-1},        -1, INT64_MAX, FLAGS },
+      |     ~                                                                                                    ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+CC	libavfilter/vsrc_mandelbrot.o
+CC	libavfilter/vsrc_sierpinski.o
+libavfilter/vsrc_mandelbrot.c:97:111: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   97 |     {"end_pts",     "set the terminal pts value",    OFFSET(end_pts), AV_OPT_TYPE_DOUBLE,     {.dbl=400},  0, INT64_MAX, FLAGS },
+      |     ~                                                                                                         ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/vsrc_testsrc.o
+1 warning generated.
+libavfilter/vsrc_testsrc.c:123:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  123 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:123:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  123 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:225:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  225 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:225:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  225 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:315:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  315 |     COMMON_OPTIONS_NOSIZE
+      |     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:315:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  315 |     COMMON_OPTIONS_NOSIZE
+      |     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:493:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  493 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:493:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  493 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:717:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  717 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:717:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  717 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/yadif_common.o
+libavfilter/vsrc_testsrc.c:989:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  989 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:989:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  989 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:1825:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 1825 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:1825:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 1825 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:1914:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 1914 |     COMMON_OPTIONS_NOSIZE
+      |     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:1914:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 1914 |     COMMON_OPTIONS_NOSIZE
+      |     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:2066:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2066 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:114:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  114 |     { "d",        "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:2066:5: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2066 |     COMMON_OPTIONS
+      |     ^~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:117:37: note: expanded from macro 'COMMON_OPTIONS'
+  117 | #define COMMON_OPTIONS SIZE_OPTIONS COMMON_OPTIONS_NOSIZE
+      |                                     ^~~~~~~~~~~~~~~~~~~~~
+libavfilter/vsrc_testsrc.c:113:98: note: expanded from macro 'COMMON_OPTIONS_NOSIZE'
+  113 |     { "duration", "set video duration", OFFSET(duration), AV_OPT_TYPE_DURATION, {.i64 = -1}, -1, INT64_MAX, FLAGS },\
+      |     ~                                                                                            ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavfilter/log2_tab.o
+AS	libswscale/aarch64/hscale.o
+AS	libswscale/aarch64/output.o
+CC	libswscale/aarch64/rgb2rgb.o
+18 warnings generated.
+AS	libswscale/aarch64/rgb2rgb_neon.o
+CC	libswscale/aarch64/swscale.o
+CC	libswscale/aarch64/swscale_unscaled.o
+AS	libswscale/aarch64/yuv2rgb_neon.o
+CC	libswscale/alphablend.o
+CC	libswscale/gamma.o
+CC	libswscale/half2float.o
+CC	libswscale/hscale.o
+CC	libswscale/hscale_fast_bilinear.o
+CC	libswscale/input.o
+CC	libswscale/options.o
+CC	libswscale/output.o
+CC	libswscale/rgb2rgb.o
+CC	libswscale/slice.o
+CC	libswscale/swscale.o
+CC	libswscale/swscale_unscaled.o
+CC	libswscale/utils.o
+CC	libswscale/version.o
+CC	libswscale/vscale.o
+CC	libswscale/yuv2rgb.o
+CC	libswscale/log2_tab.o
+CC	libavutil/aarch64/cpu.o
+CC	libavutil/aarch64/float_dsp_init.o
+AS	libavutil/aarch64/float_dsp_neon.o
+CC	libavutil/aarch64/tx_float_init.o
+AS	libavutil/aarch64/tx_float_neon.o
+CC	libavutil/adler32.o
+CC	libavutil/aes.o
+CC	libavutil/aes_ctr.o
+CC	libavutil/ambient_viewing_environment.o
+CC	libavutil/audio_fifo.o
+CC	libavutil/avsscanf.o
+CC	libavutil/avstring.o
+CC	libavutil/base64.o
+CC	libavutil/blowfish.o
+CC	libavutil/bprint.o
+CC	libavutil/buffer.o
+CC	libavutil/camellia.o
+CC	libavutil/cast5.o
+CC	libavutil/channel_layout.o
+CC	libavutil/cpu.o
+libavutil/cpu.c:116:76: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  116 |         { "flags"   , NULL, 0, AV_OPT_TYPE_FLAGS, { .i64 = 0 }, INT64_MIN, INT64_MAX, .unit = "flags" },
+      |         ~                                                                  ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+CC	libavutil/crc.o
+CC	libavutil/csp.o
+CC	libavutil/des.o
+CC	libavutil/detection_bbox.o
+CC	libavutil/dict.o
+CC	libavutil/display.o
+CC	libavutil/dovi_meta.o
+CC	libavutil/downmix_info.o
+CC	libavutil/encryption_info.o
+CC	libavutil/error.o
+CC	libavutil/eval.o
+CC	libavutil/executor.o
+CC	libavutil/fifo.o
+libavutil/eval.c:237:41: warning: implicit conversion from 'unsigned long long' to 'double' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  237 |             return e->value * (r * (1.0/UINT64_MAX));
+      |                                        ~^~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:110:27: note: expanded from macro 'UINT64_MAX'
+  110 | #define UINT64_MAX        18446744073709551615ULL
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~
+CC	libavutil/file.o
+1 warning generated.
+CC	libavutil/file_open.o
+CC	libavutil/film_grain_params.o
+CC	libavutil/fixed_dsp.o
+CC	libavutil/frame.o
+CC	libavutil/float_dsp.o
+CC	libavutil/hash.o
+CC	libavutil/hdr_dynamic_metadata.o
+CC	libavutil/hdr_dynamic_vivid_metadata.o
+CC	libavutil/hmac.o
+CC	libavutil/hwcontext.o
+CC	libavutil/hwcontext_stub.o
+CC	libavutil/hwcontext_videotoolbox.o
+CC	libavutil/imgutils.o
+CC	libavutil/integer.o
+CC	libavutil/intmath.o
+CC	libavutil/lfg.o
+CC	libavutil/lls.o
+CC	libavutil/log.o
+CC	libavutil/log2_tab.o
+CC	libavutil/lzo.o
+CC	libavutil/mastering_display_metadata.o
+CC	libavutil/mathematics.o
+CC	libavutil/md5.o
+CC	libavutil/mem.o
+CC	libavutil/murmur3.o
+CC	libavutil/opt.o
+CC	libavutil/parseutils.o
+CC	libavutil/pixdesc.o
+CC	libavutil/pixelutils.o
+CC	libavutil/random_seed.o
+CC	libavutil/rational.o
+CC	libavutil/rc4.o
+CC	libavutil/reverse.o
+CC	libavutil/ripemd.o
+CC	libavutil/samplefmt.o
+CC	libavutil/sha.o
+CC	libavutil/sha512.o
+CC	libavutil/slicethread.o
+CC	libavutil/spherical.o
+CC	libavutil/stereo3d.o
+CC	libavutil/tea.o
+CC	libavutil/threadmessage.o
+CC	libavutil/time.o
+CC	libavutil/timecode.o
+CC	libavutil/tree.o
+CC	libavutil/twofish.o
+CC	libavutil/tx.o
+CC	libavutil/tx_double.o
+CC	libavutil/tx_float.o
+CC	libavutil/tx_int32.o
+CC	libavutil/utils.o
+CC	libavutil/uuid.o
+CC	libavutil/version.o
+CC	libavutil/video_enc_params.o
+CC	libavutil/video_hint.o
+CC	libavutil/xga_font_data.o
+CC	libavutil/xtea.o
+CC	libavformat/3dostr.o
+CC	libavformat/4xm.o
+CC	libavformat/a64.o
+CC	libavformat/aacdec.o
+CC	libavformat/aadec.o
+CC	libavformat/aaxdec.o
+CC	libavformat/ac3dec.o
+CC	libavformat/ac4dec.o
+CC	libavformat/ac4enc.o
+CC	libavformat/acedec.o
+CC	libavformat/acm.o
+CC	libavformat/act.o
+CC	libavformat/adp.o
+CC	libavformat/ads.o
+CC	libavformat/adtsenc.o
+CC	libavformat/adxdec.o
+CC	libavformat/aea.o
+CC	libavformat/afc.o
+CC	libavformat/aiff.o
+CC	libavformat/aiffdec.o
+CC	libavformat/aiffenc.o
+CC	libavformat/aixdec.o
+CC	libavformat/allformats.o
+CC	libavformat/alp.o
+CC	libavformat/amr.o
+CC	libavformat/amvenc.o
+CC	libavformat/anm.o
+CC	libavformat/apac.o
+CC	libavformat/apc.o
+CC	libavformat/ape.o
+CC	libavformat/apetag.o
+CC	libavformat/apm.o
+CC	libavformat/apngdec.o
+CC	libavformat/apngenc.o
+CC	libavformat/aptxdec.o
+CC	libavformat/aqtitledec.o
+CC	libavformat/argo_asf.o
+CC	libavformat/argo_brp.o
+CC	libavformat/argo_cvg.o
+CC	libavformat/asf.o
+CC	libavformat/asf_tags.o
+CC	libavformat/asfcrypt.o
+CC	libavformat/asfdec_f.o
+CC	libavformat/asfdec_o.o
+CC	libavformat/asfenc.o
+CC	libavformat/assdec.o
+CC	libavformat/assenc.o
+CC	libavformat/ast.o
+CC	libavformat/astdec.o
+CC	libavformat/astenc.o
+CC	libavformat/au.o
+CC	libavformat/av1.o
+CC	libavformat/av1dec.o
+CC	libavformat/avc.o
+CC	libavformat/avformat.o
+CC	libavformat/avidec.o
+CC	libavformat/avienc.o
+CC	libavformat/avio.o
+libavformat/avio.c:59:137: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   59 |     {"rw_timeout", "Timeout for IO operations (in microseconds)", offsetof(URLContext, rw_timeout), AV_OPT_TYPE_INT64, { .i64 = 0 }, 0, INT64_MAX, AV_OPT_FLAG_ENCODING_PARAM | AV_OPT_FLAG_DECODING_PARAM },
+      |     ~                                                                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+CC	libavformat/aviobuf.o
+CC	libavformat/avlanguage.o
+CC	libavformat/avr.o
+CC	libavformat/avs.o
+CC	libavformat/avs2dec.o
+CC	libavformat/avs3dec.o
+CC	libavformat/bethsoftvid.o
+CC	libavformat/bfi.o
+CC	libavformat/bink.o
+CC	libavformat/binka.o
+CC	libavformat/bintext.o
+CC	libavformat/bit.o
+CC	libavformat/bmv.o
+CC	libavformat/boadec.o
+CC	libavformat/bonk.o
+CC	libavformat/brstm.o
+CC	libavformat/c93.o
+CC	libavformat/caf.o
+CC	libavformat/cafdec.o
+CC	libavformat/cafenc.o
+CC	libavformat/cavsvideodec.o
+CC	libavformat/cdg.o
+CC	libavformat/cdxl.o
+CC	libavformat/cinedec.o
+CC	libavformat/codec2.o
+CC	libavformat/concatdec.o
+CC	libavformat/crcenc.o
+CC	libavformat/dash.o
+CC	libavformat/dashenc.o
+libavformat/dashenc.c:2407:112: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2407 |     { "update_period", "Set the mpd update interval", OFFSET(update_period), AV_OPT_TYPE_INT64, {.i64 = 0}, 0, INT64_MAX, E},
+      |     ~                                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/dauddec.o
+CC	libavformat/daudenc.o
+CC	libavformat/dcstr.o
+CC	libavformat/demux.o
+libavformat/demux.c:1668:40: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 1668 |     1 warning generated.
+    if (bitrate >= 0 && bitrate <= INT64_MAX)
+      |                                     ~~ ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/demux_utils.o
+CC	libavformat/derf.o
+CC	libavformat/dfa.o
+CC	libavformat/dfpwmdec.o
+1 warning generated.
+CC	libavformat/dhav.o
+CC	libavformat/diracdec.o
+CC	libavformat/dnxhddec.o
+CC	libavformat/dovi_isom.o
+CC	libavformat/dsfdec.o
+CC	libavformat/dsicin.o
+CC	libavformat/dss.o
+CC	libavformat/dtsdec.o
+CC	libavformat/dtshddec.o
+CC	libavformat/dump.o
+CC	libavformat/dv.o
+libavformat/dump.c:242:55: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+  242 |         av_log(ctx, AV_LOG_INFO, "%f", (float) peak / UINT32_MAX);
+      |                                                     ~ ^~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:109:27: note: expanded from macro 'UINT32_MAX'
+  109 | #define UINT32_MAX        4294967295U
+      |                           ^~~~~~~~~~~
+CC	libavformat/dvbsub.o
+1 warning generated.
+CC	libavformat/dvbtxt.o
+CC	libavformat/dvenc.o
+CC	libavformat/dxa.o
+CC	libavformat/eacdata.o
+CC	libavformat/electronicarts.o
+CC	libavformat/epafdec.o
+CC	libavformat/evc.o
+CC	libavformat/evcdec.o
+CC	libavformat/ffmetadec.o
+CC	libavformat/ffmetaenc.o
+CC	libavformat/fifo.o
+CC	libavformat/fifo_test.o
+libavformat/fifo.c:702:47: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  701 |         {"timeshift", "Delay fifo output", OFFSET(timeshift),
+      |         ~
+  702 |          AV_OPT_TYPE_DURATION, {.i64 = 0}, 0, INT64_MAX, AV_OPT_FLAG_ENCODING_PARAM},
+      |                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/fifo.c:693:82: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  692 |         {"recovery_wait_time", "Waiting time between recovery attempts", OFFSET(recovery_wait_time),
+      |         ~
+  693 |          AV_OPT_TYPE_DURATION, {.i64 = FIFO_DEFAULT_RECOVERY_WAIT_TIME_USEC}, 0, INT64_MAX, AV_OPT_FLAG_ENCODING_PARAM},
+      |                                                                                  ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/file.o
+2 warnings generated.
+CC	libavformat/filmstripdec.o
+CC	libavformat/filmstripenc.o
+CC	libavformat/fitsdec.o
+CC	libavformat/fitsenc.o
+CC	libavformat/flac_picture.o
+libavformat/fitsdec.c:175:26: warning: result of comparison of constant 9223372036854775807 with expression of type 'unsigned int' is always true [-Wtautological-constant-out-of-range-compare]
+  175 |     av_assert0(avbuf.len <= INT64_MAX && size <= INT64_MAX);
+      |                ~~~~~~~~~ ^  ~~~~~~~~~
+./libavutil/avassert.h:41:11: note: expanded from macro 'av_assert0'
+   41 |     if (!(cond)) {                                                      \
+      |           ^~~~
+1 warning generated.
+CC	libavformat/flacdec.o
+CC	libavformat/flacenc.o
+CC	libavformat/flacenc_header.o
+CC	libavformat/flic.o
+CC	libavformat/flvdec.o
+CC	libavformat/flvenc.o
+libavformat/flvdec.c:482:50: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  482 |             if (isnan(d) || d < INT64_MIN || d > INT64_MAX)
+      |                                                ~ ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/flvdec.c:708:52: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775 to 9223372036854776 [-Wimplicit-const-int-float-conversion]
+  708 |                    && date.milliseconds < INT64_MAX/1000
+      |                                         ~ ~~~~~~~~~^~~~~
+libavformat/flvdec.c:707:52: warning: implicit conversion from 'long long' to 'double' changes value from -9223372036854775 to -9223372036854776 [-Wimplicit-const-int-float-conversion]
+  707 |                    && date.milliseconds > INT64_MIN/1000
+      |                                         ~ ~~~~~~~~~^~~~~
+CC	libavformat/format.o
+3 warnings generated.
+CC	libavformat/framecrcenc.o
+CC	libavformat/framehash.o
+CC	libavformat/frmdec.o
+CC	libavformat/fsb.o
+CC	libavformat/fwse.o
+CC	libavformat/g722.o
+CC	libavformat/g723_1.o
+CC	libavformat/g726.o
+CC	libavformat/g729dec.o
+CC	libavformat/gdv.o
+CC	libavformat/genh.o
+CC	libavformat/gif.o
+CC	libavformat/gifdec.o
+CC	libavformat/gsmdec.o
+CC	libavformat/gxf.o
+CC	libavformat/gxfenc.o
+CC	libavformat/h261dec.o
+CC	libavformat/h263dec.o
+CC	libavformat/h264dec.o
+CC	libavformat/hashenc.o
+CC	libavformat/hca.o
+CC	libavformat/hcom.o
+CC	libavformat/hdsenc.o
+CC	libavformat/hevc.o
+CC	libavformat/hevcdec.o
+CC	libavformat/hls.o
+CC	libavformat/hls_sample_encryption.o
+CC	libavformat/hlsenc.o
+libavformat/hlsenc.c:3122:132: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3122 |     {"hls_init_time", "set segment length at init list",         OFFSET(init_time),     AV_OPT_TYPE_DURATION, {.i64 = 0},       0, INT64_MAX, E},
+      |     ~                                                                                                                              ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/hlsenc.c:3121:132: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3121 |     {"hls_time",      "set segment length",                      OFFSET(time),          AV_OPT_TYPE_DURATION, {.i64 = 2000000}, 0, INT64_MAX, E},
+      |     ~                                                                                                                              ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/hlsenc.c:3120:128: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3120 |     {"start_number",  "set first number in the sequence",        OFFSET(start_sequence),AV_OPT_TYPE_INT64,  {.i64 = 0},     0, INT64_MAX, E},
+      |     ~                                                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/hlsplaylist.o
+CC	libavformat/hlsproto.o
+3 warnings generated.
+CC	libavformat/hnm.o
+CC	libavformat/http.o
+CC	libavformat/httpauth.o
+libavformat/http.c:170:133: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  170 |     { "end_offset", "try to limit the request to bytes preceding this offset", OFFSET(end_off), AV_OPT_TYPE_INT64, { .i64 = 0 }, 0, INT64_MAX, D },
+      |     ~                                                                                                                               ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/http.c:169:89: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  169 |     { "offset", "initial byte offset", OFFSET(off), AV_OPT_TYPE_INT64, { .i64 = 0 }, 0, INT64_MAX, D },
+      |     ~                                                                                   ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/icodec.o
+CC	libavformat/icoenc.o
+2 warnings generated.
+CC	libavformat/id3v1.o
+CC	libavformat/id3v2.o
+CC	libavformat/id3v2enc.o
+CC	libavformat/idcin.o
+CC	libavformat/idroqdec.o
+CC	libavformat/idroqenc.o
+CC	libavformat/iff.o
+CC	libavformat/ifv.o
+CC	libavformat/ilbc.o
+CC	libavformat/img2.o
+CC	libavformat/img2_alias_pix.o
+CC	libavformat/img2_brender_pix.o
+CC	libavformat/img2dec.o
+CC	libavformat/img2enc.o
+CC	libavformat/imx.o
+CC	libavformat/ingenientdec.o
+CC	libavformat/ip.o
+CC	libavformat/ipmovie.o
+CC	libavformat/ipudec.o
+CC	libavformat/ircam.o
+CC	libavformat/ircamdec.o
+CC	libavformat/ircamenc.o
+CC	libavformat/isom.o
+CC	libavformat/isom_tags.o
+CC	libavformat/iss.o
+CC	libavformat/iv8.o
+CC	libavformat/ivfdec.o
+CC	libavformat/ivfenc.o
+CC	libavformat/jacosubdec.o
+CC	libavformat/jacosubenc.o
+CC	libavformat/jpegxl_anim_dec.o
+CC	libavformat/jvdec.o
+CC	libavformat/kvag.o
+CC	libavformat/lafdec.o
+CC	libavformat/latmenc.o
+CC	libavformat/lmlm4.o
+CC	libavformat/loasdec.o
+CC	libavformat/lrc.o
+CC	libavformat/lrcdec.o
+CC	libavformat/lrcenc.o
+CC	libavformat/luodatdec.o
+CC	libavformat/lvfdec.o
+CC	libavformat/lxfdec.o
+CC	libavformat/m4vdec.o
+CC	libavformat/matroska.o
+CC	libavformat/matroskadec.o
+CC	libavformat/matroskaenc.o
+CC	libavformat/mca.o
+libavformat/matroskaenc.c:3503:193: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3503 |     { "cluster_time_limit",  "Store at most the provided number of milliseconds in a cluster.",                               OFFSET(cluster_time_limit), AV_OPT_TYPE_INT64, { .i64 = -1 }, -1, INT64_MAX, FLAGS },
+      |     ~                                                                                                                                                                                           ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/matroskadec.c:3121:40: warning: implicit conversion from 'unsigned long long' to 'double' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+ 3121 |                 if (default_duration > UINT64_MAX || default_duration < 0) {
+      |                                      ~ ^~~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:110:27: note: expanded from macro 'UINT64_MAX'
+  110 | #define UINT64_MAX        18446744073709551615ULL
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/mccdec.o
+CC	libavformat/metadata.o
+1 warning generated.
+CC	libavformat/mgsts.o
+1 warning generated.
+CC	libavformat/microdvddec.o
+CC	libavformat/microdvdenc.o
+CC	libavformat/mj2kdec.o
+CC	libavformat/mkvtimestamp_v2.o
+CC	libavformat/mlpdec.o
+CC	libavformat/mlvdec.o
+CC	libavformat/mm.o
+CC	libavformat/mmf.o
+CC	libavformat/mods.o
+CC	libavformat/moflex.o
+CC	libavformat/mov.o
+CC	libavformat/mov_chan.o
+CC	libavformat/mov_esds.o
+CC	libavformat/movenc.o
+CC	libavformat/movenc_ttml.o
+CC	libavformat/movenccenc.o
+CC	libavformat/movenchint.o
+CC	libavformat/mp3dec.o
+CC	libavformat/mp3enc.o
+CC	libavformat/mpc.o
+CC	libavformat/mpc8.o
+CC	libavformat/mpeg.o
+CC	libavformat/mpegenc.o
+CC	libavformat/mpegts.o
+CC	libavformat/mpegtsenc.o
+libavformat/mpegtsenc.c:2340:93: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2339 |     { "nit_period", "NIT retransmission time limit in seconds",
+      |     ~
+ 2340 |       OFFSET(nit_period_us), AV_OPT_TYPE_DURATION, { .i64 = NIT_RETRANS_TIME * 1000LL }, 0, INT64_MAX, ENC },
+      |                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/mpegtsenc.c:2338:93: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2337 |     { "sdt_period", "SDT retransmission time limit in seconds",
+      |     ~
+ 2338 |       OFFSET(sdt_period_us), AV_OPT_TYPE_DURATION, { .i64 = SDT_RETRANS_TIME * 1000LL }, 0, INT64_MAX, ENC },
+      |                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+libavformat/mpegtsenc.c:2336:93: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 2335 |     { "pat_period", "PAT/PMT retransmission time limit in seconds",
+      |     ~
+ 2336 |       OFFSET(pat_period_us), AV_OPT_TYPE_DURATION, { .i64 = PAT_RETRANS_TIME * 1000LL }, 0, INT64_MAX, ENC },
+      |                                                                                             ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+CC	libavformat/mpegvideodec.o
+CC	libavformat/mpjpeg.o
+3 warnings generated.
+CC	libavformat/mpjpegdec.o
+CC	libavformat/mpl2dec.o
+CC	libavformat/mpsubdec.o
+CC	libavformat/msf.o
+CC	libavformat/msnwc_tcp.o
+CC	libavformat/mspdec.o
+CC	libavformat/mtaf.o
+CC	libavformat/mtv.o
+CC	libavformat/musx.o
+CC	libavformat/mux.o
+CC	libavformat/mux_utils.o
+CC	libavformat/mvdec.o
+CC	libavformat/mvi.o
+CC	libavformat/mxf.o
+CC	libavformat/mxfdec.o
+CC	libavformat/mxfenc.o
+CC	libavformat/mxg.o
+CC	libavformat/ncdec.o
+CC	libavformat/network.o
+CC	libavformat/nistspheredec.o
+CC	libavformat/nspdec.o
+CC	libavformat/nsvdec.o
+CC	libavformat/nullenc.o
+CC	libavformat/nut.o
+CC	libavformat/nutdec.o
+CC	libavformat/nutenc.o
+CC	libavformat/nuv.o
+CC	libavformat/oggdec.o
+CC	libavformat/oggenc.o
+CC	libavformat/oggparsecelt.o
+libavformat/oggenc.c:94:74: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   93 |     { "page_duration", "preferred page duration, in microseconds",
+      |     ~
+   94 |         OFFSET(pref_duration), AV_OPT_TYPE_INT64, { .i64 = 1000000 }, 0, INT64_MAX, PARAM },
+      |                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+CC	libavformat/oggparsedirac.o
+CC	libavformat/oggparseflac.o
+CC	libavformat/oggparseogm.o
+CC	libavformat/oggparseopus.o
+CC	libavformat/oggparseskeleton.o
+CC	libavformat/oggparsespeex.o
+CC	libavformat/oggparsetheora.o
+CC	libavformat/oggparsevorbis.o
+CC	libavformat/oggparsevp8.o
+CC	libavformat/oma.o
+CC	libavformat/omadec.o
+CC	libavformat/omaenc.o
+CC	libavformat/options.o
+CC	libavformat/os_support.o
+In file included from libavformat/options.c:39:
+libavformat/options_table.h:89:146: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   89 | {"max_interleave_delta", "maximum buffering duration for interleaving", OFFSET(max_interleave_delta), AV_OPT_TYPE_INT64, { .i64 = 10000000 }, 0, INT64_MAX, E },
+      | ~                                                                                                                                                ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+In file included from libavformat/options.c:39:
+libavformat/options_table.h:88:125: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   88 | {"output_ts_offset", "set output timestamp offset", OFFSET(output_ts_offset), AV_OPT_TYPE_DURATION, {.i64 = 0}, -INT64_MAX, INT64_MAX, E},
+      | ~                                                                                                                           ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+In file included from libavformat/options.c:39:
+libavformat/options_table.h:88:113: warning: implicit conversion from 'long long' to 'double' changes value from -9223372036854775807 to -9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   88 | {"output_ts_offset", "set output timestamp offset", OFFSET(output_ts_offset), AV_OPT_TYPE_DURATION, {.i64 = 0}, -INT64_MAX, INT64_MAX, E},
+      | ~                                                                                                               ^~~~~~~~~~
+libavformat/options_table.h:84:159: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775806 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   84 | {"skip_initial_bytes", "set number of bytes to skip before reading header and frames", OFFSET(skip_initial_bytes), AV_OPT_TYPE_INT64, {.i64 = 0}, 0, INT64_MAX-1, D},
+      | ~                                                                                                                                                    ~~~~~~~~~^~
+libavformat/options_table.h:66:156: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   66 | {"start_time_realtime", "wall-clock time when stream begins (PTS==0)", OFFSET(start_time_realtime), AV_OPT_TYPE_INT64, {.i64 = AV_NOPTS_VALUE}, INT64_MIN, INT64_MAX, E},
+      | ~                                                                                                                                                          ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+In file included from libavformat/options.c:39:
+libavformat/options_table.h:59:151: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   59 | {"analyzeduration", "specify how many microseconds are analyzed to probe the input", OFFSET(max_analyze_duration), AV_OPT_TYPE_INT64, {.i64 = 0 }, 0, INT64_MAX, D},
+      | ~                                                                                                                                                     ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+In file included from libavformat/options.c:39:
+libavformat/options_table.h:39:96: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+   39 | {"probesize", "set probing size", OFFSET(probesize), AV_OPT_TYPE_INT64, {.i64 = 5000000 }, 32, INT64_MAX, D},
+      | ~                                                                                              ^~~~~~~~~
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/stdint.h:94:26: note: expanded from macro 'INT64_MAX'
+   94 | #define INT64_MAX        9223372036854775807LL
+      |                          ^~~~~~~~~~~~~~~~~~~~~
+7 warnings generated.
+CC	libavformat/osq.o
+CC	libavformat/paf.o
+CC	libavformat/pcm.o
+CC	libavformat/pcmdec.o
+CC	libavformat/pcmenc.o
+CC	libavformat/pdvdec.o
+CC	libavformat/pjsdec.o
+CC	libavformat/pmpdec.o
+CC	libavformat/pp_bnk.o
+CC	libavformat/psxstr.o
+CC	libavformat/protocols.o
+CC	libavformat/pva.o
+CC	libavformat/pvfdec.o
+CC	libavformat/qcp.o
+CC	libavformat/qtpalette.o
+CC	libavformat/r3d.o
+CC	libavformat/rawdec.o
+CC	libavformat/rawenc.o
+CC	libavformat/rawutils.o
+CC	libavformat/rawvideodec.o
+CC	libavformat/rdt.o
+CC	libavformat/realtextdec.o
+CC	libavformat/redspark.o
+CC	libavformat/replaygain.o
+CC	libavformat/riff.o
+CC	libavformat/riffdec.o
+CC	libavformat/riffenc.o
+CC	libavformat/rka.o
+CC	libavformat/rl2.o
+CC	libavformat/rm.o
+CC	libavformat/rmdec.o
+CC	libavformat/rmenc.o
+CC	libavformat/rmsipr.o
+CC	libavformat/rpl.o
