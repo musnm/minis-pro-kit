@@ -16,9 +16,12 @@ The old safe overlays, provider-sheet workaround, localization rewrite and entit
 
 ## Actual status
 
-- Source merge checks are running in [Actions](../../actions/workflows/build-openminis-116-ipa.yml).
-- Current conflicts and source deltas are committed under `reports/<run-id>/`.
+- [Source run 51745475465](https://github.com/musnm/minis-pro-kit/actions/runs/51745475465) succeeded: the 75 changed-surface production Swift files parsed, official provider/home/localization source assertions passed, and executable relay/pin and Web-module checks passed. This is **not** a full application compilation or a device test.
+- [Native run 51744966885](https://github.com/musnm/minis-pro-kit/actions/runs/51744966885) is rebuilding the dependencies. Its guest analysis-tool rootfs job passed; its macOS dependency job is still running.
+- Archive requires explicitly selected successful source/native run IDs; cancelled runs are no longer default inputs.
 - **No new IPA is ready, no new archive has been signed, and device functionality has not passed.** Old artifacts are not a result of this clean rebuild.
-- ModKit's latest integrator connects only six modules; its other source/resources are not equivalent to a completed runtime integration. The source includes unimplemented methods (for example proxy CA import/export), so merely copying it will not count as feature completion.
+- ModKit source hooks cover 03 host access, 05 analysis tools, 07 persona, 08 browser scripts, 09 relay/quota, 15 GitHub, 16 terminal and 17 context window. Official cloud backup and Live Activity remain in place. Module 06 has CA file handling and proxy settings, but HTTPS certificate issuance/decryption is not implemented; forwarding/rules/CONNECT remain device-unverified. See [`reports/51745475465/modkit-integration.json`](reports/51745475465/modkit-integration.json) for the exact scope.
+- Modules 01 dynamic injector, 02 kernel/trust-cache, 04 hook compiler, 12 decryptor, 13 sideload toolkit and 14 branding are not integrated. The full ModKit request is therefore **not complete**.
+- Real TrollStore/iSH JIT execution, device-environment labels, adding AI providers without hanging, and runtime UI/localization remain unverified. Source checks do not establish these behaviors.
 
 Application decryption and implementations that bypass signature validation are not included. Normal code signing and non-bypass functionality remain in scope. Original code-license notices are retained; personal contributor UI/artwork is removed.
