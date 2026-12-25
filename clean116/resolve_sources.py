@@ -80,7 +80,18 @@ write(rel, s, 'Wire progress to the actual 1.16 spawn; default callback preserve
 rel = 'src/ios/iSH/ISHShellExecutor.m'
 s = resolve(rel, [lambda a, o, b: b + a], 'Place official spawn-pending accounting in the new partial-callback implementation')
 rel = 'src/ios/iSH/ISHKernel.m'
-resolve(rel, [lambda a, o, b: a + '}\n\n@end\n\n' + b], 'Keep complete official netfs/xnet categories and append original JITSubstrate category')
+
+
+def kernel_categories(a, old, b):
+    # The normalized diff3 conflict contains two COMPLETE category blocks.
+    # Neither shares a closing brace/@end with the context after the conflict.
+    # Adding a close between them caused archive 51827041547:4114/4116.
+    assert a.rstrip().endswith('}\n\n@end'), 'official network categories are not complete'
+    assert b.rstrip().endswith('}\n\n@end'), 'donor JIT category is not complete'
+    return a + '\n' + b
+
+
+resolve(rel, [kernel_categories], 'Keep complete official netfs/xnet categories and append complete donor JITSubstrate category without extra closing tokens')
 rel = 'src/ios/Agent/Chat/AIChatViewModel+Fallback.swift'
 s = resolve(rel, [
     lambda a, o, b: '                currentProvider.applySystemPromptStablePrefix(systemPromptStable)\n' + a,
