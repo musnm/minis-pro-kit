@@ -6,6 +6,9 @@ on:
     paths: [.github/workflows/clean116-native.yml]
 permissions:
   contents: write
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_UPGRADE: '1'
 jobs:
   reverse-rootfs:
     runs-on: ubuntu-24.04-arm
@@ -38,7 +41,7 @@ jobs:
           path: reports
           retention-days: 14
   native:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +77,10 @@ jobs:
           go-version: 1.26.x
           cache: false
       - name: Rebuild all five native dependencies
-        run: python3 kit/clean116/build_native.py
+        run: |
+          set -euo pipefail
+          mkdir -p "reports/$GITHUB_RUN_ID"
+          python3 -u kit/clean116/build_native.py 2>&1 | tee "reports/$GITHUB_RUN_ID/native-build.log"
       - uses: actions/upload-artifact@v4
         with:
           name: clean116-native-deps
