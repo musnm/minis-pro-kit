@@ -1,0 +1,117 @@
+Added selected macOS SDK to host libarchive prerequisite check
+Wrote host libarchive compatibility headers under /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/vdso/x86
+Selected host fakefsify build without guest VDSO and with SDK libarchive
++ bash /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh
+
+============================================================
+  Alpine Linux aarch64 Rootfs Preparation for iSH-ARM64
+  Version: 3.21.0 (aarch64)
+============================================================
+
+[0;34mℹ️  Checking prerequisites...[0m
+[0;32m✅ Prerequisites check passed[0m
+[0;34mℹ️  Downloading Alpine Linux 3.21.0 for aarch64...[0m
+[0;34mℹ️  Using cached rootfs: alpine-minirootfs-3.21.0-aarch64.tar.gz[0m
+[0;32m✅ Alpine rootfs ready: 385M[0m
+[0;34mℹ️  Building fakefsify tool...[0m
+[0;34mℹ️  Configuring native meson build...[0m
+The Meson build system
+Version: 1.13.1
+Source dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish
+Build dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native
+Build type: native build
+Project name: ish
+Project version: undefined
+C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.1.1.101)")
+C linker for the host machine: cc ld64 1267
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Run-time dependency threads found: YES
+Library rt found: NO
+Library m found: YES
+Library dl found: YES
+Library sqlite3 found: YES
+Program tools/staticdefine.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tools/staticdefine.sh)
+Library unicorn found: NO
+Found pkg-config: YES (/usr/local/bin/pkg-config) 3.0.6
+Found CMake: /usr/local/bin/cmake (4.4.3)
+Run-time dependency libarchive found: NO  (tried pkg-config and framework)
+Library archive found: NO
+Library archive found: NO
+Program tests/e2e/e2e.bash found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tests/e2e/e2e.bash)
+Build targets in project: 10
+
+ish undefined
+
+  User defined options
+    buildtype : release
+    engine    : asbestos
+    guest_arch: x86
+    kernel    : ish
+    log       : 
+
+Found ninja-1.13.2 at /usr/local/bin/ninja
+[0;34mℹ️  Building fakefsify...[0m
+ninja: Entering directory `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native'
+[1/8] Compiling C object tools/fakefsify.p/.._util_fchdir.c.o
+[2/8] Compiling C object tools/fakefsify.p/fakefsify.c.o
+[3/8] Compiling C object libfakefs.a.p/fs_fake-rebuild.c.o
+[4/8] Compiling C object libfakefs.a.p/fs_fake-migrate.c.o
+[5/8] Compiling C object libfakefs.a.p/fs_fake-db.c.o
+[6/8] Compiling C object tools/fakefsify.p/fakefs.c.o
+[7/8] Linking static target libfakefs.a
+[8/8] Linking target tools/fakefsify
+[0;32m✅ fakefsify built successfully[0m
+[0;34mℹ️  Creating fakefs rootfs...[0m
+[0;34mℹ️  Removing existing rootfs...[0m
+[0;34mℹ️  Converting rootfs to fakefs format...[0m
+[0;32m✅ Fakefs rootfs created[0m
+[0;34mℹ️  Configuring rootfs for iSH...[0m
+[0;32m✅ Rootfs configured[0m
+[0;34mℹ️  Creating ZIP archive...[0m
+[0;32m✅ ZIP archive created: 144M[0m
+
+============================================================
+[0;32m🎉 Alpine Rootfs Preparation Complete![0m
+============================================================
+
+Output files:
+  📁 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs
+  📦 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs.zip
+
+Sizes:
+  Data:     387M
+  Database: 960K
+  ZIP:      144M
+
+To use in MinisApp:
+  1. Add alpine-rootfs.zip to Xcode project resources
+  2. Extract to Documents on first launch
+  3. Use mount_root(&fakefs, path_to_data)
+
+============================================================
+Tools bundled in /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs.zip (existing Xcode Resources entry)
+{
+  "inputs": {
+    "official": "91901db77349579890c2449d607a19e93caf5274",
+    "ish": "8a61cd5d3a6e226d6a56cfd556123b8658225f69",
+    "pro": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+    "modkit": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+    "ISH_JIT": 1
+  },
+  "runs": {
+    "source": {
+      "id": 51855475485,
+      "head_sha": "640d4e667f33cc777f7972abd705338a83425650",
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 51744966885,
+      "head_sha": "5ba131da94b333db56cba1cfcba7b3b83061dba7",
+      "conclusion": "success"
+    }
+  },
+  "native_sha256": "2fa6f1e27608b009560d0e45c8ea1e36c1cb608e0d0a729572a8b0e3ea0575ed",
+  "source_manifest_sha256": "0c8248479b02234c06651c813f589855ca4816a8c31f4bc01362cd2429be5b8f",
+  "device_validation": "not-run"
+}

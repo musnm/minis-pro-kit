@@ -1,0 +1,100 @@
+2026-12-25 22:57:31.779 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for pt-BR
+2026-12-25 22:57:31.780 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for hr
+2026-12-25 22:57:31.781 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for id
+2026-12-25 22:57:31.782 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for cs
+2026-12-25 22:57:31.784 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for th
+2026-12-25 22:57:31.785 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for hu
+2026-12-25 22:57:31.785 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for ro
+2026-12-25 22:57:31.786 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for ru
+2026-12-25 22:57:31.787 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for zh-Hans
+2026-12-25 22:57:31.788 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for tr
+2026-12-25 22:57:31.789 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for de
+2026-12-25 22:57:31.790 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for pl
+2026-12-25 22:57:31.790 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for fil
+2026-12-25 22:57:31.791 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for ko
+2026-12-25 22:57:31.793 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for zh-Hant
+2026-12-25 22:57:31.793 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for nl
+2026-12-25 22:57:31.794 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for it
+2026-12-25 22:57:31.795 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for fa
+2026-12-25 22:57:31.797 appintentsnltrainingprocessor[81306:208501] Application name 'Minis' for ar
+2026-12-25 22:57:34.797 appintentsnltrainingprocessor[81306:208501] Generated AppIntents SSU YAML files in file:///Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/IntermediateBuildFilesPath/Minis.build/Release-iphoneos/Minis.build/ssu/
+Archiving all locales.
+[------------------------------------------------------------] 0% archiving nl[🁢🁢----------------------------------------------------------] 4% archived nl[🁢🁢----------------------------------------------------------] 4% archiving hu[🁢🁢🁢🁢🁢-------------------------------------------------------] 8% archived hu[🁢🁢🁢🁢🁢-------------------------------------------------------] 8% archiving de[🁢🁢🁢🁢🁢🁢🁢-----------------------------------------------------] 12% archived de[🁢🁢🁢🁢🁢🁢🁢-----------------------------------------------------] 12% archiving pl[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------------------] 16% archived pl[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------------------] 16% archiving ko[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------------------------] 20% archived ko[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------------------------] 20% archiving tr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------------------------------------] 25% archived tr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------------------------------------] 25% archiving ar[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------------------------------------] 29% archived ar[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------------------------------------] 29% archiving it[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------------------] 33% archived it[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------------------] 33% archiving cs[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------] 37% archived cs[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------] 37% archiving hr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----------------------------------] 41% archived hr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----------------------------------] 41% archiving ms[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------------------------] 45% archived ms[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------------------------] 45% archiving zh-Hant[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------] 50% archived zh-Hant[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------] 50% archiving es[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------] 54% archived es[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------] 54% archiving ja[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------------------] 58% archived ja[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------------------] 58% archiving en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----------------------] 62% archived en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----------------------] 62% archiving id[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------] 66% archived id[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------] 66% archiving ru[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------] 70% archived ru[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------] 70% archiving fil[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------] 75% archived fil[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---------------] 75% archiving zh-Hans[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------] 79% archived zh-Hans[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-------------] 79% archiving th[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------] 83% archived th[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------] 83% archiving fa[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------] 87% archived fa[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------] 87% archiving fr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----] 91% archived fr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢-----] 91% archiving ro[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---] 95% archived ro[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢---] 95% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 24 locales/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/nl.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/nl.lproj/nlu.appintents/e1a3142c35191d2dfdaeb72658db035f.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hu.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hu.lproj/nlu.appintents/2c50fefa147c59ddfd5489770bd75d06.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/de.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/de.lproj/nlu.appintents/71797944829292ec1b76259308437206.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/pl.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/pl.lproj/nlu.appintents/3439472f8d9c77c50ccec1f1887074b8.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ko.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ko.lproj/nlu.appintents/dcb6e60f36de5d29c7e8cd9b170b94ea.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/tr.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/tr.lproj/nlu.appintents/c9cf67d6f72598e6c0eb3d8f2ee35d26.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ar.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ar.lproj/nlu.appintents/8586b16ceaf0d858df7cb1c0065f8368.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/it.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/it.lproj/nlu.appintents/c8d864194fe1d01719496845ca3959c9.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/cs.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/cs.lproj/nlu.appintents/775467623b8861f14307f3956a92d53a.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hr.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hr.lproj/nlu.appintents/85188c0309bedc24a80cb70f8a97865f.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ms.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ms.lproj/nlu.appintents/69675799e5087f0f7ec5fc5e05ccb67d.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hant.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hant.lproj/nlu.appintents/1c5349d5c8492a616a498f20ec112d08.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/es.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/es.lproj/nlu.appintents/35ba82def4594f327db8c92c401af3fa.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ja.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ja.lproj/nlu.appintents/0cad0dd7639b0ab6098ef0dac8881c88.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/en.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/en.lproj/nlu.appintents/a7aa013e5c0981138e013f5738e4be21.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/id.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/id.lproj/nlu.appintents/01d525a5b0c33c5ad8d600b3bc612938.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ru.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ru.lproj/nlu.appintents/3bd9b8d360e2a452761ce6ba71df54ac.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fil.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fil.lproj/nlu.appintents/9e5dc4cdb6bc3bdc019e873b00332a4a.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hans.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hans.lproj/nlu.appintents/ec9ca205bef88d0576da4acc641de2b9.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/th.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/th.lproj/nlu.appintents/78d9cee6ef4ebfebaafe3501345d2573.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fa.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fa.lproj/nlu.appintents/5a6199affe4fa9da7dd1db39688f9a24.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fr.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/fr.lproj/nlu.appintents/3db85973e615c48563e53145874a44c7.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ro.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ro.lproj/nlu.appintents/490183e5e8a9b83184f27bab468283c7.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/pt-BR.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/pt-BR.lproj/nlu.appintents/0829bebde84b30f539b5d4d4f3a983f9.version
+
+
+Strip /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/Minis (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -D /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/Minis
+
+SetOwnerAndGroup runner:staff /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /usr/sbin/chown -RH runner:staff /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+SetMode u+w,go-w,a+rX /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /bin/chmod -RH u+w,go-w,a+rX /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+Validate /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-validationUtility /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Generate Debug Skill' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+** ARCHIVE SUCCEEDED **
+
