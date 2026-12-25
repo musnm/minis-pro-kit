@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/jit_runtime_fixups.py", line 103, in <module>
+    assert s.count(needle)==1
+           ^^^^^^^^^^^^^^^^^^
+AssertionError
