@@ -42,6 +42,7 @@ jobs:
           python3 kit/clean116/native_api_fixups.py app "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/native-api.log"
           python3 kit/clean116/integrate_modkit.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit.log"
           python3 kit/clean116/modkit_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit-runtime.log"
+          python3 kit/clean116/integrate_web_modules.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/web-modules.log"
           python3 kit/clean116/jit_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/jit-runtime.log"
           python3 kit/clean116/check_sources.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/source-contract.log"
           mkdir -p out
@@ -90,6 +91,7 @@ jobs:
           mkdir -p app "reports/$GITHUB_RUN_ID"
           tar -xzf in/ported-source.tar.gz -C app
           python3 kit/clean116/parse_swift.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
+          python3 kit/clean116/check_web_modules.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/web-modules-check.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
