@@ -38,6 +38,13 @@ jobs:
           ref: ed1f10e5807918f3492157519a2ba228b8768e8b
           path: modkit
           persist-credentials: false
+      - name: Initialize pinned iSH host tools source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git -C app submodule update --init --recursive --depth 1 -- deps/ish
+          test "$(git -C app/deps/ish rev-parse HEAD)" = "8a61cd5d3a6e226d6a56cfd556123b8658225f69"
+          test -f app/deps/ish/meson.build
       - uses: actions/download-artifact@v4
         with:
           name: clean116-ported-source
