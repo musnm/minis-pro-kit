@@ -1,0 +1,15 @@
+/Users/runner/work/_temp/clean116-web-xv4tfanc/Check.swift:9:14: error: call can throw, but it is executed in a non-throwing autoclosure
+ 7 |   assert(rejects { _=try MMKRelayClient.validate("https://relay.example.com/v1/messages") })
+ 8 |   var a=MMKRelayAccount(name:"A",baseURL:"https://relay.example.com")
+ 9 |   assert(try ModKitRelayTrust.normalizedPin(for:a)==nil)
+   |              `- error: call can throw, but it is executed in a non-throwing autoclosure
+10 |   a.requiresPinnedCert=true
+11 |   assert(rejects { _=try ModKitRelayTrust.normalizedPin(for:a) })
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/check_web_modules.py", line 48, in <module>
+    subprocess.run(['xcrun','swiftc','-swift-version','5','-parse-as-library',str(dest/'web_RelayQuota.swift'),str(dest/'ModKitRelayTrust.swift'),str(main),'-o',str(tmp/'check')],check=True,timeout=60)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', 'app/src/ios/iSH/Terminal/ModKit/web_RelayQuota.swift', 'app/src/ios/iSH/Terminal/ModKit/ModKitRelayTrust.swift', '/Users/runner/work/_temp/clean116-web-xv4tfanc/Check.swift', '-o', '/Users/runner/work/_temp/clean116-web-xv4tfanc/check']' returned non-zero exit status 1.
