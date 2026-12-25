@@ -1,0 +1,92 @@
+Added selected macOS SDK to host libarchive prerequisite check
+Selected host fakefsify build without guest VDSO and with SDK libarchive
++ bash /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh
+
+============================================================
+  Alpine Linux aarch64 Rootfs Preparation for iSH-ARM64
+  Version: 3.21.0 (aarch64)
+============================================================
+
+[0;34mℹ️  Checking prerequisites...[0m
+[0;32m✅ Prerequisites check passed[0m
+[0;34mℹ️  Downloading Alpine Linux 3.21.0 for aarch64...[0m
+[0;34mℹ️  Using cached rootfs: alpine-minirootfs-3.21.0-aarch64.tar.gz[0m
+[0;32m✅ Alpine rootfs ready: 385M[0m
+[0;34mℹ️  Building fakefsify tool...[0m
+[0;34mℹ️  Configuring native meson build...[0m
+The Meson build system
+Version: 1.13.1
+Source dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish
+Build dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native
+Build type: native build
+Project name: ish
+Project version: undefined
+C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.1.1.101)")
+C linker for the host machine: cc ld64 1267
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Run-time dependency threads found: YES
+Library rt found: NO
+Library m found: YES
+Library dl found: YES
+Library sqlite3 found: YES
+Program tools/staticdefine.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tools/staticdefine.sh)
+Library unicorn found: NO
+Found pkg-config: YES (/usr/local/bin/pkg-config) 3.0.6
+Found CMake: /usr/local/bin/cmake (4.4.3)
+Run-time dependency libarchive found: NO  (tried pkg-config and framework)
+Library archive found: NO
+Library archive found: NO
+Program tests/e2e/e2e.bash found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tests/e2e/e2e.bash)
+Build targets in project: 10
+
+ish undefined
+
+  User defined options
+    buildtype : release
+    engine    : asbestos
+    guest_arch: x86
+    kernel    : ish
+    log       : 
+
+Found ninja-1.13.2 at /usr/local/bin/ninja
+[0;34mℹ️  Building fakefsify...[0m
+ninja: Entering directory `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native'
+[1/8] Compiling C object tools/fakefsify.p/fakefs.c.o
+FAILED: [code=1] tools/fakefsify.p/fakefs.c.o 
+cc -Itools/fakefsify.p -Itools -I../tools -I. -I.. -Ivdso/x86 -I../vdso/x86 -I/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include -fdiagnostics-color=always -Wall -Winvalid-pch -Wextra -std=gnu11 -O3 -Wimplicit-fallthrough -Wtautological-constant-in-range-compare -DLOG_HANDLER_DPRINTF=1 -DENGINE_ASBESTOS=1 -DGUEST_X86=1 -Wno-switch -MD -MQ tools/fakefsify.p/fakefs.c.o -MF tools/fakefsify.p/fakefs.c.o.d -o tools/fakefsify.p/fakefs.c.o -c ../tools/fakefs.c
+../tools/fakefs.c:8:10: fatal error: 'archive.h' file not found
+    8 | #include <archive.h>
+      |          ^~~~~~~~~~~
+1 error generated.
+[2/8] Compiling C object libfakefs.a.p/fs_fake-migrate.c.o
+[3/8] Compiling C object tools/fakefsify.p/.._util_fchdir.c.o
+[4/8] Compiling C object libfakefs.a.p/fs_fake-db.c.o
+[5/8] Compiling C object libfakefs.a.p/fs_fake-rebuild.c.o
+[6/8] Compiling C object tools/fakefsify.p/fakefsify.c.o
+ninja: build stopped: subcommand failed.
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 127, in <module>
+    main()
+    ~~~~^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 87, in main
+    convert(upstream, args.input_tar.resolve())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 62, in convert
+    run('bash', script)
+    ~~~^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 18, in run
+    return subprocess.run(list(map(str, args)), check=True, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bash', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh']' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/assemble_archive.py", line 102, in <module>
+    subprocess.run(['python3','modkit/build/prepare_reverse_tools.py','--upstream',str(app),'--input-tar',str(root/'reverse-payload/reverse-rootfs.tar'),'--report-dir',str(report)],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', 'modkit/build/prepare_reverse_tools.py', '--upstream', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app', '--input-tar', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reverse-payload/reverse-rootfs.tar', '--report-dir', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/51793510671']' returned non-zero exit status 1.
