@@ -42,7 +42,7 @@ def patch_host_rootfs_compat(script):
     tools=ish/'tools/meson.build'
     tool_text=tools.read_text()
     marker="libarchive = dependency('libarchive', required: false)\n"
-    sdk_setup="""# Apple moved system libarchive into the macOS SDK linker stubs.\nmacos_sdk = run_command('xcrun', '--sdk', 'macosx', '--show-sdk-path', check: true).stdout().strip()\nlibarchive = dependency('libarchive', required: false)\n"""
+    sdk_setup="""fs = import('fs')\n# Apple moved system libarchive into the macOS SDK linker stubs.\nmacos_sdk = run_command('xcrun', '--sdk', 'macosx', '--show-sdk-path', check: true).stdout().strip()\nlibarchive = dependency('libarchive', required: false)\n"""
     if tool_text.count(marker) != 1:
         raise RuntimeError('unexpected libarchive dependency marker count')
     tool_text=tool_text.replace(marker,sdk_setup)
