@@ -41,6 +41,7 @@ jobs:
           python3 kit/clean116/finalize_sources.py app pro-donor "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/finalize.log"
           python3 kit/clean116/native_api_fixups.py app "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/native-api.log"
           python3 kit/clean116/integrate_modkit.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit.log"
+          python3 kit/clean116/check_sources.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/source-contract.log"
           mkdir -p out
           tar --exclude=.git --exclude=MinisTests -czf out/ported-source.tar.gz -C app src/ios deps/build_ish.sh
       - uses: actions/upload-artifact@v4
@@ -67,5 +68,42 @@ jobs:
           git add reports
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record clean 1.16 source port $GITHUB_RUN_ID"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+  compile-sources:
+    needs: sources
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          path: in
+      - name: Parse production Swift using project language mode
+        run: |
+          set -euo pipefail
+          mkdir -p app "reports/$GITHUB_RUN_ID"
+          tar -xzf in/ported-source.tar.gz -C app
+          python3 kit/clean116/parse_swift.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-compile-report-${{ github.run_id }}
+          path: reports
+          retention-days: 14
+      - name: Publish compile report
+        if: always()
+        run: |
+          set -euo pipefail
+          cp -R reports/. kit/reports/
+          cd kit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record source parse $GITHUB_RUN_ID"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
