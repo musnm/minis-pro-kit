@@ -39,6 +39,8 @@ jobs:
           mkdir -p "reports/$GITHUB_RUN_ID"
           python3 kit/clean116/port_sources.py 2>&1 | tee "reports/$GITHUB_RUN_ID/port.log"
           python3 kit/clean116/finalize_sources.py app pro-donor "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/finalize.log"
+          python3 kit/clean116/native_api_fixups.py app "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/native-api.log"
+          python3 kit/clean116/integrate_modkit.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit.log"
           mkdir -p out
           tar --exclude=.git --exclude=deps/spm --exclude=MinisTests -czf out/ported-source.tar.gz -C app src/ios deps/build_ish.sh
       - uses: actions/upload-artifact@v4
@@ -70,7 +72,7 @@ jobs:
           git push origin "HEAD:$GITHUB_REF_NAME"
   compile-sources:
     needs: sources
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
