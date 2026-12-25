@@ -1,0 +1,31 @@
+diff --git a/src/ios/Agent/Intents/SessionEntity.swift b/src/ios/Agent/Intents/SessionEntity.swift
+index 04fcdfe..c746eb8 100644
+--- a/src/ios/Agent/Intents/SessionEntity.swift
++++ b/src/ios/Agent/Intents/SessionEntity.swift
+@@ -1,7 +1,13 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// Wraps a ChatSession as an AppEntity so Shortcuts can reference sessions by name.
++@available(iOS 16.0, *)
+ struct SessionEntity: AppEntity {
+     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "New Session")
+     static var defaultQuery = SessionEntityQuery()
+@@ -27,6 +33,7 @@ struct SessionEntity: AppEntity {
+     }
+ }
+ 
++@available(iOS 16.0, *)
+ struct SessionEntityQuery: EntityQuery {
+     func entities(for identifiers: [String]) async throws -> [SessionEntity] {
+         var results: [SessionEntity] = []
+@@ -43,3 +50,4 @@ struct SessionEntityQuery: EntityQuery {
+         return sessions.prefix(100).map { SessionEntity(from: $0) }
+     }
+ }
++#endif

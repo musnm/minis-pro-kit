@@ -1,0 +1,772 @@
+[
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserHistory.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserSheetView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Alarms/AlarmListView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Backup/ICloudBackupView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift",
+    "functional_edits": 3,
+    "compatibility_hunks_not_ported": [
+      {
+        "base_start": 357,
+        "delta": "                // [T-device-shell] Row 3 also carries the runtime-environment tag\n                // (\u6709\u6839 / \u65e0\u6839 / \u9690\u6839 / \u5de8\u9b54, joined by \" \u00b7 \", or \"App \u73af\u5883\"). The\n                // HStack is unconditional so the tag keeps a home when no provider\n                // detail resolves (draft session / no binding); the provider\u00b7model\n                // line itself stays behind `if let detail`, so its \"absent when\n                // unresolved\" behaviour is unchanged and the stack does not grow an\n                // extra line (navbar height is tight).\n                HStack(spacing: 4) {\n"
+      },
+      {
+        "base_start": 537,
+        "delta": "            .compatDetents([.medium])\n            .presentationDetents([.medium])\n"
+      }
+    ]
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/SpeechLanguagePickerSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift",
+    "functional_edits": 1,
+    "compatibility_hunks_not_ported": [
+      {
+        "base_start": 218,
+        "delta": "                ToolbarItemGroup(placement: .compatTopBarTrailing) {\n                        trailing()\n                    }\n                    ToolbarItem(placement: .topBarTrailing) { trailing() }\n"
+      },
+      {
+        "base_start": 328,
+        "delta": "            CompatRoleButton(.destructive) { onClearChat() } label: {\n            Button(role: .destructive) { onClearChat() } label: {\n"
+      },
+      {
+        "base_start": 620,
+        "delta": "    @available(iOS 16.0, *)\n"
+      },
+      {
+        "base_start": 728,
+        "delta": "            if #available(iOS 15.0, *), keepAwakeOn { keepAwakeMenu.subtitle = AppLocalized(\"On\") }\n            if keepAwakeOn { keepAwakeMenu.subtitle = AppLocalized(\"On\") }\n"
+      },
+      {
+        "base_start": 768,
+        "delta": "            // [ios14] `UIMenu.Options.singleSelection` and `UIMenu.subtitle`\n            // are iOS 15; below them the submenu keeps the default options and\n            // carries no subtitle.\n            let speedMenu: UIMenu\n            if #available(iOS 15.0, *) {\n                speedMenu = UIMenu(title: AppLocalized(\"Fast Mode\"),\n            let speedMenu = UIMenu(title: AppLocalized(\"Fast Mode\"),\n            } else {\n                speedMenu = UIMenu(title: AppLocalized(\"Fast Mode\"),\n                                   image: UIImage(systemName: SpeedTier.entrySymbol),\n                                   children: tiers)\n            }\n"
+      },
+      {
+        "base_start": 932,
+        "delta": "    @available(iOS 16.0, *)\n"
+      }
+    ]
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AgentCallbackCellView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AlwaysOnOverlay.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/AssistantBlockView.swift",
+    "functional_edits": 9,
+    "compatibility_hunks_not_ported": [
+      {
+        "base_start": 409,
+        "delta": "                                .animation(.easeInOut(duration: 0.35)\n                                .animation(\n                                    .easeInOut(duration: 0.35)\n                                        value: dotsActive)\n                                    value: dotsActive\n                                )\n"
+      },
+      {
+        "base_start": 466,
+        "delta": "            // [T-shell-progress] Thin determinate bar along the capsule's\n            // bottom edge. Only when a fraction is known; an indeterminate\n            // shimmer would fight the existing active-state ShimmerOverlay.\n            .overlay(Group {\n                if let p = block.progress, isActive, let f = p.fraction {\n                    GeometryReader { geo in\n                        Capsule()\n                            .fill(Color.accentColor.opacity(0.75))\n                            .frame(width: max(2, geo.size.width * CGFloat(f)), height: 2)\n                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)\n                    }\n                    .clipShape(Capsule())\n                    .allowsHitTesting(false)\n                }\n            }, alignment: .bottom)\n"
+      },
+      {
+        "base_start": 509,
+        "delta": "                        CompatRoleButton(.destructive) {\n                        Button(role: .destructive) {\n"
+      },
+      {
+        "base_start": 531,
+        "delta": "                        CompatRoleButton(.destructive) {\n                        Button(role: .destructive) {\n"
+      },
+      {
+        "base_start": 562,
+        "delta": "            isPresented: $showBgHintAlert,\n            message: bgHintRanSlowly\n                 // Deliberately mechanism-free (no audio / continued-task\n                 // wording): App Review reads this text.\n                 ? AppLocalized(\"This tool ran slowly in the background. Turning on Enhanced Background helps background tasks run faster.\")\n                 : AppLocalized(\"This tool may have been paused by the system while running in the background. Enable enhanced background execution to improve background task reliability.\")) {\n\n            CompatAlertAction(AppLocalized(\"Go Enable\")) {\n            isPresented: $showBgHintAlert\n        ) {\n            Button(AppLocalized(\"Go Enable\")) {\n"
+      },
+      {
+        "base_start": 573,
+        "delta": "\n            CompatAlertAction(AppLocalized(\"Maybe Later\"), role: .cancel) {\n\n            }\n            Button(AppLocalized(\"Maybe Later\"), role: .cancel) {}\n        } message: {\n            Text(bgHintRanSlowly\n                 // Deliberately mechanism-free (no audio / continued-task\n                 // wording): App Review reads this text.\n                 ? AppLocalized(\"This tool ran slowly in the background. Turning on Enhanced Background helps background tasks run faster.\")\n                 : AppLocalized(\"This tool may have been paused by the system while running in the background. Enable enhanced background execution to improve background task reliability.\"))\n"
+      },
+      {
+        "base_start": 588,
+        "delta": "            isPresented: $showRevokeMemoryAlert,\n            message: AppLocalized(\"Remove this memory entry from the daily log? This cannot be undone.\")) {\n\n            CompatAlertAction(AppLocalized(\"Cancel\"), role: .cancel) {\n\n            }\n            CompatAlertAction(AppLocalized(\"Revoke\"), role: .destructive) {\n            isPresented: $showRevokeMemoryAlert\n        ) {\n            Button(AppLocalized(\"Cancel\"), role: .cancel) {}\n            Button(AppLocalized(\"Revoke\"), role: .destructive) {\n"
+      },
+      {
+        "base_start": 601,
+        "delta": "\n        } message: {\n            Text(AppLocalized(\"Remove this memory entry from the daily log? This cannot be undone.\"))\n\n            CompatAlertAction(AppLocalized(\"OK\")) {\n\n            }\n            Button(AppLocalized(\"OK\")) {}\n"
+      },
+      {
+        "base_start": 725,
+        "delta": "                    Text(verbatim: durationText)\n                    Text(verbatim: durationText).monospacedDigit()\n"
+      },
+      {
+        "base_start": 1372,
+        "delta": "                        .fontWeight(.semibold)\n"
+      }
+    ]
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatExportRenderer.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatInputBar.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatMessageViews.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatShareSelectionView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatTurnScreenshot.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/HelperBlockView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/HelperSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Markdown/Media/MediaPreviewPresentation.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/AudioPreview.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/ImagePreview.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/MessageImageGallery.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/VideoPlayer.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/MinisMediaViews.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ScheduledTaskDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/SessionMemoryView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/SessionSkillsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/TextFadeAnimator.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/UsageStatsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/UserAskCardView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/InlineVoiceInputView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/SpeechPlayerControl.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/VoiceInputPanel.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/WebLoadError.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+EmptyState.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+FAB.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+Layout.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+Navigation.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+RemoteSessions.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SectionHeaders.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SelectionToolbar.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SessionActions.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SidebarGrouping.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SidebarToolbar.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sheets/SessionEditSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionListRows.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionRow.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPFormSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPIntegrationsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/MCP/SessionMCPsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/AddProviderView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/AgentLoopModelsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/CopilotDeviceLoginSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/GroupSlotPicker.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/KimiDeviceLoginSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelGroupsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelQuickTestSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/OnboardingModelSelectionView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderInstancesView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderQuotaSection.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/QuotaDetailSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/QuotaPickerHints.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/SessionModelPicker.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/SwipeEditDestination.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+    "functional_edits": 3,
+    "compatibility_hunks_not_ported": [
+      {
+        "base_start": 463,
+        "delta": "    /// Seconds; `Duration` is iOS 16, so the debounce is a plain Double and\n    /// feeds `Task.compat14Sleep(seconds:)`.\n    private static let searchDebounce: Double = 0.120\n    private static let searchDebounce: Duration = .milliseconds(120)\n"
+      },
+      {
+        "base_start": 614,
+        "delta": "                        .foregroundColor(.accentColor)\n                        .foregroundStyle(.tint)\n"
+      },
+      {
+        "base_start": 695,
+        "delta": "                try? await Task.compat14Sleep(seconds: Self.searchDebounce)\n                try? await Task.sleep(for: Self.searchDebounce)\n"
+      },
+      {
+        "base_start": 751,
+        "delta": "                .compatDetents([.medium, .large])\n                .compatDragIndicator(.visible)\n                .presentationDetents([.medium, .large])\n                .presentationDragIndicator(.visible)\n"
+      },
+      {
+        "base_start": 763,
+        "delta": "                .compatDetents([.medium, .large])\n                .compatDragIndicator(.visible)\n                .presentationDetents([.medium, .large])\n                .presentationDragIndicator(.visible)\n"
+      },
+      {
+        "base_start": 794,
+        "delta": "                .foregroundColor(.accentColor)\n                .foregroundStyle(.tint)\n"
+      },
+      {
+        "base_start": 810,
+        "delta": "        let dismissPicker: () -> Void = { presentationMode.wrappedValue.dismiss() }\n        let dismissPicker = dismiss\n"
+      },
+      {
+        "base_start": 857,
+        "delta": "        // [ios14] `ToolbarContentBuilder` only gained `if`/`else` in iOS 16;\n        // below it the condition moves inside each item's own ViewBuilder.\n        ToolbarItemGroup(placement: .compatTopBarLeading) {\n            ToolbarItem(placement: .topBarLeading) {\n        }\n        ToolbarItemGroup(placement: .compatTopBarTrailing) {\n            if isMulti {\n            ToolbarItem(placement: .topBarTrailing) {\n            }\n            ToolbarItem(placement: .topBarTrailing) {\n"
+      },
+      {
+        "base_start": 1154,
+        "delta": "                // [ios14] `ViewThatFits` is iOS 16; below it the stacked\n                // variant (name on its own line, tags underneath) is used.\n                if #available(iOS 16.0, *) {\n                        stackedMemberRow(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)\n                    VStack(alignment: .leading, spacing: 2) {\n                        memberRowName(entry, disabled: disabled)\n                        HStack(alignment: .center, spacing: 4) {\n                            memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)\n                } else {\n                    stackedMemberRow(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)\n                    }\n"
+      },
+      {
+        "base_start": 1215,
+        "delta": "    }\n\n    /// [ios14] Stacked member row: name on its own line, tags underneath. The\n    /// iOS 14 stand-in for the `ViewThatFits` single-line variant.\n    private func stackedMemberRow(_ entry: ModelEntry, isSystem: Bool, isActive: Bool, disabled: Bool) -> some View {\n        VStack(alignment: .leading, spacing: 2) {\n            memberRowName(entry, disabled: disabled)\n            HStack(alignment: .center, spacing: 4) {\n                memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)\n            }\n        }\n"
+      },
+      {
+        "base_start": 1292,
+        "delta": "                            .foregroundColor(Color(UIColor.quaternaryLabel))\n                            .foregroundStyle(.quaternary)\n"
+      },
+      {
+        "base_start": 1373,
+        "delta": "                    .foregroundColor(.accentColor)\n                    .foregroundStyle(.tint)\n"
+      },
+      {
+        "base_start": 1407,
+        "delta": "                    .foregroundColor(.accentColor)\n                    .foregroundStyle(.tint)\n"
+      },
+      {
+        "base_start": 1484,
+        "delta": "                    if #available(iOS 16.0, *) {\n"
+      },
+      {
+        "base_start": 1491,
+        "delta": "                                        .foregroundColor(Color(UIColor.quaternaryLabel))\n                                    .foregroundStyle(.quaternary)\n"
+      },
+      {
+        "base_start": 1501,
+        "delta": "                                }\n                            }\n                        }\n                    } else {\n                        VStack(alignment: .leading, spacing: 2) {\n                            entryRowSubtitle(entry, traits: traits)\n                            if !badges.isEmpty || disabled {\n                                HStack(spacing: 4) { entryRowTags(badges, disabled: disabled) }\n"
+      },
+      {
+        "base_start": 1574,
+        "delta": "                    .foregroundColor(Color(UIColor.quaternaryLabel))\n                    .foregroundStyle(.quaternary)\n"
+      }
+    ]
+  },
+  {
+    "path": "src/ios/Views/Rootfs/AOJITSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Rootfs/FileBrowserView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Rootfs/ISHTerminalView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Rootfs/MirrorSpeedTestView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsResetButton.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/AppearanceSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupCategoryIcon.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupDestinationDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupDestinationPicker.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupHUD.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupHistoryDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupRestoreView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSkippedFilesView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/CloudSyncSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/ConfigAuditDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/ConfigAuditView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/CrashDiagnosticsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+    "functional_edits": 2,
+    "compatibility_hunks_not_ported": [
+      {
+        "base_start": 51,
+        "delta": "                Section {\n                } footer: {\n                    Text(AppLocalized(\"Turn a variable off to keep its value but stop injecting it into the shell. Nothing is deleted.\"))\n                }\n"
+      },
+      {
+        "base_start": 136,
+        "delta": "                        .bold()\n                        .fontWeight(.medium)\n"
+      },
+      {
+        "base_start": 201,
+        "delta": "\n            CompatSwipeAction(AppLocalized(\"Delete\"), systemImage: \"trash\", role: .destructive) {\n            Button(role: .destructive) {\n            } label: {\n                Label(AppLocalized(\"Delete\"), systemImage: \"trash\")\n            CompatSwipeAction(isEnabled ? AppLocalized(\"Disable\") : AppLocalized(\"Enable\"), systemImage: isEnabled ? \"pause.circle\" : \"play.circle\", tint: isEnabled ? .gray : .green) {\n            Button {\n            } label: {\n                Label(isEnabled ? AppLocalized(\"Disable\") : AppLocalized(\"Enable\"),\n                      systemImage: isEnabled ? \"pause.circle\" : \"play.circle\")\n            .tint(isEnabled ? .gray : .green)\n"
+      },
+      {
+        "base_start": 247,
+        "delta": "    @State private var focusedField: Field?\n    @FocusState private var focusedField: Field?\n"
+      },
+      {
+        "base_start": 266,
+        "delta": "                    .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .key))\n                    .focused($focusedField, equals: .key)\n"
+      },
+      {
+        "base_start": 283,
+        "delta": "                        TextField(\"Value\", text: $value)\n                            .lineLimit(8)\n                        TextField(\"Value\", text: $value, axis: .vertical)\n                            .lineLimit(1...8)\n                            .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .value))\n                            .focused($focusedField, equals: .value)\n                            .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .value))\n                            .focused($focusedField, equals: .value)\n"
+      },
+      {
+        "base_start": 309,
+        "delta": "                            .compat14Focused(Compat14FocusBinding.isFocused($focusedField, equals: .note))\n                            .focused($focusedField, equals: .note)\n"
+      },
+      {
+        "base_start": 324,
+        "delta": "                        CompatRoleButton(.destructive) {\n                        Button(role: .destructive) {\n                                    .font(.system(size: 16))\n                                    .foregroundColor(.primary)\n                                    .frame(width: 25, height: 25)\n                                    .font(.system(size: 9))\n                                    .foregroundStyle(.white)\n                                    .frame(width: 21, height: 21)\n                                    .background(.red, in: Circle())\n"
+      },
+      {
+        "base_start": 356,
+        "delta": "        .compatDetents([.medium, .large])\n        .presentationDetents([.medium, .large])\n            isPresented: $showingDeleteConfirm) {\n\n            CompatAlertAction(AppLocalized(\"Delete\"), role: .destructive) {\n            isPresented: $showingDeleteConfirm\n        ) {\n            Button(AppLocalized(\"Delete\"), role: .destructive) {\n\n            CompatAlertAction(AppLocalized(\"Cancel\"), role: .cancel) {\n\n            }\n            Button(AppLocalized(\"Cancel\"), role: .cancel) {}\n"
+      }
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/FaceIDProtectionSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/HelperSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/LogManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/MemoryManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/MountDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/MountedFoldersSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/RcloneAddServerView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/SettingsSheet.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/SharedFoldersSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Settings/StorageManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Skills/SkillsManagementView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Sync/CloudSyncSettingsV2View.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+    "adaptation": "Retain official UI: donor change is compatibility backport churn; feature-bearing views are handled individually"
+  },
+  {
+    "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserUseManager.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserUseJavaScript.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/Session/MCPOAuthController.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/Session/MCPOAuthDiscovery.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/Session/SoulStore.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Providers/Gemini/GeminiProvider.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Providers/OpenAI/OpenAIProvider.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Providers/Voice/VoiceProviderResolver.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Providers/Voice/VoiceProviderTemplate.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  },
+  {
+    "path": "src/ios/Shared/AppLocalization.swift",
+    "adaptation": "Reviewed delta: compatibility/identity only; keep official 1.16 implementation"
+  }
+]

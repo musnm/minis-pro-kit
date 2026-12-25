@@ -1,0 +1,26 @@
+diff --git a/src/ios/Shared/DeepLinkRouter.swift b/src/ios/Shared/DeepLinkRouter.swift
+index 988f1d8..65f010f 100644
+--- a/src/ios/Shared/DeepLinkRouter.swift
++++ b/src/ios/Shared/DeepLinkRouter.swift
+@@ -36,6 +36,7 @@ extension Notification.Name {
+ ///   minis://settings/background
+ ///   minis://settings/about
+ ///   minis://settings/permissions
++///   minis://settings/model-optimization         (alias: model_optimization, optimization)
+ ///   minis://settings/environments[?create_key=…&create_value=…&create_note=…]
+ ///   minis://settings/rootfs                     (alias: mirrors, rootfs-management, rootfs_management)
+ ///
+@@ -140,6 +141,13 @@ enum DeepLinkRouter {
+         case "tools":
+             coord.pendingSettingsTarget = .tools
+ 
++        // [T-opt-decouple] Model optimisation used to be reachable only by
++        // walking Settings › Agent Tools. Now that it has its own global switch
++        // (independent of the Linux acceleration mode), it gets a direct link
++        // so docs/LLM messages can point at the exact screen.
++        case "model-optimization", "model_optimization", "optimization":
++            coord.pendingSettingsTarget = .modelOptimization
++
+         // [T-mcp-oauth-deeplink] minis://settings/mcp-servers/<serverId> —
+         // jump straight to the server's edit form (Authorize button). The
+         // AUTH_REQUIRED error from minis-mcp-cli embeds this link. Server
