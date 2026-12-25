@@ -22,8 +22,8 @@ def patch_host_rootfs_compat(script):
     fakefsify is the only artifact needed here. The pinned Meson project also
     configures an x86 guest VDSO, which needs Homebrew LLD but is unrelated to
     fakefsify and is not shipped. Replace that target with a host-only stub.
-    Use Apple's macOS SDK libarchive linker stub and header to build fakefsify.
-    The Alpine payload itself remains aarch64.
+    Use Apple's macOS SDK libarchive linker stub and host compatibility headers
+    to build fakefsify. The Alpine payload itself remains aarch64.
     """
     text=script.read_text()
     old='            -Dguest_arch=arm64\n'
@@ -39,6 +39,7 @@ def patch_host_rootfs_compat(script):
     if 'fuse-ld=lld' not in original or 'custom_target' not in original:
         raise RuntimeError('unexpected pinned x86 VDSO Meson file')
     vdso.write_text("""# Host-only fakefsify assembly does not need the guest x86 VDSO.\nvdso = custom_target('vdso-host-stub',\n    output: 'libvdso.so.elf',\n    command: ['touch', '@OUTPUT@'])\n""")
+    subprocess.run(['python3', str(Path(__file__).with_name('prepare_host_libarchive_headers.py')), str(script.parent.parent)], check=True)
     tools=ish/'tools/meson.build'
     tool_text=tools.read_text()
     marker="libarchive = dependency('libarchive', required: false)\n"
