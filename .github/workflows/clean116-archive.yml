@@ -1,0 +1,110 @@
+name: OpenMinis 1.16 archive
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful clean source assembly run ID
+        required: true
+        default: '51728674295'
+      native_run:
+        description: Successful clean native dependency run ID
+        required: true
+        default: '51728376097'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: macos-26-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: musnm/minis-mod-kit
+          ref: ed1f10e5807918f3492157519a2ba228b8768e8b
+          path: modkit
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: source-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-native-deps
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: native-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-reverse-rootfs
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: reverse-payload
+      - name: Assemble pinned source and freshly compiled dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          NATIVE_RUN: ${{ inputs.native_run }}
+        run: |
+          set -euo pipefail
+          mkdir -p "reports/$GITHUB_RUN_ID"
+          python3 kit/clean116/assemble_archive.py 2>&1 | tee "reports/$GITHUB_RUN_ID/assembly.log"
+          python3 kit/clean116/parse_swift.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
+          cp app/src/ios/Configs/ProviderCustomization.xcconfig.example app/src/ios/Configs/ProviderCustomization.xcconfig
+          xcodebuild -downloadComponent MetalToolchain
+      - name: Archive actual integrated application
+        run: |
+          set -euo pipefail
+          xcodebuild -project app/src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' 2>&1 | tee "reports/$GITHUB_RUN_ID/xcodebuild.log"
+      - name: Sign, verify and package TrollStore IPA
+        run: |
+          set -euo pipefail
+          mkdir -p out/Payload
+          app=$(find "$RUNNER_TEMP/Minis.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$app"
+          cp -R "$app" out/Payload/
+          app=$(find out/Payload -maxdepth 1 -name '*.app' -print -quit)
+          python3 kit/clean116/sign_app.py --app "$app" --source app --report "reports/$GITHUB_RUN_ID/signatures.json"
+          (cd out && zip -qry OpenMinis-1.16-TrollStore.ipa Payload)
+          shasum -a 256 out/OpenMinis-1.16-TrollStore.ipa > out/SHA256SUMS
+          cp "reports/$GITHUB_RUN_ID/assembly-provenance.json" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-TrollStore-device-validation-pending
+          path: |
+            out/*.ipa
+            out/SHA256SUMS
+            out/assembly-provenance.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-archive-report-${{ github.run_id }}
+          path: reports
+          retention-days: 14
+      - name: Publish archive report
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p kit/reports
+          if [ -d reports ]; then cp -R reports/. kit/reports/; fi
+          cd kit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record archive and signature checks $GITHUB_RUN_ID"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
