@@ -37,7 +37,8 @@ patch(catalog,'        return destination','        onCopy(destination)\n       
 patch(ios/'Views/Settings/SettingsSheet.swift','                Section("Agent Runtime") {','                Section { NavigationLink { ModKitSettingsView() } label: { Label("扩展功能", systemImage: "wrench.and.screwdriver") } }\n                Section("Agent Runtime") {')
 patch(ios/'Agent/Chat/AIChatViewModel+ToolDefinitions.swift','        // [T-tool-loading-mode] onDemand:','        tools += ModKitRuntime.toolDefinitions()\n\n        // [T-tool-loading-mode] onDemand:')
 p=ios/'Agent/Chat/AIChatViewModel+ConcurrentTools.swift'
-patch(p,'        switch tu.name {','''        switch tu.name {
+# 1.16 dispatches with dispatchName; switch tu.name below only builds snapshots.
+patch(p,'        switch dispatchName {','''        switch dispatchName {
         case "github", "host_access", "host_file", "r2_execute", "binutils_query", "file_query":
             do { toolOutput = try await modKitExecute(name: tu.name, args: toolArgs); toolSuccess = true }
             catch { toolOutput = String(describing:error); toolSuccess = false }''')
