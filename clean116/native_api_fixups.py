@@ -7,6 +7,18 @@ import subprocess
 import sys
 
 app,report=map(Path,sys.argv[1:3]);ios=app/'src/ios';official='91901db77349579890c2449d607a19e93caf5274'
+# The donor asks AppLocalized for each explicit language bundle, but the
+# official 1.16 helper intentionally has no bundle parameter. Use Foundation's
+# bundle-aware localized-string API at this one enumeration site so every
+# shipped language remains recognized without changing official localization.
+p=ios/'Agent/Session/SessionForkManager.swift';s=p.read_text()
+old='AppLocalized( "Copy (session duplicate suffix)", bundle: bundle)'
+new='String(localized: String.LocalizationValue("Copy (session duplicate suffix)"), bundle: bundle)'
+if old in s:
+ assert s.count(old)==1, s.count(old)
+ s=s.replace(old,new)
+ p.write_text(s)
+assert new in p.read_text(), 'localized bundle API adaptation missing'
 p=ios/'Views/Settings/OffloadPermissionSettingsView.swift';s=p.read_text().replace('CompatRoleButton(.destructive) {','Button(role: .destructive) {').replace('CompatAlertAction(','Button(');p.write_text(s)
 # The raw merge split two non-adjacent brace insertions in the Pro title hunk.
 # Port against complete official block anchors instead of partial diff chunks.
