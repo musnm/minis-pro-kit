@@ -1,0 +1,133 @@
+diff --git a/src/ios/Providers/Quota/QuotaPersistence.swift b/src/ios/Providers/Quota/QuotaPersistence.swift
+index 38fa199..7db177a 100644
+--- a/src/ios/Providers/Quota/QuotaPersistence.swift
++++ b/src/ios/Providers/Quota/QuotaPersistence.swift
+@@ -105,13 +105,13 @@ enum QuotaFormat {
+     static func amount(_ value: Decimal, unit: QuotaUnit, locale: Locale = .current) -> String {
+         switch unit {
+         case .currency(let code):
+-            return value.formatted(.currency(code: code).locale(locale))
++            return value.compat14CurrencyString(code: code, locale: locale)
+         case .credits(let name):
+-            return "\(number(value, locale: locale)) \(name ?? String(localized: "credits"))"
++            return "\(number(value, locale: locale)) \(name ?? AppLocalized( "credits"))"
+         case .requests:
+-            return String(format: String(localized: "%@ requests"), number(value, locale: locale))
++            return String(format: AppLocalized( "%@ requests"), number(value, locale: locale))
+         case .tokens:
+-            return String(format: String(localized: "%@ tokens"), compact(value, locale: locale))
++            return String(format: AppLocalized( "%@ tokens"), compact(value, locale: locale))
+         case .percentOnly:
+             return percent(value)
+         case .rateLimit:
+@@ -122,11 +122,11 @@ enum QuotaFormat {
+     }
+ 
+     static func number(_ value: Decimal, locale: Locale = .current) -> String {
+-        value.formatted(.number.locale(locale))
++        value.compat14DecimalString(locale: locale)
+     }
+ 
+     static func compact(_ value: Decimal, locale: Locale = .current) -> String {
+-        value.formatted(.number.notation(.compactName).locale(locale))
++        value.compat14CompactDecimalString(locale: locale)
+     }
+ 
+     /// "81%": whole numbers, one decimal below 10% so a small value is not
+@@ -145,15 +145,15 @@ enum QuotaFormat {
+     /// codex-rs protocol.rs: "…of the window that has been consumed") both
+     /// report what is used, so one wording fits all.
+     static func percentUsedText(_ usedPercent: Decimal) -> String {
+-        String(format: String(localized: "%@ used"), percent(usedPercent))
++        String(format: AppLocalized( "%@ used"), percent(usedPercent))
+     }
+ 
+     static func role(_ role: QuotaAmounts.Part.Role) -> String {
+         switch role {
+-        case .granted: return String(localized: "Granted")
+-        case .toppedUp: return String(localized: "Topped up")
+-        case .voucher: return String(localized: "Voucher")
+-        case .cash: return String(localized: "Cash")
++        case .granted: return AppLocalized( "Granted")
++        case .toppedUp: return AppLocalized( "Topped up")
++        case .voucher: return AppLocalized( "Voucher")
++        case .cash: return AppLocalized( "Cash")
+         case .other(let s): return s
+         }
+     }
+@@ -169,23 +169,23 @@ enum QuotaFormat {
+     /// Window id as shown: the stable id is already short ("5h", "7d", "day").
+     static func windowLabel(_ w: QuotaWindow) -> String {
+         switch w.calendarPeriod {
+-        case .day: return String(localized: "Daily")
+-        case .week: return String(localized: "Weekly")
+-        case .month: return String(localized: "Monthly")
++        case .day: return AppLocalized( "Daily")
++        case .week: return AppLocalized( "Weekly")
++        case .month: return AppLocalized( "Monthly")
+         case nil: return w.id
+         }
+     }
+ 
+     static func source(_ s: QuotaSource) -> String {
+         switch s {
+-        case .officialQuery: return String(localized: "Official API")
+-        case .officialHeaders: return String(localized: "Official response headers")
+-        case .officialStreamEvent: return String(localized: "Official stream event")
+-        case .officialErrorSignal: return String(localized: "Official error response")
+-        case .providerDashboardAPI: return String(localized: "Provider dashboard API")
+-        case .compatibleInterface: return String(localized: "Compatible interface (unverified)")
+-        case .relayAccountLedger: return String(localized: "Relay account quota (relay-reported)")
+-        case .derived: return String(localized: "Estimated")
++        case .officialQuery: return AppLocalized( "Official API")
++        case .officialHeaders: return AppLocalized( "Official response headers")
++        case .officialStreamEvent: return AppLocalized( "Official stream event")
++        case .officialErrorSignal: return AppLocalized( "Official error response")
++        case .providerDashboardAPI: return AppLocalized( "Provider dashboard API")
++        case .compatibleInterface: return AppLocalized( "Compatible interface (unverified)")
++        case .relayAccountLedger: return AppLocalized( "Relay account quota (relay-reported)")
++        case .derived: return AppLocalized( "Estimated")
+         }
+     }
+ 
+@@ -195,15 +195,15 @@ enum QuotaFormat {
+         switch pool.kind {
+         case .prepaidBalance:
+             guard let r = pool.amounts?.remaining else { return nil }
+-            return String(format: String(localized: "Balance %@"), amount(r, unit: pool.unit, locale: locale))
++            return String(format: AppLocalized( "Balance %@"), amount(r, unit: pool.unit, locale: locale))
+         case .spendCap, .allowance, .usageWindow:
+             if let u = status.utilization {
+                 let window = status.decidingWindowId.map { "\($0) " } ?? ""
+-                return String(format: String(localized: "Account %@"),
++                return String(format: AppLocalized( "Account %@"),
+                               window + percentUsedText(u.percent))
+             }
+             if let r = pool.amounts?.remaining {
+-                return String(format: String(localized: "%@ left"), amount(r, unit: pool.unit, locale: locale))
++                return String(format: AppLocalized( "%@ left"), amount(r, unit: pool.unit, locale: locale))
+             }
+             return nil
+         case .rateLimit:
+@@ -334,16 +334,16 @@ enum QuotaComposerHintRules {
+             // [T-composer-hint-carousel] The quota is its own placeholder line
+             // now, so the "used" wording dropped by T-composer-hint-compact is
+             // back.
+-            let used = String(format: String(localized: "%@ used"), windows)
+-            return Segment(text: "\(String(localized: "Quota")) \(used)", highlight: windows, level: pill.level)
++            let used = String(format: AppLocalized( "%@ used"), windows)
++            return Segment(text: "\(AppLocalized( "Quota")) \(used)", highlight: windows, level: pill.level)
+         }
+         if pill.isPercent {
+             // "%@ used" already carries the meaning; the prefix says whose.
+-            text = "\(String(localized: "Quota")) \(pill.text)"
++            text = "\(AppLocalized( "Quota")) \(pill.text)"
+         } else if pools[pill.poolKey]?.kind == .prepaidBalance {
+-            text = String(format: String(localized: "Balance %@"), pill.text)
++            text = String(format: AppLocalized( "Balance %@"), pill.text)
+         } else {
+-            text = String(format: String(localized: "%@ left"), pill.text)
++            text = String(format: AppLocalized( "%@ left"), pill.text)
+         }
+         return Segment(text: text, highlight: pill.text, level: pill.level)
+     }

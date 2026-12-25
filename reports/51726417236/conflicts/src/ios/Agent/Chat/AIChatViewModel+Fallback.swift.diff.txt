@@ -1,0 +1,463 @@
+diff --cc src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+index ecd2047,e787da3..0000000
+--- a/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+@@@ -134,24 -128,18 +138,47 @@@ extension AIChatViewModel 
+                      logger.error("🔀ROUTE auto-retry: entry=\(checkedEntryId ?? "nil") \(String(describing: hit.problem)) instance=\(hit.identity.instanceId) — not sending")
+                      throw LLMError.providerError(message: ProviderAvailabilityRules.message(hit.problem, identity: hit.identity))
+                  }
+++<<<<<<< HEAD
+ +                // [FEAT-261031-01] Record only: the provider's pumps see this
+ +                // trace through the task-local; the agent loop claims it.
+ +                let trace = StreamTraceRecorder.start(owner: ObjectIdentifier(self))
+ +                let stream = try await StreamTraceRecorder.$current.withValue(trace) {
+ +                    do {
+ +                        return try await currentProvider.streamAgentMessage(
+ +                            messages: messages,
+ +                            systemPrompt: systemPrompt,
+ +                            tools: tools,
+ +                            maxTokens: maxTokens,
+ +                            thinkingLevel: thinkLvl
+ +                        )
+ +                    } catch {
+ +                        // [FEAT-261031-02] No stream to claim: end the trace.
+ +                        trace.abandon(error: error, userStopped: userDidCancel || Task.isCancelled)
+ +                        throw error
+ +                    }
+ +                }
+++||||||| 6eda552
+++                let stream = try await currentProvider.streamAgentMessage(
+++                    messages: messages,
+++                    systemPrompt: systemPrompt,
+++                    tools: tools,
+++                    maxTokens: maxTokens,
+++                    thinkingLevel: thinkLvl
+++                )
+++=======
++                 // [T-sysprompt-split] Hand the split to the provider right
++                 // before the request: the provider object may have been rebuilt
++                 // during the countdown (model switch), so this cannot be done
++                 // once at entry.
++                 currentProvider.applySystemPromptStablePrefix(systemPromptStable)
++                 let stream = try await currentProvider.streamAgentMessage(
++                     messages: messages,
++                     systemPrompt: systemPrompt,
++                     tools: tools,
++                     maxTokens: maxTokens,
++                     thinkingLevel: thinkLvl
++                 )
+++>>>>>>> abc417a0f052354434bb957e1905f1e54b1d812a
+                  if attempt > 0 {
+                      RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .succeeded, kind: .autoRetry)
+                  }
+@@@ -397,23 -310,19 +428,47 @@@
+                  if let eid = currentEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+                      thinkLvl = min(thinkLvl, entry.effectiveMaxThinkingLevel)
+                  }
+++<<<<<<< HEAD
+ +                // [FEAT-261031-01] As in streamWithAutoRetry: record only.
+ +                let trace = StreamTraceRecorder.start(owner: ObjectIdentifier(self))
+ +                let stream = try await StreamTraceRecorder.$current.withValue(trace) {
+ +                    do {
+ +                        return try await currentProvider.streamAgentMessage(
+ +                            messages: requestMessages,
+ +                            systemPrompt: currentSystemPrompt,
+ +                            tools: tools,
+ +                            maxTokens: maxTok,
+ +                            thinkingLevel: thinkLvl
+ +                        )
+ +                    } catch {
+ +                        // [FEAT-261031-02] No stream to claim: end the trace.
+ +                        trace.abandon(error: error, userStopped: userDidCancel || Task.isCancelled)
+ +                        throw error
+ +                    }
+ +                }
+++||||||| 6eda552
+++                let stream = try await currentProvider.streamAgentMessage(
+++                    messages: messages,
+++                    systemPrompt: currentSystemPrompt,
+++                    tools: tools,
+++                    maxTokens: maxTok,
+++                    thinkingLevel: thinkLvl
+++                )
+++=======
++                 // [T-sysprompt-split] Right before the request, for the same
++                 // reason as the retry ladder: `currentProvider` can be a member
++                 // built two lines up, and `currentSystemPrompt` may have been
++                 // re-assembled for its model. The provider cuts the dynamic
++                 // half out of whatever string it is actually given.
++                 currentProvider.applySystemPromptStablePrefix(systemPromptStable)
++                 let stream = try await currentProvider.streamAgentMessage(
++                     messages: messages,
++                     systemPrompt: currentSystemPrompt,
++                     tools: tools,
++                     maxTokens: maxTok,
++                     thinkingLevel: thinkLvl
++                 )
+++>>>>>>> abc417a0f052354434bb957e1905f1e54b1d812a
+                  // Success — update binding if we fell back to a different entry
+                  let prevEntryId = activeEntryId
+                  if currentEntryId != activeEntryId, let currentEntryId,
+@@@ -634,8 -480,12 +689,12 @@@
+                  do {
+                      let stream = try await streamWithAutoRetry(
+                          provider: currentProvider,
+ -                        messages: messages,
+ +                        messages: requestMessages,
+                          systemPrompt: currentSystemPrompt,
++                         // [T-sysprompt-split] Carry the split through the nested
++                         // ladder, or this path would quietly fall back to one
++                         // block for the rest of the turn.
++                         systemPromptStable: systemPromptStable,
+                          tools: tools,
+                          maxTokens: dynamicMaxTokens(provider: currentProvider, model: retryModel, lastContextTokens: lastContextTokens),
+                          chatMessage: chatMessage,
+@@@ -758,132 -582,116 +819,347 @@@
+          chatMessage: ChatMessage?,
+          msgIdx: Int,
+          activeGroupId: inout String?,
+ -        activeEntryId: inout String?
+ +        activeEntryId: inout String?,
+ +        skipCurrent: Bool = false,
+ +        priorError: LLMError? = nil,
+ +        retryLadderSpent: Bool = false
+      ) async throws -> StreamResult {
+++<<<<<<< HEAD
+ +        let store = ProviderConfigStore.shared
+ +        var currentSystemPrompt = systemPrompt
+ +        // [FIX-261029-08] Only the first request answers `priorError`.
+ +        var pendingPriorError = priorError
+ +        var idx = msgIdx
+ +        /// The assistant row may have moved while we awaited (reload, delete,
+ +        /// compaction): find it again by id, as the agent loop does.
+ +        func resyncIndex() throws {
+ +            guard let chatMessage else { return }
+ +            if idx < self.messages.count, self.messages[idx].id == chatMessage.id { return }
+ +            guard let found = self.messages.firstIndex(where: { $0.id == chatMessage.id }) else {
+ +                logger.error("🔀ROUTE-CONTENT assistant message id=\(chatMessage.id) vanished (count=\(self.messages.count)) — aborting")
+ +                throw LLMError.transientError(message: "Server returned an empty response (overloaded or upstream error)")
+++||||||| 6eda552
+++        // Track entries we've gotten empty responses from to avoid infinite loops.
+++        var emptyResponseEntries: Set<String> = []
+++
+++        while true {
+++            let fbStream = try await streamWithGroupFallback(
+++                provider: provider,
+++                messages: messages,
+++                baseSystemPrompt: baseSystemPrompt,
+++                systemPrompt: systemPrompt,
+++                tools: tools,
+++                model: model,
+++                lastContextTokens: lastContextTokens,
+++                chatMessage: chatMessage,
+++                activeGroupId: &activeGroupId,
+++                activeEntryId: &activeEntryId
+++            )
+++            let result = try await processStreamEvents(
+++                stream: fbStream,
+++                msgIdx: msgIdx,
+++                provider: provider
+++            )
+++
+++            // Empty-response detection: HTTP 200 + stream finished, but no text,
+++            // no tool calls, no reasoning. Some providers (e.g. OpenAI gpt-5.5
+++            // on long contexts) emit `finish_reason=stop` with zero output, which
+++            // the provider maps to `.endTurn`. Treat any such "ghost" turn as
+++            // empty regardless of the reported stopReason — only `.maxTokens` is
+++            // excluded since it has its own surfaced error path. `.toolUse` is
+++            // implicitly excluded because toolEntries would be non-empty.
+++            let hasReasoning = !(result.reasoningContent ?? "").isEmpty
+++            let isEmpty = result.assistantText.isEmpty && result.toolEntries.isEmpty
+++                && !hasReasoning && !result.isStreamInterrupted
+++                && result.stopReason != .maxTokens
+++
+++            guard isEmpty else { return result }
+++
+++            // Empty response — record this entry and force-fail so the next
+++            // streamWithGroupFallback call advances to a different entry.
+++            let entryKey = activeEntryId ?? "unknown"
+++            logger.error("🔀ROUTE-CONTENT entry=\(entryKey) returned empty response, advancing")
+++            if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+++                let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
+++                fallbackReasons.append((model: entry.model.displayName, instance: inst, reason: AppLocalized("Empty response")))
+++            }
+++
+++            emptyResponseEntries.insert(entryKey)
+++
+++            // Check if we've exhausted all entries
+++            if let gid = activeGroupId, let group = ProviderConfigStore.shared.group(for: gid) {
+++                let available = group.memberEntryIds.filter { !emptyResponseEntries.contains($0) }
+++                if available.isEmpty {
+++                    logger.error("🔀ROUTE-CONTENT all entries returned empty, giving up")
+++                    return result  // Return the empty result — caller will surface the error
+++                }
+++            } else {
+++                return result  // No group context — can't fallback further
+++            }
+++
+++            // Clear the incomplete in-flight tail before trying the next entry.
+++            // [T-ios-stream-retry-text-disappear] Bound the clear to the
+++            // uncommitted tail (>= committedBlockCount) so text/tool blocks
+++            // already committed+persisted by earlier rounds of this loop stay on
+++            // screen — the old unbounded removeAll wiped them from the UI on a
+++            // mid-stream fallback even though they were still in the DB.
+++            await MainActor.run {
+++                guard msgIdx < self.messages.count else { return }
+++                AIChatViewModel.clearUncommittedStreamTail(self.messages[msgIdx], committedBlockCount: self.committedBlockCount)
+++            }
+++
+++            // Throw a fallbackable error so streamWithGroupFallback skips the
+++            // current entry and picks the next one.
+++            // We catch it immediately in the next loop iteration.
+++            // But wait — streamWithGroupFallback creates its own triedEntries...
+++            // We need to make the current entry "fail" from streamWithGroupFallback's
+++            // perspective. The simplest way: temporarily disable the entry? No.
+++            // Better: just call streamWithGroupFallback again — it starts fresh with
+++            // triedEntries = {activeEntryId}. If the activeEntryId hasn't changed,
+++            // it will try the same entry again.
+++            //
+++            // Fix: update activeEntryId to force streamWithGroupFallback to start
+++            // from a different entry. We do this by finding the next available entry
+++            // ourselves and updating the binding.
+++            if let gid = activeGroupId, let currentEid = activeEntryId,
+++               let group = ProviderConfigStore.shared.group(for: gid) {
+++                let nextEid = ModelGroupRouter.nextFallback(
+++                    group: group, currentEntryId: currentEid, store: ProviderConfigStore.shared
+++                )
+++                if let nextEid, !emptyResponseEntries.contains(nextEid) {
+++                    logger.info("🔀ROUTE-CONTENT manually advancing: \(currentEid) → \(nextEid)")
+++                    activeEntryId = nextEid
+++                    // [T-ios-switch-model-fallback-clobber] A pending user switch owns
+++                    // the binding; this path has the widest window (the whole empty
+++                    // stream was consumed before it runs).
+++                    if let sid = sessionId, !pendingModelSwitch {
+++                        let binding = SessionModelBinding(
+++                            sessionId: sid,
+++                            primarySource: .group(groupId: gid, resolvedEntryId: nextEid),
+++                            subModelSource: ProviderConfigStore.shared.binding(for: sid)?.subModelSource
+++                        )
+++                        ProviderConfigStore.shared.setBinding(binding, for: sid)
+++                    }
+++                } else {
+++                    logger.error("🔀ROUTE-CONTENT no more untried entries")
+++                    return result
+++                }
+++=======
++         // Track entries we've gotten empty responses from to avoid infinite loops.
++         var emptyResponseEntries: Set<String> = []
++ 
++         while true {
++             let fbStream = try await streamWithGroupFallback(
++                 provider: provider,
++                 messages: messages,
++                 baseSystemPrompt: baseSystemPrompt,
++                 systemPrompt: systemPrompt,
++                 systemPromptStable: systemPromptStable,
++                 tools: tools,
++                 model: model,
++                 lastContextTokens: lastContextTokens,
++                 chatMessage: chatMessage,
++                 activeGroupId: &activeGroupId,
++                 activeEntryId: &activeEntryId
++             )
++             let result = try await processStreamEvents(
++                 stream: fbStream,
++                 msgIdx: msgIdx,
++                 provider: provider
++             )
++ 
++             // Empty-response detection: HTTP 200 + stream finished, but no text,
++             // no tool calls, no reasoning. Some providers (e.g. OpenAI gpt-5.5
++             // on long contexts) emit `finish_reason=stop` with zero output, which
++             // the provider maps to `.endTurn`. Treat any such "ghost" turn as
++             // empty regardless of the reported stopReason — only `.maxTokens` is
++             // excluded since it has its own surfaced error path. `.toolUse` is
++             // implicitly excluded because toolEntries would be non-empty.
++             let hasReasoning = !(result.reasoningContent ?? "").isEmpty
++             let isEmpty = result.assistantText.isEmpty && result.toolEntries.isEmpty
++                 && !hasReasoning && !result.isStreamInterrupted
++                 && result.stopReason != .maxTokens
++ 
++             guard isEmpty else { return result }
++ 
++             // Empty response — record this entry and force-fail so the next
++             // streamWithGroupFallback call advances to a different entry.
++             let entryKey = activeEntryId ?? "unknown"
++             logger.error("🔀ROUTE-CONTENT entry=\(entryKey) returned empty response, advancing")
++             if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
++                 let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
++                 fallbackReasons.append((model: entry.model.displayName, instance: inst, reason: AppLocalized("Empty response")))
++             }
++ 
++             emptyResponseEntries.insert(entryKey)
++ 
++             // Check if we've exhausted all entries
++             if let gid = activeGroupId, let group = ProviderConfigStore.shared.group(for: gid) {
++                 let available = group.memberEntryIds.filter { !emptyResponseEntries.contains($0) }
++                 if available.isEmpty {
++                     logger.error("🔀ROUTE-CONTENT all entries returned empty, giving up")
++                     return result  // Return the empty result — caller will surface the error
++                 }
++             } else {
++                 return result  // No group context — can't fallback further
++             }
++ 
++             // Clear the incomplete in-flight tail before trying the next entry.
++             // [T-ios-stream-retry-text-disappear] Bound the clear to the
++             // uncommitted tail (>= committedBlockCount) so text/tool blocks
++             // already committed+persisted by earlier rounds of this loop stay on
++             // screen — the old unbounded removeAll wiped them from the UI on a
++             // mid-stream fallback even though they were still in the DB.
++             await MainActor.run {
++                 guard msgIdx < self.messages.count else { return }
++                 AIChatViewModel.clearUncommittedStreamTail(self.messages[msgIdx], committedBlockCount: self.committedBlockCount)
++             }
++ 
++             // Throw a fallbackable error so streamWithGroupFallback skips the
++             // current entry and picks the next one.
++             // We catch it immediately in the next loop iteration.
++             // But wait — streamWithGroupFallback creates its own triedEntries...
++             // We need to make the current entry "fail" from streamWithGroupFallback's
++             // perspective. The simplest way: temporarily disable the entry? No.
++             // Better: just call streamWithGroupFallback again — it starts fresh with
++             // triedEntries = {activeEntryId}. If the activeEntryId hasn't changed,
++             // it will try the same entry again.
++             //
++             // Fix: update activeEntryId to force streamWithGroupFallback to start
++             // from a different entry. We do this by finding the next available entry
++             // ourselves and updating the binding.
++             if let gid = activeGroupId, let currentEid = activeEntryId,
++                let group = ProviderConfigStore.shared.group(for: gid) {
++                 let nextEid = ModelGroupRouter.nextFallback(
++                     group: group, currentEntryId: currentEid, store: ProviderConfigStore.shared
++                 )
++                 if let nextEid, !emptyResponseEntries.contains(nextEid) {
++                     logger.info("🔀ROUTE-CONTENT manually advancing: \(currentEid) → \(nextEid)")
++                     activeEntryId = nextEid
++                     // [T-ios-switch-model-fallback-clobber] A pending user switch owns
++                     // the binding; this path has the widest window (the whole empty
++                     // stream was consumed before it runs).
++                     if let sid = sessionId, !pendingModelSwitch {
++                         let binding = SessionModelBinding(
++                             sessionId: sid,
++                             primarySource: .group(groupId: gid, resolvedEntryId: nextEid),
++                             subModelSource: ProviderConfigStore.shared.binding(for: sid)?.subModelSource
++                         )
++                         ProviderConfigStore.shared.setBinding(binding, for: sid)
++                     }
++                 } else {
++                     logger.error("🔀ROUTE-CONTENT no more untried entries")
++                     return result
++                 }
+++>>>>>>> abc417a0f052354434bb957e1905f1e54b1d812a
+              }
+ +            idx = found
+          }
+ +
+ +        return try await EmptyResponseGroupLoop.run(
+ +            provider: provider,
+ +            entryId: activeEntryId,
+ +            skipCurrent: skipCurrent,
+ +            members: { [activeGroupId] in
+ +                activeGroupId.flatMap { store.group(for: $0) }?.memberEntryIds
+ +            },
+ +            next: { [activeGroupId] current in
+ +                guard let group = activeGroupId.flatMap({ store.group(for: $0) }) else { return nil }
+ +                return ModelGroupRouter.nextFallback(group: group, currentEntryId: current, store: store)
+ +            },
+ +            makeProvider: { entryId in
+ +                guard let entry = store.entry(for: entryId) else { return nil }
+ +                let next = await self.makeAgentProvider(for: entry)
+ +                // Rebuild system prompt for the new model's capabilities
+ +                var rebuiltPrompt = baseSystemPrompt
+ +                if let capFragment = entry.model.capabilityPromptFragment {
+ +                    rebuiltPrompt += "\n\n" + capFragment
+ +                }
+ +                if let behaviorFragment = entry.model.agentBehaviorPromptFragment {
+ +                    rebuiltPrompt += "\n\n" + behaviorFragment
+ +                }
+ +                currentSystemPrompt = rebuiltPrompt
+ +                return next
+ +            },
+ +            request: { roundProvider, _ in
+ +                let fbStream = try await self.streamWithGroupFallback(
+ +                    provider: roundProvider,
+ +                    messages: messages,
+ +                    baseSystemPrompt: baseSystemPrompt,
+ +                    systemPrompt: currentSystemPrompt,
+ +                    tools: tools,
+ +                    model: model,
+ +                    lastContextTokens: lastContextTokens,
+ +                    chatMessage: chatMessage,
+ +                    activeGroupId: &activeGroupId,
+ +                    activeEntryId: &activeEntryId,
+ +                    priorError: pendingPriorError,
+ +                    retryLadderSpent: retryLadderSpent
+ +                )
+ +                pendingPriorError = nil
+ +                // streamWithGroupFallback may have moved on by itself after an
+ +                // error; the stream then comes from that member's provider.
+ +                var usedProvider = roundProvider
+ +                if let landed = activeEntryId, let entry = store.entry(for: landed),
+ +                   entry.model.id != roundProvider.model.id {
+ +                    usedProvider = await self.makeAgentProvider(for: entry)
+ +                }
+ +                try resyncIndex()
+ +                let result = try await self.processStreamEvents(
+ +                    stream: fbStream,
+ +                    msgIdx: idx,
+ +                    provider: usedProvider,
+ +                    promptTokens: lastContextTokens
+ +                )
+ +                return (result, activeEntryId, usedProvider)
+ +            },
+ +            isEmpty: { Self.isEmptyStreamResult($0) },
+ +            onEmpty: { entryId in
+ +                // Empty response — record this entry so the trail says what
+ +                // actually came back empty.
+ +                logger.error("🔀ROUTE-CONTENT entry=\(entryId ?? "unknown") returned empty response, advancing")
+ +                if let eid = entryId, let entry = store.entry(for: eid) {
+ +                    let inst = store.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
+ +                    fallbackReasons.append((model: entry.model.displayName, instance: inst, reason: AppLocalized("Empty response")))
+ +                }
+ +            },
+ +            onAdvance: { from, to in
+ +                // Clear the incomplete in-flight tail before trying the next entry
+ +                // (only when actually moving on: an empty result that is given
+ +                // up on keeps its tail, e.g. a reasoning-only turn, as before).
+ +                // [T-ios-stream-retry-text-disappear] Bound the clear to the
+ +                // uncommitted tail (>= committedBlockCount) so text/tool blocks
+ +                // already committed+persisted by earlier rounds of this loop stay on
+ +                // screen — the old unbounded removeAll wiped them from the UI on a
+ +                // mid-stream fallback even though they were still in the DB.
+ +                let row = idx
+ +                await MainActor.run {
+ +                    guard row < self.messages.count else { return }
+ +                    AIChatViewModel.clearUncommittedStreamTail(self.messages[row], committedBlockCount: self.committedBlockCount)
+ +                }
+ +                logger.info("🔀ROUTE-CONTENT manually advancing: \(from) → \(to)")
+ +                activeEntryId = to
+ +                // [T-ios-switch-model-fallback-clobber] A pending user switch owns
+ +                // the binding; this path has the widest window (the whole empty
+ +                // stream was consumed before it runs).
+ +                if let gid = activeGroupId, let sid = sessionId, !pendingModelSwitch {
+ +                    let binding = SessionModelBinding(
+ +                        sessionId: sid,
+ +                        primarySource: .group(groupId: gid, resolvedEntryId: to),
+ +                        subModelSource: store.binding(for: sid)?.subModelSource
+ +                    )
+ +                    ProviderConfigStore.shared.setBinding(binding, for: sid)
+ +                }
+ +            },
+ +            onRound: { round, roundProvider, entryId in
+ +                // [T-b13-empty-fallback] The provider this round's request will
+ +                // reach, next to the member the group thinks is current. A
+ +                // mismatch here is the B13 bug.
+ +                let entryModel = entryId.flatMap { store.entry(for: $0)?.model.id } ?? "nil"
+ +                let match = entryModel == roundProvider.model.id
+ +                logger.info("🔀ROUTE-CONTENT round=\(round) provider=\(roundProvider.name) model=\(roundProvider.model.id) activeEntryId=\(entryId ?? "nil") entryModel=\(entryModel)\(match ? "" : " MISMATCH")")
+ +            }
+ +        )
+      }
+  
+  }

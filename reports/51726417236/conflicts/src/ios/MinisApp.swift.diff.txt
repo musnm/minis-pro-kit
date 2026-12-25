@@ -1,0 +1,28 @@
+diff --cc src/ios/MinisApp.swift
+index 1e2bba0,1f3b44a..0000000
+--- a/src/ios/MinisApp.swift
++++ b/src/ios/MinisApp.swift
+@@@ -169,14 -178,11 +169,23 @@@ struct MinisApp: App 
+          // inline on the first sessionContextMenu builder during scroll and
+          // hang a frame. (T-ios-biometric-probe-scroll-hang)
+          BiometricAuth.prewarm()
+++<<<<<<< HEAD
+ +        // [T-send-keyboard-stale-hardware] Follow the keyboard's frame from
+ +        // launch: whether the software keyboard is on screen decides if a
+ +        // send puts it away, and that has to be known before the first send.
+ +        Task { @MainActor in SoftKeyboardTracker.shared.start() }
+ +        // [T-sched-persist] Re-arm the scheduled jobs of the previous process
+ +        // (and catch up a run missed while the app was not running). In init,
+ +        // not onAppear, so a background launch restores them too.
+ +        Task { @MainActor in ScheduledJobStore.shared.restoreAtLaunch() }
+++||||||| 6eda552
+++=======
++         // [T-ios26-settings-hang] Same treatment for the jailbreak/TrollStore
++         // probe: it walks the filesystem and queries code-signing, and the
++         // settings sheet reads it from a body. Warm it on a background queue
++         // so opening Settings never pays for it on the main thread.
++         DeviceEnvironmentInfo.prewarm()
+++>>>>>>> abc417a0f052354434bb957e1905f1e54b1d812a
+          // Clean up Live Activities left over from a previous app session (e.g. app was killed)
+          AgentLiveActivityManager.shared.cleanupStaleActivities(source: "MinisApp.init")
+          // Start screen-awake controller — it will observe running tasks

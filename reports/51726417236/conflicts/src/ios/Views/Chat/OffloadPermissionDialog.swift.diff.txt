@@ -1,0 +1,78 @@
+diff --cc src/ios/Views/Chat/OffloadPermissionDialog.swift
+index 9cc77c5,0272a63..0000000
+--- a/src/ios/Views/Chat/OffloadPermissionDialog.swift
++++ b/src/ios/Views/Chat/OffloadPermissionDialog.swift
+@@@ -29,34 -29,44 +29,56 @@@ private struct OffloadPermissionDialogC
+              // Pinning the buttons in a separate sibling and wrapping the rest
+              // in a ScrollView guarantees the action row is always visible.
+              ScrollView {
+-                 VStack(spacing: 0) {
+-                     // Header
+-                     VStack(spacing: 8) {
+-                         Image(systemName: "shield.lefthalf.filled")
+-                             .font(.system(size: 36))
+-                             .foregroundStyle(.orange)
+- 
+-                         Text("Permission Request")
+-                             .font(.title3.bold())
+- 
+-                         Text("The agent wants to use **\(request.commandName)**")
+-                             .font(.subheadline)
+-                             .foregroundStyle(.secondary)
+-                             .multilineTextAlignment(.center)
++                 VStack(spacing: 14) {
++                     header
++ 
++                     // What the agent is about to do, in one line. The 1.x sheet
++                     // only named the command; a `shell_execute` prompt said
++                     // "apple-healthkit" and nothing about the surrounding
++                     // pipeline, so users could not tell what they were approving.
++                     if !request.summary.isEmpty {
++                         Text(request.summary)
++                             .font(.system(.footnote, design: .monospaced))
++                             .foregroundColor(.primary)
++                             .lineLimit(4)
++                             .frame(maxWidth: .infinity, alignment: .leading)
++                             .padding(12)
++                             .background(Color(.secondarySystemGroupedBackground))
++                             .clipShape(RoundedRectangle(cornerRadius: 10))
++                             .padding(.horizontal, 20)
+                      }
+-                     .padding(.top, 24)
+-                     .padding(.bottom, 16)
+  
+++<<<<<<< HEAD
+ +                    // Description
+ +                    if !request.description.isEmpty {
+ +                        // [T-i18n-runtime-keys] The English catalog key from
+ +                        // OffloadPermissionManager.allCommands; look it up.
+ +                        Text(AppLocalized(String.LocalizationValue(request.description)))
+++||||||| 6eda552
+++                    // Description
+++                    if !request.description.isEmpty {
+++                        Text(request.description)
+++=======
++                     // Why this call was escalated (dangerous pattern, writes
++                     // outside the sandbox, …). Empty for ordinary approvals.
++                     if !request.details.isEmpty {
++                         VStack(alignment: .leading, spacing: 6) {
++                             ForEach(Array(request.details.enumerated()), id: \.offset) { _, line in
++                                 HStack(alignment: .top, spacing: 6) {
++                                     Image(systemName: "exclamationmark.triangle.fill")
++                                         .font(.caption2)
++                                         .foregroundColor(request.risk.badgeColor)
++                                         .padding(.top, 2)
++                                     Text(line)
+++>>>>>>> abc417a0f052354434bb957e1905f1e54b1d812a
+                              .font(.footnote)
+                              .foregroundStyle(.secondary)
++                                         .fixedSize(horizontal: false, vertical: true)
++                                 }
++                             }
++                         }
+                              .frame(maxWidth: .infinity, alignment: .leading)
+                              .padding(.horizontal, 20)
+-                             .padding(.bottom, 12)
+                      }
+  
+                      // Arguments
