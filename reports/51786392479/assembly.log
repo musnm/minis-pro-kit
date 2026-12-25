@@ -1,0 +1,260 @@
+Added selected macOS SDK to host libarchive prerequisite check
++ bash /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh
+
+============================================================
+  Alpine Linux aarch64 Rootfs Preparation for iSH-ARM64
+  Version: 3.21.0 (aarch64)
+============================================================
+
+[0;34mℹ️  Checking prerequisites...[0m
+[0;32m✅ Prerequisites check passed[0m
+[0;34mℹ️  Downloading Alpine Linux 3.21.0 for aarch64...[0m
+[0;34mℹ️  Using cached rootfs: alpine-minirootfs-3.21.0-aarch64.tar.gz[0m
+[0;32m✅ Alpine rootfs ready: 384M[0m
+[0;34mℹ️  Building fakefsify tool...[0m
+[0;34mℹ️  Configuring native meson build...[0m
+The Meson build system
+Version: 1.13.1
+Source dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish
+Build dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native
+Build type: native build
+Project name: ish
+Project version: undefined
+C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.1.1.101)")
+C linker for the host machine: cc ld64 1267
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Run-time dependency threads found: YES
+Library rt found: NO
+Library m found: YES
+Library dl found: YES
+Library sqlite3 found: YES
+Program clang found: YES (/usr/bin/clang)
+Program ./check-cc-arm64.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/vdso/arm64/./check-cc-arm64.sh)
+Program tools/staticdefine.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tools/staticdefine.sh)
+
+meson.build:138:13: ERROR: File asbestos/guest-arm64/gadgets-x86_64/entry.S does not exist.
+
+A full log can be found at /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-logs/meson-log.txt
+::group::==== CI platform detected, click here for meson-log.txt contents. ====
+Build started at 2026-12-25T12:40:31.259234
+Main binary: /Users/runner/work/_temp/archive-tools/bin/python3.14
+Build Options: -Dbuildtype=release -Dlog= -Dkernel=ish -Dengine=asbestos -Dguest_arch=arm64
+Python system: Darwin
+The Meson build system
+Version: 1.13.1
+Source dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish
+Build dir: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native
+Build type: native build
+Project name: ish
+Project version: undefined
+-----------
+Detecting compiler via: `cc --version` -> 0
+stdout:
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: x86_64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+-----------
+Running command: -x c -E -dM -
+-----
+-----------
+Detecting linker via: `cc -Wl,--version` -> 1
+stderr:
+ld: unknown options: --version 
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+-----------
+-----------
+Detecting Apple linker via: `cc -Wl,-v` -> 1
+stderr:
+@(#)PROGRAM:ld PROJECT:ld-1267
+BUILD 16:37:34 Jun  8 2026
+configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em armv8m.main armv8.1m.main
+will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
+LTO support using: LLVM version 21.0.0 (static support for 30, runtime is 30)
+TAPI support using: Apple TAPI version 21.0.0 (tapi-2100.0.2.6)
+Library search paths:
+	/usr/local/lib
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift
+Framework search paths:
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks
+Undefined symbols for architecture x86_64:
+  "_main", referenced from:
+      <initial-undefines>
+ld: symbol(s) not found for architecture x86_64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+-----------
+Sanity check compiler command line: cc -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -Werror=unknown-warning-option -Werror=unused-command-line-argument -Werror=ignored-optimization-argument -o sanity_check_for_c.exe sanity_check_for_c.c
+Sanity check compile stdout:
+
+-----
+Sanity check compile stderr:
+
+-----
+Sanity check built target output for host machine c compiler
+ -- Running test binary command:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/sanity_check_for_c.exe
+-----------
+Sanity check: `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/sanity_check_for_c.exe` -> 0
+ -- stdout:
+ 
+ -- stderr:
+ 
+ -- returncode: 0
+C compiler for the host machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.1.1.101)")
+C linker for the host machine: cc ld64 1267
+-----------
+Detecting archiver via: `llvm-ar-21 --version` -> [Errno 2] No such file or directory: 'llvm-ar-21'
+-----------
+Detecting archiver via: `llvm-ar --version` -> [Errno 2] No such file or directory: 'llvm-ar'
+-----------
+Detecting archiver via: `ar --version` -> 1
+stderr:
+usage:  ar -d [-TLsv] archive file ...
+	ar -m [-TLsv] archive file ...
+	ar -m [-abiTLsv] position archive file ...
+	ar -p [-TLsv] archive [file ...]
+	ar -q [-cTLsv] archive file ...
+	ar -r [-cuTLsv] archive file ...
+	ar -r [-abciuTLsv] position archive file ...
+	ar -t [-TLsv] archive [file ...]
+	ar -x [-ouTLsv] archive [file ...]
+-----------
+-----------
+Detecting compiler via: `cc --version` -> 0
+stdout:
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: x86_64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+-----------
+Running command: -x c -E -dM -
+-----
+-----------
+Detecting linker via: `cc -Wl,--version` -> 1
+stderr:
+ld: unknown options: --version 
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+-----------
+-----------
+Detecting Apple linker via: `cc -Wl,-v` -> 1
+stderr:
+@(#)PROGRAM:ld PROJECT:ld-1267
+BUILD 16:37:34 Jun  8 2026
+configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em armv8m.main armv8.1m.main
+will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
+LTO support using: LLVM version 21.0.0 (static support for 30, runtime is 30)
+TAPI support using: Apple TAPI version 21.0.0 (tapi-2100.0.2.6)
+Library search paths:
+	/usr/local/lib
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift
+Framework search paths:
+	/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks
+Undefined symbols for architecture x86_64:
+  "_main", referenced from:
+      <initial-undefines>
+ld: symbol(s) not found for architecture x86_64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+-----------
+Sanity check compiler command line: cc -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -Werror=unknown-warning-option -Werror=unused-command-line-argument -Werror=ignored-optimization-argument -o sanity_check_for_c.exe sanity_check_for_c.c
+Sanity check compile stdout:
+
+-----
+Sanity check compile stderr:
+
+-----
+Sanity check built target output for build machine c compiler
+ -- Running test binary command:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/sanity_check_for_c.exe
+-----------
+Sanity check: `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/sanity_check_for_c.exe` -> 0
+ -- stdout:
+ 
+ -- stderr:
+ 
+ -- returncode: 0
+C compiler for the build machine: cc (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.1.1.101)")
+C linker for the build machine: cc ld64 1267
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Target machine cpu family: x86_64
+Target machine cpu: x86_64
+Run-time dependency threads found: YES
+Running compile:
+Working directory:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpa36i9de4
+Code:
+int main(void) { return 0; }
+
+-----------
+Command line: `cc /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpa36i9de4/testfile.c -o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpa36i9de4/output.exe -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -lrt -Wl,-undefined,dynamic_lookup` -> 1
+stderr:
+ld: library 'rt' not found
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+-----------
+Library rt found: NO
+Running compile:
+Working directory:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpraipfyhv
+Code:
+int main(void) { return 0; }
+
+-----------
+Command line: `cc /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpraipfyhv/testfile.c -o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpraipfyhv/output.exe -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -lm -Wl,-undefined,dynamic_lookup` -> 0
+Library m found: YES
+Running compile:
+Working directory:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpvnjpf17t
+Code:
+int main(void) { return 0; }
+
+-----------
+Command line: `cc /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpvnjpf17t/testfile.c -o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpvnjpf17t/output.exe -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -ldl -Wl,-undefined,dynamic_lookup` -> 0
+Library dl found: YES
+Running compile:
+Working directory:  /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpzymd2b47
+Code:
+int main(void) { return 0; }
+
+-----------
+Command line: `cc /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpzymd2b47/testfile.c -o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native/meson-private/tmpzymd2b47/output.exe -O0 -U_FORTIFY_SOURCE -Werror=implicit-function-declaration -lsqlite3 -Wl,-undefined,dynamic_lookup` -> 0
+Library sqlite3 found: YES
+Program clang found: YES (/usr/bin/clang)
+Program ./check-cc-arm64.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/vdso/arm64/./check-cc-arm64.sh)
+Running command: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/vdso/arm64/./check-cc-arm64.sh /usr/bin/clang
+--- stdout ---
+ARM64 cross-compiler check passed
+
+--- stderr ---
+
+
+Program tools/staticdefine.sh found: YES (/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/tools/staticdefine.sh)
+
+meson.build:138:13: ERROR: File asbestos/guest-arm64/gadgets-x86_64/entry.S does not exist.
+
+::endgroup::
+
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 127, in <module>
+    main()
+    ~~~~^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 87, in main
+    convert(upstream, args.input_tar.resolve())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 62, in convert
+    run('bash', script)
+    ~~~^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 18, in run
+    return subprocess.run(list(map(str, args)), check=True, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bash', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh']' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/assemble_archive.py", line 74, in <module>
+    subprocess.run(['python3','modkit/build/prepare_reverse_tools.py','--upstream',str(app),'--input-tar',str(root/'reverse-payload/reverse-rootfs.tar'),'--report-dir',str(report)],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', 'modkit/build/prepare_reverse_tools.py', '--upstream', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app', '--input-tar', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reverse-payload/reverse-rootfs.tar', '--report-dir', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/51786392479']' returned non-zero exit status 1.
