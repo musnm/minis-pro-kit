@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/check_web_modules.py", line 23, in <module>
+    assert 'func importCA(_ result: Result<URL, Error>)' in proxy_view
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
