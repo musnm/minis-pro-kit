@@ -20,10 +20,10 @@ def patch_host_rootfs_compat(script):
     """Adapt only host-side fakefsify configuration for an Intel runner.
 
     fakefsify is the only artifact needed here. The pinned Meson project also
-    configures an x86 guest VDSO, which requires Homebrew LLD but is unrelated
-    to fakefsify and is not shipped. Replace that host-only VDSO target with a
-    placeholder so Meson can configure/build fakefsify using the existing
-    x86_64 gadget set. The Alpine payload remains aarch64.
+    configures an x86 guest VDSO, which needs Homebrew LLD but is unrelated to
+    fakefsify and is not shipped. Replace that target with a host-only stub.
+    Use Apple's macOS SDK libarchive linker stub and header to build fakefsify.
+    The Alpine payload itself remains aarch64.
     """
     text=script.read_text()
     old='            -Dguest_arch=arm64\n'
@@ -31,29 +31,33 @@ def patch_host_rootfs_compat(script):
     if text.count(old) != 1:
         raise RuntimeError('unexpected rootfs guest_arch setting count')
     script.write_text(text.replace(old,new))
-    vdso=script.parent/'ish/vdso/x86/meson.build'
+    ish=script.parent/'ish'
+    vdso=ish/'vdso/x86/meson.build'
     if not vdso.is_file():
         raise RuntimeError('pinned x86 VDSO Meson file is missing')
     original=vdso.read_text()
     if 'fuse-ld=lld' not in original or 'custom_target' not in original:
         raise RuntimeError('unexpected pinned x86 VDSO Meson file')
-    vdso.write_text("""# Host-only fakefsify assembly does not need the guest x86 VDSO.\n# Keep a target with the expected output so the pinned Meson graph configures\n# without requiring Homebrew LLVM/LLD on an Intel archive runner.\nvdso = custom_target('vdso-host-stub',\n    output: 'libvdso.so.elf',\n    command: ['touch', '@OUTPUT@'])\n""")
-    print('Selected host-compatible fakefsify build without guest VDSO', flush=True)
+    vdso.write_text("""# Host-only fakefsify assembly does not need the guest x86 VDSO.\nvdso = custom_target('vdso-host-stub',\n    output: 'libvdso.so.elf',\n    command: ['touch', '@OUTPUT@'])\n""")
+    tools=ish/'tools/meson.build'
+    tool_text=tools.read_text()
+    marker="libarchive = dependency('libarchive', required: false)\n"
+    sdk_setup="""# Apple moved system libarchive into the macOS SDK linker stubs.\nmacos_sdk = run_command('xcrun', '--sdk', 'macosx', '--show-sdk-path', check: true).stdout().strip()\nlibarchive = dependency('libarchive', required: false)\n"""
+    if tool_text.count(marker) != 1:
+        raise RuntimeError('unexpected libarchive dependency marker count')
+    tool_text=tool_text.replace(marker,sdk_setup)
+    old="""        # Apple Silicon Homebrew\n        libarchive_lib = cc.find_library('archive', dirs: ['/opt/homebrew/opt/libarchive/lib'], required: false)\n        if libarchive_lib.found()\n            libarchive = declare_dependency(dependencies: [libarchive_lib], include_directories: include_directories(['/opt/homebrew/opt/libarchive/include']))\n        endif\n"""
+    new="""        # Apple Silicon Homebrew\n        libarchive_lib = cc.find_library('archive', dirs: ['/opt/homebrew/opt/libarchive/lib'], required: false)\n        if libarchive_lib.found()\n            libarchive = declare_dependency(dependencies: [libarchive_lib], include_directories: include_directories(['/opt/homebrew/opt/libarchive/include']))\n        else\n            # Intel macOS runners expose Apple's system libarchive as an SDK stub.\n            libarchive_lib = cc.find_library('archive', dirs: [macos_sdk / 'usr/lib'], required: false)\n            if libarchive_lib.found() and fs.exists(macos_sdk / 'usr/include/archive.h')\n                libarchive = declare_dependency(dependencies: [libarchive_lib], include_directories: include_directories([macos_sdk / 'usr/include']))\n            endif\n        endif\n"""
+    if tool_text.count(old) != 1:
+        raise RuntimeError('unexpected libarchive Homebrew fallback block count')
+    tools.write_text(tool_text.replace(old,new))
+    print('Selected host fakefsify build without guest VDSO and with SDK libarchive', flush=True)
 
 def patch_system_libarchive_stub(script):
-    """Let the host prerequisite check find Apple's selected macOS SDK.
-
-    Modern macOS keeps system dylibs in the shared cache and linker stubs in
-    the SDK, not /usr/lib. Preserve the upstream Homebrew checks and add the
-    SDK linker stub check. Meson still performs its own link check.
-    """
+    """Let the upstream host prerequisite check find Apple's selected SDK."""
     text=script.read_text()
     old='    # Check for libarchive\n'
-    new='''    # Apple's host libarchive linker stub lives in the macOS SDK.
-    local MACOS_SDK
-    MACOS_SDK="$(xcrun --sdk macosx --show-sdk-path)"
-    # Check for libarchive
-'''
+    new='''    # Apple's host libarchive linker stub lives in the macOS SDK.\n    local MACOS_SDK\n    MACOS_SDK="$(xcrun --sdk macosx --show-sdk-path)"\n    # Check for libarchive\n'''
     if text.count(old) != 1:
         raise RuntimeError('unexpected libarchive prerequisite marker count')
     text=text.replace(old,new)
@@ -83,9 +87,6 @@ for archive in [root/'source-payload/ported-source.tar.gz',native]:
   for member in tf:
    assert not Path(member.name).is_absolute() and '..' not in Path(member.name).parts,member.name
   tf.extractall(app,filter='fully_trusted')
-# Host-only adaptations: the pinned prerequisite check predates SDK-only
-# linker stubs, and its fakefsify build assumes an Apple ARM64 host. Keep
-# dependency checking enabled and leave the generated aarch64 rootfs intact.
 rootfs_script=app/'deps/prepare_alpine_rootfs.sh'
 patch_system_libarchive_stub(rootfs_script)
 patch_host_rootfs_compat(rootfs_script)
