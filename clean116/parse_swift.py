@@ -12,8 +12,8 @@ app=Path(sys.argv[1]);ios=app/'src/ios';changed='--changed-surface' in sys.argv[
 if changed:
     paths=[]
     for directory in (ios/'iSH/Terminal/ModKit',ios/'iSH/Terminal/ProFeatures'):
-        if directory.exists():paths.extend(directory.rglob('*.swift'))
-    paths.extend(ios/'Agent/Chat').glob('AIChatViewModel*.swift'))
+        if directory.exists(): paths.extend(directory.rglob('*.swift'))
+    paths.extend((ios/'Agent/Chat').glob('AIChatViewModel*.swift'))
     paths.extend([
         ios/'Agent/BrowserUse/BrowserUseManager.swift',
         ios/'Views/Settings/ToolsSettingsView.swift',
@@ -23,7 +23,7 @@ if changed:
         ios/'MinisApp.swift',
     ])
 else:
-    paths=sorted(ios.rglob('*.swift'))
+    paths=list(ios.rglob('*.swift'))
 files=sorted({p for p in paths if p.is_file() and not any(x in p.parts for x in ('MinisTests','MinisUITests','MinisTestHost','.build'))})
 failures=[]
 for path in files:
