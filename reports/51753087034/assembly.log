@@ -1,0 +1,41 @@
++ bash /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh
+
+============================================================
+  Alpine Linux aarch64 Rootfs Preparation for iSH-ARM64
+  Version: 3.21.0 (aarch64)
+============================================================
+
+[0;34mℹ️  Checking prerequisites...[0m
+[0;32m✅ Prerequisites check passed[0m
+[0;34mℹ️  Downloading Alpine Linux 3.21.0 for aarch64...[0m
+[0;34mℹ️  Using cached rootfs: alpine-minirootfs-3.21.0-aarch64.tar.gz[0m
+[0;32m✅ Alpine rootfs ready: 391M[0m
+[0;34mℹ️  Building fakefsify tool...[0m
+[0;34mℹ️  Configuring native meson build...[0m
+
+ERROR: Neither directory '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-native' nor directory None contain a build file meson.build.
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 127, in <module>
+    main()
+    ~~~~^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 87, in main
+    convert(upstream, args.input_tar.resolve())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 62, in convert
+    run('bash', script)
+    ~~~^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/prepare_reverse_tools.py", line 18, in run
+    return subprocess.run(list(map(str, args)), check=True, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['bash', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/.prepare_reverse_rootfs.sh'] returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/assemble_archive.py", line 46, in <module>
+    subprocess.run(['python3','modkit/build/prepare_reverse_tools.py','--upstream',str(app),'--input-tar',str(root/'reverse-payload/reverse-rootfs.tar'),'--report-dir',str(report)],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['python3', 'modkit/build/prepare_reverse_tools.py', '--upstream', '/Users/runner/work/minis-pro-kit/minis-pro-kit/app', '--input-tar', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reverse-payload/reverse-rootfs.tar', '--report-dir', '/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/51753087034'] returned non-zero exit status 1.
