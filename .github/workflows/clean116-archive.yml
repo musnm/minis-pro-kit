@@ -103,6 +103,7 @@ jobs:
           set -u
           log="reports/$GITHUB_RUN_ID/xcodebuild.log"
           if [ -f "$log" ]; then
+            grep -n -E 'error:|fatal error:|\*\* ARCHIVE FAILED \*\*' "$log" > "reports/$GITHUB_RUN_ID/xcodebuild-error-summary.log" || true
             grep -n -E -B 3 -A 8 'error:|fatal error:|\*\* ARCHIVE FAILED \*\*' "$log" > "reports/$GITHUB_RUN_ID/xcodebuild-errors.log" || true
             tail -n 100 "$log" > "reports/$GITHUB_RUN_ID/xcodebuild-tail.log"
           fi
