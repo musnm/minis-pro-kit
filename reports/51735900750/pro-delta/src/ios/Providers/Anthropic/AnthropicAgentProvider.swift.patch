@@ -1,0 +1,339 @@
+diff --git a/src/ios/Providers/Anthropic/AnthropicAgentProvider.swift b/src/ios/Providers/Anthropic/AnthropicAgentProvider.swift
+index d06a3f7..32a9dd3 100644
+--- a/src/ios/Providers/Anthropic/AnthropicAgentProvider.swift
++++ b/src/ios/Providers/Anthropic/AnthropicAgentProvider.swift
+@@ -44,6 +44,43 @@ final class AnthropicAgentProvider: AgentProvider {
+     /// Populated during `convertMessages()`, consumed by `RequestBodyPatcher`.
+     private var pendingToolResultImages: [String: (data: Data, mimeType: String)] = [:]
+ 
++    /// [T-sysprompt-split] The static half of the assembled system prompt, as
++    /// registered by the agent loop for this run (see
++    /// `applySystemPromptStablePrefix`). nil means this provider was built
++    /// outside the loop — keep-alive warm-up, a one-shot call — and the prompt
++    /// goes out as a single block, exactly as before the split.
++    private(set) var systemPromptStablePrefix: String?
++
++    /// [T-sysprompt-split] Called by the loop (and by the fallback / retry
++    /// ladders, which rebuild the prompt) before the requests that should carry
++    /// the split. Storing the prefix rather than a snapshot of both halves is
++    /// deliberate: the dynamic half is then cut from the prompt actually being
++    /// sent, so a mid-run rebuild cannot desync the two blocks from the string
++    /// the rest of the app measures.
++    func applySystemPromptStablePrefix(_ stable: String?) {
++        systemPromptStablePrefix = stable
++    }
++
++    /// [T-sysprompt-split] The system blocks this request will carry:
++    /// `(static, dynamic)` when the loop registered the static half, and
++    /// `(nil, whole)` — the single-block form — when it did not (no prefix
++    /// registered, or a prompt assembled by a path that does not start with it).
++    /// The dynamic half is cut from the string being sent, so a prompt rebuilt
++    /// mid-run (group fallback, model switch) stays in sync with it.
++    ///
++    /// [T-cache-breakpoint-budget] The result feeds `agentSystemPrompt`, and
++    /// `AnthropicCacheBudget.plan` reads the block count back to size the
++    /// message breakpoints, so the two tasks meet here: the split decides the
++    /// head, the budget decides the tail.
++    func systemBlocks(for assembled: String?) -> (stable: String?, dynamic: String?) {
++        guard let assembled, !assembled.isEmpty else { return (nil, nil) }
++        guard let stable = systemPromptStablePrefix, !stable.isEmpty,
++              assembled.hasPrefix(stable) else { return (nil, assembled) }
++        let tail = String(assembled.dropFirst(stable.count))
++            .trimmingCharacters(in: .whitespacesAndNewlines)
++        return (stable, tail.isEmpty ? nil : tail)
++    }
++
+     init(provider: AnthropicProvider) {
+         self.provider = provider
+     }
+@@ -61,7 +98,8 @@ final class AnthropicAgentProvider: AgentProvider {
+         #endif
+         let anthropicMessages = convertMessages(messages)
+         let anthropicTools = convertTools(tools)
+-        let cachedMessages = messagesWithCacheBreakpoints(anthropicMessages)
++        // [T-cache-breakpoint-budget] Breakpoints are spent in messageParameter,
++        // where the resolved system prompt says how many slots the head needs.
+ 
+         // [T-anthropic-toolimages-cross-request] Tool-result images travel to the
+         // URLProtocol patcher through process-global storage, so they must be
+@@ -193,7 +231,7 @@ final class AnthropicAgentProvider: AgentProvider {
+             logger.info("Compat-proxy thinking echo: queued \(history.compactMap { $0 }.count) reasoning block(s) across \(history.count) assistant turn(s), placeholder=\(injectPlaceholder)")
+         }
+ 
+-        let parameter = messageParameter(messages: cachedMessages, tools: anthropicTools,
++        let parameter = messageParameter(messages: anthropicMessages, tools: anthropicTools,
+                                          systemPrompt: systemPrompt, maxTokens: maxTokens)
+ 
+         #if DEBUG
+@@ -241,7 +279,7 @@ final class AnthropicAgentProvider: AgentProvider {
+                 let errorDesc = (error as NSError).localizedDescription
+                 logger.error("streamMessage failed: \(errorDesc)")
+                 #if DEBUG
+-                let debugBody = "// ERROR: \(errorDesc.prefix(500))\n// model: \(model.id)\n// maxTokens: \(maxTokens)\n// messages: \(cachedMessages.count)\n// tools: \(anthropicTools.count)"
++                let debugBody = "// ERROR: \(errorDesc.prefix(500))\n// model: \(model.id)\n// maxTokens: \(maxTokens)\n// messages: \(anthropicMessages.count)\n// tools: \(anthropicTools.count)"
+                 LastAPIRequestBody.shared.set(debugBody, provider: "Anthropic")
+                 LastAPIRequestBody.shared.setRequestMeta(
+                     url: "anthropic:///v1/messages",
+@@ -903,25 +941,49 @@ final class AnthropicAgentProvider: AgentProvider {
+ 
+     // MARK: - Prompt Caching
+ 
+-    /// Cache breakpoint strategy (4 breakpoints max per Anthropic API):
+-    ///   1. tools[last]        — via RequestBodyPatcher.injectToolsCacheControl
+-    ///   2. system[last]       — via AnthropicProvider.resolveSystemPrompt
+-    ///   3. messages[N-2 user] — penultimate user message (within lookback window)
++    /// Cache breakpoint budget (4 breakpoints max per Anthropic API).
++    ///
++    /// The layout, in prefix order — the system prompt first, then the tail of
++    /// the conversation. `tools` is not part of it any more:
++    /// `RequestBodyPatcher.injectToolsCacheControl` is gone, because a tool
++    /// definition is already inside the cached prefix the system block covers
++    /// and the slot is worth more on the message tail.
++    ///
++    /// Split system prompt (stable/dynamic merge present):
++    ///   1. system[static]     — text that does not change per turn
++    ///   2. system[dynamic]    — the per-turn part
++    ///   3. messages[N-2 user] — penultimate user message
+     ///   4. messages[N-1 user] — last user message (current turn)
+     ///
+-    /// During agent loop iterations, each turn appends assistant tool_use + user
+-    /// tool_result. Breakpoint 3 on the penultimate user message creates a prefix
+-    /// that the next iteration can cache-hit (it becomes the new N-3, still within
+-    /// the 20-block lookback window). Breakpoint 4 caches the tail.
+-    private func messagesWithCacheBreakpoints(_ messages: [MessageParameter.Message]) -> [MessageParameter.Message] {
+-        guard messages.count >= 3 else { return messages }
++    /// Single-block system prompt (today's `resolveSystemPrompt`):
++    ///   1. system[0]          — the one block
++    ///   2. messages[N-3 user] — the user message before the penultimate one
++    ///   3. messages[N-2 user] — penultimate user message
++    ///   4. messages[N-1 user] — last user message
++    /// so the three-slot tail is kept without spending a slot on tools.
++    ///
++    /// The Claude Code OAuth identifier prompt is `system[0]` on that route: it
++    /// stays first, carries `cacheControl: nil`, and is not counted.
++    ///
++    /// `AnthropicCacheBudget.plan` computes the message count from the number
++    /// of system blocks actually present, so the split landing (or not landing)
++    /// changes nothing here. `RequestBodyPatcher.applyCacheBreakpointBudget`
++    /// enforces the same order on the wire and caps the total at four.
++    ///
++    /// During agent loop iterations each turn appends assistant tool_use + user
++    /// tool_result. A breakpoint on the penultimate user message creates a
++    /// prefix the next iteration can cache-hit (it becomes the new N-3, still
++    /// within the 20-block lookback window); the last one caches the tail.
++    private func messagesWithCacheBreakpoints(_ messages: [MessageParameter.Message],
++                                              count: Int = 2) -> [MessageParameter.Message] {
++        guard count > 0, !messages.isEmpty else { return messages }
+ 
+         var result = messages
+         let cacheControl = MessageParameter.CacheControl(type: .ephemeral)
+ 
+-        // Scan backwards from the end to find the two most recent messages where
++        // Scan backwards from the end to find the most recent messages where
+         // cache_control can be injected (user messages with .toolResult or .text content).
+-        // This is more robust than blindly picking the last two user messages, since
++        // This is more robust than blindly picking the last N user messages, since
+         // some user messages may only contain content types that don't support cache_control.
+         var injectedCount = 0
+         for i in stride(from: result.count - 1, through: 0, by: -1) {
+@@ -933,7 +995,7 @@ final class AnthropicAgentProvider: AgentProvider {
+                 #if DEBUG
+                 logger.debug("cache breakpoint [\(i)/\(result.count)] injected (#\(injectedCount))")
+                 #endif
+-                if injectedCount >= 2 { break }
++                if injectedCount >= count { break }
+             } else {
+                 #if DEBUG
+                 logger.debug("cache breakpoint [\(i)/\(result.count)] SKIP contentTypes=\(Self.contentTypesSummary(result[i]))")
+@@ -1013,7 +1075,6 @@ final class AnthropicAgentProvider: AgentProvider {
+         pendingToolResultImages.removeAll()
+         let anthropicMessages = convertMessages(messages)
+         let anthropicTools = convertTools(tools)
+-        let cachedMessages = messagesWithCacheBreakpoints(anthropicMessages)
+ 
+         // [T-anthropic-toolimages-cross-request] Same per-request addressing as
+         // the streaming path; a warm-up must not consume another turn's images.
+@@ -1028,15 +1089,29 @@ final class AnthropicAgentProvider: AgentProvider {
+             role: .user,
+             content: .list([.text("keepalive")])
+         )
+-        let allMessages = cachedMessages + [warmupUserMsg]
++        let allMessages = anthropicMessages + [warmupUserMsg]
+ 
+         logger.info("🔥 warmup request: model=\(self.model.id) messages=\(allMessages.count) (original=\(messages.count) + 1 keepalive) tools=\(anthropicTools.count) systemPromptLen=\(systemPrompt?.count ?? 0) maxTokens=1 temp=0")
+ 
++        // [T-cache-breakpoint-budget] Same four-slot layout as a real turn —
++        // the keepalive message is the tail, so the warm-up refreshes exactly
++        // the prefixes the next real request reads.
++        //
++        // [T-sysprompt-split] Same split as a real request when this provider
++        // was registered by the agent loop (the warm-up exists to refresh the
++        // cache for the exact prefix the next request will send); a provider
++        // built outside the loop keeps the single-block form.
++        let warmupHalves = systemBlocks(for: systemPrompt)
++        let warmupSystem = provider.agentSystemPrompt(systemPrompt,
++                                                      stable: warmupHalves.stable,
++                                                      dynamic: warmupHalves.dynamic)
++        let warmupPlan = AnthropicCacheBudget.plan(system: warmupSystem,
++                                                   isClaudeCode: provider.isClaudeCode)
+         let parameter = MessageParameter(
+             model: .other(model.id),
+-            messages: allMessages,
++            messages: messagesWithCacheBreakpoints(allMessages, count: warmupPlan.messageBreakpoints),
+             maxTokens: 1,
+-            system: provider.resolveSystemPrompt(systemPrompt),
++            system: warmupSystem,
+             temperature: provider.effectiveTemperature(0),
+             tools: anthropicTools
+         )
+@@ -1136,6 +1211,97 @@ enum AnthropicToolInputConverter {
+ }
+ // END AnthropicToolInputConverter
+ 
++// MARK: - Cache breakpoint budget [T-cache-breakpoint-budget]
++
++/// Anthropic accepts at most four prompt-cache breakpoints per request, and
++/// they are *ordered*: everything in front of a breakpoint is that cached
++/// prefix, so the four marks have to be decided as one layout instead of by
++/// each call site on its own. This type owns the decision;
++/// `RequestBodyPatcher.applyCacheBreakpointBudget` (OAuthHTTPClient.swift)
++/// enforces it on the wire.
++enum AnthropicCacheBudget {
++
++    /// Hard API limit — a fifth breakpoint is rejected.
++    static let maxBreakpoints = 4
++
++    /// How the four slots are spent. `systemBreakpoints` are the system blocks
++    /// that receive a mark (static, plus dynamic when the prompt is split);
++    /// `messageBreakpoints` is how many trailing user messages the agent path
++    /// marks.
++    struct Plan: Equatable {
++        let systemBreakpoints: Int
++        let messageBreakpoints: Int
++
++        var total: Int { systemBreakpoints + messageBreakpoints }
++    }
++
++    /// Decide the split from the resolved system prompt.
++    ///
++    /// The only input that matters is how many blocks the system prompt came
++    /// back with — which is exactly what the stable/dynamic split changes:
++    ///
++    ///   - 0 cacheable blocks (no system prompt) → 0 + 4 message breakpoints
++    ///   - 1 block (single-block prompt today)   → 1 + 3 (`system`, N-3, N-2, N)
++    ///   - 2+ blocks (split prompt)              → 2 + 2 (static, dynamic, N-2, N)
++    ///
++    /// `isClaudeCode` subtracts the required identifier prompt: it is block 0
++    /// on that route, must stay first and uncached, and never consumes a slot.
++    static func plan(system: MessageParameter.System?, isClaudeCode: Bool) -> Plan {
++        let blockCount = blockCount(of: system)
++        let prefixBlocks = (isClaudeCode && blockCount > 0) ? 1 : 0
++        let cacheable = max(0, blockCount - prefixBlocks)
++
++        let systemSlots: Int
++        switch cacheable {
++        case 0: systemSlots = 0
++        case 1: systemSlots = 1
++        default: systemSlots = 2      // static + dynamic; more would be wasted slots
++        }
++        return Plan(systemBreakpoints: systemSlots,
++                    messageBreakpoints: max(0, maxBreakpoints - systemSlots))
++    }
++
++    /// Blocks that can carry a `cache_control`. A `.text` system prompt is
++    /// serialized as a bare JSON string, which cannot hold one.
++    static func blockCount(of system: MessageParameter.System?) -> Int {
++        guard let system, case .list(let blocks) = system else { return 0 }
++        return blocks.count
++    }
++}
++
++extension AnthropicProvider {
++    /// The agent path's system prompt: the one place that knows whether the
++    /// stable/dynamic split exists yet.
++    ///
++    /// [T-cache-breakpoint-budget] Compatibility with the split task:
++    /// `resolveSystemPrompt` may hand back a split list
++    /// (`[prefix(nil), stable, dynamic]` on the Claude Code OAuth route,
++    /// `[stable, dynamic]` on an API key) or the single block it returns today.
++    /// Both are accepted unchanged — `AnthropicCacheBudget.plan` reads the block
++    /// count and resizes the message breakpoints, so nothing here assumes the
++    /// split has been merged.
++    ///
++    /// A caller that does have the two halves passes them through `stable:` /
++    /// `dynamic:`. Both are optional and default to nil, so this call site
++    /// compiles and behaves exactly as before the split lands, and starts
++    /// sending two blocks the day a caller supplies them. When they are
++    /// supplied the blocks are built here, which keeps the Claude Code prefix
++    /// first and uncached.
++    func agentSystemPrompt(_ prompt: String?,
++                           stable: String? = nil,
++                           dynamic: String? = nil) -> MessageParameter.System? {
++        // [T-sysprompt-split] One implementation of the block layout:
++        // `resolveSystemPrompt(stable:dynamic:)` keeps the Claude Code
++        // identifier block first and uncached (it is not part of the budget) and
++        // returns the single-block form when `stable` is nil. With no split the
++        // old single-block resolution is used, verbatim.
++        if let stable, !stable.isEmpty {
++            return resolveSystemPrompt(stable: stable, dynamic: dynamic)
++        }
++        return resolveSystemPrompt(prompt)
++    }
++}
++
+ // MARK: - The request body, without sending it [T-image-real-seams]
+ 
+ // BEGIN AnthropicRequestBody
+@@ -1164,14 +1330,37 @@ extension AnthropicAgentProvider {
+ extension AnthropicAgentProvider {
+     /// The SDK parameter for converted messages and tools; shared by
+     /// streamAgentMessageClamped and requestBody.
++    ///
++    /// [T-cache-breakpoint-budget] This is the single place the agent path
++    /// spends its cache breakpoints: the system prompt is resolved first (the
++    /// provider may or may not have split it — see `agentSystemPrompt`), the
++    /// plan reads how many blocks came back, and the message breakpoints are
++    /// sized to fit the same four-slot budget.
++    ///
++    /// [T-sysprompt-split] The two halves come from `systemBlocks(for:)` —
++    /// i.e. from the stable prefix the loop registered for this run — unless a
++    /// caller passes them explicitly (`stableSystem`/`dynamicSystem`, the retry
++    /// and fallback ladders that rebuild the prompt themselves). Either way the
++    /// split lands as two cacheable blocks, and `AnthropicCacheBudget.plan`
++    /// gives the message tail the two slots that are left.
+     func messageParameter(messages cachedMessages: [MessageParameter.Message],
+                           tools anthropicTools: [MessageParameter.Tool],
+-                          systemPrompt: String?, maxTokens: Int) -> MessageParameter {
+-        MessageParameter(
++                          systemPrompt: String?, maxTokens: Int,
++                          stableSystem: String? = nil,
++                          dynamicSystem: String? = nil) -> MessageParameter {
++        let halves: (stable: String?, dynamic: String?) = stableSystem != nil
++            ? (stable: stableSystem, dynamic: dynamicSystem)
++            : systemBlocks(for: systemPrompt)
++        let system = provider.agentSystemPrompt(systemPrompt,
++                                                stable: halves.stable,
++                                                dynamic: halves.dynamic)
++        let plan = AnthropicCacheBudget.plan(system: system, isClaudeCode: provider.isClaudeCode)
++        let budgeted = messagesWithCacheBreakpoints(cachedMessages, count: plan.messageBreakpoints)
++        return MessageParameter(
+             model: .other(model.id),
+-            messages: cachedMessages,
++            messages: budgeted,
+             maxTokens: maxTokens,
+-            system: provider.resolveSystemPrompt(systemPrompt),
++            system: system,
+             temperature: provider.effectiveTemperature(0.7),
+             tools: anthropicTools,
+             toolChoice: .init(type: .auto)
+@@ -1206,9 +1395,8 @@ extension AnthropicAgentProvider {
+         pendingToolResultImages.removeAll()
+         let anthropicMessages = convertMessages(messages)
+         let anthropicTools = convertTools(tools)
+-        let cachedMessages = messagesWithCacheBreakpoints(anthropicMessages)
+         _ = stageToolResultImages()
+-        var parameter = messageParameter(messages: cachedMessages, tools: anthropicTools,
++        var parameter = messageParameter(messages: anthropicMessages, tools: anthropicTools,
+                                          systemPrompt: systemPrompt, maxTokens: maxTokens)
+         parameter.stream = true
+         let encoder = JSONEncoder()

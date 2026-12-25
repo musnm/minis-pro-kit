@@ -1,0 +1,26 @@
+diff --git a/src/ios/Agent/Jobs/ScheduledJobRunner.swift b/src/ios/Agent/Jobs/ScheduledJobRunner.swift
+index 7ab80cc..1723bfc 100644
+--- a/src/ios/Agent/Jobs/ScheduledJobRunner.swift
++++ b/src/ios/Agent/Jobs/ScheduledJobRunner.swift
+@@ -40,7 +40,10 @@ enum ScheduledJobRunner {
+         switch job.trigger {
+         case .immediate:
+             job.nextFireAt = Date()
+-            job.task = Task { @MainActor in await fire(job) ; finishIfExhausted(job) }
++            job.task = Task { @MainActor in
++                await fire(job)
++                finishIfExhausted(job)
++            }
+ 
+         case .once(let after):
+             let at = preclaimed ? Date() : Date().addingTimeInterval(after)
+@@ -328,6 +331,9 @@ enum ScheduledJobRunner {
+                     SessionModelBinding(sessionId: session.id, primarySource: .directEntry(modelEntryId: override)),
+                     for: session.id)
+             }
++            // [T-opt-freeze] Same freeze as an interactive session: a job run
++            // keeps the mode it started with.
++            ModelOptimizationSettings.freeze(for: session.id, modelID: entry.model.id)
+             applyThinkingLevel(job, sessionId: session.id, entry: entry)
+             let (vm, _) = ViewModelCache.shared.getOrCreate(for: session.id)
+             await vm.loadSession()
