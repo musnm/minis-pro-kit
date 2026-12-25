@@ -1,0 +1,48 @@
+diff --git a/src/ios/iSH/ISHShellExecutor.h b/src/ios/iSH/ISHShellExecutor.h
+index 92ba0ee..87be27f 100644
+--- a/src/ios/iSH/ISHShellExecutor.h
++++ b/src/ios/iSH/ISHShellExecutor.h
+@@ -44,6 +44,25 @@ typedef NS_ENUM(NSInteger, ISHShellExecutorError) {
+ /// @param isStdErr YES if from stderr, NO if from stdout
+ typedef void (^ISHShellLineCallback)(NSString *line, BOOL isStdErr);
+ 
++/// Partial-line callback: called for each `\r`-terminated segment.
++///
++/// Tools that draw a progress bar (curl, wget, pip, yt-dlp) do it by writing
++/// "\r<status>" and returning the cursor to column 0 without ever emitting a
++/// newline. Splitting on "\n" alone therefore produced no callback at all
++/// until the command finished — the UI showed a single "Executing…" row for
++/// the whole download and users concluded the app had hung.
++///
++/// `partial` is the current text of the line being overwritten. It is NOT
++/// final: the next call supersedes it. Callers should coalesce (the UI only
++/// needs the latest one) and must not append it to the transcript.
++typedef void (^ISHShellPartialCallback)(NSString *partial, BOOL isStdErr);
++
++/// Throttle for ISHShellPartialCallback dispatches. curl can emit a progress
++/// update per read() chunk; one main-queue block per chunk starves everything
++/// else (the same failure mode documented for line callbacks). 12 Hz keeps a
++/// progress bar visibly smooth without flooding the main queue.
++static const NSTimeInterval ISHShellPartialDispatchInterval = 1.0 / 12.0;
++
+ /// Completion callback block: called when process exits
+ /// @param result Execution result containing exit code and outputs
+ typedef void (^ISHShellCompletionCallback)(ISHShellExecutionResult *result);
+@@ -101,6 +120,17 @@ typedef void (^ISHShellCompletionCallback)(ISHShellExecutionResult *result);
+             lineCallback:(nullable ISHShellLineCallback)lineCallback
+               completion:(nullable ISHShellCompletionCallback)completion;
+ 
++/// Same as above plus a `\r`-aware partial callback (progress-bar support).
++/// `partialCallback` may be nil; behaviour is then identical to the old call.
+++ (int)executeExecutable:(NSString *)executable
++               arguments:(nullable NSArray<NSString *> *)arguments
++             environment:(nullable NSDictionary<NSString *, NSString *> *)environment
++               stdinData:(nullable NSData *)stdinData
++               fsContext:(uint64_t)fsContext
++            lineCallback:(nullable ISHShellLineCallback)lineCallback
++         partialCallback:(nullable ISHShellPartialCallback)partialCallback
++              completion:(nullable ISHShellCompletionCallback)completion;
++
+ /// Execute a shell command and wait synchronously for completion
+ /// @param command Shell command to execute
+ /// @param timeout Maximum wait time in seconds (0 = no timeout)

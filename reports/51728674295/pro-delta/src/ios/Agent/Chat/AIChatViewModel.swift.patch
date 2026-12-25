@@ -1,0 +1,31 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel.swift b/src/ios/Agent/Chat/AIChatViewModel.swift
+index 2dbd8e0..0e21057 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel.swift
+@@ -89,6 +89,16 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
+     /// placeholder (containing dimensions + byte size + persisted path) so
+     /// they can be re-viewed via the `read_image` tool.
+     static let kImageContextKeepCount = 20
++    /// [T-cache-image-hysteresis] Evict down to this count in one pass instead
++    /// of dropping a single image at a time.
++    ///
++    /// Every change to an old message rewrites the prefix from that point on,
++    /// so a one-at-a-time policy costs a full prompt-cache miss *per image*
++    /// once a browser-heavy session goes past the keep count. Dropping from
++    /// 20 to 10 means one rewrite per ten images instead of ten rewrites in a
++    /// row. Old images stay addressable through their placeholder paths
++    /// (`read_image`), so nothing is actually lost.
++    static let kImageContextTrimTarget = 10
+ 
+     // MARK: - Image byte budgets (T-imgsize-13b7d81c, T-image-budget-base64)
+     //
+@@ -1184,6 +1194,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
+     /// first message" button — a counterpart to forceScrollToBottom that does
+     /// NOT change auto-scroll mode (jumping to the top is always a browse action).
+     let forceScrollToTop = PassthroughSubject<Void, Never>()
++    /// [T-chat-search] Emitted when the in-chat search sheet picks a
++    /// result. The message list scrolls to that message's first cell.
++    let chatSearchJump = PassthroughSubject<UUID, Never>()
+     /// Signal sent when a text block transitions from empty to non-empty content.
+     /// The coordinator reconfigures the affected cell so UIHostingConfiguration
+     /// re-measures its height (UIKit doesn't always trigger preferredLayoutAttributesFitting

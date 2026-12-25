@@ -1,0 +1,262 @@
+diff --git a/src/ios/Views/Settings/OffloadPermissionSettingsView.swift b/src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+index 5015809..8c54761 100644
+--- a/src/ios/Views/Settings/OffloadPermissionSettingsView.swift
++++ b/src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+@@ -1,9 +1,18 @@
+ import SwiftUI
+ 
++/// Settings → Permissions.
++///
++/// [T-permission-v2] Rebuilt around the three-part model from the spec:
++///   1. a global **approval mode** (Automatic / Manual / Allow All),
++///   2. per-**action category** overrides (shell, file writes, browser, …),
++///   3. the existing per-command **privacy** rows for `apple-*`,
++/// plus a read-only device-capabilities block that only appears on a
++/// jailbroken device.
+ struct OffloadPermissionSettingsView: View {
+     @ObservedObject private var manager = OffloadPermissionManager.shared
+     @ObservedObject private var configGate = MinisConfigPermissionStore.shared
+     @ObservedObject private var correctionConsent = VoiceCorrectionCollectionConsent.shared
++    @ObservedObject private var device = PermissionDeviceCapabilities.shared
+     @State private var showClearCorrectionConfirm = false
+     @State private var correctionDataCleared = false
+ 
+@@ -25,6 +34,9 @@ struct OffloadPermissionSettingsView: View {
+                 Text("When disabled, the agent cannot read or modify any settings via minis-config. The change history at Logs → Config Changes remains accessible. The agent will receive a permission_denied error and can guide you via deep links instead.")
+             }
+ 
++            approvalModeSection
++            actionCategorySection
++
+             Section("Privacy") {
+                 ForEach(settingsCommands, id: \.name) { cmd in
+                     CommandPermissionRow(command: cmd)
+@@ -35,10 +47,10 @@ struct OffloadPermissionSettingsView: View {
+                 Toggle(AppLocalized("Collect voice correction data",
+                               comment: "Permissions: toggle for voice-correction learning data collection"),
+                        isOn: $correctionConsent.isEnabled)
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     showClearCorrectionConfirm = true
+                 } label: {
+-                    Label(AppLocalized("Clear Collected Data",
++                    Label(LKey("Clear Collected Data",
+                                  comment: "Permissions: wipe voice-correction learning data"),
+                           systemImage: "trash")
+                 }
+@@ -51,10 +63,9 @@ struct OffloadPermissionSettingsView: View {
+                 AppLocalized("Clear all collected voice correction data?",
+                        comment: "Permissions: confirm wipe of correction learning data"),
+                 isPresented: $showClearCorrectionConfirm,
+-                titleVisibility: .visible
+-            ) {
+-                Button(AppLocalized("Clear All", comment: "Confirm clearing correction data"),
+-                       role: .destructive) {
++                titleVisibility: .visible) {
++
++                CompatAlertAction(AppLocalized("Clear All", comment: "Confirm clearing correction data"), role: .destructive) {
+                     Task {
+                         if let db = VoiceCorrectionDB.shared {
+                             await db.clearTable("confusion_dictionary")
+@@ -63,31 +74,129 @@ struct OffloadPermissionSettingsView: View {
+                         }
+                         correctionDataCleared = true
+                     }
++
++                }
++                CompatAlertAction(AppLocalized("Cancel", comment: "Cancel"), role: .cancel) {
++
+                 }
+-                Button(AppLocalized("Cancel", comment: "Cancel"), role: .cancel) {}
+             }
+             .alert(AppLocalized("Voice correction data cleared",
+                           comment: "Permissions: wipe done confirmation"),
+                    isPresented: $correctionDataCleared) {
+-                Button("OK") {}
++
++                CompatAlertAction(AppLocalized("OK")) {
++
++                }
++            }
++
++            if device.isJailbroken {
++                deviceCapabilitiesSection
+             }
+         }
+         .navigationTitle("Permissions")
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar {
+             ToolbarItem(placement: .topBarTrailing) {
+-                Button("Set All Bypass") {
+-                    manager.setAllBypass()
+-                    // The minis-config master switch is a separate
+-                    // store from OffloadPermissionManager (different
+-                    // subsystem) so its own setAllBypass doesn't touch
+-                    // it. Flip it on here so "Set All Bypass" really
+-                    // does enable everything the user can see on this
+-                    // screen.
++                Button(AppLocalized("Allow All")) {
++                    // [T-permission-v2] Was "Set All Bypass": flip the global
++                    // mode instead of writing bypass into every row, and leave
++                    // the blocked-level categories pinned to Ask Every Time.
++                    manager.allowAllActions()
++                    // The minis-config master switch is a separate store from
++                    // OffloadPermissionManager (different subsystem) so its
++                    // own setAllBypass doesn't touch it. Flip it on here so
++                    // "Allow All" really does enable everything the user can
++                    // see on this screen.
+                     configGate.enabled = true
+                 }
+             }
+         }
++        .onAppear { device.probe() }
++    }
++
++    // MARK: - Section 1: approval mode
++
++    private var approvalModeSection: some View {
++        Section {
++            ForEach(AgentPermissionMode.allCases) { mode in
++                Button {
++                    manager.setMode(mode)
++                } label: {
++                    HStack(spacing: 12) {
++                        VStack(alignment: .leading, spacing: 2) {
++                            Text(mode.title)
++                                .foregroundColor(.primary)
++                            Text(mode.subtitle)
++                                .font(.caption)
++                                .foregroundColor(.secondary)
++                                .fixedSize(horizontal: false, vertical: true)
++                        }
++                        Spacer()
++                        if manager.mode == mode {
++                            Image(systemName: "checkmark")
++                                .font(.body.bold())
++                                .foregroundColor(.accentColor)
++                        }
++                    }
++                    .contentShape(Rectangle())
++                }
++                .buttonStyle(PlainButtonStyle())
++            }
++        } header: {
++            Text(AppLocalized("Approval Mode"))
++        } footer: {
++            Text(AppLocalized("Automatic asks once per session for medium-risk actions and every time for high-risk ones. Allow All never asks — except for blocked-level actions, which always require approval."))
++        }
++    }
++
++    // MARK: - Section 2: action categories
++
++    private var actionCategorySection: some View {
++        Section {
++            ForEach(PermissionCategory.allCases) { category in
++                if !category.isJailbreakOnly || device.isJailbroken {
++                    CategoryPermissionRow(category: category)
++                }
++            }
++        } header: {
++            Text(AppLocalized("Action Categories"))
++        } footer: {
++            Text(AppLocalized("Follow Global uses the approval mode above. An explicit choice here overrides it for that action category."))
++        }
++    }
++
++    // MARK: - Section 4: device capabilities (jailbreak only)
++
++    private var deviceCapabilitiesSection: some View {
++        Section {
++            HStack {
++                Text(AppLocalized("JIT Acceleration"))
++                Spacer()
++                Text(device.jitEnabled ? AppLocalized("Enabled") : AppLocalized("Off"))
++                    .foregroundColor(.secondary)
++            }
++            HStack {
++                Text(AppLocalized("System File Access"))
++                Spacer()
++                Text(AppLocalized("Read-only"))
++                    .foregroundColor(.secondary)
++            }
++            HStack {
++                Text(AppLocalized("Root Execution"))
++                Spacer()
++                Text(AppLocalized("Off"))
++                    .foregroundColor(.secondary)
++            }
++            Button {
++                device.probe()
++            } label: {
++                Label(AppLocalized("Probe Again"), systemImage: "arrow.clockwise")
++            }
++        } header: {
++            Text(AppLocalized("Device Capabilities"))
++        } footer: {
++            Text(AppLocalized("Only shown on a Jailbroken device. These capabilities are detected, not granted here."))
++        }
+     }
+ 
+     private var settingsCommands: [OffloadCommandInfo] {
+@@ -95,6 +204,8 @@ struct OffloadPermissionSettingsView: View {
+     }
+ }
+ 
++// MARK: - Rows
++
+ private struct CommandPermissionRow: View {
+     let command: OffloadCommandInfo
+     @ObservedObject private var manager = OffloadPermissionManager.shared
+@@ -127,3 +238,52 @@ private struct CommandPermissionRow: View {
+         }
+     }
+ }
++
++/// One action category with a Menu on the right (spec §5.5 Section 2).
++private struct CategoryPermissionRow: View {
++    let category: PermissionCategory
++    @ObservedObject private var manager = OffloadPermissionManager.shared
++    @State private var selection: OffloadPermissionLevel
++
++    init(category: PermissionCategory) {
++        self.category = category
++        _selection = State(initialValue: OffloadPermissionManager.shared.overrideLevel(for: category))
++    }
++
++    var body: some View {
++        HStack {
++            Text(category.title)
++            Spacer()
++            Menu {
++                option(.followGlobal)
++                Divider()
++                option(.bypass)
++                option(.askOnce)
++                option(.askEveryTime)
++                option(.notAllowed)
++            } label: {
++                HStack(spacing: 4) {
++                    Text(selection.displayName)
++                        .foregroundColor(.accentColor)
++                    Image(systemName: "chevron.up.chevron.down")
++                        .font(.caption2)
++                        .foregroundColor(.secondary)
++                }
++            }
++        }
++    }
++
++    @ViewBuilder
++    private func option(_ level: OffloadPermissionLevel) -> some View {
++        Button {
++            selection = level
++            manager.setOverride(level, for: category)
++        } label: {
++            if selection == level {
++                Label(level.displayName, systemImage: "checkmark")
++            } else {
++                Text(level.displayName)
++            }
++        }
++    }
++}

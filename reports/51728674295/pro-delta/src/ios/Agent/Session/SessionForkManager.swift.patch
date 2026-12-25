@@ -1,0 +1,49 @@
+diff --git a/src/ios/Agent/Session/SessionForkManager.swift b/src/ios/Agent/Session/SessionForkManager.swift
+index f890965..72fde71 100644
+--- a/src/ios/Agent/Session/SessionForkManager.swift
++++ b/src/ios/Agent/Session/SessionForkManager.swift
+@@ -31,6 +31,10 @@ final class SessionForkManager {
+         // Create new local session
+         let forkTitle = (remoteSession.title ?? "Untitled") + " (Fork)"
+         let newSession = await store.createSession(modelId: remoteSession.modelId, title: forkTitle)
++        // [T-opt-freeze] A fork continues the source conversation, so it
++        // inherits the source's frozen optimisation mode instead of whatever
++        // the global switch says right now.
++        ModelOptimizationSettings.copyFreeze(from: remoteSessionId, to: newSession.id)
+ 
+         // Update category if present
+         if let category = remoteSession.category {
+@@ -83,6 +87,15 @@ final class SessionForkManager {
+             untitledTitle: AppLocalized("Untitled"))
+         reservedDuplicateTitles.insert(dupTitle)
+         let newSession = await store.createSession(modelId: session.modelId, title: dupTitle)
++        // [T-opt-freeze] A duplicate is a byte copy of the transcript; keep the
++        // same optimisation mode so its prompt prefix stays identical too.
++        ModelOptimizationSettings.copyFreeze(from: sessionId, to: newSession.id)
++        // [T-tool-loading-mode] A duplicate is a copy of the same conversation,
++        // so it keeps the source's frozen tool-loading mode. Without this, a
++        // duplicate could silently switch schemas the first time it is opened
++        // under a different global setting — a confusing "same chat, different
++        // tools" surprise.
++        ToolLoadingSettings.copyFreeze(from: sessionId, to: newSession.id)
+         // createSession invalidates the session-list cache, so the title is
+         // visible to the next duplicate from here on.
+         reservedDuplicateTitles.remove(dupTitle)
+@@ -123,7 +136,7 @@ final class SessionForkManager {
+         if !markers.isEmpty {
+             // Authoritative new sort_orders, keyed by the new message id.
+             let newMessages = await store.loadMessages(sessionId: newSession.id)
+-            let newSortOrderById = Dictionary(
++            let newSortOrderById: [String: Int] = Dictionary(
+                 uniqueKeysWithValues: newMessages.map { ($0.id, $0.sortOrder) }
+             )
+             // Remap a referenced message id through the copy map. nil → nil.
+@@ -253,7 +266,7 @@ extension SessionForkManager {
+         for code in Bundle.main.localizations {
+             guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+                   let bundle = Bundle(path: path) else { continue }
+-            let word = String(localized: "Copy (session duplicate suffix)", bundle: bundle)
++            let word = AppLocalized( "Copy (session duplicate suffix)", bundle: bundle)
+             if word != "Copy (session duplicate suffix)" { words.append(word) }
+         }
+         return words

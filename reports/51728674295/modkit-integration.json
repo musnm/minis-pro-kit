@@ -1,0 +1,30 @@
+{
+  "modules": [
+    "03-host-access/reconstruction",
+    "05-reverse-toolchain/reconstruction",
+    "07-persona-injection/reconstruction",
+    "15-github-connection",
+    "16-terminal",
+    "17-context-window"
+  ],
+  "source_files": 16,
+  "request_sites": 8,
+  "source_hooks": "installed",
+  "compile": "pending",
+  "device_validation": "not-run",
+  "not_integrated": [
+    "01-dynamic-injector",
+    "02-kfd-trustcache",
+    "04-hook-compiler",
+    "06-mitm-proxy",
+    "08-stealth-js",
+    "09-relay-quota",
+    "12-decryptor",
+    "13-sideload-toolkit",
+    "14-branding"
+  ],
+  "official_features_retained": [
+    "10-cloud-backup/rclone",
+    "11-live-activity"
+  ]
+}
