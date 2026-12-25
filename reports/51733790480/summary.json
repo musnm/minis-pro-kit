@@ -1,0 +1,9 @@
+{
+  "official": "91901db77349579890c2449d607a19e93caf5274",
+  "patch_base": "6eda5523a9c14fa8edc4fd9fb72e643fe47f23be",
+  "pro_input": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+  "modkit_input": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+  "conflicts": [],
+  "status": "source-merged",
+  "device_validation": "not-run"
+}

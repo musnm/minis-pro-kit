@@ -1,0 +1,21 @@
+diff --git a/src/ios/Shared/AudioTogglePlaybackIntent.swift b/src/ios/Shared/AudioTogglePlaybackIntent.swift
+index 802ec63..ca788a2 100644
+--- a/src/ios/Shared/AudioTogglePlaybackIntent.swift
++++ b/src/ios/Shared/AudioTogglePlaybackIntent.swift
+@@ -1,6 +1,11 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// [T-ios-live-activity-audio-toggle] Shared constants for the Live Activity
+ /// audio play/pause control's cross-process handoff. Compiled into BOTH the main
+ /// app and the AgentWidget extension so the widget can request a toggle and the
+@@ -51,3 +56,4 @@ struct AudioTogglePlaybackIntent: LiveActivityIntent {
+         return .result()
+     }
+ }
++#endif
