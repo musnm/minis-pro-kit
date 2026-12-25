@@ -1,0 +1,36 @@
+{
+  "modules": [
+    "03-host-access/reconstruction",
+    "05-reverse-toolchain/reconstruction",
+    "07-persona-injection/reconstruction",
+    "15-github-connection",
+    "16-terminal",
+    "17-context-window",
+    "08-stealth-js",
+    "09-relay-quota"
+  ],
+  "source_files": 20,
+  "request_sites": 8,
+  "source_hooks": "installed",
+  "compile": "pending",
+  "device_validation": "not-run",
+  "not_integrated": [
+    "01-dynamic-injector",
+    "02-kfd-trustcache",
+    "04-hook-compiler",
+    "06-mitm-proxy",
+    "12-decryptor",
+    "13-sideload-toolkit",
+    "14-branding"
+  ],
+  "official_features_retained": [
+    "10-cloud-backup/rclone",
+    "11-live-activity"
+  ],
+  "web_client_hooks": {
+    "relay": "reachable settings, account CRUD, login/quota client; backend must implement documented endpoints",
+    "relay_tls": "system trust plus account-bound optional leaf pin; no trust bypass",
+    "browser": "document-start script on agent tabs and inherited popup configurations",
+    "verification": "pending targeted checks and archive; device not run"
+  }
+}

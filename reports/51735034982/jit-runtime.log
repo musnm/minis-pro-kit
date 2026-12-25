@@ -1,0 +1,1 @@
+PASS: direct JIT region uses the 1 MiB..120 MiB ish contract and scoped 1.16 anchors
