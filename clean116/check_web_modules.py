@@ -20,6 +20,13 @@ assert 'NavigationLink("抓包代理") { MMKProxySettingsView() }' in integratio
 assert '.sheet(item: $editing)' in relay_view and 'showingAdd' not in relay_view
 assert 'let ids = offsets.map { store.accounts[$0].id }' in relay_view
 assert 'ModKitRelayTrust.normalizedPin(for: account)' in relay_view
+assert 'specifier:' not in relay_view, 'String quota values cannot use SwiftUI-only interpolation'
+for label, expression in {
+    '余额': 'String(format: "%.2f", quota.balance) + " " + quota.currency',
+    '已用': 'String(format: "%.2f", quota.used)',
+    '额度': 'String(format: "%.2f", limit)',
+}.items():
+    assert f'LabeledContent("{label}", value: {expression})' in relay_view, label
 assert 'params.acceptLocalOnly = options.loopbackOnly' in proxy_server
 assert re.search(r'func importCA\(_ result: Result<URL,\s*Error>\)', proxy_view)
 assert 'options.interceptionEnabled = false' in proxy_view
@@ -44,7 +51,14 @@ with tempfile.TemporaryDirectory(prefix='clean116-web-',dir=os.environ.get('RUNN
  }
 }
 ''')
-    # Keep work to one bounded compile invocation for the selected module + assertions.
+    # Typecheck the actual iOS view as well as the Foundation client: -parse
+    # accepts String interpolation specifiers that fail overload resolution.
+    sdk=subprocess.check_output(['xcrun','--sdk','iphoneos','--show-sdk-path'],text=True).strip()
+    subprocess.run(['xcrun','swiftc','-swift-version','5','-typecheck',
+                    '-target','arm64-apple-ios16.0','-sdk',sdk,
+                    str(dest/'web_RelayQuota.swift'),str(dest/'ModKitRelayTrust.swift'),
+                    str(dest/'web_RelaySettingsView.swift')],check=True,timeout=120)
+    print('PASS: actual relay settings view typechecks against the iOS SDK',flush=True)
     subprocess.run(['xcrun','swiftc','-swift-version','5','-parse-as-library',str(dest/'web_RelayQuota.swift'),str(dest/'ModKitRelayTrust.swift'),str(main),'-o',str(tmp/'check')],check=True,timeout=60)
     subprocess.run([str(tmp/'check')],check=True,timeout=10)
     source=(dest/'web_StealthJS.swift').read_text()
