@@ -19,6 +19,8 @@ if changed:
         ios/'Views/Settings/ToolsSettingsView.swift',
         ios/'Views/Settings/SettingsSheet.swift',
         ios/'Views/Chat/AIChatView/AIChatView+NavigationTitle.swift',
+        ios/'Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift',
+        ios/'Views/Chat/AIChatView/Floating/FloatingWindowChrome.swift',
         ios/'Views/Chat/OffloadPermissionDialog.swift',
         ios/'MinisApp.swift',
     ])
