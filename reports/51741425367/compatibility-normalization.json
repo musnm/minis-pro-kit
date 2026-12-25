@@ -1,0 +1,794 @@
+[
+  {
+    "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+    "line_equivalent_shims_removed": 10
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserHistory.swift",
+    "line_equivalent_shims_removed": 16
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserManagementView.swift",
+    "line_equivalent_shims_removed": 44
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserSheetView.swift",
+    "line_equivalent_shims_removed": 50
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserUseManager.swift",
+    "line_equivalent_shims_removed": 12
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+FileTools.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+ProgrammaticPrompt.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/Jobs/HelperRunner.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/Jobs/ScheduledJobRunner.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantBlockV3.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantHeaderV3.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Bindings.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Search.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Snapshot.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+ToolFolding.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/MessageListV3SheetPresenters.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Agent/Offload/OffloadPermissionManager.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Agent/Session/MCPOAuthController.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/Session/MCPOAuthDiscovery.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Agent/Session/SessionLockStore.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Agent/Session/SkillStore.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Agent/Session/SoulStore.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Agent/Shell/OnDemandBash.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+    "line_equivalent_shims_removed": 23
+  },
+  {
+    "path": "src/ios/Debug/BrowserBenchTestView.swift",
+    "line_equivalent_shims_removed": 10
+  },
+  {
+    "path": "src/ios/Debug/DebugJSONRPC.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Debug/MessageListTestView.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Debug/SessionDataSimulator.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/MinisApp.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/NativeOffloads/PlayerOffloadBridge.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/NativeOffloads/SessionsOffloadBridge.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Anthropic/AnthropicModelsAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Anthropic/OAuthHTTPClient.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Providers/Antigravity/AntigravityModelsAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Antigravity/AntigravityProvider.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Providers/Antigravity/OAuth/AntigravityOAuthManager.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Providers/Copilot/CopilotModelsAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Providers/Gemini/GeminiModelsAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Gemini/GeminiProvider.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Providers/ModelsDevAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/OpenAI/OAuth/CodexOAuthManager.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/OpenAI/OpenAIModelsAPI.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Providers/OpenAI/OpenAIProvider.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Quota/QuotaAdapters.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Voice/VoiceProvider+Vendors.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/Voice/VoiceProvider.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Shared/AppLocalization.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift",
+    "line_equivalent_shims_removed": 20
+  },
+  {
+    "path": "src/ios/Shared/FontSettings.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Views/Alarms/AlarmListView.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Backup/ICloudBackupView.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift",
+    "line_equivalent_shims_removed": 16
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift",
+    "line_equivalent_shims_removed": 91
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift",
+    "line_equivalent_shims_removed": 24
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Composer/MicButton.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/EmptyChatDirectoryTimeline.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/SessionOverrideListParts.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift",
+    "line_equivalent_shims_removed": 13
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/MoveToSessionSheet.swift",
+    "line_equivalent_shims_removed": 13
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/SpeechLanguagePickerSheet.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift",
+    "line_equivalent_shims_removed": 20
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift",
+    "line_equivalent_shims_removed": 12
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift",
+    "line_equivalent_shims_removed": 23
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Views/Chat/AgentCallbackCellView.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Chat/AlwaysOnOverlay.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/Chat/AssistantBlockView.swift",
+    "line_equivalent_shims_removed": 38
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatExportRenderer.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatInputBar.swift",
+    "line_equivalent_shims_removed": 35
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatMessageViews.swift",
+    "line_equivalent_shims_removed": 38
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatShareSelectionView.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatTurnScreenshot.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Chat/HelperBlockView.swift",
+    "line_equivalent_shims_removed": 45
+  },
+  {
+    "path": "src/ios/Views/Chat/HelperSheet.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Chat/LazyLongTextView.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/AudioPreview.swift",
+    "line_equivalent_shims_removed": 7
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/ImagePreview.swift",
+    "line_equivalent_shims_removed": 16
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/MessageImageGallery.swift",
+    "line_equivalent_shims_removed": 10
+  },
+  {
+    "path": "src/ios/Views/Chat/Media/VideoPlayer.swift",
+    "line_equivalent_shims_removed": 15
+  },
+  {
+    "path": "src/ios/Views/Chat/MinisMediaViews.swift",
+    "line_equivalent_shims_removed": 27
+  },
+  {
+    "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/Views/Chat/PaginatedMarkdownView.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/Chat/ScheduledTaskDetailView.swift",
+    "line_equivalent_shims_removed": 39
+  },
+  {
+    "path": "src/ios/Views/Chat/SessionMemoryView.swift",
+    "line_equivalent_shims_removed": 28
+  },
+  {
+    "path": "src/ios/Views/Chat/SessionSkillsView.swift",
+    "line_equivalent_shims_removed": 16
+  },
+  {
+    "path": "src/ios/Views/Chat/TextFadeAnimator.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+    "line_equivalent_shims_removed": 124
+  },
+  {
+    "path": "src/ios/Views/Chat/UsageStatsView.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Chat/UserAskCardView.swift",
+    "line_equivalent_shims_removed": 72
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/InlineVoiceInputView.swift",
+    "line_equivalent_shims_removed": 27
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/SpeechPlayerControl.swift",
+    "line_equivalent_shims_removed": 15
+  },
+  {
+    "path": "src/ios/Views/Chat/WebLoadError.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+    "line_equivalent_shims_removed": 26
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+EmptyState.swift",
+    "line_equivalent_shims_removed": 12
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+FAB.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+Layout.swift",
+    "line_equivalent_shims_removed": 55
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+RemoteSessions.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SectionHeaders.swift",
+    "line_equivalent_shims_removed": 19
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SelectionToolbar.swift",
+    "line_equivalent_shims_removed": 7
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+    "line_equivalent_shims_removed": 15
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SidebarGrouping.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView+SidebarToolbar.swift",
+    "line_equivalent_shims_removed": 28
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift",
+    "line_equivalent_shims_removed": 15
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sheets/ExportPreviewSheet.swift",
+    "line_equivalent_shims_removed": 11
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sheets/SessionEditSheet.swift",
+    "line_equivalent_shims_removed": 12
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift",
+    "line_equivalent_shims_removed": 26
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift",
+    "line_equivalent_shims_removed": 11
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionListRows.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SessionRow.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/SyncStatusIndicators.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPFormSheet.swift",
+    "line_equivalent_shims_removed": 57
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPIntegrationsView.swift",
+    "line_equivalent_shims_removed": 29
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPJSONImportSheet.swift",
+    "line_equivalent_shims_removed": 11
+  },
+  {
+    "path": "src/ios/Views/MCP/SessionMCPsView.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Providers/AddProviderView.swift",
+    "line_equivalent_shims_removed": 106
+  },
+  {
+    "path": "src/ios/Views/Providers/AgentLoopModelsView.swift",
+    "line_equivalent_shims_removed": 28
+  },
+  {
+    "path": "src/ios/Views/Providers/CopilotDeviceLoginSheet.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Views/Providers/GroupSlotPicker.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Providers/KimiDeviceLoginSheet.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelDisplayTraits.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+    "line_equivalent_shims_removed": 58
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelGroupsView.swift",
+    "line_equivalent_shims_removed": 39
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelQuickTestSheet.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Views/Providers/OnboardingModelSelectionView.swift",
+    "line_equivalent_shims_removed": 20
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+    "line_equivalent_shims_removed": 161
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderInstancesView.swift",
+    "line_equivalent_shims_removed": 28
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderQuotaSection.swift",
+    "line_equivalent_shims_removed": 24
+  },
+  {
+    "path": "src/ios/Views/Providers/QuotaDetailSheet.swift",
+    "line_equivalent_shims_removed": 17
+  },
+  {
+    "path": "src/ios/Views/Providers/QuotaPickerHints.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Views/Providers/SessionModelPicker.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Views/Providers/ThinkingRuleEditorView.swift",
+    "line_equivalent_shims_removed": 31
+  },
+  {
+    "path": "src/ios/Views/Providers/ThinkingRulesSection.swift",
+    "line_equivalent_shims_removed": 20
+  },
+  {
+    "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+    "line_equivalent_shims_removed": 87
+  },
+  {
+    "path": "src/ios/Views/Rootfs/AOJITSettingsView.swift",
+    "line_equivalent_shims_removed": 26
+  },
+  {
+    "path": "src/ios/Views/Rootfs/FileBrowserView.swift",
+    "line_equivalent_shims_removed": 47
+  },
+  {
+    "path": "src/ios/Views/Rootfs/ISHTerminalView.swift",
+    "line_equivalent_shims_removed": 8
+  },
+  {
+    "path": "src/ios/Views/Rootfs/MirrorSpeedTestView.swift",
+    "line_equivalent_shims_removed": 26
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsManagementView.swift",
+    "line_equivalent_shims_removed": 31
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsResetButton.swift",
+    "line_equivalent_shims_removed": 16
+  },
+  {
+    "path": "src/ios/Views/Settings/AppLockOverlay.swift",
+    "line_equivalent_shims_removed": 6
+  },
+  {
+    "path": "src/ios/Views/Settings/AppearanceSettingsView.swift",
+    "line_equivalent_shims_removed": 9
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupAndRestoreView.swift",
+    "line_equivalent_shims_removed": 4
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupCategoryIcon.swift",
+    "line_equivalent_shims_removed": 1
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupDestinationDetailView.swift",
+    "line_equivalent_shims_removed": 64
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupDestinationPicker.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupHUD.swift",
+    "line_equivalent_shims_removed": 2
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupHistoryDetailView.swift",
+    "line_equivalent_shims_removed": 31
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupRestoreView.swift",
+    "line_equivalent_shims_removed": 76
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSettingsView.swift",
+    "line_equivalent_shims_removed": 71
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSkippedFilesView.swift",
+    "line_equivalent_shims_removed": 3
+  },
+  {
+    "path": "src/ios/Views/Settings/CloudSyncSettingsView.swift",
+    "line_equivalent_shims_removed": 91
+  },
+  {
+    "path": "src/ios/Views/Settings/ConfigAuditDetailView.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Settings/ConfigAuditView.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Views/Settings/CrashDiagnosticsView.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift",
+    "line_equivalent_shims_removed": 27
+  },
+  {
+    "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+    "line_equivalent_shims_removed": 43
+  },
+  {
+    "path": "src/ios/Views/Settings/FaceIDProtectionSettingsView.swift",
+    "line_equivalent_shims_removed": 12
+  },
+  {
+    "path": "src/ios/Views/Settings/HelperSettingsView.swift",
+    "line_equivalent_shims_removed": 18
+  },
+  {
+    "path": "src/ios/Views/Settings/LogManagementView.swift",
+    "line_equivalent_shims_removed": 23
+  },
+  {
+    "path": "src/ios/Views/Settings/MemoryManagementView.swift",
+    "line_equivalent_shims_removed": 13
+  },
+  {
+    "path": "src/ios/Views/Settings/MountDetailView.swift",
+    "line_equivalent_shims_removed": 27
+  },
+  {
+    "path": "src/ios/Views/Settings/MountedFoldersSettingsView.swift",
+    "line_equivalent_shims_removed": 36
+  },
+  {
+    "path": "src/ios/Views/Settings/OffloadPermissionSettingsView.swift",
+    "line_equivalent_shims_removed": 14
+  },
+  {
+    "path": "src/ios/Views/Settings/RcloneAddServerView.swift",
+    "line_equivalent_shims_removed": 41
+  },
+  {
+    "path": "src/ios/Views/Settings/SettingsSheet.swift",
+    "line_equivalent_shims_removed": 61
+  },
+  {
+    "path": "src/ios/Views/Settings/SharedFoldersSettingsView.swift",
+    "line_equivalent_shims_removed": 13
+  },
+  {
+    "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+    "line_equivalent_shims_removed": 32
+  },
+  {
+    "path": "src/ios/Views/Settings/StorageManagementView.swift",
+    "line_equivalent_shims_removed": 35
+  },
+  {
+    "path": "src/ios/Views/Settings/ToolsSettingsView.swift",
+    "line_equivalent_shims_removed": 5
+  },
+  {
+    "path": "src/ios/Views/Skills/SkillsManagementView.swift",
+    "line_equivalent_shims_removed": 80
+  },
+  {
+    "path": "src/ios/Views/Sync/CloudSyncSettingsV2View.swift",
+    "line_equivalent_shims_removed": 26
+  },
+  {
+    "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+    "line_equivalent_shims_removed": 90
+  },
+  {
+    "path": "src/ios/WebApp/WebAppAddToHomeSheet.swift",
+    "line_equivalent_shims_removed": 22
+  }
+]
