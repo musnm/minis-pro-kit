@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           mkdir -p app "reports/$GITHUB_RUN_ID"
           tar -xzf in/ported-source.tar.gz -C app
-          python3 kit/clean116/parse_swift.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
+          python3 kit/clean116/parse_swift.py app --changed-surface 2>&1 | tee "reports/$GITHUB_RUN_ID/swift-parse.log"
           python3 kit/clean116/check_web_modules.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/web-modules-check.log"
       - uses: actions/upload-artifact@v4
         if: always()
