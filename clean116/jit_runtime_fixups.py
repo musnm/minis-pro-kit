@@ -136,9 +136,8 @@ BOOL ProJITCanExecute(void) {
 }
 ''')
 
-# The donor substrate is already present in ISHKernel.m. Use a whitespace-
-# tolerant line anchor because the official 1.16 three-way resolution can
-# retain the same statement with different indentation.
+# The donor substrate is already present in ISHKernel.m. Match the actual
+# statement with whitespace tolerance, not literal regex escape characters.
 p = ios / "iSH/ISHKernel.m"
 s = p.read_text()
 import_line = '#import "Terminal/ProFeatures/ProJITRegion.h"\n'
@@ -146,8 +145,8 @@ if import_line not in s:
     s = import_line + s
 
 jit_if = re.compile(
-    r'(?m)^(?P<indent>[ \\t]*)if[ \\t]*\\([ \\t]*'
-    r'ish_jit_probe_serviced[ \\t]*\\([ \\t]*\\)[ \\t]*==[ \\t]*0[ \\t]*\\)[ \\t]*\\{'
+    r'(?m)^(?P<indent>[ \t]*)if[ \t]*\([ \t]*'
+    r'ish_jit_probe_serviced[ \t]*\([ \t]*\)[ \t]*==[ \t]*0[ \t]*\)[ \t]*\{'
 )
 matches = list(jit_if.finditer(s))
 if len(matches) != 1:
@@ -155,18 +154,19 @@ if len(matches) != 1:
         'Expected one iSH JIT fallback anchor in ISHKernel.m; found '
         + str(len(matches))
     )
-m = matches[0]
-indent = m.group('indent')
-lines = [
-    f'{indent}void *directRX = NULL, *directRW = NULL;',
-    f'{indent}if (ProJITCreateRegion(bytes, &directRX, &directRW)) {{',
-    f'{indent}    ish_jit_install_region(directRX, directRW, bytes);',
-    f'{indent}    NSLog(@"[JIT] installed %zu MiB signature-permitted region rx=%p rw=%p", bytes >> 20, directRX, directRW);',
-    f'{indent}    return YES;',
-    f'{indent}}}',
-    '',
-]
-s = s[:m.start()] + '\n'.join(lines) + s[m.start():]
+if 'void *directRX = NULL, *directRW = NULL;' not in s:
+    m = matches[0]
+    indent = m.group('indent')
+    lines = [
+        f'{indent}void *directRX = NULL, *directRW = NULL;',
+        f'{indent}if (ProJITCreateRegion(bytes, &directRX, &directRW)) {{',
+        f'{indent}    ish_jit_install_region(directRX, directRW, bytes);',
+        f'{indent}    NSLog(@"[JIT] installed %zu MiB signature-permitted region rx=%p rw=%p", bytes >> 20, directRX, directRW);',
+        f'{indent}    return YES;',
+        f'{indent}}}',
+        '',
+    ]
+    s = s[:m.start()] + '\n'.join(lines) + s[m.start():]
 p.write_text(s)
 
 # Register the Objective-C header inside the actual bridging-header guard.
@@ -180,10 +180,14 @@ if bridge_line not in s:
     s = s.replace(guard, bridge_line + '\n\n' + guard, 1)
 p.write_text(s)
 
-# Preserve the debugger indicator, but do not show setup as unavailable when
-# direct executable pages are actually usable under TrollStore entitlements.
+# Both ToolsSettingsView and JITSetupSheet have a Debugger row. Only modify
+# the former; the setup sheet and the remaining feature declarations stay intact.
 p = ios / "Views/Settings/ToolsSettingsView.swift"
 s = p.read_text()
+boundary = '// MARK: - Acceleration modes'
+if s.count(boundary) != 1:
+    raise SystemExit('ToolsSettingsView declaration boundary not found exactly once')
+s, tail = s.split(boundary, 1)
 state = '    @State private var directJITAvailable: Bool?'
 if state not in s:
     marker = '    @State private var showJITSetup = false'
@@ -219,6 +223,6 @@ if 'let available = await Task.detached(priority: .utility) { ProJITCanExecute()
     if s.count(loading) != 1:
         raise SystemExit('ToolsSettingsView loading-mode anchor not found exactly once')
     s = s.replace(loading, loading + '\n' + probe, 1)
-p.write_text(s)
+p.write_text(s + boundary + tail)
 
-print('PASS: direct JIT region uses the 1 MiB..120 MiB ish contract and robust 1.16 anchors')
+print('PASS: direct JIT region uses the 1 MiB..120 MiB ish contract and scoped 1.16 anchors')
