@@ -43,6 +43,8 @@ jobs:
           python3 kit/clean116/integrate_modkit.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit.log"
           python3 kit/clean116/modkit_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/modkit-runtime.log"
           python3 kit/clean116/integrate_web_modules.py --app app --kit modkit --report "reports/$GITHUB_RUN_ID" 2>&1 | tee "reports/$GITHUB_RUN_ID/web-modules.log"
+          python3 kit/clean116/web_archive_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/web-archive-fixups.log"
+          python3 kit/clean116/sdk_archive_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/sdk-archive-fixups.log"
           python3 kit/clean116/jit_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/jit-runtime.log"
           python3 kit/clean116/check_sources.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/source-contract.log"
           mkdir -p out
