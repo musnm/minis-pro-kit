@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift b/src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift
+index 4824262..00d8d66 100644
+--- a/src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift
++++ b/src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift
+@@ -97,7 +97,7 @@ struct NavBarStyleModifier: ViewModifier {
+             content
+                 .toolbarBackground(ChatColors.background, for: .navigationBar)
+                 .toolbarBackground(.visible, for: .navigationBar)
+-                .overlay(alignment: .top) {
++                .overlay(Group {
+                     if measuresSafeArea {
+                         // [T-ios-geometry-observer-crash] onGeometryChange
+                         // replaces the GeometryReader scaffold (async-renderer
+@@ -113,7 +113,7 @@ struct NavBarStyleModifier: ViewModifier {
+                             .ignoresSafeArea()
+                             .frame(height: 0)
+                     }
++                }, alignment: .top)
+                 }
+         }
+     }
+-}

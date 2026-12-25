@@ -1,0 +1,73 @@
+diff --cc src/ios/Views/Settings/LogManagementView.swift
+index d7b94f2,483c8f5..0000000
+--- a/src/ios/Views/Settings/LogManagementView.swift
++++ b/src/ios/Views/Settings/LogManagementView.swift
+@@@ -213,40 -204,30 +213,43 @@@ struct LogManagementView: View 
+              }
+          }
+          .toolbar {
++             ToolbarItemGroup(placement: .compatTopBarTrailing) {
+              if !vm.logFiles.isEmpty && tab == "logs" {
+-                 ToolbarItem(placement: .topBarTrailing) {
+                      Button {
+ -                        showShareSheet = true
+ +                        // [FIX-261106-07] Share the same redaction Export
+ +                        // Diagnostics applies, not the raw files.
+ +                        preparingShare = true
+ +                        let urls = vm.logFiles.map(\.url)
+ +                        Task.detached(priority: .userInitiated) {
+ +                            let copies = LogRedaction.sanitizedCopies(of: urls)
+ +                            await MainActor.run {
+ +                                preparingShare = false
+ +                                shareURLs = copies
+ +                                showShareSheet = !copies.isEmpty
+ +                            }
+ +                        }
+                      } label: {
+ -                        Image(systemName: "square.and.arrow.up")
+ +                        if preparingShare { ProgressView() } else { Image(systemName: "square.and.arrow.up") }
+                      }
+ +                    .disabled(preparingShare)
+ +                    .accessibilityLabel(Text("Share Logs (redacted)"))
+                  }
+              }
+          }
+          .sheet(isPresented: $showShareSheet) {
+ -            LogShareSheet(urls: vm.logFiles.map(\.url))
+ +            LogShareSheet(urls: shareURLs)
+          }
+-         .alert("Delete All Logs?", isPresented: $showDeleteAllConfirm) {
+-             Button("Delete All", role: .destructive) {
++         .compatAlert(AppLocalized("Delete All Logs?"), isPresented: $showDeleteAllConfirm,
++             message: "This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.") {
++ 
++             CompatAlertAction(AppLocalized("Delete All"), role: .destructive) {
+                  LoggingManager.shared.deleteAllLogs()
+                  vm.load()
++ 
++             }
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
+              }
+-             Button("Cancel", role: .cancel) {}
+-         } message: {
+-             Text("This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.")
+          }
+      }
+  }
+@@@ -275,9 -252,7 +278,15 @@@ struct LogDetailView: View 
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+              ToolbarItem(placement: .topBarTrailing) {
+++<<<<<<< HEAD
+ +                // [FIX-261106-07] The same redaction as the list's Share and
+ +                // Export Diagnostics; the button appears once the copy exists.
+ +                if let shareCopy { ShareLink(item: shareCopy) } else { ProgressView() }
+++||||||| 6eda552
+++                ShareLink(item: url)
+++=======
++                 CompatShareLink(item: url)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+              }
+          }
+          .task {

@@ -1,0 +1,277 @@
+diff --cc src/ios/Views/MCP/MCPFormSheet.swift
+index 7a9e6ca,7947daa..0000000
+--- a/src/ios/Views/MCP/MCPFormSheet.swift
++++ b/src/ios/Views/MCP/MCPFormSheet.swift
+@@@ -148,9 -115,8 +148,17 @@@ struct MCPFormSheet: View 
+                  }
+  
+                  Section(AppLocalized("Note (shown to the agent)")) {
+++<<<<<<< HEAD
+ +                    SettingsFormField(AppLocalized("Optional description"), text: $note, axis: .vertical,
+ +                                      name: Text(AppLocalized("Note (shown to the agent)")))
+ +                        .lineLimit(1...4)
+++||||||| 6eda552
+++                    TextField(AppLocalized("Optional description"), text: $note, axis: .vertical)
+++                        .lineLimit(1...4)
+++=======
++                     TextField(AppLocalized("Optional description"), text: $note)
++                         .lineLimit(4)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  }
+              }
+              .navigationTitle(Text(isEditing ? "Edit Server" : "Add Server"))
+@@@ -176,32 -159,10 +184,32 @@@
+                  .disabled(!canSave)
+                  .padding(.horizontal)
+                  .padding(.vertical, 12)
+-                 .background(.bar)
++                 .compatBackground(CompatMaterial.bar)
+              }
+ +            #else
+ +            // The Mac sheet's toolbar shows one view per bottom-bar placement:
+ +            // a ToolbarItemGroup drew only its first item, and a .primaryAction
+ +            // item vanished once a confirm button was there. So the sheet draws
+ +            // its own bar - More leading, Cancel and the default Save trailing,
+ +            // with Esc and Return as in any Mac dialog.
+ +            .safeAreaInset(edge: .bottom) {
+ +                HStack {
+ +                    exportMenu
+ +                        .fixedSize()
+ +                    Spacer()
+ +                    Button(AppLocalized("Cancel")) { dismiss() }
+ +                        .keyboardShortcut(.cancelAction)
+ +                    Button("Save", action: save)
+ +                        .keyboardShortcut(.defaultAction)
+ +                        .disabled(!canSave)
+ +                }
+ +                .padding(.horizontal, 20)
+ +                .padding(.vertical, 12)
+ +                .background(.bar)
+ +            }
+ +            #endif
+              // Self-dismissing "Copied" capsule, mirroring FileBrowserView.
+-             .overlay(alignment: .bottom) {
++             .overlay(Group {
+                  if copiedToast {
+                      Label(AppLocalized("Copied"), systemImage: "checkmark.circle.fill")
+                          .font(.subheadline.weight(.medium))
+@@@ -336,19 -288,9 +344,19 @@@
+                          }
+                      }
+                      .disabled(isAuthorizing || !canSave || oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty)
+-                     .buttonStyle(.borderedProminent)
++                     .buttonStyle(Compat14BorderedProminentButtonStyle())
+                      .controlSize(.small)
+                  }
+ +            }
+ +            // [T-mcp-oauth-signin] Shown under either mode: the note that sent
+ +            // the user from the browser sign-in to the manual form used to sit
+ +            // in the browser rows, which that very switch had just hidden.
+ +            if authMode != .none {
+ +                if let discoveryNote {
+ +                    Text(discoveryNote)
+ +                        .font(.caption)
+ +                        .foregroundStyle(.secondary)
+ +                }
+                  if let oauthError {
+                      Text(oauthError)
+                          .font(.caption)
+@@@ -364,85 -306,67 +372,193 @@@
+          }
+      }
+  
+ -    /// Save first (the guest transport keys everything off the persisted
+ -    /// server), then run the interactive flow.
+ -    // [T-mcp-oauth-dcr] The browser path's rows: a one-line explanation, the
+ -    // Connect button, then — once discovery has run — the native confirmation
+ -    // card naming the service before any system sheet appears.
+ +    // [T-mcp-oauth-signin] The browser path's rows: one line of explanation,
+ +    // the state, and ONE button that finds the service, registers this app,
+ +    // opens the sign-in page and stores the result. The card that used to
+ +    // stand between "found" and "sign in" is gone: its Continue button did
+ +    // nothing (GitHub #432), and no other client asks for that second tap.
+      @ViewBuilder
+      private var browserAuthRows: some View {
+++<<<<<<< HEAD
+ +        VStack(alignment: .leading, spacing: 8) {
+ +            Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
+++||||||| 6eda552
+++        if let outcome = pendingDiscovery {
+++            VStack(alignment: .leading, spacing: 8) {
+++                Label(AppLocalized("Ready to sign in"), systemImage: "checkmark.shield")
+++                    .font(.subheadline.weight(.semibold))
+++                    .foregroundStyle(.green)
+++                // Naming the issuer is the point of this card: the user should
+++                // know WHICH service is about to ask for their password before
+++                // the system sheet takes over the screen.
+++                Text(outcome.issuer)
+++                    .font(.caption)
+++                    .foregroundStyle(.secondary)
+++                    .lineLimit(2)
+++                    .truncationMode(.middle)
+++                if outcome.reusedCachedClient {
+++                    Text(AppLocalized("Reusing this app's existing registration."))
+++                        .font(.caption2)
+++                        .foregroundStyle(.tertiary)
+++                }
+++                Button {
+++                    Task { await continueBrowserAuthorize(outcome) }
+++                } label: {
+++                    if isAuthorizing {
+++                        ProgressView()
+++                    } else {
+++                        Text(AppLocalized("Continue"))
+++                    }
+++                }
+++                .disabled(isAuthorizing)
+++                .buttonStyle(.borderedProminent)
+++                .controlSize(.small)
+++            }
+++        } else {
+++            VStack(alignment: .leading, spacing: 8) {
+++                Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
+++                    .font(.caption)
+++                    .foregroundStyle(.secondary)
+++                Button {
+++                    Task { await runDiscovery() }
+++                } label: {
+++                    if isAuthorizing {
+++                        ProgressView()
+++                    } else {
+++                        Text(AppLocalized("Connect…"))
+++                    }
+++                }
+++                .disabled(isAuthorizing || url.trimmingCharacters(in: .whitespaces).isEmpty)
+++                .buttonStyle(.borderedProminent)
+++                .controlSize(.small)
+++            }
+++        }
+++        if let discoveryNote {
+++            Text(discoveryNote)
+++=======
++         if let outcome = pendingDiscovery {
++             VStack(alignment: .leading, spacing: 8) {
++                 Label(AppLocalized("Ready to sign in"), systemImage: "checkmark.shield")
++                     .font(.subheadline.weight(.semibold))
++                     .foregroundStyle(.green)
++                 // Naming the issuer is the point of this card: the user should
++                 // know WHICH service is about to ask for their password before
++                 // the system sheet takes over the screen.
++                 Text(outcome.issuer)
++                     .font(.caption)
++                     .foregroundStyle(.secondary)
++                     .lineLimit(2)
++                     .truncationMode(.middle)
++                 if outcome.reusedCachedClient {
++                     Text(AppLocalized("Reusing this app's existing registration."))
++                         .font(.caption2)
++                         .foregroundStyle(.tertiary)
++                 }
++                 Button {
++                     Task { await continueBrowserAuthorize(outcome) }
++                 } label: {
++                     if isAuthorizing {
++                         ProgressView()
++                     } else {
++                         Text(AppLocalized("Continue"))
++                     }
++                 }
++                 .disabled(isAuthorizing)
++                 .buttonStyle(Compat14BorderedProminentButtonStyle())
++                 .controlSize(.small)
++             }
++         } else {
++             VStack(alignment: .leading, spacing: 8) {
++                 Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
++                     .font(.caption)
++                     .foregroundStyle(.secondary)
++                 Button {
++                     Task { await runDiscovery() }
++                 } label: {
++                     if isAuthorizing {
++                         ProgressView()
++                     } else {
++                         Text(AppLocalized("Connect…"))
++                     }
++                 }
++                 .disabled(isAuthorizing || url.trimmingCharacters(in: .whitespaces).isEmpty)
++                 .buttonStyle(Compat14BorderedProminentButtonStyle())
++                 .controlSize(.small)
++             }
++         }
++         if let discoveryNote {
++             Text(discoveryNote)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+ +            HStack {
+ +                if isAuthorized {
+ +                    Label(AppLocalized("Signed in"), systemImage: "checkmark.seal.fill")
+ +                        .foregroundStyle(.green)
+ +                        .font(.subheadline)
+ +                } else if needsSignInAgain {
+ +                    Label(AppLocalized("Sign-in expired"), systemImage: "exclamationmark.triangle.fill")
+ +                        .foregroundStyle(.orange)
+ +                        .font(.subheadline)
+ +                } else {
+ +                    Label(AppLocalized("Not signed in"), systemImage: "xmark.seal")
+ +                        .foregroundStyle(.secondary)
+ +                        .font(.subheadline)
+ +                }
+ +                Spacer()
+ +                Button {
+ +                    Task { await runBrowserSignIn() }
+ +                } label: {
+ +                    if isAuthorizing {
+ +                        ProgressView()
+ +                    } else {
+ +                        Text(isAuthorized || needsSignInAgain ? AppLocalized("Sign In Again") : AppLocalized("Sign In"))
+ +                    }
+ +                }
+ +                .disabled(!MCPOAuthSignInLogic.canSignIn(name: name, url: url, busy: isAuthorizing))
+ +                .buttonStyle(.borderedProminent)
+ +                .controlSize(.small)
+ +            }
+ +            if let signInPhase {
+ +                Text(Self.phaseText(signInPhase))
+ +                    .font(.caption)
+ +                    .foregroundStyle(.secondary)
+ +            }
+ +        }
+ +        // Each button is its own row: two buttons in one Form row share the
+ +        // row's tap.
+ +        if isAuthorized && !isAuthorizing {
+ +            Button(AppLocalized("Sign Out"), role: .destructive) {
+ +                MCPOAuthController.signOut(server: name.trimmingCharacters(in: .whitespaces))
+ +                isAuthorized = false
+ +                discoveryNote = nil
+ +            }
+ +            .font(.subheadline)
+ +        }
+ +        if (isAuthorized || needsSignInAgain || !(browserOAuth?.clientId.isEmpty ?? true)) && !isAuthorizing {
+ +            Button(AppLocalized("Reset Sign-In…"), role: .destructive) {
+ +                confirmResetSignIn = true
+ +            }
+ +            .font(.subheadline)
+ +            .confirmationDialog(
+ +                AppLocalized("Reset the sign-in for this service?"),
+ +                isPresented: $confirmResetSignIn,
+ +                titleVisibility: .visible
+ +            ) {
+ +                Button(AppLocalized("Reset"), role: .destructive) { resetBrowserSignIn() }
+ +                Button(AppLocalized("Cancel"), role: .cancel) {}
+ +            } message: {
+ +                Text(AppLocalized("You are signed out and Minis forgets its registration with the service. The next sign-in registers again."))
+ +            }
+ +        }
+ +    }
+ +
+ +    private static func phaseText(_ phase: MCPOAuthController.SignInPhase) -> String {
+ +        switch phase {
+ +        case .discovering: return AppLocalized("Finding the sign-in page…")
+ +        case .registeringAgain: return AppLocalized("The service no longer knew this app. Registering again…")
+ +        case .waitingForBrowser: return AppLocalized("Waiting for you to sign in in the browser…")
+ +        case .finishing: return AppLocalized("Finishing sign-in…")
+          }
+      }
+  

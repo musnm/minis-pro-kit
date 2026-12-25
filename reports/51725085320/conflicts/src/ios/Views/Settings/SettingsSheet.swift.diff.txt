@@ -1,0 +1,1080 @@
+diff --cc src/ios/Views/Settings/SettingsSheet.swift
+index 46f8dc7,82c6ede..0000000
+--- a/src/ios/Views/Settings/SettingsSheet.swift
++++ b/src/ios/Views/Settings/SettingsSheet.swift
+@@@ -49,367 -44,38 +51,722 @@@ struct SettingsSheet: View 
+      @Binding var showTerminal: Bool
+      @AppStorage("appearanceMode") private var appearanceMode: Int = 0
+      @Environment(\.dismiss) private var dismiss
+-     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
+-     @State private var navPath = NavigationPath()
++     /// [T-ios26-settings-hang] Deliberately NOT `@ObservedObject`: subscribing
++     /// to the whole coordinator made every one of its a dozen `@Published`
++     /// writes (including the ones this sheet performs in `onAppear`) re-evaluate
++     /// this entire body — 7 sections and 20 rows — while the sheet was still
++     /// being laid out. Reads go through the singleton; the one event we actually
++     /// care about is subscribed below.
++     private var deepLink: DeepLinkCoordinator { DeepLinkCoordinator.shared }
++     /// [ios14] `NavigationPath` is iOS 16; the sheet keeps a typed array and
++     /// `Compat14PathStack` maps it onto `NavigationStack(path:)` (16) or a
++     /// hidden `NavigationLink(isActive:)` push (14/15).
++     @State private var navPath: [SettingsDestination] = []
+      @State private var showFeedbackDialog = false
++     /// [T-ios26-settings-hang] Present-time probe: `init` runs when the sheet
++     /// is created, `onAppear` once its body has been built and laid out, so the
++     /// delta is the cost the watchdog was measuring. Logged only when slow.
++     nonisolated(unsafe) private static var presentStart: CFAbsoluteTime = 0
++ 
++     init(showTerminal: Binding<Bool>) {
++         self._showTerminal = showTerminal
++         Self.presentStart = CFAbsoluteTimeGetCurrent()
++     }
+  
+      var body: some View {
+-         NavigationStack(path: $navPath) {
++         Compat14PathStack(path: $navPath) {
+              List {
+++<<<<<<< HEAD
+ +                Section {
+ +                    NavigationLink {
+ +                        ProviderInstancesView()
+ +                    } label: {
+ +                        if #available(iOS 26, *) {
+ +                            Label("Manage Providers", systemImage: "key.circle.fill")
+ +                        } else {
+ +                            Label("Manage Providers", systemImage: "lock.circle.fill")
+ +                        }
+ +                    }
+ +
+ +                    NavigationLink {
+ +                        ModelGroupsView()
+ +                    } label: {
+ +                        Label("Model Groups", systemImage: "gearshape.circle.fill")
+ +                    }
+ +
+ +                    NavigationLink {
+ +                        UsageStatsView()
+ +                    } label: {
+ +                        Label("Token Usage", systemImage: "chart.line.uptrend.xyaxis.circle.fill")
+ +                    }
+ +                } header: {
+ +                    Text("LLM Providers")
+ +                } footer: {
+ +                    Text("Configure which models the agent uses, manage API keys & OAuth for each provider, and create model groups for fallback or load balancing.")
+ +                }
+ +
+ +                Section("Appearance") {
+ +                    NavigationLink {
+ +                        AppearanceSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Appearance")
+ +                        } icon: {
+ +                            Image(systemName: "paintbrush.fill")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.indigo, in: Circle())
+ +                        }
+ +                    }
+ +                }
+ +
+ +                Section("Agent Runtime") {
+ +                    // [T-tools-granular-switches] First row: per-tool switches.
+ +                    NavigationLink {
+ +                        ToolsSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text(AppLocalized("Agent Tools"))
+ +                        } icon: {
+ +                            Image(systemName: "wrench.and.screwdriver.fill")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.indigo, in: Circle())
+ +                        }
+ +                    }
+ +                    // [T-sub-agents-v1] Directly under Agent Tools: the two pages
+ +                    // are the tool surface (which tools exist) and the delegation
+ +                    // surface (who runs a delegated task), so they read as a pair.
+ +                    NavigationLink {
+ +                        HelperSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text(AppLocalized("Sub Agents"))
+ +                        } icon: {
+ +                            // [T-agent-icon] Same violet and glyph the agent block
+ +                            // and tool sheet use in chat, so the settings row reads
+ +                            // as the same feature. `glyph` is the bare figure pair
+ +                            // meant for a caller that already draws the disc — the
+ +                            // wider person.2.wave.2 reached the edge of the 21pt
+ +                            // circle at this section's icon size.
+ +                            Image(systemName: HelperAccent.glyph)
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(HelperAccent.color, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        SkillsManagementView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Skills")
+ +                        } icon: {
+ +                            Image(systemName: "puzzlepiece.extension")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.blue, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        SoulSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Soul")
+ +                        } icon: {
+ +                            Image(systemName: "sparkles")
+ +                                .font(.system(size: 11))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.pink, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        MemoryManagementView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Memory")
+ +                        } icon: {
+ +                            Image(systemName: "brain.head.profile")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.purple, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        MCPIntegrationsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("MCP Integrations")
+ +                        } icon: {
+ +                            Image(systemName: "square.stack.3d.up")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.teal, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        EnvironmentVariablesView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Environment Variables")
+ +                        } icon: {
+ +                            Image(systemName: "terminal")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.green, in: Circle())
+ +                        }
+ +                    }
+ +                }
+ +
+ +                Section("Storage") {
+ +                    NavigationLink {
+ +                        StorageManagementView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Storage")
+ +                        } icon: {
+ +                            Image(systemName: "archivebox")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.blue, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        SharedFoldersSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Shared Folders")
+ +                        } icon: {
+ +                            Image(systemName: "folder.fill.badge.person.crop")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.green, in: Circle())
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        MountedFoldersSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            // [FIX-261024-07] Red dot while a mount needs its
+ +                            // folder re-selected (new device / restored backup).
+ +                            HStack {
+ +                                Text("Mount External Folders")
+ +                                Spacer()
+ +                                MountReauthorizationDot()
+ +                            }
+ +                        } icon: {
+ +                            Image(systemName: "externaldrive.badge.plus")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.orange, in: Circle())
+ +                        }
+ +                    }
+ +                    if #available(iOS 17.0, *) {
+ +                        NavigationLink {
+ +                            // v2 is the default sync engine; legacy v1
+ +                            // settings page is unreachable from here.
+ +                            CloudSyncSettingsV2View()
+ +                        } label: {
+ +                            Label {
+ +                                Text("iCloud Sync")
+ +                            } icon: {
+ +                                Image(systemName: "icloud")
+ +                                    .font(.system(size: 9))
+ +                                    .foregroundStyle(.white)
+ +                                    .frame(width: 21, height: 21)
+ +                                    .background(.cyan, in: Circle())
+ +                            }
+ +                        }
+ +                    }
+ +                    NavigationLink {
+ +                        BackupAndRestoreView()
+ +                    } label: {
+ +                        Label {
+ +                            // Not just "Backup": this screen is both halves of
+ +                            // the feature, and on a new device restore is the
+ +                            // only one the user is looking for.
+ +                            Text("Backup & Restore")
+ +                        } icon: {
+ +                            // arrow.triangle.2.circlepath reads as a round trip
+ +                            // rather than a one-way export.
+ +                            Image(systemName: "arrow.triangle.2.circlepath")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.indigo, in: Circle())
+ +                        }
+ +                    }
+ +                }
+ +
+ +                // [T-net-ios-phase2] Built-in Tailscale + proxies.
+ +                // [T-ios-network-section] Its own section below Storage (it
+ +                // was one "Network" row in Agent Runtime): routing, proxies,
+ +                // Tailscale, and the Shell Container's DNS, which the Rootfs
+ +                // Management page also keeps.
+ +                Section("Network") {
+ +                    NavigationLink(value: SettingsDestination.network) {
+ +                        settingsRow("Network Routing", symbol: "network", color: .indigo)
+ +                    }
+ +                    NavigationLink(value: SettingsDestination.proxies) {
+ +                        settingsRow("Proxies", symbol: "arrow.triangle.branch", color: .orange)
+ +                    }
+ +                    NavigationLink(value: SettingsDestination.tailscale) {
+ +                        settingsRow("Tailscale", symbol: "point.3.connected.trianglepath.dotted", color: .blue)
+ +                    }
+ +                    NavigationLink(value: SettingsDestination.containerDns) {
+ +                        settingsRow("Shell Container DNS", symbol: "server.rack", color: .teal)
+ +                    }
+ +                    // [FEAT-261019-10] minis-bonjour on/off (default on).
+ +                    LocalDiscoveryToggle()
+ +                }
+ +
+ +                Section("Permissions") {
+ +                    NavigationLink {
+ +                        OffloadPermissionSettingsView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Permissions")
+ +                        } icon: {
+ +                            Image(systemName: "lock.shield")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.red, in: Circle())
+ +                        }
+ +                    }
+ +                    if BiometricAuth.isAvailable {
+ +                        NavigationLink {
+ +                            FaceIDProtectionSettingsView()
+ +                        } label: {
+ +                            Label {
+ +                                Text("\(BiometricAuth.biometryDisplayName) Protection")
+ +                            } icon: {
+ +                                // Match SF Symbol to the device's actual sensor — Touch ID
+ +                                // devices showed a Face ID glyph here before.
+ +                                Image(systemName: BiometricAuth.biometryIconName)
+ +                                    .font(.system(size: 11))
+ +                                    .foregroundStyle(.white)
+ +                                    .frame(width: 21, height: 21)
+ +                                    .background(.teal, in: Circle())
+ +                            }
+ +                        }
+ +                    }
+ +                }
+ +
+ +                Section("Logs") {
+ +                    NavigationLink {
+ +                        LogManagementView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("Logs")
+ +                        } icon: {
+ +                            Image(systemName: "doc.text")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.gray, in: Circle())
+ +                        }
+ +                    }
+ +                }
+ +
+ +                Section("About") {
+ +                    NavigationLink {
+ +                        AboutView()
+ +                    } label: {
+ +                        Label {
+ +                            Text("About Minis")
+ +                        } icon: {
+ +                            Image(systemName: "info")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.indigo, in: Circle())
+ +                        }
+ +                    }
+ +                    Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
+ +                        Label {
+ +                            Text("Privacy Policy")
+ +                        } icon: {
+ +                            Image(systemName: "hand.raised")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.teal, in: Circle())
+ +                        }
+ +                    }
+ +                    Button {
+ +                        showFeedbackDialog = true
+ +                    } label: {
+ +                        Label {
+ +                            Text("Feedback")
+ +                        } icon: {
+ +                            Image(systemName: "bubble.left.and.bubble.right.fill")
+ +                                .font(.system(size: 9))
+ +                                .foregroundStyle(.white)
+ +                                .frame(width: 21, height: 21)
+ +                                .background(.indigo, in: Circle())
+ +                        }
+ +                    }
+ +                    .foregroundStyle(.primary)
+ +                    .confirmationDialog("Feedback", isPresented: $showFeedbackDialog, titleVisibility: .visible) {
+ +                        Button("Report a Bug (GitHub)") {
+ +                            if let url = Self.makeBugReportURL() { UIApplication.shared.open(url) }
+ +                        }
+ +                        Button("Feedback (Telegram)") {
+ +                            if let url = URL(string: "https://t.me/+2NzhOJuzRyI1YmM1") { UIApplication.shared.open(url) }
+ +                        }
+ +                        Button("Feedback (Email)") {
+ +                            if let url = Self.makeFeedbackEmailURL() { UIApplication.shared.open(url) }
+ +                        }
+ +                        Button("Cancel", role: .cancel) {}
+ +                    }
+ +                }
+++||||||| 6eda552
+++                Section {
+++                    NavigationLink {
+++                        ProviderInstancesView()
+++                    } label: {
+++                        if #available(iOS 26, *) {
+++                            Label("Manage Providers", systemImage: "key.circle.fill")
+++                        } else {
+++                            Label("Manage Providers", systemImage: "lock.circle.fill")
+++                        }
+++                    }
+++
+++                    NavigationLink {
+++                        ModelGroupsView()
+++                    } label: {
+++                        Label("Model Groups", systemImage: "gearshape.circle.fill")
+++                    }
+++
+++                    NavigationLink {
+++                        UsageStatsView()
+++                    } label: {
+++                        Label("Token Usage", systemImage: "chart.line.uptrend.xyaxis.circle.fill")
+++                    }
+++                } header: {
+++                    Text("LLM Providers")
+++                } footer: {
+++                    Text("Configure which models the agent uses, manage API keys & OAuth for each provider, and create model groups for fallback or load balancing.")
+++                }
+++
+++                Section("Appearance") {
+++                    NavigationLink {
+++                        AppearanceSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text("Appearance")
+++                        } icon: {
+++                            Image(systemName: "paintbrush.fill")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.indigo, in: Circle())
+++                        }
+++                    }
+++                }
+++
+++                Section("Agent Runtime") {
+++                    // [T-tools-granular-switches] First row: per-tool switches.
+++                    NavigationLink {
+++                        ToolsSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text(AppLocalized("Agent Tools"))
+++                        } icon: {
+++                            Image(systemName: "wrench.and.screwdriver.fill")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.indigo, in: Circle())
+++                        }
+++                    }
+++                    // [T-sub-agents-v1] Directly under Agent Tools: the two pages
+++                    // are the tool surface (which tools exist) and the delegation
+++                    // surface (who runs a delegated task), so they read as a pair.
+++                    NavigationLink {
+++                        HelperSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text(AppLocalized("Sub Agents"))
+++                        } icon: {
+++                            // [T-agent-icon] Same violet and glyph the agent block
+++                            // and tool sheet use in chat, so the settings row reads
+++                            // as the same feature. `glyph` is the bare figure pair
+++                            // meant for a caller that already draws the disc — the
+++                            // wider person.2.wave.2 reached the edge of the 21pt
+++                            // circle at this section's icon size.
+++                            Image(systemName: HelperAccent.glyph)
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(HelperAccent.color, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        SkillsManagementView()
+++                    } label: {
+++                        Label {
+++                            Text("Skills")
+++                        } icon: {
+++                            Image(systemName: "puzzlepiece.extension")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.blue, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        SoulSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text("Soul")
+++                        } icon: {
+++                            Image(systemName: "sparkles")
+++                                .font(.system(size: 11))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.pink, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        MemoryManagementView()
+++                    } label: {
+++                        Label {
+++                            Text("Memory")
+++                        } icon: {
+++                            Image(systemName: "brain.head.profile")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.purple, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        MCPIntegrationsView()
+++                    } label: {
+++                        Label {
+++                            Text("MCP Integrations")
+++                        } icon: {
+++                            Image(systemName: "square.stack.3d.up")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.teal, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        EnvironmentVariablesView()
+++                    } label: {
+++                        Label {
+++                            Text("Environment Variables")
+++                        } icon: {
+++                            Image(systemName: "terminal")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.green, in: Circle())
+++                        }
+++                    }
+++                }
+++
+++                Section("Storage") {
+++                    NavigationLink {
+++                        StorageManagementView()
+++                    } label: {
+++                        Label {
+++                            Text("Storage")
+++                        } icon: {
+++                            Image(systemName: "archivebox")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.blue, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        SharedFoldersSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text("Shared Folders")
+++                        } icon: {
+++                            Image(systemName: "folder.fill.badge.person.crop")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.green, in: Circle())
+++                        }
+++                    }
+++                    NavigationLink {
+++                        MountedFoldersSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text("Mount External Folders")
+++                        } icon: {
+++                            Image(systemName: "externaldrive.badge.plus")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.orange, in: Circle())
+++                        }
+++                    }
+++                    if #available(iOS 17.0, *) {
+++                        NavigationLink {
+++                            // v2 is the default sync engine; legacy v1
+++                            // settings page is unreachable from here.
+++                            CloudSyncSettingsV2View()
+++                        } label: {
+++                            Label {
+++                                Text("iCloud Sync")
+++                            } icon: {
+++                                Image(systemName: "icloud")
+++                                    .font(.system(size: 9))
+++                                    .foregroundStyle(.white)
+++                                    .frame(width: 21, height: 21)
+++                                    .background(.cyan, in: Circle())
+++                            }
+++                        }
+++                    }
+++                    NavigationLink {
+++                        BackupAndRestoreView()
+++                    } label: {
+++                        Label {
+++                            // Not just "Backup": this screen is both halves of
+++                            // the feature, and on a new device restore is the
+++                            // only one the user is looking for.
+++                            Text("Backup & Restore")
+++                        } icon: {
+++                            // arrow.triangle.2.circlepath reads as a round trip
+++                            // rather than a one-way export.
+++                            Image(systemName: "arrow.triangle.2.circlepath")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.indigo, in: Circle())
+++                        }
+++                    }
+++                }
+++
+++                Section("Permissions") {
+++                    NavigationLink {
+++                        OffloadPermissionSettingsView()
+++                    } label: {
+++                        Label {
+++                            Text("Permissions")
+++                        } icon: {
+++                            Image(systemName: "lock.shield")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.red, in: Circle())
+++                        }
+++                    }
+++                    if BiometricAuth.isAvailable {
+++                        NavigationLink {
+++                            FaceIDProtectionSettingsView()
+++                        } label: {
+++                            Label {
+++                                Text("\(BiometricAuth.biometryDisplayName) Protection")
+++                            } icon: {
+++                                // Match SF Symbol to the device's actual sensor — Touch ID
+++                                // devices showed a Face ID glyph here before.
+++                                Image(systemName: BiometricAuth.biometryIconName)
+++                                    .font(.system(size: 11))
+++                                    .foregroundStyle(.white)
+++                                    .frame(width: 21, height: 21)
+++                                    .background(.teal, in: Circle())
+++                            }
+++                        }
+++                    }
+++                }
+++
+++                Section("Logs") {
+++                    NavigationLink {
+++                        LogManagementView()
+++                    } label: {
+++                        Label {
+++                            Text("Logs")
+++                        } icon: {
+++                            Image(systemName: "doc.text")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.gray, in: Circle())
+++                        }
+++                    }
+++                }
+++
+++                Section("About") {
+++                    NavigationLink {
+++                        AboutView()
+++                    } label: {
+++                        Label {
+++                            Text("About Minis")
+++                        } icon: {
+++                            Image(systemName: "info")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.indigo, in: Circle())
+++                        }
+++                    }
+++                    Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
+++                        Label {
+++                            Text("Privacy Policy")
+++                        } icon: {
+++                            Image(systemName: "hand.raised")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.teal, in: Circle())
+++                        }
+++                    }
+++                    Button {
+++                        showFeedbackDialog = true
+++                    } label: {
+++                        Label {
+++                            Text("Feedback")
+++                        } icon: {
+++                            Image(systemName: "bubble.left.and.bubble.right.fill")
+++                                .font(.system(size: 9))
+++                                .foregroundStyle(.white)
+++                                .frame(width: 21, height: 21)
+++                                .background(.indigo, in: Circle())
+++                        }
+++                    }
+++                    .foregroundStyle(.primary)
+++                    .confirmationDialog("Feedback", isPresented: $showFeedbackDialog, titleVisibility: .visible) {
+++                        Button("Report a Bug (GitHub)") {
+++                            if let url = Self.makeBugReportURL() { UIApplication.shared.open(url) }
+++                        }
+++                        Button("Feedback (Telegram)") {
+++                            if let url = URL(string: "https://t.me/+2NzhOJuzRyI1YmM1") { UIApplication.shared.open(url) }
+++                        }
+++                        Button("Feedback (Email)") {
+++                            if let url = Self.makeFeedbackEmailURL() { UIApplication.shared.open(url) }
+++                        }
+++                        Button("Cancel", role: .cancel) {}
+++                    }
+++                }
+++=======
++                 providersSection
++                 appearanceSection
++                 agentSection
++                 storageSection
++                 permissionsSection
++                 logsSection
++                 aboutSection
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+  
+              }
+              .navigationTitle("Settings")
+@@@ -509,30 -242,323 +943,347 @@@
+                      }
+                  }
+              }
+-             .onChange(of: deepLink.pendingSettingsTarget) { _ in
+-                 applyPendingDeepLink()
++     }
++ 
++     /// Split out of `body` — [T-ios26-settings-hang] the whole sheet used to
++     /// be one expression, and iOS 26/27 spent the watchdog budget building it.
++     @ViewBuilder
++     private var agentSection: some View {
++         Section(header: Text("Agent Runtime")) {
++             // [T-tools-granular-switches] First row: per-tool switches.
++             NavigationLink {
++                 ToolsSettingsView()
++             } label: {
++                 Label {
++                     Text(AppLocalized("Agent Tools"))
++                 } icon: {
++                     Image(systemName: "wrench.and.screwdriver.fill")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemIndigo), in: Circle())
+              }
+          }
+++<<<<<<< HEAD
+ +        // [FEAT-261105-11] Mirrored in Arabic / Persian; a no-op otherwise.
+ +        .settingsLayoutDirection()
+ +        .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+ +        .appFontScale()
+++||||||| 6eda552
+++        .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+++        .appFontScale()
+++=======
++             // [T-sub-agents-v1] Directly under Agent Tools: the two pages
++             // are the tool surface (which tools exist) and the delegation
++             // surface (who runs a delegated task), so they read as a pair.
++             NavigationLink {
++                 HelperSettingsView()
++             } label: {
++                 Label {
++                     Text(AppLocalized("Sub Agents"))
++                 } icon: {
++                     // [T-agent-icon] Same violet and glyph the agent block
++                     // and tool sheet use in chat, so the settings row reads
++                     // as the same feature. `glyph` is the bare figure pair
++                     // meant for a caller that already draws the disc — the
++                     // wider person.2.wave.2 reached the edge of the 21pt
++                     // circle at this section's icon size.
++                     Image(systemName: HelperAccent.glyph)
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(HelperAccent.color, in: Circle())
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+      }
++             }
++             NavigationLink {
++                 SkillsManagementView()
++             } label: {
++                 Label {
++                     Text("Skills")
++                 } icon: {
++                     Image(systemName: "puzzlepiece.extension")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.blue, in: Circle())
++                 }
++             }
++             NavigationLink {
++                 SoulSettingsView()
++             } label: {
++                 Label {
++                     Text("Soul")
++                 } icon: {
++                     Image(systemName: "sparkles")
++                         .font(.system(size: 11))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.pink, in: Circle())
++                 }
++             }
++             NavigationLink {
++                 MemoryManagementView()
++             } label: {
++                 Label {
++                     Text("Memory")
++                 } icon: {
++                     Image(systemName: "brain.head.profile")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.purple, in: Circle())
++                 }
++             }
++             NavigationLink {
++                 MCPIntegrationsView()
++             } label: {
++                 Label {
++                     Text("MCP Integrations")
++                 } icon: {
++                     Image(systemName: "square.stack.3d.up")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemTeal), in: Circle())
++                 }
++             }
++             NavigationLink {
++                 EnvironmentVariablesView()
++             } label: {
++                 Label {
++                     Text("Environment Variables")
++                 } icon: {
++                     Image(systemName: "terminal")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.green, in: Circle())
++                 }
++             }
++         }
++     }
++ 
++     /// Split out of `body` — [T-ios26-settings-hang] the whole sheet used to
++     /// be one expression, and iOS 26/27 spent the watchdog budget building it.
++     @ViewBuilder
++     private var storageSection: some View {
++         Section(header: Text("Storage")) {
++             NavigationLink {
++                 StorageManagementView()
++             } label: {
++                 Label {
++                     Text("Storage")
++                 } icon: {
++                     Image(systemName: "archivebox")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.blue, in: Circle())
++                 }
++             }
++             NavigationLink {
++                 SharedFoldersSettingsView()
++             } label: {
++                 Label {
++                     Text("Shared Folders")
++                 } icon: {
++                     Image(systemName: "folder.fill.badge.person.crop")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.green, in: Circle())
++                 }
++             }
++             NavigationLink {
++                 MountedFoldersSettingsView()
++             } label: {
++                 Label {
++                     Text("Mount External Folders")
++                 } icon: {
++                     Image(systemName: "externaldrive.badge.plus")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.orange, in: Circle())
++                 }
++             }
++             if #available(iOS 17.0, *) {
++                 NavigationLink {
++                     // v2 is the default sync engine; legacy v1
++                     // settings page is unreachable from here.
++                     CloudSyncSettingsV2View()
++                 } label: {
++                     Label {
++                         Text("iCloud Sync")
++                     } icon: {
++                         Image(systemName: "icloud")
++                             .font(.system(size: 10.5))
++                             .foregroundColor(.white)
++                             .frame(width: 25, height: 25)
++                             .compatBackground(Color.compatCyan, in: Circle())
++                     }
++                 }
++             }
++             NavigationLink {
++                 BackupAndRestoreView()
++             } label: {
++                 Label {
++                     // Not just "Backup": this screen is both halves of
++                     // the feature, and on a new device restore is the
++                     // only one the user is looking for.
++                     Text("Backup & Restore")
++                 } icon: {
++                     // arrow.triangle.2.circlepath reads as a round trip
++                     // rather than a one-way export.
++                     Image(systemName: "arrow.triangle.2.circlepath")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemIndigo), in: Circle())
++                 }
++             }
++         }
++     }
++ 
++     /// Split out of `body` — [T-ios26-settings-hang] the whole sheet used to
++     /// be one expression, and iOS 26/27 spent the watchdog budget building it.
++     @ViewBuilder
++     private var permissionsSection: some View {
++         Section(header: Text("Permissions")) {
++             NavigationLink {
++                 OffloadPermissionSettingsView()
++             } label: {
++                 Label {
++                     Text("Permissions")
++                 } icon: {
++                     Image(systemName: "lock.shield")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.red, in: Circle())
++                 }
++             }
++             if BiometricAuth.isAvailable {
++                 NavigationLink {
++                     FaceIDProtectionSettingsView()
++                 } label: {
++                     Label {
++                         Text("\(BiometricAuth.biometryDisplayName) Protection")
++                     } icon: {
++                         // Match SF Symbol to the device's actual sensor — Touch ID
++                         // devices showed a Face ID glyph here before.
++                         Image(systemName: BiometricAuth.biometryIconName)
++                             .font(.system(size: 11))
++                             .foregroundColor(.white)
++                             .frame(width: 25, height: 25)
++                             .compatBackground(Color(UIColor.systemTeal), in: Circle())
++                     }
++                 }
++             }
++         }
++     }
++ 
++     /// Split out of `body` — [T-ios26-settings-hang] the whole sheet used to
++     /// be one expression, and iOS 26/27 spent the watchdog budget building it.
++     @ViewBuilder
++     private var logsSection: some View {
++         Section(header: Text("Logs")) {
++             NavigationLink {
++                 LogManagementView()
++             } label: {
++                 Label {
++                     Text("Logs")
++                 } icon: {
++                     Image(systemName: "doc.text")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(.gray, in: Circle())
++                 }
++             }
++         }
++     }
++ 
++     /// Split out of `body` — [T-ios26-settings-hang] the whole sheet used to
++     /// be one expression, and iOS 26/27 spent the watchdog budget building it.
++     @ViewBuilder
++     private var aboutSection: some View {
++         Section(header: Text("About")) {
++             NavigationLink {
++                 AboutView()
++             } label: {
++                 Label {
++                     Text("About Minis")
++                 } icon: {
++                     Image(systemName: "info")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemIndigo), in: Circle())
++                 }
++             }
++             Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
++                 Label {
++                     Text("Privacy Policy")
++                 } icon: {
++                     Image(systemName: "hand.raised")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemTeal), in: Circle())
++                 }
++             }
++             Button {
++                 showFeedbackDialog = true
++             } label: {
++                 Label {
++                     Text("Feedback")
++                 } icon: {
++                     Image(systemName: "bubble.left.and.bubble.right.fill")
++                         .font(.system(size: 10.5))
++                         .foregroundColor(.white)
++                         .frame(width: 25, height: 25)
++                         .compatBackground(Color(UIColor.systemIndigo), in: Circle())
++                 }
++             }
++             .foregroundColor(.primary)
++             .compatConfirmationDialog("Feedback", isPresented: $showFeedbackDialog, titleVisibility: .visible) {
++ 
++                 CompatAlertAction("Report a Bug (GitHub)") {
++                     if let url = Self.makeBugReportURL() { UIApplication.shared.open(url) }
++ 
++                 }
++                 CompatAlertAction("Feedback (Telegram)") {
++                     if let url = URL(string: "https://t.me/+2NzhOJuzRyI1YmM1") { UIApplication.shared.open(url) }
++ 
++                 }
++                 CompatAlertAction("Feedback (Email)") {
++                     if let url = Self.makeFeedbackEmailURL() { UIApplication.shared.open(url) }
++ 
++                 }
++                 CompatAlertAction("Cancel", role: .cancel) {
++ 
++                 }
++             }
++         }
++     }
++ 
+  
+ +    /// A settings row: a title and a white symbol in a coloured circle, like
+ +    /// every other row on this page.
+ +    private func settingsRow(_ title: LocalizedStringKey, symbol: String, color: Color) -> some View {
+ +        Label {
+ +            Text(title)
+ +        } icon: {
+ +            Image(systemName: symbol)
+ +                .font(.system(size: 9))
+ +                .foregroundStyle(.white)
+ +                .frame(width: 21, height: 21)
+ +                .background(color, in: Circle())
+ +        }
+ +    }
+ +
+      /// Translate `DeepLinkCoordinator.pendingSettingsTarget` into a
+      /// NavigationStack push and clear the pending value. Called from
+      /// `onAppear` (cold-start deep link) and `onChange` (deep link

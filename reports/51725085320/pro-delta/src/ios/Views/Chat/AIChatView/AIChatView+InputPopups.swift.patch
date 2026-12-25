@@ -1,0 +1,21 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift b/src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift
+index 76184a4..2fae931 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift
+@@ -331,7 +331,7 @@ extension AIChatView {
+                     .clipShape(shape)
+             } else {
+                 content
+-                    .background(.regularMaterial, in: shape)
++                    .compatBackground(CompatMaterial.regular, in: shape)
+                     .clipShape(shape)
+                     .overlay(
+                         shape.strokeBorder(Self.edgeHighlight, lineWidth: 0.5)
+@@ -487,7 +487,6 @@ extension AIChatView {
+                         } else {
+                             Image(systemName: cmd.icon)
+                                 .font(.system(size: 15, weight: .medium))
+-                                .symbolRenderingMode(.hierarchical)
+                         }
+                     }
+                     .foregroundStyle(thinkingIconColor)

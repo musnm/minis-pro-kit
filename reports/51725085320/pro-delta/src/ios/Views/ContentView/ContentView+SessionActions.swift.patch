@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/ContentView/ContentView+SessionActions.swift b/src/ios/Views/ContentView/ContentView+SessionActions.swift
+index 9de30fc..95a3285 100644
+--- a/src/ios/Views/ContentView/ContentView+SessionActions.swift
++++ b/src/ios/Views/ContentView/ContentView+SessionActions.swift
+@@ -102,7 +102,7 @@ extension ContentView {
+                 selectedSessionId = nil
+             }
+             if !isWideLayout, let current = currentStackSessionId, ids.contains(current) {
+-                navigationPath = NavigationPath()
++                navigationPath = []
+                 currentStackSessionId = nil
+             }
+             sessions.removeAll { ids.contains($0.id) }

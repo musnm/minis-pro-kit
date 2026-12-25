@@ -1,0 +1,74 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift b/src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift
+index cd5eaf4..5b4fa26 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift
+@@ -148,7 +148,7 @@ extension AIChatView {
+                 }
+                 lastRecognizedLength = newLength
+             }
+-            .overlay(alignment: .topTrailing) {
++            .overlay(Group {
+                 // Only offer "Move to…" when there is actually something to
+                 // move. hasInjectedShareContent is flipped true after EVERY
+                 // share ingestion, even when the share produced no text and no
+@@ -162,13 +162,13 @@ extension AIChatView {
+                             .foregroundStyle(ChatColors.secondaryText)
+                             .padding(.horizontal, 8)
+                             .padding(.vertical, 4)
+-                            .background(.ultraThinMaterial)
++                            .background(CompatMaterial.ultraThin)
+                             .clipShape(Capsule())
+                     }
+                     .padding(.top, 6)
+                     .padding(.trailing, 10)
+                 }
+-            }
++            }, alignment: .topTrailing)
+             .modifier(ComposerSurface())
+             // [T-ios-context-usage-hint] Inner glow along the glass wall.
+             // An overlay ABOVE the material (so the Liquid Glass backdrop
+@@ -269,7 +269,7 @@ extension AIChatView {
+                     // is taken; we only re-read what onGeometryChange reported.
+                     let voiceAtSeed = voiceInputActive
+                     inputBarHeightDebounce = Task { @MainActor in
+-                        try? await Task.sleep(for: .milliseconds(380))
++                        try? await Task.compat14Sleep(milliseconds: 380)
+                         guard !Task.isCancelled, voiceAtSeed == voiceInputActive else { return }
+                         let settled = latestInputBarFrameH
+                         if settled > 0, abs(settled - newH) > 0.5 {
+@@ -300,7 +300,7 @@ extension AIChatView {
+                     // 200ms, which is stale), so the timer routinely expired
+                     // while the panel was still moving and SwiftUI's final
+                     // geometry callback had not landed yet.
+-                    try? await Task.sleep(for: .milliseconds(380))
++                    try? await Task.compat14Sleep(milliseconds: 380)
+                     guard !Task.isCancelled else { return }
+                     // [T-voice-inputbar-branch-swap] During rapid streaming
+                     // re-renders, voiceInputActive can glitch for one frame,
+@@ -327,7 +327,7 @@ extension AIChatView {
+                     // height, which is the bottom-gap symptom. No new
+                     // measurement is taken: we only re-read what
+                     // onGeometryChange already reported.
+-                    try? await Task.sleep(for: .milliseconds(320))
++                    try? await Task.compat14Sleep(milliseconds: 320)
+                     guard !Task.isCancelled else { return }
+                     guard voiceAtCapture == voiceInputActive else { return }
+                     let settled = latestInputBarFrameH
+@@ -337,7 +337,7 @@ extension AIChatView {
+                     }
+                 }
+             }
+-            .overlay(alignment: .topLeading) {
++            .overlay(Group {
+                 // Extracted into a named struct + AnyView-erased so the
+                 // overlay does not deepen `inputBar`'s already-fragile
+                 // generic chain. See crash 2026-04-17 (line ~1981): SwiftUI's
+@@ -353,7 +353,7 @@ extension AIChatView {
+                                 // so the capsule advertises that — matches
+                                 // the send-button's send/enqueue toggle.
+                                 isEnqueue: vm.isProcessing && !canSend)
+-            }
++            }, alignment: .topLeading)
+             .simultaneousGesture(
+                 DragGesture(minimumDistance: 20, coordinateSpace: .local)
+                     .onChanged { value in

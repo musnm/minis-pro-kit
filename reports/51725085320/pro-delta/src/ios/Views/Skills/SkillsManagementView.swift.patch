@@ -1,0 +1,176 @@
+diff --git a/src/ios/Views/Skills/SkillsManagementView.swift b/src/ios/Views/Skills/SkillsManagementView.swift
+index b5b3a4c..8a70fe8 100644
+--- a/src/ios/Views/Skills/SkillsManagementView.swift
++++ b/src/ios/Views/Skills/SkillsManagementView.swift
+@@ -109,7 +109,7 @@ struct SkillsManagementView: View {
+         }
+         .navigationTitle("Skills")
+         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
+-                    prompt: Text(AppLocalized("Search skills")))
++                    prompt: AppLocalized("Search skills"))
+         .onAppear { store.reload() }
+         .toolbar {
+             ToolbarItem(placement: .topBarTrailing) {
+@@ -171,7 +171,7 @@ struct SkillsManagementView: View {
+         }) {
+             MinisSkillsBrowserView()
+         }
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if let msg = toastMessage {
+                 Text(msg)
+                     .font(.subheadline.weight(.medium))
+@@ -182,7 +182,7 @@ struct SkillsManagementView: View {
+                     .padding(.top, 8)
+                     .transition(.move(edge: .top).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .top)
+         .animation(.spring(response: 0.3), value: toastMessage)
+     }
+ 
+@@ -286,7 +286,9 @@ private struct ImportSkillSheet: View {
+                 switch importMode {
+                 case .url:
+                     Section("GitHub URL") {
+-                        TextField("", text: $urlText, prompt: Text("github.com/user/repo/blob/main/SKILL.md").foregroundColor(.secondary))
++                        // [ios14] `prompt:` is iOS 15; the placeholder text
++                        // becomes the field's title, which renders the same way.
++                        TextField(AppLocalized("github.com/user/repo/blob/main/SKILL.md"), text: $urlText)
+                             .textInputAutocapitalization(.never)
+                             .autocorrectionDisabled()
+                             .keyboardType(.URL)
+@@ -333,7 +335,7 @@ private struct ImportSkillSheet: View {
+                 if isImporting {
+                     ProgressView("Importing…")
+                         .padding()
+-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
++                        .compatBackground(CompatMaterial.ultraThin, in: RoundedRectangle(cornerRadius: 12))
+                 }
+             }
+             .sheet(isPresented: $showFilePicker) {
+@@ -444,7 +446,7 @@ private struct SettingsActionIcon: View {
+         Image(systemName: systemImage)
+             .font(.system(size: 9))
+             .foregroundStyle(.white)
+-            .frame(width: 21, height: 21)
++            .frame(width: 25, height: 25)
+             .background(color, in: Circle())
+     }
+ }
+@@ -550,14 +552,14 @@ private struct SkillDetailView: View {
+                             .buttonStyle(.plain)
+                         }
+                     }
+-                    LabeledContent("Version", value: skill.version)
++                    CompatLabeledContent("Version", value: skill.version)
+                     if let modDate = latestFileModDate {
+-                        LabeledContent("Last Modified") {
++                        CompatLabeledContent("Last Modified") {
+                             Text(Self.relativeTime(modDate))
+                                 .foregroundStyle(.secondary)
+                         }
+                     }
+-                    LabeledContent("Source") {
++                    CompatLabeledContent("Source") {
+                         switch skill.importSource {
+                         case .url(let url):
+                             if showSourceURLCopied {
+@@ -587,7 +589,7 @@ private struct SkillDetailView: View {
+                             withAnimation { showSourceURLCopied = false }
+                         }
+                     })
+-                    LabeledContent(AppLocalized("Usage")) {
++                    CompatLabeledContent(AppLocalized("Usage")) {
+                         let freq = store.usageFrequency(for: skill.id)
+                         Text(usageFrequencyLabel(freq))
+                             .foregroundStyle(usageFrequencyColor(freq))
+@@ -654,7 +656,7 @@ private struct SkillDetailView: View {
+                                 Label {
+                                     Text(AppLocalized("Force iCloud Sync"))
+                                 } icon: {
+-                                    SettingsActionIcon(systemImage: "icloud.and.arrow.up", color: .indigo)
++                                    SettingsActionIcon(systemImage: "icloud.and.arrow.up", color: Color(UIColor.systemIndigo))
+                                 }
+                                 Spacer()
+                                 if showForceSyncDone {
+@@ -700,7 +702,7 @@ private struct SkillDetailView: View {
+ 
+                 // ── Delete ───────────────────────────────────────────
+                 Section {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showDeleteConfirm = true
+                     } label: {
+                         HStack {
+@@ -748,14 +750,17 @@ private struct SkillDetailView: View {
+                 }
+             }
+         }
+-        .alert(AppLocalized("Delete Skill"), isPresented: $showDeleteConfirm) {
+-            Button(AppLocalized("Delete"), role: .destructive) {
++        .compatAlert(AppLocalized("Delete Skill"), isPresented: $showDeleteConfirm,
++            message: AppLocalized("Are you sure you want to delete this skill? This action cannot be undone.")) {
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.deleteSkill(skillId)
+                 dismiss()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("Are you sure you want to delete this skill? This action cannot be undone."))
+         }
+     }
+ 
+@@ -926,21 +931,21 @@ private struct SkillFileDetailView: View {
+             .font(.system(.caption, design: .monospaced))
+             .padding(.horizontal, 8)
+             .onChange(of: content) { _ in hasChanges = true }
+-            .overlay(alignment: .bottom) {
++            .overlay(Group {
+                 if let saveError {
+                     Text(saveError)
+                         .foregroundStyle(.red)
+                         .font(.caption)
+                         .padding(8)
+-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
++                        .compatBackground(CompatMaterial.ultraThin, in: RoundedRectangle(cornerRadius: 8))
+                         .padding()
+                 }
+-            }
++            }, alignment: .bottom)
+             .navigationTitle(fileName)
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
++                ToolbarItemGroup(placement: .compatTopBarTrailing) {
+                 if hasChanges {
+-                    ToolbarItem(placement: .topBarTrailing) {
+                         Button(AppLocalized("Save")) { save() }
+                     }
+                 }
+@@ -999,13 +1004,16 @@ struct MinisSkillsBrowserView: View {
+                     .disabled(coordinator.hudState == .importing)
+                 }
+             }
+-            .alert(AppLocalized("Skill Already Exists"), isPresented: $coordinator.showOverwriteConfirm) {
+-                Button(AppLocalized("Update"), role: .destructive) {
++            .compatAlert(AppLocalized("Skill Already Exists"), isPresented: $coordinator.showOverwriteConfirm,
++                message: AppLocalized("\"\(coordinator.pendingOverwriteName)\" is already installed. Update to the latest version?")) {
++
++                CompatAlertAction(AppLocalized("Update"), role: .destructive) {
+                     coordinator.confirmOverwrite()
++
++                }
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+                 }
+-                Button(AppLocalized("Cancel"), role: .cancel) {}
+-            } message: {
+-                Text(AppLocalized("\"\(coordinator.pendingOverwriteName)\" is already installed. Update to the latest version?"))
+             }
+         }
+     }

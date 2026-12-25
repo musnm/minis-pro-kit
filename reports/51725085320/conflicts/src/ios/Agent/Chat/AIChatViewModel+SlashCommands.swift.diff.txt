@@ -1,0 +1,31 @@
+diff --cc src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift
+index b41b0ad,5878d33..0000000
+--- a/src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift
+@@@ -33,10 -33,14 +33,26 @@@ extension AIChatViewModel 
+      }
+  
+      static let availableSlashCommands: [SlashCommand] = [
+++<<<<<<< HEAD
+ +        SlashCommand(id: "clear", icon: "trash", title: "Clear", subtitle: "Clear all messages in this session"),
+ +        SlashCommand(id: "compact", icon: "arrow.down.right.and.arrow.up.left", title: "Compact", subtitle: "Compress conversation history into summary"),
+ +        SlashCommand(id: "memory", icon: "brain.head.profile", title: "Memory", subtitle: "Turn memory on or off for this chat"),
+ +        SlashCommand(id: "thinking", icon: "lightbulb", title: "Thinking", subtitle: "Toggle deep thinking mode on/off"),
+++||||||| 6eda552
+++        SlashCommand(id: "clear", icon: "trash", title: "Clear", subtitle: "Clear all messages in this session"),
+++        SlashCommand(id: "compact", icon: "arrow.down.right.and.arrow.up.left", title: "Compact", subtitle: "Compress conversation history into summary"),
+++        SlashCommand(id: "memory", icon: "brain.head.profile", title: "Memory", subtitle: "Toggle memory writes on/off (reads unaffected)"),
+++        SlashCommand(id: "thinking", icon: "lightbulb", title: "Thinking", subtitle: "Toggle deep thinking mode on/off"),
+++=======
++         SlashCommand(id: "clear", icon: "trash", title: "Clear",
++                      subtitle: AppLocalized("Clear all messages in this session")),
++         SlashCommand(id: "compact", icon: "arrow.down.right.and.arrow.up.left", title: "Compact",
++                      subtitle: AppLocalized("Compress conversation history into summary")),
++         SlashCommand(id: "memory", icon: "brain.head.profile", title: "Memory",
++                      subtitle: AppLocalized("Toggle memory writes on/off (reads unaffected)")),
++         SlashCommand(id: "thinking", icon: "lightbulb", title: "Thinking",
++                      subtitle: AppLocalized("Toggle deep thinking mode on/off")),
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+      ]
+  
+      /// Show slash menu without replacing existing input text.

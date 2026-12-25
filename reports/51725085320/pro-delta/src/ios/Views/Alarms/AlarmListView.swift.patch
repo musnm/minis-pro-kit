@@ -1,0 +1,44 @@
+diff --git a/src/ios/Views/Alarms/AlarmListView.swift b/src/ios/Views/Alarms/AlarmListView.swift
+index 2e01b3f..9803b04 100644
+--- a/src/ios/Views/Alarms/AlarmListView.swift
++++ b/src/ios/Views/Alarms/AlarmListView.swift
+@@ -269,7 +269,7 @@ struct AlarmListView: View {
+                     Button("Done") { dismiss() }
+                 }
+                 ToolbarItem(placement: .topBarTrailing) {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showClearConfirm = true
+                     } label: {
+                         Text("Clear All")
+@@ -278,13 +278,16 @@ struct AlarmListView: View {
+                     .opacity(vm.alarms.isEmpty ? 0 : 1)
+                 }
+             }
+-            .alert("Clear All Alarms?", isPresented: $showClearConfirm) {
+-                Button("Clear All", role: .destructive) {
++            .compatAlert(AppLocalized("Clear All Alarms?"), isPresented: $showClearConfirm,
++                message: "All \(vm.alarms.count) alarm(s) will be removed. This cannot be undone.") {
++
++                CompatAlertAction(AppLocalized("Clear All"), role: .destructive) {
+                     vm.clearAll()
++
++                }
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+                 }
+-                Button("Cancel", role: .cancel) {}
+-            } message: {
+-                Text("All \(vm.alarms.count) alarm(s) will be removed. This cannot be undone.")
+             }
+             .onAppear { vm.load() }
+         }
+@@ -301,7 +304,7 @@ private struct AlarmRowView: View {
+             VStack(alignment: .leading, spacing: 2) {
+                 Text(alarm.displayTime)
+                     .font(.system(size: 34, weight: .thin, design: .default))
+-                    .monospacedDigit()
++
+                 if !alarm.label.isEmpty {
+                     Text(alarm.label)
+                         .font(.subheadline)

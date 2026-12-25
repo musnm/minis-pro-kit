@@ -1,0 +1,53 @@
+diff --git a/src/ios/Views/Chat/Media/AudioPlayback.swift b/src/ios/Views/Chat/Media/AudioPlayback.swift
+index 0ecf952..0adca03 100644
+--- a/src/ios/Views/Chat/Media/AudioPlayback.swift
++++ b/src/ios/Views/Chat/Media/AudioPlayback.swift
+@@ -276,8 +276,8 @@ struct AudioPiPCapsule: View {
+                     .sheet(isPresented: $player.showFullPreview) {
+                         if let url = player.activeFileURL {
+                             MinisAudioPreviewView(fileURL: url)
+-                                .presentationDetents([.large])
+-                                .presentationDragIndicator(.hidden)
++                                .compatDetents([.large])
++                                .compatDragIndicator(.hidden)
+                         }
+                     }
+                     .onAppear {
+@@ -329,7 +329,7 @@ struct AudioPiPCapsule: View {
+         .frame(width: 160, height: 40)
+         .background {
+             Capsule()
+-                .fill(.ultraThinMaterial)
++                .compatFill(CompatMaterial.ultraThin)
+                 .overlay(
+                     Capsule()
+                         .fill(
+@@ -422,7 +422,7 @@ struct MinisAudioPlayerView: View {
+                     Text(formatTime(player.duration))
+                         .font(.caption2)
+                         .foregroundColor(ChatColors.secondaryText)
+-                        .monospacedDigit()
++
+                 } else {
+                     // Idle state — show empty slider
+                     Slider(value: .constant(0), in: 0...1)
+@@ -432,7 +432,7 @@ struct MinisAudioPlayerView: View {
+                     Text(formatTime(0))
+                         .font(.caption2)
+                         .foregroundColor(ChatColors.secondaryText)
+-                        .monospacedDigit()
++
+                 }
+             }
+         }
+@@ -442,8 +442,8 @@ struct MinisAudioPlayerView: View {
+         .clipShape(RoundedRectangle(cornerRadius: 10))
+         .sheet(isPresented: $showPreview) {
+             MinisAudioPreviewView(fileURL: fileURL)
+-                .presentationDetents([.large])
+-                .presentationDragIndicator(.hidden)
++                .compatDetents([.large])
++                .compatDragIndicator(.hidden)
+         }
+     }
+ 

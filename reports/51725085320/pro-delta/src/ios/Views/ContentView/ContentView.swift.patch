@@ -1,0 +1,331 @@
+diff --git a/src/ios/Views/ContentView/ContentView.swift b/src/ios/Views/ContentView/ContentView.swift
+index 2f76a8c..f333f11 100644
+--- a/src/ios/Views/ContentView/ContentView.swift
++++ b/src/ios/Views/ContentView/ContentView.swift
+@@ -365,7 +365,7 @@ struct ContentView: View {
+     /// Whether the initial session load has completed (prevents showing the list before we decide to auto-navigate).
+     @State var didInitialLoad = false
+     /// Controls sidebar visibility on iPad (automatic handles iPhone collapse).
+-    @State var columnVisibility: NavigationSplitViewVisibility = .automatic
++    @State var columnVisibility: Compat14SplitColumnVisibility = .automatic
+ 
+     /// Launch screen preference: 0=Auto, 1=Last Session, 2=New Chat.
+     @AppStorage("launchScreen") private var launchScreen: Int = 0
+@@ -456,7 +456,11 @@ struct ContentView: View {
+     /// Whether the current window is wide enough for two-column layout.
+     @State var isWideLayout = false
+     /// Navigation path for stack (compact) layout.
+-    @State var navigationPath = NavigationPath()
++    /// [ios14] `NavigationPath` is iOS 16, so the compact layout's stack path is
++    /// a plain `[String]` of session ids (bottom to top). `Compat14PathStack`
++    /// feeds the same array to `NavigationStack(path:)` on 16 and to a hidden
++    /// `NavigationLink(isActive:)` on 14/15.
++    @State var navigationPath: [String] = []
+     /// Tracks the session ID currently visible on the compact navigation stack.
+     @State var currentStackSessionId: String?
+     /// [T-ios-stacknav-transition-attributegraph-race] Compact-layout analogue
+@@ -537,7 +541,7 @@ struct ContentView: View {
+     ///
+     /// Carries the deferral instant so a stale request can be dropped rather
+     /// than flushed — see `pendingBackgroundNavigationTTL`.
+-    @State var pendingBackgroundNavigation: (path: NavigationPath, deferredAt: Date)?
++    @State var pendingBackgroundNavigation: (path: [String], deferredAt: Date)?
+ 
+     /// [T-ios-bg-nav-push-watchdog] How long a deferred push stays valid.
+     ///
+@@ -561,6 +565,125 @@ struct ContentView: View {
+     /// override where the user just chose to be.
+     static let pendingBackgroundNavigationTTL: TimeInterval = 90
+ 
++    // [T-ios14-typecheck] Split out of `body`: the 5-case switch inside
++    // `.sheet(item:)` pushed the iOS 14 type checker over its budget.
++    // [T-ios14-typecheck] The five sheet bodies below used to live inline in
++    // `body`. One expression with that many closures and interpolations is more
++    // than the iOS 14 type checker can infer, so each body is its own method.
++    @ViewBuilder
++    private func deleteSessionSheet(_ session: ChatSession) -> some View {
++        DeleteConfirmSheet(info: $singleDeleteInfo, isLoading: false) {
++            print("[DELETE] onDelete called for session: \(session.id)")
++            deleteSession(session)
++            sessionToDelete = nil
++            singleDeleteInfo = nil
++        }
++        .onAppear { logDeleteSheetAppearance() }
++        .compatDetents([.medium])
++    }
++
++    private func logDeleteSheetAppearance() {
++        let deleteCount = singleDeleteInfo?.sessionCount ?? 0
++        let deleteInfoText = (singleDeleteInfo == nil)
++            ? "nil"
++            : "non-nil, sessionCount=\(deleteCount)"
++        print("[DELETE] Sheet appeared. singleDeleteInfo is \(deleteInfoText)")
++    }
++
++    @ViewBuilder
++    private func sessionEditSheet(_ session: ChatSession) -> some View {
++        SessionEditSheet(session: session) { newTitle, newCategory in
++            // [T-ios-state-publish-offmain-crash] @MainActor so the @State
++            // write after the actor-hop await stays on the main thread.
++            Task { @MainActor in
++                await ChatStore.shared.updateSessionTitle(session.id, title: newTitle, category: newCategory)
++                refreshSessionList()
++            }
++            sessionToEdit = nil
++        }
++        .compatDetents([.medium])
++    }
++
++    private func deleteConfirmDismissed() {
++        if deleteInfo == nil {
++            // Deletion was performed — reset selection mode after sheet is fully dismissed
++            isSelecting = false
++            selectedIds.removeAll()
++        } else {
++            // Cancelled — a pending delete-folder-with-sessions must not
++            // linger and attach itself to a later unrelated delete.
++            pendingDeleteFolderId = nil
++        }
++    }
++
++    // Mirror the delete sheet's pattern (see the comment near
++    // computeDeleteInfo): selection state is reset only after the sheet is
++    // fully dismissed to avoid animation conflicts.
++    private func folderPickerDismissed() {
++        if folderMoveApplied {
++            folderMoveApplied = false
++            isSelecting = false
++            selectedIds.removeAll()
++        }
++    }
++
++    @ViewBuilder
++    private func folderPickerSheet(_ req: FolderPickerRequest) -> some View {
++        FolderPickerSheet(
++            items: folderPickerItems(),
++            sessionIds: Array(req.sessionIds),
++            anyFiled: req.anyFiled
++        ) { choice in
++            Task { @MainActor in
++                switch choice {
++                case .existing(let folderId):
++                    await ChatStore.shared.setFolder(folderId, forSessions: Array(req.sessionIds))
++                case .create(let name, let desc):
++                    let folder = await ChatStore.shared.createFolder(name: name, desc: desc)
++                    await ChatStore.shared.setFolder(folder.id, forSessions: Array(req.sessionIds))
++                case .removeFromFolder:
++                    await ChatStore.shared.setFolder(nil, forSessions: Array(req.sessionIds))
++                }
++                refreshSessionList()
++            }
++            if req.fromMultiSelect { folderMoveApplied = true }
++            folderPickerRequest = nil
++        }
++        .compatDetents([.medium, .large])
++    }
++
++    @ViewBuilder
++    private func toolSheetContent(_ sheet: ToolSheet) -> some View {
++        switch sheet {
++        case .settings:
++            SettingsSheet(showTerminal: $showTerminal)
++        case .rootfsManagement:
++            CompatNavigationStack {
++                RootfsManagementView()
++                    .toolbar {
++                        ToolbarItem(placement: .navigationBarTrailing) {
++                            Button(AppLocalized("Done")) { activeToolSheet = nil }
++                        }
++                    }
++            }
++        case .browser:
++            BrowserSheetView(pool: browserPool)
++        case .browserManagement:
++            CompatNavigationStack {
++                BrowserManagementView(pool: browserPool)
++            }
++        case .syncMigrationDetail:
++            CompatNavigationStack {
++                SyncMigrationDetailView()
++                    .toolbar {
++                        ToolbarItem(placement: .navigationBarTrailing) {
++                            Button(AppLocalized("Done")) { activeToolSheet = nil }
++                        }
++                    }
++            }
++        }
++    }
++
+     var body: some View {
+         GeometryReader { geo in
+             let wide = isIPad && geo.size.width >= compactThreshold
+@@ -571,13 +694,15 @@ struct ContentView: View {
+                     stackLayout
+                 }
+             }
+-            .overlay(alignment: .top) {
++            // `AnyView` erases the `Group { if … }` type so the iOS 14 SDK's
++            // type checker can finish this body (it timed out with the inline form).
++            .overlay(AnyView(Group {
+                 if let toast = forceSyncToast {
+                     ForceSyncToastBanner(text: toast)
+                         .transition(.move(edge: .top).combined(with: .opacity))
+                         .padding(.top, 8)
+                 }
+-            }
++            }), alignment: .top)
+             .animation(.easeInOut(duration: 0.25), value: forceSyncToast)
+             .onChange(of: wide) { newWide in
+                 isWideLayout = newWide
+@@ -789,34 +914,7 @@ struct ContentView: View {
+             AlarmListView()
+         }
+         .sheet(item: $activeToolSheet) { sheet in
+-            switch sheet {
+-            case .settings:
+-                SettingsSheet(showTerminal: $showTerminal)
+-            case .rootfsManagement:
+-                NavigationStack {
+-                    RootfsManagementView()
+-                        .toolbar {
+-                            ToolbarItem(placement: .topBarTrailing) {
+-                                Button("Done") { activeToolSheet = nil }
+-                            }
+-                        }
+-                }
+-            case .browser:
+-                BrowserSheetView(pool: browserPool)
+-            case .browserManagement:
+-                NavigationStack {
+-                    BrowserManagementView(pool: browserPool)
+-                }
+-            case .syncMigrationDetail:
+-                NavigationStack {
+-                    SyncMigrationDetailView()
+-                        .toolbar {
+-                            ToolbarItem(placement: .topBarTrailing) {
+-                                Button("Done") { activeToolSheet = nil }
+-                            }
+-                        }
+-                }
+-            }
++            toolSheetContent(sheet)
+         }
+         // Something else is taking over the screen (an incoming share, a
+         // WebApp deep link, a `.minisbak` opened from Files). iOS will not
+@@ -828,80 +926,27 @@ struct ContentView: View {
+             if activeToolSheet != nil { activeToolSheet = nil }
+         }
+         .sheet(item: $sessionToDelete) { session in
+-            DeleteConfirmSheet(info: $singleDeleteInfo, isLoading: false) {
+-                print("[DELETE] onDelete called for session: \(session.id)")
+-                deleteSession(session)
+-                sessionToDelete = nil
+-                singleDeleteInfo = nil
+-            }
+-            .onAppear {
+-                print("[DELETE] Sheet appeared. singleDeleteInfo is \(singleDeleteInfo == nil ? "nil" : "non-nil, sessionCount=\(singleDeleteInfo!.sessionCount)")")
+-            }
+-            .presentationDetents([.medium])
++            deleteSessionSheet(session)
+         }
+         .sheet(item: $sessionToEdit) { session in
+-            SessionEditSheet(session: session) { newTitle, newCategory in
+-                // [T-ios-state-publish-offmain-crash] @MainActor so the @State
+-                // write after the actor-hop await stays on the main thread.
+-                Task { @MainActor in
+-                    await ChatStore.shared.updateSessionTitle(session.id, title: newTitle, category: newCategory)
+-                    refreshSessionList()
+-                }
+-                sessionToEdit = nil
+-            }
+-            .presentationDetents([.medium])
++            sessionEditSheet(session)
+         }
+         .sheet(isPresented: $showDeleteConfirm, onDismiss: {
+-            if deleteInfo == nil {
+-                // Deletion was performed — reset selection mode after sheet is fully dismissed
+-                isSelecting = false
+-                selectedIds.removeAll()
+-            } else {
+-                // Cancelled — a pending delete-folder-with-sessions must not
+-                // linger and attach itself to a later unrelated delete.
+-                pendingDeleteFolderId = nil
+-            }
++            deleteConfirmDismissed()
+         }) {
+             DeleteConfirmSheet(info: $deleteInfo, isLoading: isComputingDelete) {
+                 deleteSelectedSessions()
+                 showDeleteConfirm = false
+             }
+-            .presentationDetents([.medium])
++            .compatDetents([.medium])
+         }
+         .sheet(isPresented: $showExportPreview) {
+             ExportPreviewSheet(fileURL: exportFileURL, previewURL: exportPreviewURL, summary: exportSummary)
+         }
+         .sheet(item: $folderPickerRequest, onDismiss: {
+-            // Mirror the delete sheet's pattern (see the comment near
+-            // computeDeleteInfo): selection state is reset only after the
+-            // sheet is fully dismissed to avoid animation conflicts.
+-            if folderMoveApplied {
+-                folderMoveApplied = false
+-                isSelecting = false
+-                selectedIds.removeAll()
+-            }
++            folderPickerDismissed()
+         }) { req in
+-            FolderPickerSheet(
+-                items: folderPickerItems(),
+-                sessionIds: Array(req.sessionIds),
+-                anyFiled: req.anyFiled
+-            ) { choice in
+-                Task { @MainActor in
+-                    switch choice {
+-                    case .existing(let folderId):
+-                        await ChatStore.shared.setFolder(folderId, forSessions: Array(req.sessionIds))
+-                    case .create(let name, let desc):
+-                        let folder = await ChatStore.shared.createFolder(name: name, desc: desc)
+-                        await ChatStore.shared.setFolder(folder.id, forSessions: Array(req.sessionIds))
+-                    case .removeFromFolder:
+-                        await ChatStore.shared.setFolder(nil, forSessions: Array(req.sessionIds))
+-                    }
+-                    refreshSessionList()
+-                }
+-                if req.fromMultiSelect { folderMoveApplied = true }
+-                folderPickerRequest = nil
+-            }
+-            .presentationDetents([.medium, .large])
++            folderPickerSheet(req)
+         }
+         .modifier(FolderAlertsModifier(
+             folderToRename: $folderToRename,
+@@ -971,7 +1016,7 @@ struct ContentView: View {
+                         }
+                     }
+                     .padding(24)
+-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
++                    .compatBackground(CompatMaterial.ultraThin, in: RoundedRectangle(cornerRadius: 16))
+                 }
+                 .transition(.opacity)
+                 .animation(.easeInOut(duration: 0.2), value: isExporting)
+@@ -1226,9 +1271,7 @@ struct ContentView: View {
+             // iPhone (only the launch / share / notification paths append), so
+             // name every page: a ghost page under a new chat shows up here.
+             if navigationPath.count > 1 {
+-                let ids = navigationPath.codable
+-                    .flatMap { try? JSONEncoder().encode($0) }
+-                    .map { String(decoding: $0, as: UTF8.self) } ?? "?"
++                let ids = navigationPath.joined(separator: ",")
+                 shareLog.warning("[NavStack] depth=\(navigationPath.count) top=\(currentStackSessionId ?? "nil") path=\(ids)")
+             }
+             if navigationPath.isEmpty { CrashBreadcrumbs.setSlot("page", value: "home") }
+@@ -1472,7 +1515,7 @@ struct ContentView: View {
+ 
+     // Used by ContentView+FAB.swift (and the search field focus).
+     @State var fabDidDrag = false
+-    @FocusState var searchFocused: Bool
++    @State var searchFocused: Bool = false
+ 
+     @State var searchDragOffset: CGFloat = 0
+     @State var searchDidDrag = false

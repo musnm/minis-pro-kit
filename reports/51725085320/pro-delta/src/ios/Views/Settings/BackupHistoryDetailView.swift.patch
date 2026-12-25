@@ -1,0 +1,124 @@
+diff --git a/src/ios/Views/Settings/BackupHistoryDetailView.swift b/src/ios/Views/Settings/BackupHistoryDetailView.swift
+index c1408cd..3a71b1a 100644
+--- a/src/ios/Views/Settings/BackupHistoryDetailView.swift
++++ b/src/ios/Views/Settings/BackupHistoryDetailView.swift
+@@ -36,9 +36,9 @@ struct BackupHistoryDetailView: View {
+             // Hidden while the run is live: a delete that dropped the record
+             // while the upload kept running would strand a job with nothing
+             // tracking it. Stop it first — this button is then right here.
++            ToolbarItemGroup(placement: .compatTopBarTrailing) {
+             if !isLive {
+-                ToolbarItem(placement: .topBarTrailing) {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showDeleteConfirm = true
+                     } label: {
+                         Label("Delete", systemImage: "trash")
+@@ -51,26 +51,26 @@ struct BackupHistoryDetailView: View {
+         // Back and is easy to hit by accident on the way out.
+         .confirmationDialog("Delete this backup record?",
+                             isPresented: $showDeleteConfirm,
+-                            titleVisibility: .visible) {
+-            Button(AppLocalized("Delete Record Only"), role: .destructive) {
++                            titleVisibility: .visible,
++            message: canDeleteRemoteFiles ? AppLocalized("“Delete Record Only” removes this entry and leaves the backup files on your destinations. “Delete Record and Files” also deletes the package from each destination — that cannot be undone.") : AppLocalized("This removes the record from this list. The backup files already saved to your destinations are not deleted.")
++        ) {
++
++            CompatAlertAction(AppLocalized("Delete Record Only"), role: .destructive) {
+                 removeRecord()
+-            }
+-            // [T-backup-delete-files-too] Offered only when there is something
++
++            }// [T-backup-delete-files-too] Offered only when there is something
+             // to reach for: a package name to match on AND at least one
+             // destination it was delivered to.
+             if canDeleteRemoteFiles {
+-                Button(AppLocalized("Delete Record and Files"), role: .destructive) {
++
++                CompatAlertAction(AppLocalized("Delete Record and Files"), role: .destructive) {
+                     Task { await removeRecordAndFiles() }
++
++                }}
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+                 }
+-            }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            // Says exactly what each choice touches. Someone clearing a long
+-            // history needs to know the first option does NOT reach into their
+-            // NAS, and that the second one does and cannot be undone.
+-            Text(canDeleteRemoteFiles
+-                 ? AppLocalized("“Delete Record Only” removes this entry and leaves the backup files on your destinations. “Delete Record and Files” also deletes the package from each destination — that cannot be undone.")
+-                 : AppLocalized("This removes the record from this list. The backup files already saved to your destinations are not deleted."))
+         }
+     }
+ 
+@@ -88,7 +88,7 @@ struct BackupHistoryDetailView: View {
+             // stopped the run becomes an ordinary stopped record, and the
+             // toolbar's Delete (which discards the staging with it) is right
+             // there for anyone who wants it gone.
+-            Button(role: .destructive) {
++            CompatRoleButton(.destructive) {
+                 BackupRunController.shared.stop()
+             } label: {
+                 Label("Stop Backup", systemImage: "stop.circle")
+@@ -120,7 +120,7 @@ struct BackupHistoryDetailView: View {
+ 
+     private var summarySection: some View {
+         Section {
+-            LabeledContent("Status") {
++            CompatLabeledContent("Status") {
+                 // An HStack, NOT a Label. `Label` reserves an icon column and
+                 // sizes it from the environment; dropped into LabeledContent's
+                 // value slot that column stretched, making this one row 245pt
+@@ -133,20 +133,20 @@ struct BackupHistoryDetailView: View {
+                 }
+                 .foregroundStyle(BackupHistoryRow.statusColour(record.status))
+             }
+-            LabeledContent("Started",
++            CompatLabeledContent("Started",
+                            value: record.startedAt.formatted(date: .abbreviated, time: .shortened))
+             if let d = record.duration {
+-                LabeledContent("Duration", value: durationText(d))
++                CompatLabeledContent("Duration", value: durationText(d))
+             }
+             if record.totalBytes > 0 {
+-                LabeledContent("Size", value: ByteCountFormatter.string(
++                CompatLabeledContent("Size", value: ByteCountFormatter.string(
+                     fromByteCount: record.totalBytes, countStyle: .file))
+             }
+             // `value:` takes a plain String, which does NOT route through the
+             // string catalog the way a bare `Text("…")` literal does — so the
+             // Yes/No here has to be localized explicitly or it stays English
+             // in every locale.
+-            LabeledContent("Encrypted",
++            CompatLabeledContent("Encrypted",
+                            value: record.encrypted ? AppLocalized("Yes") : AppLocalized("No"))
+             if let name = record.packageName {
+                 // A hand-built HStack, NOT `LabeledContent`.
+@@ -191,12 +191,12 @@ struct BackupHistoryDetailView: View {
+                 // "how many" but never "which ones", which is the actual
+                 // question. Older records predate the list and stay plain.
+                 if record.skippedEntries.isEmpty {
+-                    LabeledContent("Files excluded", value: "\(record.skippedFiles) file(s)")
++                    CompatLabeledContent("Files excluded", value: "\(record.skippedFiles) file(s)")
+                 } else {
+                     NavigationLink {
+                         BackupSkippedFilesView(record: record)
+                     } label: {
+-                        LabeledContent("Files excluded",
++                        CompatLabeledContent("Files excluded",
+                                        value: "\(record.skippedFiles) file(s)")
+                     }
+                 }
+@@ -436,7 +436,7 @@ private struct BackupRunningIndicator: View {
+         // and the rotation is a pure function of the timestamp, so there is no
+         // animation in flight to duplicate, restart, or leave running — the
+         // failure mode below is unrepresentable rather than merely avoided.
+-        TimelineView(.animation) { context in
++        Compat14TimelineView(.animation) { context in
+             let t = context.date.timeIntervalSinceReferenceDate
+             let turns = t / Self.secondsPerTurn
+             Image(systemName: "arrow.triangle.2.circlepath")

@@ -1,0 +1,34 @@
+diff --git a/src/ios/Views/Providers/SessionModelPicker.swift b/src/ios/Views/Providers/SessionModelPicker.swift
+index 8f7cce8..316fb2f 100644
+--- a/src/ios/Views/Providers/SessionModelPicker.swift
++++ b/src/ios/Views/Providers/SessionModelPicker.swift
+@@ -62,12 +62,14 @@ struct SessionModelPicker: View {
+                 get: { pendingNonTextOutput != nil },
+                 set: { if !$0 { pendingNonTextOutput = nil } }
+             ),
+-            presenting: pendingNonTextOutput
+-        ) { selection in
+-            Button(AppLocalized("Choose another model"), role: .cancel) {
++            presenting: pendingNonTextOutput,
++            message: { selection in AppLocalized("\(selection.entry.model.displayName) outputs \(selection.modalityLabel) and usually can't drive an Agent task. Pick a text-output model for the session, or add this model to Available Models in Agent Loop so the agent can call it via minis-model-use when it needs to generate \(selection.modalityLabel).") }) { selection in
++
++            CompatAlertAction(AppLocalized("Choose another model"), role: .cancel) {
+                 pendingNonTextOutput = nil
++
+             }
+-            Button(AppLocalized("Use anyway")) {
++            CompatAlertAction(AppLocalized("Use anyway")) {
+                 let entry = selection.entry
+                 let group = selection.group
+                 let isGroupBind = selection.isGroupBind
+@@ -77,9 +79,8 @@ struct SessionModelPicker: View {
+                 } else {
+                     bindToEntry(entry, inGroup: group)
+                 }
++
+             }
+-        } message: { selection in
+-            Text(AppLocalized("\(selection.entry.model.displayName) outputs \(selection.modalityLabel) and usually can't drive an Agent task. Pick a text-output model for the session, or add this model to Available Models in Agent Loop so the agent can call it via minis-model-use when it needs to generate \(selection.modalityLabel)."))
+         }
+     }
+ 

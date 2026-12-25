@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/AgentCallbackCellView.swift b/src/ios/Views/Chat/AgentCallbackCellView.swift
+index 59eb063..4334808 100644
+--- a/src/ios/Views/Chat/AgentCallbackCellView.swift
++++ b/src/ios/Views/Chat/AgentCallbackCellView.swift
+@@ -309,7 +309,7 @@ struct AgentCallbackCellView: View {
+             // actually still live, so a card scrolled back to from history does
+             // not offer to cancel something already finished.
+             if callback.kind == .scheduled, isCancellable {
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     AgentJobRegistry.shared.cancel(jobId: callback.jobId,
+                                                    reason: "user cancelled via card",
+                                                    silent: false)

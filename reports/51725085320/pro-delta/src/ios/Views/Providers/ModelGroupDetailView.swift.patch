@@ -1,0 +1,118 @@
+diff --git a/src/ios/Views/Providers/ModelGroupDetailView.swift b/src/ios/Views/Providers/ModelGroupDetailView.swift
+index a373bba..6bc7cda 100644
+--- a/src/ios/Views/Providers/ModelGroupDetailView.swift
++++ b/src/ios/Views/Providers/ModelGroupDetailView.swift
+@@ -95,14 +95,17 @@ struct ModelGroupDetailView: View {
+                 }
+             }
+         }
+-        .alert("Delete Group", isPresented: $showDeleteConfirm) {
+-            Button("Delete", role: .destructive) {
++        .compatAlert(AppLocalized("Delete Group"), isPresented: $showDeleteConfirm,
++            message: AppLocalized("This will delete the group. Model entries and provider instances are not affected.")) {
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.removeGroup(groupId)
+                 dismiss()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("This will delete the group. Model entries and provider instances are not affected.")
+         }
+     }
+ 
+@@ -170,12 +173,12 @@ struct ModelGroupDetailView: View {
+                         }
+                     )) {
+                         HStack {
+-                            settingsIcon("hand.raised.circle", color: .teal)
++                            settingsIcon("hand.raised.circle", color: Color(UIColor.systemTeal))
+                             Text("Default")
+                         }
+                         .tag(FallbackStrategy.limited)
+                         HStack {
+-                            settingsIcon("arrow.2.squarepath", color: .mint)
++                            settingsIcon("arrow.2.squarepath", color: Color.compatMint)
+                             Text("Always")
+                         }
+                         .tag(FallbackStrategy.always)
+@@ -260,7 +263,7 @@ struct ModelGroupDetailView: View {
+                             .renderingMode(.template)
+                             .foregroundStyle(.white)
+                             .frame(width: 11, height: 11)
+-                            .frame(width: 21, height: 21)
++                            .frame(width: 25, height: 25)
+                             .background(.purple, in: Circle())
+                         Text("Enable Reasoning")
+                     }
+@@ -283,7 +286,7 @@ struct ModelGroupDetailView: View {
+                                 ?? levels.first
+                                 ?? current
+                         },
+-                        set: { level in
++                        set: { (level: ThinkingLevel) in
+                             var updated = group
+                             updated.defaultThinkingLevel = min(level, maxLevel)
+                             store.updateGroup(updated)
+@@ -319,7 +322,7 @@ struct ModelGroupDetailView: View {
+                     }
+                 )) {
+                     HStack {
+-                        settingsIcon("memorychip", color: .indigo)
++                        settingsIcon("memorychip", color: Color(UIColor.systemIndigo))
+                         Text("Limit Context Window")
+                     }
+                 }
+@@ -347,8 +350,8 @@ struct ModelGroupDetailView: View {
+ 
+             // MARK: Danger Zone
+             Section {
+-                Button("Delete Group", role: .destructive) {
+-                    showDeleteConfirm = true
++                CompatRoleButton(.destructive, action: { showDeleteConfirm = true }) {
++                    Text(AppLocalized("Delete Group"))
+                 }
+             }
+         }
+@@ -357,7 +360,7 @@ struct ModelGroupDetailView: View {
+         // keyboard drag and the sheet's drag-to-dismiss can share one gesture —
+         // the iPadOS 27 abort described at ModelEntryDetailSheet
+         // (ProviderInstanceDetailView.swift).
+-        .scrollDismissesKeyboard(.immediately)
++        .compat14ScrollDismissesKeyboardImmediately()
+         .environment(\.editMode, $editMode)
+         .sheet(isPresented: $showAddModels) {
+             NavigationStack {
+@@ -366,8 +369,8 @@ struct ModelGroupDetailView: View {
+         }
+         .sheet(item: $quotaDetailProviderId) { target in
+             QuotaDetailSheet(instanceId: target.id)
+-                .presentationDetents([.medium, .large])
+-                .presentationDragIndicator(.visible)
++                .compatDetents([.medium, .large])
++                .compatDragIndicator(.visible)
+         }
+     }
+ 
+@@ -549,7 +552,7 @@ struct ModelGroupDetailView: View {
+         Image(systemName: systemName)
+             .font(.system(size: 9))
+             .foregroundStyle(.white)
+-            .frame(width: 21, height: 21)
++            .frame(width: 25, height: 25)
+             .background(color, in: Circle())
+     }
+ 
+@@ -648,7 +651,7 @@ private struct ContextLimitSlider: View {
+                 Text(currentLabel)
+                     .font(.subheadline.weight(.semibold))
+                     .foregroundStyle(Color.accentColor)
+-                    .monospacedDigit()
++
+             }
+             Slider(
+                 value: Binding(

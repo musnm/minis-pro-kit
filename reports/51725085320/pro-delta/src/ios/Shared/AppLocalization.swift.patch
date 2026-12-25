@@ -1,0 +1,69 @@
+diff --git a/src/ios/Shared/AppLocalization.swift b/src/ios/Shared/AppLocalization.swift
+index a4dd60e..991cdc1 100644
+--- a/src/ios/Shared/AppLocalization.swift
++++ b/src/ios/Shared/AppLocalization.swift
+@@ -42,6 +42,10 @@
+ //
+ 
+ import Foundation
++// [T-lkey] `LocalizedStringKey` (returned by `LKey`) is a SwiftUI type. Without
++// this import the file fails with "cannot find type 'LocalizedStringKey' in
++// scope", which in turn makes every `AppLocalized` call site ambiguous.
++import SwiftUI
+ 
+ /// The bundle localized lookups should read from.
+ ///
+@@ -70,11 +74,35 @@ enum AppBundle {
+ ///   - key: the localization key, i.e. the English source string.
+ ///   - comment: translator context, kept so `genstrings`-style extraction and
+ ///     the String Catalog continue to see it.
++/// [T-lkey] AppLocalized returns String, but SwiftUI APIs such as
++/// `Text(_:comment:)`, `Label(_:systemImage:)` and `.navigationTitle(_:)`
++/// take a LocalizedStringKey. This adapter keeps the localized lookup while
++/// satisfying those signatures.
++///
++/// Kept ABOVE the `@_disfavoredOverload` attribute: inserting anything between
++/// that attribute and `AppLocalized(_:comment:)` moves the attribute onto the
++/// wrong declaration, which makes the StaticString and LocalizationValue
++/// overloads equally viable for plain literals and produces
++/// "ambiguous use of 'AppLocalized(_:comment:)'" at ~1000 call sites.
++func LKey(_ key: String, comment: StaticString? = nil) -> LocalizedStringKey {
++    LocalizedStringKey(key)
++}
++
+ @_disfavoredOverload
+ func AppLocalized(_ key: String.LocalizationValue, comment: StaticString? = nil) -> String {
+     // Interpolated keys ("\(n) chats") and LocalizationValue variables land
+     // here; plain literals take the cached StaticString overload below.
+-    String(localized: key, bundle: AppBundle.current, comment: comment)
++    AppLocalized( key, bundle: AppBundle.current, comment: comment)
++}
++
++/// [ios14] Bundle-aware resolver. `Compat14LocalizationValue` + `String(localized:)`
++/// are iOS 15, so the whole lookup is done with `NSLocalizedString` on the
++/// caller's bundle (the in-app language override) plus `String(format:)` for
++/// interpolated keys. Same two steps Foundation performs, same table entries.
++func AppLocalized(_ key: Compat14LocalizationValue,
++                  bundle: Bundle,
++                  comment: StaticString? = nil) -> String {
++    key.resolved(in: bundle, comment: comment)
+ }
+ 
+ /// [T-composer-typing-lag] Plain-literal keys — the vast majority of call
+@@ -92,7 +120,7 @@ func AppLocalized(_ key: StaticString, comment: StaticString? = nil) -> String {
+     let bundle = AppBundle.current
+     let plain = key.description
+     if let hit = LocalizedStringCache.lookup(plain, bundle: bundle) { return hit }
+-    let value = String(localized: String.LocalizationValue(plain), bundle: bundle, comment: comment)
++    let value = AppLocalized( Compat14LocalizationValue(plain), bundle: bundle, comment: comment)
+     LocalizedStringCache.store(value, for: plain, bundle: bundle)
+     return value
+ }
+@@ -134,6 +162,7 @@ enum LocalizedStringCache {
+ /// still showed AppLocalized at 18% of the main thread while merely typing)
+ /// and the in-app language bundle alike. With the label, literals can only
+ /// reach the StaticString (plain) or LocalizationValue (interpolated) forms.
++@available(iOS 16.0, *)
+ func AppLocalized(resource: LocalizedStringResource) -> String {
+     // A LocalizedStringResource carries its own bundle reference, so it cannot
+     // be re-pointed the way a literal key can. Resolve it as-is rather than

@@ -1,0 +1,84 @@
+diff --git a/src/ios/Views/Chat/Media/AudioPreview.swift b/src/ios/Views/Chat/Media/AudioPreview.swift
+index 6e0e48a..411350b 100644
+--- a/src/ios/Views/Chat/Media/AudioPreview.swift
++++ b/src/ios/Views/Chat/Media/AudioPreview.swift
+@@ -73,7 +73,7 @@ struct MinisAudioPreviewView: View {
+                     .aspectRatio(contentMode: .fill)
+                     .ignoresSafeArea()
+                 Rectangle()
+-                    .fill(.ultraThinMaterial)
++                    .compatFill(CompatMaterial.ultraThin)
+                     .ignoresSafeArea()
+                 dominantColor
+                     .opacity(0.5)
+@@ -97,7 +97,7 @@ struct MinisAudioPreviewView: View {
+                     .foregroundStyle(ChatColors.primaryText)
+                     .frame(width: 44, height: 44)
+                     .contentShape(Circle())
+-                    .background(.ultraThinMaterial, in: Circle())
++                    .compatBackground(CompatMaterial.ultraThin, in: Circle())
+             }
+             .buttonStyle(.plain)
+ 
+@@ -112,7 +112,7 @@ struct MinisAudioPreviewView: View {
+                     .foregroundStyle(ChatColors.primaryText)
+                     .frame(width: 44, height: 44)
+                     .contentShape(Circle())
+-                    .background(.ultraThinMaterial, in: Circle())
++                    .compatBackground(CompatMaterial.ultraThin, in: Circle())
+             }
+             .buttonStyle(.plain)
+ 
+@@ -125,7 +125,7 @@ struct MinisAudioPreviewView: View {
+                     .foregroundStyle(ChatColors.primaryText)
+                     .frame(width: 44, height: 44)
+                     .contentShape(Circle())
+-                    .background(.ultraThinMaterial, in: Circle())
++                    .compatBackground(CompatMaterial.ultraThin, in: Circle())
+             }
+             .buttonStyle(.plain)
+         }
+@@ -280,7 +280,7 @@ struct MinisAudioPreviewView: View {
+                         .foregroundColor(artworkImage != nil ? .white : Color(UIColor.label))
+                         .frame(width: 44, height: 44)
+                 }
+-                .overlay(alignment: .topTrailing) {
++                .overlay(Group {
+                     Text(rateLabel(player.rate))
+                         .font(.system(size: 9, weight: .bold))
+                         .foregroundColor(.white)
+@@ -288,7 +288,7 @@ struct MinisAudioPreviewView: View {
+                         .padding(.vertical, 1)
+                         .background(Capsule().fill(Color.accentColor))
+                         .offset(x: 4, y: -2)
+-                }
++                }, alignment: .topTrailing)
+                 .frame(width: 56, height: 56)
+                 .contentShape(Circle())
+             }
+@@ -334,10 +334,10 @@ struct MinisAudioPreviewView: View {
+             var foundImage: UIImage? = nil
+             for format in formats {
+                 guard foundImage == nil else { break }
+-                if let items = try? await asset.loadMetadata(for: format) {
++                if let items = await Compat14MediaLoading.metadataItems(of: asset, format: format) {
+                     for item in items {
+                         if item.commonKey == .commonKeyArtwork {
+-                            if let data = try? await item.load(.dataValue),
++                            if let data = await Compat14MediaLoading.dataValue(of: item),
+                                let img = UIImage(data: data) {
+                                 foundImage = img
+                                 break
+@@ -347,10 +347,10 @@ struct MinisAudioPreviewView: View {
+                 }
+             }
+             if foundImage == nil {
+-                if let items = try? await asset.load(.commonMetadata) {
++                if let items = await Compat14MediaLoading.commonMetadata(of: asset) {
+                     for item in items {
+                         if item.commonKey == .commonKeyArtwork {
+-                            if let data = try? await item.load(.dataValue),
++                            if let data = await Compat14MediaLoading.dataValue(of: item),
+                                let img = UIImage(data: data) {
+                                 foundImage = img
+                                 break

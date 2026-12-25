@@ -1,0 +1,79 @@
+diff --git a/src/ios/Views/Chat/ChatMessageViews.swift b/src/ios/Views/Chat/ChatMessageViews.swift
+index 3414ebb..c911e21 100644
+--- a/src/ios/Views/Chat/ChatMessageViews.swift
++++ b/src/ios/Views/Chat/ChatMessageViews.swift
+@@ -469,7 +469,7 @@ struct ChatMessageRow: View {
+             // otherwise the lifted preview shows square corners while the bubble
+             // is RoundedRectangle(cornerRadius: 18). iOS 16+ lets us specify the
+             // preview clip shape independently from the interaction shape.
+-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18))
++            .compatContextMenuPreviewShape(RoundedRectangle(cornerRadius: 18))
+             .contextMenu {
+                 Button {
+                     UIPasteboard.general.string = message.content
+@@ -513,14 +513,14 @@ struct ChatMessageRow: View {
+                     Divider()
+                 }
+                 if onDeleteFrom != nil {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showDeleteFromConfirm = true
+                     } label: {
+                         Label("Delete From Here", systemImage: "trash")
+                     }
+                 }
+                 if let onCompact {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         onCompact()
+                     } label: {
+                         Label("Compact Above", systemImage: "arrow.down.right.and.arrow.up.left")
+@@ -537,13 +537,16 @@ struct ChatMessageRow: View {
+         // [T-ios-delete-from-message] Suffix deletion is irreversible and takes
+         // the following replies with it, so it gets an explicit confirmation
+         // rather than firing straight off the menu.
+-        .alert(AppLocalized("Delete Message?"), isPresented: $showDeleteFromConfirm) {
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-            Button(AppLocalized("Delete"), role: .destructive) {
++        .compatAlert(AppLocalized("Delete Message?"), isPresented: $showDeleteFromConfirm,
++            message: AppLocalized("This message and all messages after it will be deleted. This cannot be undone.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 onDeleteFrom?()
++
+             }
+-        } message: {
+-            Text("This message and all messages after it will be deleted. This cannot be undone.")
+         }
+     }
+ 
+@@ -555,14 +558,9 @@ struct ChatMessageRow: View {
+             HStack(spacing: 6) {
+                 Image(systemName: "sparkles")
+                     .font(.system(size: 18, weight: .semibold))
+-                    .foregroundStyle(
+-                        LinearGradient(
+-                            colors: [Color(red: 0.72, green: 0.69, blue: 0.59),
+-                                     Color(red: 0.6, green: 0.6, blue: 0.55)],
+-                            startPoint: .topLeading,
+-                            endPoint: .bottomTrailing
+-                        )
+-                    )
++                    // iOS 14: no shape-style gradient on foreground; keep the
++                    // upper gradient stop so the sparkle keeps its warm tone.
++                    .foregroundColor(Color(red: 0.72, green: 0.69, blue: 0.59))
+                 AssistantSoulName()
+                     .font(.body.weight(.semibold))
+                     .foregroundStyle(ChatColors.primaryText)
+@@ -718,7 +716,7 @@ struct ChatMessageRow: View {
+                         }
+                         if let onCompact {
+                             Divider()
+-                            Button(role: .destructive) {
++                            CompatRoleButton(.destructive) {
+                                 onCompact()
+                             } label: {
+                                 Label("Compact Above", systemImage: "arrow.down.right.and.arrow.up.left")

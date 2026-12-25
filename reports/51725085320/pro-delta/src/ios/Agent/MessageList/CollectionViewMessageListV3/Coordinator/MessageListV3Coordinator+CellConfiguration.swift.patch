@@ -1,0 +1,91 @@
+diff --git a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+index 7c2f8b6..2960b23 100644
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+@@ -76,7 +76,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                 let message = messages[msgIdx]
+                 let bridge = getOrCreateBridge(for: message, in: messages)
+                 cell.backgroundColor = .clear
+-                let config = UIHostingConfiguration {
++                let config = compatHostingConfiguration {
+                     BridgedWholeMessageV3(
+                         message: message,
+                         bridge: bridge,
+@@ -104,19 +104,19 @@ extension CollectionViewMessageListV3.Coordinator {
+                     // [T-in-chat-search] Same reason: the search highlights
+                     // must be handed to every hosted cell explicitly.
+                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
+-                }.minSize(width: 0, height: 0).margins(.all, 0)
++                }
+                 cell.applyContentConfiguration(config)
+ 
+             case .assistantHeader(let msgId):
+                 guard let msgIdx = messageIndex[msgId], msgIdx < messages.count else { return }
+                 let message = messages[msgIdx]
+                 cell.backgroundColor = .clear
+-                let config = UIHostingConfiguration {
++                let config = compatHostingConfiguration {
+                     BridgedAssistantHeaderV3(message: message, maxWidth: width,
+-                                            onOpenSoulSettings: onOpenSoulSettings)
++                                            onOpenSoulSettings: self.onOpenSoulSettings)
+                         .transaction { $0.disablesAnimations = true }
+                         .environmentObject(vm)
+-                }.minSize(width: 0, height: 0).margins(.all, 0)
++                }
+                 cell.applyContentConfiguration(config)
+ 
+             case .assistantBlock(let msgId, let blockId):
+@@ -131,7 +131,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                 }
+                 let bridge = getOrCreateBridge(for: message, in: messages)
+                 cell.backgroundColor = .clear
+-                let config = UIHostingConfiguration {
++                let config = compatHostingConfiguration {
+                     BridgedAssistantBlockV3(
+                         block: block,
+                         message: message,
+@@ -141,7 +141,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                     .transaction { $0.disablesAnimations = true }
+                     .environmentObject(vm)
+                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
+-                }.minSize(width: 0, height: 0).margins(.all, 0)
++                }
+                 cell.applyContentConfiguration(config)
+ 
+             case .toolGroup(let msgId, let firstBlockId):
+@@ -153,7 +153,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                 let message = messages[msgIdx]
+                 let expanded = expandedToolGroups.contains(run.key)
+                 cell.backgroundColor = .clear
+-                let config = UIHostingConfiguration {
++                let config = compatHostingConfiguration {
+                     BridgedToolGroupV3(
+                         message: message,
+                         firstBlockId: firstBlockId,
+@@ -163,7 +163,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                         maxWidth: width
+                     )
+                     .transaction { $0.disablesAnimations = true }
+-                }.minSize(width: 0, height: 0).margins(.all, 0)
++                }
+                 cell.applyContentConfiguration(config)
+ 
+             case .assistantFooter(let msgId):
+@@ -171,7 +171,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                 let message = messages[msgIdx]
+                 let bridge = getOrCreateBridge(for: message, in: messages)
+                 cell.backgroundColor = .clear
+-                let config = UIHostingConfiguration {
++                let config = compatHostingConfiguration {
+                     BridgedAssistantFooterV3(
+                         message: message,
+                         bridge: bridge,
+@@ -181,7 +181,7 @@ extension CollectionViewMessageListV3.Coordinator {
+                     .transaction { $0.disablesAnimations = true }
+                     .environmentObject(vm)
+                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
+-                }.minSize(width: 0, height: 0).margins(.all, 0)
++                }
+                 cell.applyContentConfiguration(config)
+             }
+ 

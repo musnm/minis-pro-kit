@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift b/src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift
+index d9f9fe2..4ce4b89 100644
+--- a/src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift
++++ b/src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift
+@@ -53,7 +53,7 @@ struct FloatingCircleButtonSurface: ViewModifier {
+     /// accent that washes out against the glass material, `.primary` is the
+     /// full-strength accent, which stays readable (verified on device).
+     /// Sub-26 keeps the original `.secondary` over its opaque disc.
+-    static var glyphStyle: HierarchicalShapeStyle {
++    static var glyphStyle: Color {
+         if #available(iOS 26.0, *) { return .primary }
+         return .secondary
+     }

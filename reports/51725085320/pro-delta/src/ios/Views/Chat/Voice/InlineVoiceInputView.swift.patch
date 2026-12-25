@@ -1,0 +1,264 @@
+diff --git a/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift b/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+index 1a64ee7..07ef280 100644
+--- a/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
++++ b/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+@@ -39,7 +39,7 @@ struct InlineVoiceInputView: View {
+     @State private var voiceUsageHintGeneration = 0
+     /// Tear down voice mode (X button / done).
+ 
+-    @FocusState private var editFocused: Bool
++    @State var editFocused: Bool = false
+     /// [T-voice-bg-fg-gap] Last global frame this panel reported — read by the
+     /// keyboard/lifecycle log lines so position is visible at event edges.
+     @State private var lastPanelFrame: CGRect = .zero
+@@ -298,12 +298,12 @@ struct InlineVoiceInputView: View {
+         // Compact↔expand toggle (top-left) + globe (top-right). Pinned to the top
+         // corners in BOTH modes. Leading/trailing insets = 12 to line up with the
+         // bottom toolbar's `+` and send buttons (inputBottomRow padding 12).
+-        .overlay(alignment: .topLeading) {
++        .overlay(Group {
+             expandCollapseButton
+                 .padding(.top, 10)
+                 .padding(.leading, 12)
+-        }
+-        .overlay(alignment: .topTrailing) {
++        }, alignment: .topLeading)
++        .overlay(Group {
+             // [voice-correction, experimental] In DEBUG, this corner doubles as the
+             // correction-suggestion affordance (design §15.3.2): once the transcript has
+             // landed, switching the RECOGNITION language is meaningless (the audio is
+@@ -314,7 +314,7 @@ struct InlineVoiceInputView: View {
+             voiceCorrectionOrLanguageMenu
+                 .padding(.top, 10)
+                 .padding(.trailing, 12)
+-        }
++        }, alignment: .topTrailing)
+         // Vertical drag controls the panel:
+         //  • while editing → drag down dismisses the keyboard / exits editing;
+         //  • otherwise → drag down collapses (expand→compact), drag up expands.
+@@ -571,12 +571,15 @@ struct InlineVoiceInputView: View {
+                 get: { viewModel.retryPrompt != nil },
+                 set: { _ in }
+             ),
+-            presenting: viewModel.retryPrompt
+-        ) { _ in
+-            Button(AppLocalized("Retry")) { viewModel.retryFailedUtterance() }
+-            Button(AppLocalized("Discard"), role: .destructive) { viewModel.discardFailedUtterance() }
+-        } message: { failed in
+-            Text(AppLocalized("\(Int(failed.seconds.rounded())) seconds of speech could not be transcribed (\(failed.reason)). Try again?"))
++            presenting: viewModel.retryPrompt,
++            message: { failed in AppLocalized("\(Int(failed.seconds.rounded())) seconds of speech could not be transcribed (\(failed.reason)). Try again?") }) { _ in
++
++            CompatAlertAction(AppLocalized("Retry")) {
++                viewModel.retryFailedUtterance() 
++            }
++            CompatAlertAction(AppLocalized("Discard"), role: .destructive) {
++                viewModel.discardFailedUtterance() 
++            }
+         }
+         .onChange(of: viewModel.collapseAfterSendToken) { _ in
+             // After a recognized utterance is sent, collapse to compact mode.
+@@ -646,7 +649,7 @@ struct InlineVoiceInputView: View {
+                     Button {
+                         viewModel.endEditing(resume: false)
+                     } label: {
+-                        Text("Exit", comment: "Exit transcript editing")
++                        Text(AppLocalized("Exit", comment: "Exit transcript editing"))
+                             .font(.caption.weight(.semibold))
+                             .foregroundStyle(.secondary)
+                             .padding(.horizontal, 10)
+@@ -767,8 +770,8 @@ struct InlineVoiceInputView: View {
+                 .overlay(Circle().strokeBorder(ChatColors.inputIconBorder, lineWidth: 0.5))
+         }
+         .accessibilityLabel(expanded
+-            ? Text("Collapse voice panel", comment: "Voice panel collapse")
+-            : Text("Expand voice panel", comment: "Voice panel expand"))
++            ? Text(AppLocalized("Collapse voice panel", comment: "Voice panel collapse"))
++            : Text(AppLocalized("Expand voice panel", comment: "Voice panel expand")))
+     }
+ 
+     // MARK: - Transcript area (display ↔ editable)
+@@ -794,7 +797,7 @@ struct InlineVoiceInputView: View {
+             TextField("", text: Binding(
+                 get: { viewModel.transcript },
+                 set: { viewModel.setTranscript($0); inputText = $0 }
+-            ), axis: .vertical)
++            ))
+                 .focused($editFocused)
+                 .font(.body)
+                 .multilineTextAlignment(.center)
+@@ -811,7 +814,7 @@ struct InlineVoiceInputView: View {
+                             // see focus already false and skip that release.
+                             viewModel.endEditing(resume: false)
+                         } label: {
+-                            Text("Done", comment: "Finish transcript editing")
++                            Text(AppLocalized("Done", comment: "Finish transcript editing"))
+                                 .font(.body.weight(.semibold))
+                         }
+                     }
+@@ -849,11 +852,11 @@ struct InlineVoiceInputView: View {
+                                                    value: geo.size.height)
+                         })
+                         .contextMenu {
+-                            Button(role: .destructive) {
++                            CompatRoleButton(.destructive) {
+                                 viewModel.clearTranscript()
+                                 VoiceLog.log("cleared transcript via long-press")
+                             } label: {
+-                                Label(AppLocalized("Clear", comment: "Clear transcript context menu"), systemImage: "trash")
++                                Label(LKey("Clear", comment: "Clear transcript context menu"), systemImage: "trash")
+                             }
+                         }
+                         // [T-voice-scroll-gesture-priority] Same boundary probe as
+@@ -914,7 +917,7 @@ struct InlineVoiceInputView: View {
+                     Text(g)
+                         .font(.caption2.weight(.medium))
+                         .foregroundStyle(.secondary)
+-                    Text("·").font(.caption2).foregroundStyle(.quaternary)
++                    Text(AppLocalized("·")).font(.caption2).foregroundColor(Color(UIColor.quaternaryLabel))
+                 }
+                 Text(activeModelLabel)
+                     .font(.caption2)
+@@ -1014,23 +1017,24 @@ struct InlineVoiceInputView: View {
+             .overlay(Circle().strokeBorder(ChatColors.inputIconBorder, lineWidth: 0.5))
+         }
+         .disabled(isCorrecting)
+-        .accessibilityLabel(Text("Correct transcript with AI", comment: "Voice manual-correction button"))
++        .accessibilityLabel(Text(AppLocalized("Correct transcript with AI", comment: "Voice manual-correction button")))
+         .alert(AppLocalized("Improve voice corrections?",
+                       comment: "One-time prompt: enable correction data collection"),
+-               isPresented: $showCollectionConsentPrompt) {
+-            Button(AppLocalized("Enable", comment: "Enable correction data collection")) {
++               isPresented: $showCollectionConsentPrompt,
++            message: AppLocalized("Minis can store your transcript fixes (original → corrected pairs) and accepted AI corrections in a local on-device database to make future voice corrections smarter. Nothing is uploaded. You can change this or clear the data anytime in Settings → Permissions.",
++                                  comment: "One-time prompt body: correction data collection")) {
++
++            CompatAlertAction(AppLocalized("Enable", comment: "Enable correction data collection")) {
+                 VoiceCorrectionCollectionConsent.shared.isEnabled = true
+                 VoiceCorrectionCollectionConsent.shared.hasPrompted = true
+                 runManualCorrection()
++
+             }
+-            Button(AppLocalized("Not Now", comment: "Decline correction data collection"),
+-                   role: .cancel) {
++            CompatAlertAction(AppLocalized("Not Now", comment: "Decline correction data collection"), role: .cancel) {
+                 VoiceCorrectionCollectionConsent.shared.hasPrompted = true
+                 runManualCorrection()
++
+             }
+-        } message: {
+-            Text("Minis can store your transcript fixes (original → corrected pairs) and accepted AI corrections in a local on-device database to make future voice corrections smarter. Nothing is uploaded. You can change this or clear the data anytime in Settings → Permissions.",
+-                 comment: "One-time prompt body: correction data collection")
+         }
+     }
+ 
+@@ -1115,14 +1119,14 @@ struct InlineVoiceInputView: View {
+     /// button stays exactly where it was (centered) whether or not it shows.
+     private var micButtonWithSwitch: some View {
+         micButton
+-            .overlay(alignment: .leading) {
++            .overlay(Group {
+                 if viewModel.isASRStalled {
+                     switchModelButton
+                         .fixedSize()
+                         .offset(x: micDiameter + 10)
+                         .transition(.opacity)
+                 }
+-            }
++            }, alignment: .leading)
+             .animation(.easeInOut(duration: 0.2), value: viewModel.isASRStalled)
+     }
+ 
+@@ -1169,7 +1173,7 @@ struct InlineVoiceInputView: View {
+                     .shadow(color: .black.opacity(0.18), radius: expanded ? 7 : 5, y: expanded ? 3 : 2)
+ 
+                 if viewModel.isTranscribing {
+-                    TimelineView(.animation) { context in
++                    Compat14TimelineView(.animation) { context in
+                         let t = context.date.timeIntervalSinceReferenceDate
+                         let angle = Angle(degrees: (t / 0.9).truncatingRemainder(dividingBy: 1) * 360)
+                         // [T-voice-ring-inside] Inside the white disc, flush with
+@@ -1201,8 +1205,8 @@ struct InlineVoiceInputView: View {
+         .buttonStyle(.plain)
+         .disabled(viewModel.permissionDenied)
+         .accessibilityLabel(showCancelIcon
+-            ? Text("Cancel transcription", comment: "Voice cancel transcription")
+-            : Text("Toggle recording", comment: "Inline voice mic"))
++            ? Text(AppLocalized("Cancel transcription", comment: "Voice cancel transcription"))
++            : Text(AppLocalized("Toggle recording", comment: "Inline voice mic")))
+     }
+ 
+     // MARK: - [T-ios-context-usage-hint] Usage line in the status row
+@@ -1224,7 +1228,7 @@ struct InlineVoiceInputView: View {
+     @ViewBuilder
+     private var statusLineText: some View {
+         if let hint = voiceUsageHint {
+-            Text(Self.highlightedUsageLine(hint))
++            Self.highlightedUsageLine(hint)
+                 .transition(.opacity)
+                 .id("usage-\(hint.generation)")
+         } else {
+@@ -1239,22 +1243,45 @@ struct InlineVoiceInputView: View {
+     static let usageHintDebounce: TimeInterval = 0.4
+ 
+     /// Applies the panel-side tint to the number segments.
+-    static func highlightedUsageLine(_ hint: ContextUsageHint) -> AttributedString {
+-        var attributed = AttributedString(hint.text)
++    ///
++    /// [ios14] `AttributedString` is iOS 15, so this builds `Text` runs. Each
++    /// highlighted segment keeps its tier tint and gains `.bold()` where the
++    /// iOS 15 version also bumped the font weight; segments are located by the
++    /// same substring search (`range(of:)`, backwards for the quota figure), so
++    /// the visible result is equivalent.
++    static func highlightedUsageLine(_ hint: ContextUsageHint) -> Text {
++        let text = hint.text
++        var segments: [(range: Range<String.Index>, tone: Color?)] = []
+         if let tone = usageTint(for: hint.tier) {
+             for segment in hint.highlights {
+-                guard let range = attributed.range(of: segment) else { continue }
+-                attributed[range].foregroundColor = tone
+-                attributed[range].font = .subheadline.weight(.medium)
++                guard let range = text.range(of: segment) else { continue }
++                segments.append((range, tone))
+             }
+         }
+         // [T-quota-composer-hint] The quota figure, tinted by its own tier.
+         if let segment = hint.quotaHighlight, let tone = usageTint(for: hint.quotaTier),
+-           let range = attributed.range(of: segment, options: .backwards) {
+-            attributed[range].foregroundColor = tone
+-            attributed[range].font = .subheadline.weight(.medium)
++           let range = text.range(of: segment, options: .backwards) {
++            segments.append((range, tone))
++        }
++        guard !segments.isEmpty else { return Text(verbatim: text) }
++        segments.sort { $0.range.lowerBound < $1.range.lowerBound }
++
++        var out = Text(verbatim: "")
++        var cursor = text.startIndex
++        for (range, tone) in segments {
++            guard range.lowerBound >= cursor else { continue }
++            if range.lowerBound > cursor {
++                out = out + Text(verbatim: String(text[cursor..<range.lowerBound]))
++            }
++            out = out + Text(verbatim: String(text[range]))
++                .foregroundColor(tone)
++                .bold()
++            cursor = range.upperBound
++        }
++        if cursor < text.endIndex {
++            out = out + Text(verbatim: String(text[cursor...]))
+         }
+-        return attributed
++        return out
+     }
+ 
+     /// Tints for the dark voice surface. System hues at reduced opacity over
+@@ -1409,7 +1436,7 @@ private struct VoiceDeleteButton: View {
+                 )
+             )
+             .onDisappear { state.reset() }
+-            .accessibilityLabel(Text("Delete dictated text", comment: "Voice delete button"))
++            .accessibilityLabel(Text(AppLocalized("Delete dictated text", comment: "Voice delete button")))
+     }
+ }
+ 

@@ -1,0 +1,47 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift b/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+index 4a766a2..b2beeb5 100644
+--- a/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
++++ b/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+@@ -168,14 +168,20 @@ struct ChatSendButton: View {
+                 // to a different action (New Chat from the "…" menu), so the two
+                 // can never contend — they are driven by separate flags and
+                 // separate user gestures.
+-                .alert(AppLocalized("Scheduled Tasks Planned"), isPresented: $showScheduledStopConfirm) {
+-                    Button(AppLocalized("Stop All"), role: .destructive) { vm.stopByUser() }
+-                    Button(AppLocalized("Cancel"), role: .cancel) {}
+-                } message: {
+-                    Text(AppLocalized("This conversation has scheduled tasks planned. Stopping will also cancel them."))
++                .compatAlert(AppLocalized("Scheduled Tasks Planned"), isPresented: $showScheduledStopConfirm,
++                    message: AppLocalized("This conversation has scheduled tasks planned. Stopping will also cancel them.")) {
++
++                    CompatAlertAction(AppLocalized("Stop All"), role: .destructive) {
++                        vm.stopByUser() 
++                }
++                    CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++                    }
+                 }
+-                .alert(AppLocalized("Stop this task?"), isPresented: $showStopConfirm) {
+-                    Button(AppLocalized("Stop"), role: .destructive) {
++                .compatAlert(AppLocalized("Stop this task?"), isPresented: $showStopConfirm,
++                    message: AppLocalized("The current reply and any running tools will be stopped.")) {
++
++                    CompatAlertAction(AppLocalized("Stop"), role: .destructive) {
+                         // The turn may have ended while the dialog was up; never
+                         // let this tap stop whatever runs next.
+                         guard StopConfirmPolicy.confirmStillApplies(openedWhileProcessing: stopConfirmOpenedWhileProcessing,
+@@ -186,10 +192,11 @@ struct ChatSendButton: View {
+                             return
+                         }
+                         vm.stopByUser()
++
++                    }
++                    CompatAlertAction(AppLocalized("Keep Running"), role: .cancel) {
++
+                     }
+-                    Button(AppLocalized("Keep Running"), role: .cancel) {}
+-                } message: {
+-                    Text(AppLocalized("The current reply and any running tools will be stopped."))
+                 }
+                 .accessibilityLabel(vm.isProcessing
+                     ? Text("Stop generating", comment: "VoiceOver label for the stop button")

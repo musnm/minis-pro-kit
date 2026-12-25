@@ -1,0 +1,19 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift b/src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift
+index e50f8f3..aebf2f4 100644
+--- a/src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift
++++ b/src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift
+@@ -39,12 +39,10 @@ struct LoadingDotsView: View {
+                     .frame(width: dotSize, height: dotSize)
+                     .scaleEffect(animating ? 1.0 : 0.55)
+                     .opacity(animating ? 0.95 : 0.3)
+-                    .animation(
+-                        .easeInOut(duration: 0.5)
++                    .animation(.easeInOut(duration: 0.5)
+                             .repeatForever(autoreverses: true)
+                             .delay(Double(i) * 0.16),
+-                        value: animating
+-                    )
++                            value: animating)
+             }
+         }
+         .onAppear { animating = true }

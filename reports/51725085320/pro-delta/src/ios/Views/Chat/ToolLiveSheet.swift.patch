@@ -1,0 +1,165 @@
+diff --git a/src/ios/Views/Chat/ToolLiveSheet.swift b/src/ios/Views/Chat/ToolLiveSheet.swift
+index e1b5472..9cc2bb2 100644
+--- a/src/ios/Views/Chat/ToolLiveSheet.swift
++++ b/src/ios/Views/Chat/ToolLiveSheet.swift
+@@ -157,35 +157,42 @@ fileprivate func sanitizeForDisplay(_ text: String) -> String {
+     return wrapped
+ }
+ 
+-fileprivate func attributedShellLine(_ text: String) -> AttributedString {
+-    // Build the AttributedString from an NSAttributedString so we can use
+-    // absolute NSRange offsets from NSDataDetector directly. This avoids
+-    // ambiguity when the same URL appears twice in the same line.
++/// Shell output line with http(s) URLs picked out.
++///
++/// [ios14] `AttributedString` is iOS 15, so this returns a `Text` built from
++/// runs instead. `Text` cannot carry a `.link` run before iOS 15, so URLs stay
++/// underlined and tinted but are no longer tappable, and the
++/// `openURL`/`environment` handling in this file is simply never triggered from
++/// here. Everything else — the http(s)-only filter that stops NSDataDetector
++/// from linking path fragments such as "/Users/…/github.com/OpenMinis/…", the
++/// duplicate-URL handling and the ordering — is unchanged.
++fileprivate func attributedShellLine(_ text: String) -> Text {
+     let text = sanitizeForDisplay(text)
+-    guard !text.isEmpty else { return AttributedString(text) }
+-    guard let detector = _shellURLDetector else { return AttributedString(text) }
++    guard !text.isEmpty else { return Text(verbatim: text) }
++    guard let detector = _shellURLDetector else { return Text(verbatim: text) }
+     let ns = text as NSString
+     let matches = detector.matches(in: text, range: NSRange(location: 0, length: ns.length))
+-    guard !matches.isEmpty else { return AttributedString(text) }
++    guard !matches.isEmpty else { return Text(verbatim: text) }
+ 
+-    let mutable = NSMutableAttributedString(string: text)
++    var result = Text(verbatim: "")
++    var cursor = 0
+     for m in matches {
+         guard let url = m.url,
+               let scheme = url.scheme?.lowercased(),
+               scheme == "http" || scheme == "https" else { continue }
+-        // NSDataDetector fabricates http:// for bare domains like "github.com/foo",
+-        // which matches path fragments in shell output (e.g. "/Users/.../github.com/OpenMinis/...").
+-        // Require the matched substring itself to begin with an explicit http:// or https:// scheme.
+         let matched = ns.substring(with: m.range)
+         let lower = matched.lowercased()
+         guard lower.hasPrefix("http://") || lower.hasPrefix("https://") else { continue }
+-        mutable.addAttributes([
+-            .link: url,
+-            .underlineStyle: NSUnderlineStyle.single.rawValue,
+-            .foregroundColor: UIColor.cyan,
+-        ], range: m.range)
++        guard m.range.location >= cursor else { continue }
++        let prefix = ns.substring(with: NSRange(location: cursor, length: m.range.location - cursor))
++        if !prefix.isEmpty { result = result + Text(verbatim: prefix) }
++        result = result + Text(verbatim: matched).foregroundColor(Color.compatCyan).underline()
++        cursor = m.range.location + m.range.length
++    }
++    if cursor < ns.length {
++        result = result + Text(verbatim: ns.substring(from: cursor))
+     }
+-    return AttributedString(mutable)
++    return result
+ }
+ 
+ /// [T-ios-tool-sheet-watchdog] Shared tuning for lazily-revealed tool output.
+@@ -669,7 +676,7 @@ struct FloatingToolBar: View {
+                 // 1 Hz re-evaluation while any agent runs. This tick is also
+                 // what drives the follow decision — see below. Each tick takes
+                 // a fresh snapshot: block states move between ticks.
+-                TimelineView(.periodic(from: Date(), by: 1)) { ctx in
++                Compat14TimelineView(.periodic(from: Date(), by: 1)) { ctx in
+                     collapsedBar(now: ctx.date)
+                         .onChange(of: ctx.date) { _ in tickFollow() }
+                 }
+@@ -828,9 +835,9 @@ extension FloatingToolBar {
+                 // preview off. Mounted here, not inside ToolPreviewThumbnail,
+                 // because that view renders itself again for a sub agent's
+                 // inner tool and the menus would nest.
+-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 8))
++                .compatContextMenuPreviewShape(RoundedRectangle(cornerRadius: 8))
+                 .contextMenu {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         Self.closeToolPreview()
+                     } label: {
+                         Label(AppLocalized("Close Preview Window"), systemImage: "eye.slash")
+@@ -1084,11 +1091,11 @@ struct ToolLiveSheet: View {
+         .onReceive(block.objectWillChange) { _ in
+             blockUpdateTick += 1
+         }
+-        .presentationDragIndicator(.hidden)
++        .compatDragIndicator(.hidden)
+         // Tapping a URL in shell output (underlined via attributedShellLine)
+         // routes through `activeSheet` so it shares one `.sheet(item:)`
+         // modifier with the browser takeover below.
+-        .environment(\.openURL, OpenURLAction { url in
++        .compatOpenURL(CompatOpenURLAction { url in
+             if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+                 activeSheet = .linkPreview(url)
+                 return .handled
+@@ -1290,7 +1297,7 @@ struct ToolLiveSheet: View {
+                                 .background(ChatColors.secondaryBg)
+                                 .clipShape(Circle())
+                         }
+-                        .accessibilityLabel(Text("Resume sub agent", comment: "VoiceOver label for the button that restarts an interrupted sub agent"))
++                        .accessibilityLabel(Text(AppLocalized("Resume sub agent", comment: "VoiceOver label for the button that restarts an interrupted sub agent")))
+                     }
+                     // [T-agent-detail-buttons] An agent block has no shell
+                     // command to prefill; its top-right action is the child's
+@@ -1746,7 +1753,7 @@ struct ToolLiveSheet: View {
+                                 .padding(.top, 14)
+ 
+                             LazyRevealChunks(chunks: chunks, resetKey: block.id) { text in
+-                                Text(attributedShellLine(text))
++                                attributedShellLine(text)
+                                     .font(.system(size: 13, design: .monospaced))
+                                     .foregroundColor(accentColor)
+                                     .frame(maxWidth: .infinity, alignment: .leading)
+@@ -2519,7 +2526,7 @@ struct ToolLiveSheet: View {
+                             .padding(.top, 14)
+ 
+                         ForEach(chunks, id: \.id) { chunk in
+-                            Text(attributedShellLine(chunk.text))
++                            attributedShellLine(chunk.text)
+                                 .font(.system(size: 13, design: .monospaced))
+                                 .foregroundColor(accentColor)
+                                 .frame(maxWidth: .infinity, alignment: .leading)
+@@ -2537,7 +2544,7 @@ struct ToolLiveSheet: View {
+                     .padding(.bottom, isLive ? 24 : 14)
+                     .frame(maxWidth: .infinity, minHeight: cardMinHeight, alignment: .topLeading)
+                     .background(Color.black)
+-                    .overlay(alignment: .bottom) {
++                    .overlay(Group {
+                         if isLive {
+                             HStack(spacing: 12) {
+                                 Text(resourceMonitor.formattedCPU)
+@@ -2550,7 +2557,7 @@ struct ToolLiveSheet: View {
+                             .padding(.vertical, 5)
+                             .background(Color(white: 0.08))
+                         }
+-                    }
++                    }, alignment: .bottom)
+                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.25, alpha: 1) : UIColor(white: 0.82, alpha: 1) }), lineWidth: 0.5))
+                     .padding(.horizontal, 12)
+@@ -3041,7 +3048,7 @@ private struct ToolPreviewThumbnail: View {
+             RoundedRectangle(cornerRadius: 8)
+                 .stroke(Color(UIColor.separator).opacity(0.4), lineWidth: 0.5)
+         )
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             if isLive && isShell {
+                 Text("\(resourceMonitor.formattedCPU)  \(resourceMonitor.formattedMem(compact: true))")
+                     .font(.system(size: 5, weight: .medium, design: .monospaced))
+@@ -3049,9 +3056,9 @@ private struct ToolPreviewThumbnail: View {
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 2)
+                     .background(Color.black.opacity(0.6))
+-                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 8, bottomTrailingRadius: 8))
++                    .clipShape(UnevenRoundedShape(bottomLeadingRadius: 8, bottomTrailingRadius: 8))
+             }
+-        }
++        }, alignment: .bottom)
+         .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 3)
+         .contentShape(Rectangle())
+         .onTapGesture(perform: onTap)

@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/HelperBlockView.swift b/src/ios/Views/Chat/HelperBlockView.swift
+index 2d0cf89..88b99c0 100644
+--- a/src/ios/Views/Chat/HelperBlockView.swift
++++ b/src/ios/Views/Chat/HelperBlockView.swift
+@@ -1304,7 +1304,7 @@ struct ReattachingSpinner: View {
+     var color: Color = .accentColor
+ 
+     var body: some View {
+-        TimelineView(.animation) { ctx in
++        Compat14TimelineView(.animation) { ctx in
+             let t = ctx.date.timeIntervalSinceReferenceDate
+             let angle = t.truncatingRemainder(dividingBy: 1.0) * 360
+             Circle()

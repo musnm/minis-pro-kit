@@ -1,0 +1,70 @@
+diff --cc src/ios/Views/Settings/CrashDiagnosticsView.swift
+index 2c7e71d,f7334a5..0000000
+--- a/src/ios/Views/Settings/CrashDiagnosticsView.swift
++++ b/src/ios/Views/Settings/CrashDiagnosticsView.swift
+@@@ -65,51 -165,12 +65,65 @@@ struct CrashDiagnosticsView: View 
+          .sheet(item: Binding(get: { exportURL.map(ExportedFile.init) }, set: { exportURL = $0?.url })) { file in
+              CrashDiagnosticsShareSheet(url: file.url)
+          }
+++<<<<<<< HEAD
+ +        .alert("No Crash Report Yet", isPresented: $noCrashReport) {
+ +            Button("OK", role: .cancel) {}
+ +        }
+ +        .alert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+ +            Button("OK", role: .cancel) {}
+ +        } message: {
+ +            Text(exportError ?? "")
+++||||||| 6eda552
+++        .alert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+++            Button("OK", role: .cancel) {}
+++        } message: {
+++            Text(exportError ?? "")
+++=======
++         .compatAlert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } }),
++             message: exportError ?? "") {
++ 
++             CompatAlertAction("OK", role: .cancel) {
++ 
++             }
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+ +        }
+ +    }
+ +
+ +    /// [FEAT-261107-03] For a crash investigation (INV-261107-03): run Minis
+ +    /// without its local shell to see whether a crash still happens.
+ +    @ViewBuilder
+ +    private var shellRuntimeSection: some View {
+ +        Section {
+ +            Toggle("Do Not Start the Shell Runtime", isOn: $shellRuntimeOff)
+ +            if ISHKernel.isShellRuntimeDisabledForDiagnostics() {
+ +                Label("Off in this run", systemImage: "info.circle")
+ +                    .foregroundStyle(.secondary)
+ +            }
+ +        } header: {
+ +            Text("Advanced")
+ +        } footer: {
+ +            Text("For crash testing only. When on, Minis does not start its local shell the next time it opens. Chats still work, but shell commands, the terminal and anything else that runs in the shell report that this switch is on. Restart Minis after changing it.")
+ +        }
+ +        // [FEAT-261107-04] The read-only guard pages, on by default.
+ +        Section {
+ +            Toggle("Guard Pages", isOn: Binding(get: { !guardPagesOff }, set: { guardPagesOff = !$0 }))
+ +            // [FEAT-261107-07] Off automatically for this run (the user's
+ +            // switch is left as it is; it still wins when it is off).
+ +            if CrashSignalHandler.guardPagesMode() == 2 && !guardPagesOff {
+ +                Label("Turned off automatically: Minis crashed on a guard page", systemImage: "exclamationmark.triangle")
+ +                    .foregroundStyle(.orange)
+ +                if guardAutoOffCleared {
+ +                    Text("Guard pages turn back on the next time Minis opens.")
+ +                        .foregroundStyle(.secondary)
+ +                } else {
+ +                    Button("Turn Guard Pages Back On") {
+ +                        CrashSignalHandler.resetGuardPagesAutoOff()
+ +                        guardAutoOffCleared = true
+ +                    }
+ +                }
+ +            }
+ +        } footer: {
+ +            Text("On by default. A few read-only pages in Minis's memory stop a stray write the moment it happens and record which code made it, so a crash report names the culprit. If Minis keeps crashing right after it opens, turn this off and restart Minis.")
+          }
+      }
+  

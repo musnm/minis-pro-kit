@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/ContentView/ContentView+SelectionToolbar.swift b/src/ios/Views/ContentView/ContentView+SelectionToolbar.swift
+index 2537c53..5809597 100644
+--- a/src/ios/Views/ContentView/ContentView+SelectionToolbar.swift
++++ b/src/ios/Views/ContentView/ContentView+SelectionToolbar.swift
+@@ -73,7 +73,7 @@ extension ContentView {
+                 .disabled(selectedIds.isEmpty || forceSyncInFlight)
+             }
+ 
+-            Button(role: .destructive) {
++            CompatRoleButton(.destructive) {
+                 deleteInfo = nil
+                 isComputingDelete = true
+                 showDeleteConfirm = true
+@@ -96,7 +96,7 @@ extension ContentView {
+             .disabled(selectedIds.isEmpty)
+         }
+         .padding(.vertical, 10)
+-        .background(.ultraThinMaterial)
++        .background(CompatMaterial.ultraThin)
+     }
+ 
+     /// Force-sync the given sessions: bumps each session, its messages,

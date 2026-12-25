@@ -1,0 +1,37 @@
+diff --git a/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift b/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+index 0272660..704fa7c 100644
+--- a/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
++++ b/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+@@ -275,7 +275,7 @@ extension ContentView {
+                     // under the buttons. One line, shrink a little, then ellipse.
+                     .lineLimit(1)
+                     .minimumScaleFactor(0.85)
+-                    .overlay(alignment: .leading) {
++                    .overlay(Group {
+                         if canOpenSync {
+                             Button {
+                                 activeToolSheet = .syncMigrationDetail
+@@ -287,7 +287,7 @@ extension ContentView {
+                             .buttonStyle(.plain)
+                             .offset(x: -27)
+                         }
+-                    }
++                    }, alignment: .leading)
+                 // [T-ios-migration-timer-toolbar-uaf-crash] The migration-subtitle
+                 // refresh driver used to live HERE, on this `titleLabel` Text inside
+                 // the churny toolbar principal item. That item rebuilds whenever
+@@ -345,7 +345,13 @@ extension ContentView {
+                 }
+             } else {
+                 Button {
+-                    activeToolSheet = .settings
++                    // [T-ios26-settings-hang] Present on the next runloop turn.
++                    // Assigning here runs in the toolbar action, and SwiftUI then
++                    // builds the whole settings sheet inside the same layout pass
++                    // (watchdog trace: _UIHostingView.layoutSubviews →
++                    // preferencesDidChange → SheetBridge.present). One runloop
++                    // hop keeps that work out of the scene-update deadline.
++                    DispatchQueue.main.async { activeToolSheet = .settings }
+                 } label: {
+                     Image(systemName: "gear")
+                 }

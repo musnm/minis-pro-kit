@@ -1,0 +1,97 @@
+diff --cc src/ios/Agent/Session/SoulStore.swift
+index 7d54858,2dc3494..0000000
+--- a/src/ios/Agent/Session/SoulStore.swift
++++ b/src/ios/Agent/Session/SoulStore.swift
+@@@ -1211,49 -915,29 +1211,63 @@@ enum SoulStore 
+      @MainActor
+      static var cachedMetadata: SoulMetadata = .default
+  
++     /// Display form of a soul name.
++     ///
++     /// "Minis" is the historical default written by older builds into an
++     /// existing SOUL.md. Present it as "Minis" WITHOUT rewriting the file,
++     /// and never touch a name the user actually chose — only the exact legacy
++     /// default is substituted.
++     nonisolated static func displayName(for raw: String) -> String {
++         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
++         if trimmed.isEmpty || trimmed.caseInsensitiveCompare("Minis") == .orderedSame {
++             return "Minis"
++         }
++         return trimmed
++     }
++ 
+      /// Re-read SOUL.md into `cachedMetadata` and post a notification so
+      /// observers (chat bubble header, prompt builder, etc.) can refresh.
+ +    ///
+ +    /// [T-soul-diag] `source` only labels the log line (init / onAppear /
+ +    /// backupImport / memorySheet); it changes nothing.
+ +    ///
+ +    /// [FIX-261019-19] Only a MISSING file resets the cache to the default
+ +    /// Soul. One that cannot be read yet (before the first unlock after a
+ +    /// reboot) keeps what the cache holds and refreshes again when protected
+ +    /// data opens: setting `.default` there left the chat title, avatar and
+ +    /// typing indicator on "Minis" for the rest of the process, while
+ +    /// Settings (which reads the file) showed the real name - only a save
+ +    /// fixed it.
+      @MainActor
+ -    static func refreshCache() {
+ -        if let file = load() {
+ +    static func refreshCache(source: String = "unspecified") {
+ +        let old = cachedMetadata
+ +        let read = loadRead()
+ +        let outcome: String
+ +        switch read {
+ +        case .value(let file):
+              cachedMetadata = file.metadata
+ -        } else {
+ +            outcome = "ok"
+ +        case .missing:
+              cachedMetadata = .default
+ +            outcome = "missing"
+ +        case .corrupt where ProtectedDataGate.isAvailable:
+ +            cachedMetadata = .default
+ +            outcome = "corrupt"
+ +        case .unreadable, .corrupt:
+ +            outcome = "WAITING(kept cache)"
+ +            if !refreshArmed {
+ +                refreshArmed = true
+ +                ProtectedDataGate.whenAvailable("Soul") {
+ +                    refreshArmed = false
+ +                    refreshCache(source: "unlock")
+ +                }
+ +            }
+          }
+ +        let p = SoulDiag.probe()
+ +        SoulDiag.noteRefresh(source: source)
+ +        SoulDiag.log("refreshCache(source=\(source)): load=\(outcome) \(SoulDiag.describe(p)) "
+ +                     + "protectedData=\(SoulDiag.protectedData()) cache \(SoulDiag.describe(old)) -> \(SoulDiag.describe(cachedMetadata)); posting soulMdChanged",
+ +                     warn: read.value == nil || p.problem != nil)
+          NotificationCenter.default.post(name: .soulMdChanged, object: nil)
+      }
+  
+@@@ -1538,11 -1186,11 +1552,25 @@@ enum SystemPromptBuilder 
+  /// any place that previously hard-coded "Minis" as a label.
+  @MainActor
+  struct AssistantSoulName: View {
+++<<<<<<< HEAD
+ +    @State private var name: String = SoulDiag.nameForUI("AssistantSoulName.init")
+++||||||| 6eda552
+++    @State private var name: String = SoulStore.cachedMetadata.name.isEmpty
+++        ? "Minis" : SoulStore.cachedMetadata.name
+++=======
++     @State private var name: String = SoulStore.displayName(for: SoulStore.cachedMetadata.name)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+      var body: some View {
+          Text(name)
+              .onReceive(NotificationCenter.default.publisher(for: .soulMdChanged)) { _ in
+++<<<<<<< HEAD
+ +                name = SoulDiag.nameForUI("AssistantSoulName.onReceive")
+++||||||| 6eda552
+++                let n = SoulStore.cachedMetadata.name
+++                name = n.isEmpty ? "Minis" : n
+++=======
++                 name = SoulStore.displayName(for: SoulStore.cachedMetadata.name)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+              }
+      }
+  }

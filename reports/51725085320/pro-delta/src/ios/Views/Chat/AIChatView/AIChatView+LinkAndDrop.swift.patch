@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift b/src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift
+index 27ec292..4aa55c1 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift
+@@ -150,7 +150,7 @@ extension AIChatView {
+         return img
+     }
+ 
+-    func handleMinisURLTap(_ url: URL) -> OpenURLAction.Result {
++    func handleMinisURLTap(_ url: URL) -> CompatURLActionResult {
+         if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+             withAnimation { safariURL = url }
+             return .handled

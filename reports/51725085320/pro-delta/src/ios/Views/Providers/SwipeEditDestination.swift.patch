@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Providers/SwipeEditDestination.swift b/src/ios/Views/Providers/SwipeEditDestination.swift
+index bff2012..d22576f 100644
+--- a/src/ios/Views/Providers/SwipeEditDestination.swift
++++ b/src/ios/Views/Providers/SwipeEditDestination.swift
+@@ -54,7 +54,7 @@ extension View {
+         item: Binding<Item?>,
+         @ViewBuilder content: @escaping (Item) -> Destination
+     ) -> some View {
+-        background {
++        compatBackground {
+             SwipeEditLink(item: item, content: content)
+         }
+     }

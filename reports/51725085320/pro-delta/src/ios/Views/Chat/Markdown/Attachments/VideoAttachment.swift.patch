@@ -1,0 +1,30 @@
+diff --git a/src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift b/src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift
+index f16e5c0..cabf755 100644
+--- a/src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift
++++ b/src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift
+@@ -115,8 +115,8 @@ final class VideoAttachment: NSTextAttachment {
+     /// load and the bounds kick) cannot double-publish.
+     private static func probeAndPublishTrackSize(asset: AVAsset, src: String, via: String) async {
+         guard NativeMediaImageCache.shared.size(forSource: src) == nil,
+-              let track = try? await asset.loadTracks(withMediaType: .video).first,
+-              let (natural, transform) = try? await track.load(.naturalSize, .preferredTransform)
++              let track = await Compat14MediaLoading.firstVideoTrack(of: asset),
++              let (natural, transform) = await Compat14MediaLoading.naturalSizeAndTransform(of: track)
+         else { return }
+         let rect = CGRect(origin: .zero, size: natural).applying(transform)
+         let displaySize = CGSize(width: abs(rect.width), height: abs(rect.height))
+@@ -202,12 +202,10 @@ final class VideoAttachment: NSTextAttachment {
+             generator.maximumSize = CGSize(width: 400, height: 400)
+ 
+             var thumb: UIImage?
+-            do {
+-                let (cgImage, _) = try await generator.image(at: .zero)
++            if let cgImage = await Compat14MediaLoading.image(at: .zero, from: generator) {
+                 thumb = UIImage(cgImage: cgImage)
+-            } catch {
+-                // Fallback: no thumbnail
+             }
++            // else: no thumbnail
+ 
+             if let thumb {
+                 NativeMediaImageCache.shared.set(thumb, for: "thumb:" + cacheKey)

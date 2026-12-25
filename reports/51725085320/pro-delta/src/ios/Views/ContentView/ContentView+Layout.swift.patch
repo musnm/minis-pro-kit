@@ -1,0 +1,81 @@
+diff --git a/src/ios/Views/ContentView/ContentView+Layout.swift b/src/ios/Views/ContentView/ContentView+Layout.swift
+index 7d1e9c4..8498e1e 100644
+--- a/src/ios/Views/ContentView/ContentView+Layout.swift
++++ b/src/ios/Views/ContentView/ContentView+Layout.swift
+@@ -17,6 +17,7 @@ private let draftLog = AppLogger(category: "DraftSession")
+ extension ContentView {
+     // MARK: - Split Layout (iPad / wide window)
+ 
++    @ViewBuilder
+     var splitLayout: some View {
+         // [T-ios-gh29-font-scale-split-column] App-base font scale for the iPad
+         // split view. `appFontScale()` is environment-based (`.dynamicTypeSize`),
+@@ -29,21 +30,56 @@ extension ContentView {
+         // session-switch / tap lag is a separate issue (ChatSession Array `==`
+         // in SwiftUI's transaction flush; an A/B test confirmed the font
+         // injection is not its cause), so per-column injection is safe here.
+-        NavigationSplitView(columnVisibility: $columnVisibility) {
++        // [ios14] `NavigationSplitView` is iOS 16. On 14 the same two columns
++        // are built with the double-column `NavigationView`, which is the
++        // pre-16 way of getting a persistent sidebar + detail on iPad.
++        if #available(iOS 16.0, *) {
++            NavigationSplitView(columnVisibility: columnVisibilityBinding) {
+             sessionList(useNavigationLinks: false)
+                 .appFontScale()
+         } detail: {
+             detailView
+                 .appFontScale()
+         }
++        } else {
++            NavigationView {
++                sessionList(useNavigationLinks: true)
++                    .appFontScale()
++                detailView
++                    .appFontScale()
++            }
++            .navigationViewStyle(DoubleColumnNavigationViewStyle())
++        }
++    }
++
++    /// `NavigationSplitView` wants a `Binding<NavigationSplitViewVisibility>`
++    /// (iOS 16); the stored state is the 14-safe mirror enum.
++    @available(iOS 16.0, *)
++    private var columnVisibilityBinding: Binding<NavigationSplitViewVisibility> {
++        Binding(
++            get: { columnVisibility.native },
++            set: { columnVisibility = Compat14SplitColumnVisibility($0) }
++        )
+     }
+ 
+     // MARK: - Stack Layout (iPhone / narrow window)
+ 
+     var stackLayout: some View {
+-        NavigationStack(path: $navigationPath) {
++        Compat14PathStack(path: $navigationPath) {
+             sessionList(useNavigationLinks: true)
+-                .navigationDestination(for: String.self) { id in
++        } destination: { id in
++            chatStackDestination(for: id)
++        }
++    }
++
++    /// The push destination for a stack path element.
++    ///
++    /// [ios14] Extracted out of the `NavigationStack` body so the iOS 14
++    /// `NavigationView` fallback in `Compat14PathStack` can build the very same
++    /// view from `NavigationLink(destination:)` — `navigationDestination(for:)`
++    /// does not exist before iOS 16.
++    @ViewBuilder
++    func chatStackDestination(for id: String) -> some View {
+                     // `.id(id)` mirrors detailView (iPad): navigationDestination
+                     // views are identified by stack depth, not path value, so
+                     // replacing the top element in place (menu "New Chat" swaps
+@@ -89,8 +125,6 @@ extension ContentView {
+                             }
+                     }
+                 }
+-        }
+-    }
+ 
+     // MARK: - Detail View
+ 

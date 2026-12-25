@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift b/src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift
+index 389232b..e696dfb 100644
+--- a/src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift
++++ b/src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift
+@@ -74,7 +74,7 @@ struct DeleteConfirmSheet: View {
+ 
+                     // Buttons
+                     VStack(spacing: 10) {
+-                        Button(role: .destructive) {
++                        CompatRoleButton(.destructive) {
+                             onDelete()
+                             dismiss()
+                         } label: {
+@@ -83,7 +83,7 @@ struct DeleteConfirmSheet: View {
+                                 .frame(maxWidth: .infinity)
+                                 .padding(.vertical, 12)
+                         }
+-                        .buttonStyle(.borderedProminent)
++                        .buttonStyle(Compat14BorderedProminentButtonStyle())
+                         .tint(.red)
+ 
+                         Button {
+@@ -93,7 +93,7 @@ struct DeleteConfirmSheet: View {
+                                 .frame(maxWidth: .infinity)
+                                 .padding(.vertical, 12)
+                         }
+-                        .buttonStyle(.bordered)
++                        .buttonStyle(Compat14BorderedButtonStyle())
+                     }
+                     .padding(.horizontal, 20)
+                     .padding(.vertical, 12)

@@ -1,0 +1,63 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift b/src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift
+index e7728fa..40a6b18 100644
+--- a/src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift
++++ b/src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift
+@@ -69,11 +69,12 @@ struct ProviderImportPromptModifier: ViewModifier {
+                 isPresented: Binding(
+                     get: { result != nil },
+                     set: { if !$0 { result = nil } }
+-                )
+-            ) {
+-                Button(AppLocalized("OK"), role: .cancel) { result = nil }
+-            } message: {
+-                Text(result ?? "")
++                ),
++                message: result ?? "") {
++
++                CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++                    result = nil 
++                }
+             }
+     }
+ }
+@@ -98,7 +99,7 @@ private struct ProviderImportSheet: View {
+             VStack(spacing: 8) {
+                 Image(systemName: "doc.badge.gearshape")
+                     .font(.system(size: 40))
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                     .padding(.top, 8)
+                 Text(AppLocalized("Provider Configuration Detected"))
+                     .font(.headline)
+@@ -115,17 +116,17 @@ private struct ProviderImportSheet: View {
+                     Text(AppLocalized("Import as Provider"))
+                         .frame(maxWidth: .infinity)
+                 }
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 .controlSize(.large)
+ 
+                 Button(action: { chose = true; onAttach() }) {
+                     Text(AppLocalized("Add as Chat Attachment"))
+                         .frame(maxWidth: .infinity)
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.large)
+ 
+-                Button(role: .cancel, action: { chose = true; onCancel() }) {
++                CompatRoleButton(.cancel, action: { chose = true; onCancel() }) {
+                     Text(AppLocalized("Cancel"))
+                         .frame(maxWidth: .infinity)
+                 }
+@@ -133,8 +134,8 @@ private struct ProviderImportSheet: View {
+             }
+         }
+         .padding(24)
+-        .presentationDetents([.height(360), .medium])
+-        .presentationDragIndicator(.visible)
++        .compatDetents([.height(360), .medium])
++        .compatDragIndicator(.visible)
+         // Swipe-to-dismiss without tapping a button still needs cleanup.
+         .onDisappear { if !chose { onCancel() } }
+     }

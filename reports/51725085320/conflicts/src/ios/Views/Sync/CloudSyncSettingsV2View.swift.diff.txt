@@ -1,0 +1,47 @@
+diff --cc src/ios/Views/Sync/CloudSyncSettingsV2View.swift
+index 0660c08,1bee214..0000000
+--- a/src/ios/Views/Sync/CloudSyncSettingsV2View.swift
++++ b/src/ios/Views/Sync/CloudSyncSettingsV2View.swift
+@@@ -51,9 -44,8 +51,17 @@@ struct CloudSyncSettingsV2View: View 
+                      NavigationLink {
+                          SyncMigrationDetailView()
+                      } label: {
+++<<<<<<< HEAD
+ +                        LabeledContent("Status") {
+ +                            // [T-i18n-runtime-keys] statusText holds the English key.
+ +                            Text(AppLocalized(String.LocalizationValue(statusText))).foregroundStyle(.secondary)
+++||||||| 6eda552
+++                        LabeledContent("Status") {
+++                            Text(statusText).foregroundStyle(.secondary)
+++=======
++                         CompatLabeledContent("Status") {
++                             Text(statusText).foregroundStyle(.secondary)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                          }
+                      }
+                  }
+@@@ -171,12 -163,11 +179,24 @@@
+          // that pattern caused — see refreshIntervalSeconds). SwiftUI cancels this Task
+          // on teardown.
+          .task { await refreshLoop() }
+++<<<<<<< HEAD
+ +        .onChange(of: v2EnabledStored) { _ in
+ +            if #available(iOS 17.0, *) { v2Enabled = SyncV2Bootstrap.isEnabled }
+ +        }
+ +        .alert("Device Name", isPresented: $showDeviceNameEditor) {
+ +            TextField("Device name", text: $deviceNameDraft)
+ +            Button("Save") {
+++||||||| 6eda552
+++        .alert("Device Name", isPresented: $showDeviceNameEditor) {
+++            TextField("Device name", text: $deviceNameDraft)
+++            Button("Save") {
+++=======
++         .compatAlert(AppLocalized("Device Name"), isPresented: $showDeviceNameEditor,
++             message: AppLocalized("Friendly name shown to your other Minis devices.")) {
++ 
++             CompatAlertInput(AppLocalized("Device name"), text: $deviceNameDraft)
++             CompatAlertAction(AppLocalized("Save")) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  let trimmed = deviceNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                  if trimmed.isEmpty {
+                      UploadPolicy.customDeviceName = nil

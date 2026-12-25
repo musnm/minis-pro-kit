@@ -1,0 +1,40 @@
+diff --git a/src/ios/Views/Settings/HelperSettingsView.swift b/src/ios/Views/Settings/HelperSettingsView.swift
+index 2006dc8..3b53002 100644
+--- a/src/ios/Views/Settings/HelperSettingsView.swift
++++ b/src/ios/Views/Settings/HelperSettingsView.swift
+@@ -216,8 +216,8 @@ struct SubAgentEditorView: View {
+                     if isBuiltIn {
+                         Text(existing?.displayDescription ?? descriptionText).foregroundStyle(.secondary)
+                     } else {
+-                        TextField(AppLocalized("Description"), text: $descriptionText, axis: .vertical)
+-                            .lineLimit(2...4)
++                        TextField(AppLocalized("Description"), text: $descriptionText)
++                            .lineLimit(4)
+                         counter(descriptionText.count, SubAgentLimits.descriptionMaxLength)
+                     }
+                 } header: {
+@@ -229,8 +229,8 @@ struct SubAgentEditorView: View {
+                 }
+ 
+                 Section {
+-                    TextField(AppLocalized("Instructions"), text: $instructions, axis: .vertical)
+-                        .lineLimit(4...12)
++                    TextField(AppLocalized("Instructions"), text: $instructions)
++                        .lineLimit(12)
+                     counter(instructions.count, SubAgentLimits.instructionsMaxLength)
+                 } header: {
+                     Text(AppLocalized("Instructions"))
+@@ -270,10 +270,9 @@ struct SubAgentEditorView: View {
+                             Image("ThinkingIcon")
+                                 .resizable()
+                                 .renderingMode(.template)
+-                                .foregroundStyle(.white)
+-                                .frame(width: 11, height: 11)
+-                                .frame(width: 21, height: 21)
+-                                .background(.purple, in: Circle())
++                                .foregroundColor(.primary)
++                                .frame(width: 14, height: 14)
++                                .frame(width: 25, height: 25)
+                             Text(AppLocalized("Override Reasoning"))
+                         }
+                     }

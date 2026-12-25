@@ -1,0 +1,142 @@
+diff --cc src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+index b958652,1c0043f..0000000
+--- a/src/ios/Agent/ISH/ISHExecutionCoordinator.swift
++++ b/src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+@@@ -472,6 -453,71 +475,137 @@@ actor ISHExecutionCoordinator 
+                  return (partialLines[partialHead...].joined(separator: "\n"), partialTruncated)
+              }
+  
+++<<<<<<< HEAD
+++||||||| 6eda552
+++            let pid = ISHShellExecutor.executeExecutable(
+++                "/bin/sh",
+++                arguments: nil,
+++                // [T-envvar-disable] Always the current set, even empty. The
+++                // executor adds nothing for nil today (no fallback to the
+++                // kernel's terminal environment), but an explicit dictionary
+++                // keeps "exactly the enabled variables" independent of that.
+++                environment: customEnv,
+++                stdinData: stdinData,
+++                fsContext: fsContext,
+++                lineCallback: { line, _ in
+++                recordPartial(line)
+++                lineCallback(line)
+++            }, completion: { [weak self] result in
+++                guard claimResume() else { return }
+++                timeoutWork?.cancel()
+++                Self.unregisterAbandon(myId)
+++
+++                Task { await self?.recordInflightPid(sessionId: sessionId, id: myId, pid: 0) }
+++
+++                var output = result.output
+++                let errOutput = result.errorOutput
+++                if !errOutput.isEmpty {
+++                    output += (output.isEmpty ? "" : "\n") + errOutput
+++                }
+++
+++                if result.exitCode != 0 && !output.contains("exit code") {
+++                    output += "\n(exit code: \(result.exitCode))"
+++                }
+++
+++                if output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+++                    output = "(command completed with no output)"
+++                }
+++
+++                logger.info("Command completed. Exit code: \(result.exitCode), output: \(output.count) chars")
+++                continuation.resume(returning: ISHCommandResult(output: output, exitCode: Int(result.exitCode)))
+++            })
+++
+++            if pid < 0 {
+++                guard claimResume() else { return }
+++                let errorMsg: String
+++                switch ISHShellExecutorError(rawValue: Int(pid)) {
+++                case .processCreationFailed:
+++                    errorMsg = "Failed to create process"
+++                case .execFailed:
+++                    errorMsg = "Failed to execute command"
+++                case .timeout:
+++                    errorMsg = "Command timed out"
+++                case .cancelled:
+++                    errorMsg = "Command cancelled"
+++                default:
+++                    errorMsg = "Execution error (code: \(pid))"
+++                }
+++                logger.error("ISHShellExecutor failed: \(errorMsg)")
+++                continuation.resume(returning: ISHCommandResult(output: "Error: \(errorMsg)", exitCode: -1))
+++                return
+++            }
+++
+++            // Track PID
+++            Task { await self.recordInflightPid(sessionId: sessionId, id: myId, pid: pid) }
+++            pidCallback(pid)
+++
+++=======
++             let pid = ISHShellExecutor.executeExecutable(
++                 "/bin/sh",
++                 arguments: nil,
++                 // [T-envvar-disable] Always the current set, even empty. The
++                 // executor adds nothing for nil today (no fallback to the
++                 // kernel's terminal environment), but an explicit dictionary
++                 // keeps "exactly the enabled variables" independent of that.
++                 environment: customEnv,
++                 stdinData: stdinData,
++                 fsContext: fsContext,
++                 lineCallback: { line, _ in
++                 recordPartial(line)
++                 lineCallback(line)
++             }, partialCallback: { partial, _ in
++                 // `\r` progress segments: UI only, never part of the result.
++                 partialCallback(partial)
++             }, completion: { [weak self] result in
++                 guard claimResume() else { return }
++                 timeoutWork?.cancel()
++                 Self.unregisterAbandon(myId)
++ 
++                 Task { await self?.recordInflightPid(sessionId: sessionId, id: myId, pid: 0) }
++ 
++                 var output = result.output
++                 let errOutput = result.errorOutput
++                 if !errOutput.isEmpty {
++                     output += (output.isEmpty ? "" : "\n") + errOutput
++                 }
++ 
++                 if result.exitCode != 0 && !output.contains("exit code") {
++                     output += "\n(exit code: \(result.exitCode))"
++                 }
++ 
++                 if output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
++                     output = "(command completed with no output)"
++                 }
++ 
++                 logger.info("Command completed. Exit code: \(result.exitCode), output: \(output.count) chars")
++                 continuation.resume(returning: ISHCommandResult(output: output, exitCode: Int(result.exitCode)))
++             })
++ 
++             if pid < 0 {
++                 guard claimResume() else { return }
++                 let errorMsg: String
++                 switch ISHShellExecutorError(rawValue: Int(pid)) {
++                 case .processCreationFailed:
++                     errorMsg = "Failed to create process"
++                 case .execFailed:
++                     errorMsg = "Failed to execute command"
++                 case .timeout:
++                     errorMsg = "Command timed out"
++                 case .cancelled:
++                     errorMsg = "Command cancelled"
++                 default:
++                     errorMsg = "Execution error (code: \(pid))"
++                 }
++                 logger.error("ISHShellExecutor failed: \(errorMsg)")
++                 continuation.resume(returning: ISHCommandResult(output: "Error: \(errorMsg)", exitCode: -1))
++                 return
++             }
++ 
++             // Track PID
++             Task { await self.recordInflightPid(sessionId: sessionId, id: myId, pid: pid) }
++             pidCallback(pid)
++ 
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+              /// Hand back what the command printed, then why the transcript
+              /// stops. The notice goes AFTER the output: the model reads in
+              /// order, and the last thing it should see is why it ends.

@@ -1,0 +1,255 @@
+diff --git a/src/ios/Views/Providers/UnifiedModelPicker.swift b/src/ios/Views/Providers/UnifiedModelPicker.swift
+index 67bbc22..f04d566 100644
+--- a/src/ios/Views/Providers/UnifiedModelPicker.swift
++++ b/src/ios/Views/Providers/UnifiedModelPicker.swift
+@@ -463,7 +463,9 @@ struct UnifiedModelPicker: View {
+     /// re-filters. 120ms sits inside the 100-150ms the issue suggests: long
+     /// enough that a burst of typing is one pass, short enough to feel
+     /// immediate.
+-    private static let searchDebounce: Duration = .milliseconds(120)
++    /// Seconds; `Duration` is iOS 16, so the debounce is a plain Double and
++    /// feeds `Task.compat14Sleep(seconds:)`.
++    private static let searchDebounce: Double = 0.120
+ 
+     /// [T-picker-search-cap] Rows rendered for one search.
+     ///
+@@ -614,7 +616,7 @@ struct UnifiedModelPicker: View {
+                                 .textCase(nil)
+                         }
+                         .buttonStyle(.plain)
+-                        .foregroundStyle(.tint)
++                        .foregroundColor(.accentColor)
+                     }
+                 } footer: {
+                     if searchText.isEmpty {
+@@ -695,7 +697,7 @@ struct UnifiedModelPicker: View {
+                 return
+             }
+             searchDebounceTask = Task { @MainActor in
+-                try? await Task.sleep(for: Self.searchDebounce)
++                try? await Task.compat14Sleep(seconds: Self.searchDebounce)
+                 guard !Task.isCancelled else { return }
+                 debouncedSearch = trimmed
+             }
+@@ -751,8 +753,8 @@ struct UnifiedModelPicker: View {
+         .sheet(item: $quotaDetailProvider) { target in
+             // [T-quota-badge-ui] Read-only quota details, on top of the picker.
+             QuotaDetailSheet(instanceId: target.id)
+-                .presentationDetents([.medium, .large])
+-                .presentationDragIndicator(.visible)
++                .compatDetents([.medium, .large])
++                .compatDragIndicator(.visible)
+         }
+         .sheet(item: $quickTestEntry) { entry in
+             // [T-quicktest-stale-session] .id(entry.id) forces a FRESH view
+@@ -763,8 +765,8 @@ struct UnifiedModelPicker: View {
+             // model while TestSession still ran the OLD one.
+             ModelQuickTestSheet(entry: entry)
+                 .id(entry.id)
+-                .presentationDetents([.medium, .large])
+-                .presentationDragIndicator(.visible)
++                .compatDetents([.medium, .large])
++                .compatDragIndicator(.visible)
+         }
+     }
+ 
+@@ -784,6 +786,20 @@ struct UnifiedModelPicker: View {
+             .fixedSize()
+     }
+ 
++    /// [T-opt-decouple] "This model runs the optimisation logic" marker on the
++    /// current row. Same symbol as the Settings › Agent Tools row
++    /// (`ToolsSettingsView`), so the two places read as one feature. Resolved
++    /// through the per-model → global chain: a model explicitly set to
++    /// "App Default" (or one outside DeepSeek/Claude that inherits a global
++    /// "App Default") shows no badge.
++    private var optimizationBadge: some View {
++        Image(systemName: "bolt.badge.automatic")
++            .font(.system(size: 11, weight: .medium))
++            .foregroundColor(.accentColor)
++            .fixedSize()
++            .accessibilityLabel(Text("Optimization Logic enabled"))
++    }
++
+     /// Compact per-row Quick Test button — opens the SAME ModelQuickTestSheet used
+     /// by the provider model list, for a consistent experience everywhere (the
+     /// sheet auto-plays audio results, so a voice test speaks on its own). Reused
+@@ -794,7 +810,7 @@ struct UnifiedModelPicker: View {
+         } label: {
+             Image(systemName: "bolt.badge.checkmark")
+                 .font(.system(size: 15, weight: .medium))
+-                .foregroundStyle(.tint)
++                .foregroundColor(.accentColor)
+                 .frame(width: 32, height: 32)
+                 .contentShape(Rectangle())
+         }
+@@ -810,7 +826,7 @@ struct UnifiedModelPicker: View {
+     private func createGroupConfig() -> ModelPickerConfig {
+         let dir = config.createGroupDirection
+         let parentConfig = config
+-        let dismissPicker = dismiss
++        let dismissPicker: () -> Void = { presentationMode.wrappedValue.dismiss() }
+         return ModelPickerConfig(
+             title: "Create Group",
+             mode: .multi,
+@@ -857,20 +873,22 @@ struct UnifiedModelPicker: View {
+ 
+     @ToolbarContentBuilder
+     private var toolbarContent: some ToolbarContent {
++        // [ios14] `ToolbarContentBuilder` only gained `if`/`else` in iOS 16;
++        // below it the condition moves inside each item's own ViewBuilder.
++        ToolbarItemGroup(placement: .compatTopBarLeading) {
+         if isMulti {
+-            ToolbarItem(placement: .topBarLeading) {
+                 Button("Cancel") { dismiss() }
+             }
+-            ToolbarItem(placement: .topBarTrailing) {
++        }
++        ToolbarItemGroup(placement: .compatTopBarTrailing) {
++            if isMulti {
+                 Button("Add (\(selectedEntryIds.count))") {
+                     config.onAddMulti?(selectedEntryIds)
+                     dismiss()
+                 }
+                 .font(.body.weight(.semibold))
+                 .disabled(selectedEntryIds.isEmpty)
+-            }
+         } else {
+-            ToolbarItem(placement: .topBarTrailing) {
+                 Button("Done") { dismiss() }
+             }
+         }
+@@ -1154,18 +1172,19 @@ struct UnifiedModelPicker: View {
+                 // to make room for the fixed-size tags ("Claude / Sonnet 5 [pill]
+                 // [Active]"), and a wrapped text is only as wide as its longest
+                 // line, which left the unused space on the right.
++                // [ios14] `ViewThatFits` is iOS 16; below it the stacked
++                // variant (name on its own line, tags underneath) is used.
++                if #available(iOS 16.0, *) {
+                 ViewThatFits(in: .horizontal) {
+                     HStack(alignment: .quotaCapCenter, spacing: 4) {
+                         memberRowName(entry, disabled: disabled)
+                             .fixedSize(horizontal: true, vertical: false)
+                         memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
+                     }
+-                    VStack(alignment: .leading, spacing: 2) {
+-                        memberRowName(entry, disabled: disabled)
+-                        HStack(alignment: .center, spacing: 4) {
+-                            memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
++                        stackedMemberRow(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
+                         }
+-                    }
++                } else {
++                    stackedMemberRow(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
+                 }
+                 HStack(spacing: 4) {
+                     if let instanceLabel = store.instance(for: entry.providerInstanceId)?.label {
+@@ -1217,6 +1236,17 @@ struct UnifiedModelPicker: View {
+             .alignmentGuide(.quotaCapCenter) { $0.quotaCapCenter }
+     }
+ 
++    /// [ios14] Stacked member row: name on its own line, tags underneath. The
++    /// iOS 14 stand-in for the `ViewThatFits` single-line variant.
++    private func stackedMemberRow(_ entry: ModelEntry, isSystem: Bool, isActive: Bool, disabled: Bool) -> some View {
++        VStack(alignment: .leading, spacing: 2) {
++            memberRowName(entry, disabled: disabled)
++            HStack(alignment: .center, spacing: 4) {
++                memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
++            }
++        }
++    }
++
+     /// Tags after a group member's name: quota pill, Active badge, "unavailable".
+     @ViewBuilder
+     private func memberRowTags(_ entry: ModelEntry, isSystem: Bool, isActive: Bool, disabled: Bool) -> some View {
+@@ -1292,7 +1322,7 @@ struct UnifiedModelPicker: View {
+                         }
+                         Text("·")
+                             .font(.caption2)
+-                            .foregroundStyle(.quaternary)
++                            .foregroundColor(Color(UIColor.quaternaryLabel))
+                         Text(reason)
+                             .font(.caption2)
+                             .foregroundStyle(.red.opacity(0.7))
+@@ -1373,7 +1403,7 @@ struct UnifiedModelPicker: View {
+                         Text(AppLocalized("Show \(item.entries.count) models"))
+                             .font(.caption)
+                     }
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                 }
+             }
+         } header: {
+@@ -1407,7 +1437,7 @@ struct UnifiedModelPicker: View {
+                             .lineLimit(1)
+                     }
+                     .buttonStyle(.plain)
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                     .fixedSize()
+                     .accessibilityLabel(Text("Edit \(item.instance.label)"))
+                 }
+@@ -1476,6 +1506,12 @@ struct UnifiedModelPicker: View {
+                            config.currentEntryId?() == entry.id {
+                             activeBadge
+                         }
++                        // [T-opt-decouple] The CURRENT model row: either the
++                        // direct selection or the entry a group resolves to.
++                        if isSelected, !isMulti,
++                           ModelOptimizationSettings.isOptimized(forModel: entry.model.id) {
++                            optimizationBadge
++                        }
+                     }
+                     // [T-model-row-premature-wrap] The id line has the same trap as
+                     // the group rows' name line: in one HStack the fixed-width tags
+@@ -1484,6 +1520,7 @@ struct UnifiedModelPicker: View {
+                     // of a 245 pt column). One line when it all fits; otherwise the
+                     // id keeps the full width and the tags drop below it.
+                     let badges = traits.subtitle == nil ? modalityBadges(entry.model) : []
++                    if #available(iOS 16.0, *) {
+                     ViewThatFits(in: .horizontal) {
+                         HStack(spacing: 4) {
+                             entryRowSubtitle(entry, traits: traits)
+@@ -1491,7 +1528,7 @@ struct UnifiedModelPicker: View {
+                             if !badges.isEmpty {
+                                 Text("·")
+                                     .font(.caption2)
+-                                    .foregroundStyle(.quaternary)
++                                        .foregroundColor(Color(UIColor.quaternaryLabel))
+                             }
+                             entryRowTags(badges, disabled: disabled)
+                         }
+@@ -1501,6 +1538,14 @@ struct UnifiedModelPicker: View {
+                                 HStack(spacing: 4) {
+                                     entryRowTags(badges, disabled: disabled)
+                                 }
++                                }
++                            }
++                        }
++                    } else {
++                        VStack(alignment: .leading, spacing: 2) {
++                            entryRowSubtitle(entry, traits: traits)
++                            if !badges.isEmpty || disabled {
++                                HStack(spacing: 4) { entryRowTags(badges, disabled: disabled) }
+                             }
+                         }
+                     }
+@@ -1518,6 +1563,9 @@ struct UnifiedModelPicker: View {
+             if isMulti {
+                 toggleSelection(entry.id)
+             } else {
++                // Remember which model the request path should resolve the
++                // per-model optimisation key against.
++                ModelOptimizationSettings.activeModelID = entry.model.id
+                 config.onSelect?(entry)
+                 dismissIfNeeded()
+             }
+@@ -1574,7 +1622,7 @@ struct UnifiedModelPicker: View {
+             VStack(spacing: 8) {
+                 Image(systemName: searchText.isEmpty ? "cpu" : "magnifyingglass")
+                     .font(.system(size: 28))
+-                    .foregroundStyle(.quaternary)
++                    .foregroundColor(Color(UIColor.quaternaryLabel))
+                 Text(searchText.isEmpty ? "No models available" : "No results")
+                     .font(.subheadline)
+                     .foregroundStyle(.secondary)

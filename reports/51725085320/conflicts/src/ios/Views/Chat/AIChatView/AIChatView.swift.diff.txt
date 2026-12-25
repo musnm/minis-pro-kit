@@ -1,0 +1,345 @@
+diff --cc src/ios/Views/Chat/AIChatView/AIChatView.swift
+index 95fadd3,cbbb55f..0000000
+--- a/src/ios/Views/Chat/AIChatView/AIChatView.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView.swift
+@@@ -700,14 -552,7 +700,20 @@@ struct AIChatView: View 
+              // y = 0, under the status bar's clock and battery. They now live in
+              // `topBanners`, below the bar, with the scheduled-task banner.
+              messagesArea
+++<<<<<<< HEAD
+ +                // [INV-261110-02] iOS 16 PropertyList probe on the chat page (nothing on 17+).
+ +                .modifier(PlistProbeModifier(site: .chat))
+ +                // [FIX-261025-25] The visible area the composer is laid out
+ +                // in (below the bars, above the home indicator and, while the
+ +                // composer rides it, the keyboard). Re-measured on every
+ +                // change of window, screen, rotation or keyboard.
+ +                .overlay { ComposerVisibleAreaProbe.measuring(room: composerRoom) }
+ +                .overlay(alignment: .bottom) {
+++||||||| 6eda552
+++                .overlay(alignment: .bottom) {
+++=======
++                 .overlay(Group {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                      // Tool preview + input bar stacked at the bottom.
+                      // Both overlay on top of the message list for immersive scrolling.
+                      //
+@@@ -869,14 -681,9 +875,20 @@@
+                              helperSheetTarget = HelperSheetTarget(id: childId, title: title)
+                          }
+                          inputPopupOverlay
+ -                            .padding(.bottom, inputBarHeight)
+ +                            // [FIX-261025-06] Minus the composer's vertical-bar
+ +                            // drop, so the popup still sits on its top edge.
+ +                            .padding(.bottom, max(0, inputBarHeight - verticalBarComposerOffset))
+                      }
+++<<<<<<< HEAD
+ +                }
+ +                // [FIX-261030-10] One container for the list and its composer
+ +                // overlay: sort priorities only order siblings of a container.
+ +                .accessibilityElement(children: .contain)
+++||||||| 6eda552
+++                }
+++=======
++                 }, alignment: .bottom)
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  // Collapse the expanded speech player on a tap anywhere in the chat
+                  // area. Attached as a SIMULTANEOUS TapGesture directly on the content
+                  // (no full-screen hit-test overlay, which blocked scrolling) so a tap
+@@@ -1132,83 -881,82 +1147,185 @@@
+                  }
+              }
+          }
+++<<<<<<< HEAD
+ +        .alert("Enhanced Cache", isPresented: $showEnhancedCacheAlert) {
+ +            Button("Enable") { [vm] in
+++||||||| 6eda552
+++        .alert("Enhanced Cache", isPresented: $showEnhancedCacheAlert) {
+++            Button("Enable") {
+++=======
++         .compatAlert(AppLocalized("Enhanced Cache"), isPresented: $showEnhancedCacheAlert,
++             message: AppLocalized("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes.")) {
++ 
++             CompatAlertAction(AppLocalized("Enable")) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  UserDefaults.standard.set(true, forKey: "enhancedCacheConfirmed")
+++<<<<<<< HEAD
+ +                vm.enhancedCacheEnabled = true
+++||||||| 6eda552
+++                cached.vm.enhancedCacheEnabled = true
+++=======
++                 cached.vm.enhancedCacheEnabled = true
++ 
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+              }
+-             Button("Cancel", role: .cancel) {}
+-         } message: {
+-             Text("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes.")
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
+          }
+++<<<<<<< HEAD
+ +        // [FIX-261020-13] The alerts below keep their bindings and actions in
+ +        // the AlertModifier that this body stores; every closure there
+ +        // captures `[vm]` (or a projected Binding), never `self`. The 1.16(5)
+ +        // crash on iOS 16.0.1 faulted inside `destroy for AlertModifier` of
+ +        // "Context Full", right after releasing its `isPresented` location,
+ +        // whose get / set closures held AIChatView copies.
+ +        .alert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { [vm] in vm.showCompactBeforeSendPrompt }, set: { [vm] in vm.showCompactBeforeSendPrompt = $0 })) {
+ +            Button(AppLocalized("Compact & Send")) { [vm] in
+++||||||| 6eda552
+++        .alert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { vm.showCompactBeforeSendPrompt }, set: { vm.showCompactBeforeSendPrompt = $0 })) {
+++            Button(AppLocalized("Compact & Send")) {
+++=======
++         }
++         .compatAlert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { vm.showCompactBeforeSendPrompt }, set: { vm.showCompactBeforeSendPrompt = $0 }),
++             message: AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on.")) {
++ 
++             CompatAlertAction(AppLocalized("Compact & Send")) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.compactAndSend()
+-             }
+-             // [T-chat-auto-compact-opt-in] One-tap opt-in: compact now AND
++ 
++             }// [T-chat-auto-compact-opt-in] One-tap opt-in: compact now AND
+              // remember (globally, UserDefaults "autoCompactOnThreshold") to
+              // auto-compact without prompting whenever the threshold fires in
+              // future conversations.
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Compact & Enable Auto-Compact")) { [vm] in
+++||||||| 6eda552
+++            Button(AppLocalized("Compact & Enable Auto-Compact")) {
+++=======
++ 
++             CompatAlertAction(AppLocalized("Compact & Enable Auto-Compact")) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.autoCompactEnabled = true
+                  vm.compactAndSend()
++ 
+              }
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Cancel"), role: .cancel) { [vm] in
+++||||||| 6eda552
+++            Button(AppLocalized("Cancel"), role: .cancel) {
+++=======
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.cancelCompactBeforeSend()
++ 
+              }
+-         } message: {
+-             Text(AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on."))
+          }
+++<<<<<<< HEAD
+ +        .alert(AppLocalized("Context Full"), isPresented: Binding(get: { [vm] in vm.showContextExhaustedPrompt }, set: { [vm] in vm.showContextExhaustedPrompt = $0 })) {
+ +            Button(AppLocalized("New Session")) { [vm] in
+++||||||| 6eda552
+++        .alert(AppLocalized("Context Full"), isPresented: Binding(get: { vm.showContextExhaustedPrompt }, set: { vm.showContextExhaustedPrompt = $0 })) {
+++            Button(AppLocalized("New Session")) {
+++=======
++         .compatAlert(AppLocalized("Context Full"), isPresented: Binding(get: { vm.showContextExhaustedPrompt }, set: { vm.showContextExhaustedPrompt = $0 }),
++             message: AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue.")) {
++ 
++             CompatAlertAction(AppLocalized("New Session")) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.showContextExhaustedPrompt = false
+                  vm.cancelCompactBeforeSend()
+                  NotificationCenter.default.post(name: .newChatRequested, object: nil)
++ 
+              }
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Clear Chat"), role: .destructive) { [vm] in
+++||||||| 6eda552
+++            Button(AppLocalized("Clear Chat"), role: .destructive) {
+++=======
++             CompatAlertAction(AppLocalized("Clear Chat"), role: .destructive) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.showContextExhaustedPrompt = false
+                  vm.cancelCompactBeforeSend()
+                  vm.clearChat()
++ 
+              }
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Cancel"), role: .cancel) { [vm] in
+++||||||| 6eda552
+++            Button(AppLocalized("Cancel"), role: .cancel) {
+++=======
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.cancelCompactBeforeSend()
++ 
+              }
+-         } message: {
+-             Text(AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue."))
+          }
+          // [T-new-chat-menu-entry] Streaming guard for the "…" menu's New Chat:
+          // confirm → stop the running task, then create; cancel → stay put.
+++<<<<<<< HEAD
+ +        // [T-stop-scope] With sub agents or scheduled tasks running too, the
+ +        // same choice as the composer's Stop: what keeps running reports
+ +        // back to this chat, not the new one.
+ +        .alert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm) {
+ +            if newChatStopHasBackground {
+ +                Button(AppLocalized("Stop Current Turn & New Chat")) { [vm] in
+ +                    vm.stopByUser(scope: .currentTurn)
+ +                    NotificationCenter.default.post(name: .newChatRequested, object: nil)
+ +                }
+ +            }
+ +            Button(newChatStopHasBackground ? AppLocalized("Stop Everything & New Chat") : AppLocalized("Stop & New Chat"), role: .destructive) { [vm] in
+++||||||| 6eda552
+++        .alert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm) {
+++            Button(AppLocalized("Stop & New Chat"), role: .destructive) {
+++=======
++         .compatAlert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm,
++             message: AppLocalized("A task is running in this chat. Starting a new chat will stop it.")) {
++ 
++             CompatAlertAction(AppLocalized("Stop & New Chat"), role: .destructive) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  vm.stopByUser()
+                  NotificationCenter.default.post(name: .newChatRequested, object: nil)
++ 
+              }
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Cancel"), role: .cancel) {}
+ +        } message: {
+ +            Text(newChatStopHasBackground
+ +                 ? AppLocalized("A task is running in this chat, and so are sub agents or scheduled tasks. Choose what to stop. Anything left running reports back to this chat.")
+ +                 : AppLocalized("A task is running in this chat. Starting a new chat will stop it."))
+++||||||| 6eda552
+++            Button(AppLocalized("Cancel"), role: .cancel) {}
+++        } message: {
+++            Text(AppLocalized("A task is running in this chat. Starting a new chat will stop it."))
+++=======
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+          }
+++<<<<<<< HEAD
+ +        .alert(AppLocalized("Clear Chat"), isPresented: $showClearChatConfirm) {
+ +            Button(AppLocalized("Clear"), role: .destructive) { [vm] in vm.clearChat() }
+ +            Button(AppLocalized("Cancel"), role: .cancel) {}
+ +        } message: {
+ +            Text(AppLocalized("All messages in this session will be permanently deleted."))
+++||||||| 6eda552
+++        .alert(AppLocalized("Clear Chat"), isPresented: $showClearChatConfirm) {
+++            Button(AppLocalized("Clear"), role: .destructive) { vm.clearChat() }
+++            Button(AppLocalized("Cancel"), role: .cancel) {}
+++        } message: {
+++            Text(AppLocalized("All messages in this session will be permanently deleted."))
+++=======
++         }
++         .compatAlert(AppLocalized("Clear Chat"), isPresented: $showClearChatConfirm,
++             message: AppLocalized("All messages in this session will be permanently deleted.")) {
++ 
++             CompatAlertAction(AppLocalized("Clear"), role: .destructive) {
++                 vm.clearChat() 
++             }
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
++             }
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+          }
+          // Bridge VM's slash-command "/clear" request into the local @State that
+          // drives the confirmation alert above, so the menu and slash-command
+@@@ -1219,8 -967,13 +1336,24 @@@
+                  vm.clearChatConfirmRequested = false
+              }
+          }
+++<<<<<<< HEAD
+ +        .alert(AppLocalized("Compact Above"), isPresented: Self.presence($compactConfirmMessageId)) {
+ +            Button(AppLocalized("Compact"), role: .destructive) { [vm, compactConfirmMessageId] in
+++||||||| 6eda552
+++        .alert(AppLocalized("Compact Above"), isPresented: Binding(
+++            get: { compactConfirmMessageId != nil },
+++            set: { if !$0 { compactConfirmMessageId = nil } }
+++        )) {
+++            Button(AppLocalized("Compact"), role: .destructive) {
+++=======
++         .alert(AppLocalized("Compact Above"), isPresented: Binding(
++             get: { compactConfirmMessageId != nil },
++             set: { if !$0 { compactConfirmMessageId = nil } }
++         ),
++             message: AppLocalized("Messages above this point will be compacted into a summary. This cannot be undone.")) {
++ 
++             CompatAlertAction(AppLocalized("Compact"), role: .destructive) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                  if let id = compactConfirmMessageId {
+                      // [T-ios-compact-task-binding] Must go through
+                      // startCompactTask, not a bare Task: an unretained task is
+@@@ -1231,10 -984,11 +1364,21 @@@
+                          await vm.compactBefore(id)
+                      }
+                  }
++ 
+              }
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
++             }
+++<<<<<<< HEAD
+ +            Button(AppLocalized("Cancel"), role: .cancel) {}
+ +        } message: {
+ +            Text(AppLocalized("Messages above this point will be compacted into a summary. To undo it later, tap the info button on the divider and choose Revert Compact."))
+++||||||| 6eda552
+++            Button(AppLocalized("Cancel"), role: .cancel) {}
+++        } message: {
+++            Text(AppLocalized("Messages above this point will be compacted into a summary. This cannot be undone."))
+++=======
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+          }
+          .offloadPermissionDialog()
+          .environment(\.openMinisURL, OpenMinisURLAction { url in
+@@@ -1248,12 -1002,16 +1392,35 @@@
+          }
+          .alert(
+              AppLocalized("File Not Found"),
+++<<<<<<< HEAD
+ +            isPresented: Self.presence($missingMinisFileName),
+ +            presenting: missingMinisFileName
+ +        ) { _ in
+ +            Button(AppLocalized("OK"), role: .cancel) { [missing = $missingMinisFileName] in missing.wrappedValue = nil }
+ +        } message: { name in
+ +            Text(AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud."))
+++||||||| 6eda552
+++            isPresented: Binding(
+++                get: { missingMinisFileName != nil },
+++                set: { if !$0 { missingMinisFileName = nil } }
+++            ),
+++            presenting: missingMinisFileName
+++        ) { _ in
+++            Button(AppLocalized("OK"), role: .cancel) { missingMinisFileName = nil }
+++        } message: { name in
+++            Text(AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud."))
+++=======
++             isPresented: Binding(
++                 get: { missingMinisFileName != nil },
++                 set: { if !$0 { missingMinisFileName = nil } }
++             ),
++             presenting: missingMinisFileName,
++             message: { name in AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud.") }) { _ in
++ 
++             CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++                 missingMinisFileName = nil 
++             }
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+          }
+          .fullScreenCover(item: $imageGallery) { presentation in
+              MessageImageGallery(items: presentation.items, startIndex: presentation.startIndex)
+@@@ -1392,15 -1132,11 +1559,15 @@@
+          }
+          .sheet(isPresented: $showModelPicker) {
+              NavigationStack {
+ -                SessionModelPicker(sessionId: vm.sessionId) {
+ -                    await vm.ensureSessionReturningId()
+ -                }
+ +                // [INV-261108-02 round 3] Never creates a session: on a chat
+ +                // without one the pick is kept on the draft (or bound to the
+ +                // session a send is creating right now).
+ +                SessionModelPicker(sessionId: vm.sessionId,
+ +                                   existingSessionId: { await vm.existingOrPendingSessionId() },
+ +                                   onDraftChoice: { vm.chooseModelForDraft($0) },
+ +                                   draftGroupId: vm.initialGroupId, draftEntryId: vm.draftEntryId)
+              }
+-             .presentationDetents([.large])
++             .compatDetents([.large])
+          }
+          .sheet(isPresented: $showTokenUsage) {
+              TokenUsageSheet(vm: cached.vm)

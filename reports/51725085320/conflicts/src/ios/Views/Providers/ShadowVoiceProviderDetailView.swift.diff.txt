@@ -1,0 +1,34 @@
+diff --cc src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+index eff5c8f,c37ee30..0000000
+--- a/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
++++ b/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+@@@ -64,8 -59,8 +64,16 @@@ struct ShadowVoiceProviderDetailView: V
+                  }
+              }
+  
+++<<<<<<< HEAD
+ +            if let tts = shadow?.outputModels, !tts.isEmpty, !offersCustomVoice {
+ +                Section(AppLocalized("Text to Speech", comment: "TTS section")) {
+++||||||| 6eda552
+++            if let tts = shadow?.outputModels, !tts.isEmpty {
+++                Section(AppLocalized("Text to Speech", comment: "TTS section")) {
+++=======
++             if let tts = shadow?.outputModels, !tts.isEmpty {
++                 Section(header: Text(LKey("Text to Speech", comment: "TTS section"))) {
+++>>>>>>> 4e9b1d05131d5e2123d495438321d4f9c39eb1ed
+                      ForEach(tts) { entry in
+                          modelRow(entry, systemImage: "speaker.wave.2.fill", color: .green)
+                      }
+@@@ -106,11 -79,8 +114,11 @@@
+                       comment: "Shadow voice toggle note")
+              }
+          }
+-         .navigationTitle(shadow?.displayName ?? instance?.label ?? AppLocalized("Voice Service"))
++         .navigationTitle(LKey(shadow?.displayName ?? instance?.label ?? AppLocalized("Voice Service")))
+          .navigationBarTitleDisplayMode(.inline)
+ +        .sheet(isPresented: $showAddCustomVoice) {
+ +            AddCustomModelSheet(instanceId: instanceId, voiceMode: true)
+ +        }
+          .sheet(item: $quickTestEntry) { entry in
+              // [T-quicktest-stale-session] Fresh identity per model — see
+              // UnifiedModelPicker: swipe-dismiss could reuse the previous
