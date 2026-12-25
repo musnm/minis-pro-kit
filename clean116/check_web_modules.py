@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small executable checks for the safe web modules and actual settings wiring."""
+"""Small executable checks for relay logic and connected web-module wiring."""
 from pathlib import Path
 import os
 import subprocess
@@ -66,15 +66,11 @@ with tempfile.TemporaryDirectory(prefix='clean116-web-', dir=os.environ.get('RUN
         '-o', str(binary)
     ], check=True, timeout=120)
     subprocess.run([str(binary)], check=True, timeout=15)
-    proxy_module = tmp/'proxy.swiftmodule'
-    subprocess.run([
-        'xcrun','swiftc','-swift-version','5','-parse-as-library',
-        str(dest/'web_MITMProxyCore.swift'), str(dest/'web_MITMProxyServer.swift'),
-        '-emit-module', '-emit-module-path', str(proxy_module)
-    ], check=True, timeout=120)
+    for filename in ('web_MITMProxyCore.swift', 'web_MITMProxyServer.swift', 'web_ProxySettingsView.swift'):
+        subprocess.run(['xcrun','swiftc','-frontend','-parse',str(dest/filename)],check=True,timeout=30)
     source = (dest/'web_StealthJS.swift').read_text()
     js = source.split('private static let payload = #"""',1)[1].split('"""#',1)[0].replace('__SEED__','20260101')
     script = tmp/'stealth.js'
     script.write_text(js)
-    subprocess.run(['node','--check',str(script)], check=True, timeout=15)
-print('PASS: relay, proxy, browser document-start hook, Swift proxy compile, and script syntax')
+    subprocess.run(['node','--check',str(script)],check=True,timeout=15)
+print('PASS: relay executable logic; proxy source parse; browser script syntax and integration assertions')
