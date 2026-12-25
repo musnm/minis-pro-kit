@@ -1,0 +1,51 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift b/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift
+index 8b5fc56..f8136af 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift
+@@ -168,7 +168,8 @@ extension AIChatView {
+             thinkingLevelName: vm.currentThinkingLevel.displayName,
+             fallbackTrigger: vm.fallbackTrigger,
+             fallbackPulse: fallbackPulseOpacity,
+-            titleLocked: titleIsVisuallyLocked
++            titleLocked: titleIsVisuallyLocked,
++            environmentTag: DeviceEnvironmentInfo.current.shortLabel
+         )
+     }
+ 
+@@ -440,6 +441,9 @@ extension AIChatView {
+                         }
+                     }
+                 }
++                    environmentTag
++                        .padding(.bottom, legacyLayout ? 1 : 4)
++                }
+             }
+             .padding(.horizontal, 8)
+             // [T-navbar-title-model-gap] 3 → 2 on legacy: part of the
+@@ -501,6 +505,26 @@ extension AIChatView {
+         .animation(.easeInOut(duration: 0.15), value: titleIsVisuallyLocked)
+     }
+ 
++    /// [T-device-shell] Runtime-environment tag rendered at the end of the chat
++    /// title's third row: "有根 · 巨魔" (kinds joined by a middle dot) or
++    /// "App 环境" when nothing was detected. Detection is a one-shot stat/readdir
++    /// pass cached in `DeviceEnvironmentInfo.shared`, so this costs nothing per
++    /// redraw — App Store builds always render the plain "App 环境" label.
++    private var environmentTag: some View {
++        let info = DeviceEnvironmentInfo.current
++        return Text(info.shortLabel)
++            .font(.system(size: 8, weight: .medium))
++            .foregroundColor(info.supportsDeviceShell ? Color.orange : ChatColors.tertiaryText)
++            .lineLimit(1)
++            .truncationMode(.tail)
++            // Same descender clearance as the provider line so the glyphs are
++            // not clipped by the navbar's bottom cutoff on iOS 26.
++            .fixedSize(horizontal: false, vertical: true)
++            .accessibilityElement(children: .ignore)
++            .accessibilityLabel(Text(LKey(AppLocalized("Runtime environment", comment: "VoiceOver label for the environment tag under the chat title"))))
++            .accessibilityValue(Text(info.shortLabel))
++    }
++
+     @ViewBuilder
+     private var thinkingLevelBadge: some View {
+         let level = vm.currentThinkingLevel
