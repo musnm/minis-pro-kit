@@ -97,6 +97,15 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild -project app/src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' 2>&1 | tee "reports/$GITHUB_RUN_ID/xcodebuild.log"
+      - name: Extract archive compiler diagnostics
+        if: always()
+        run: |
+          set -u
+          log="reports/$GITHUB_RUN_ID/xcodebuild.log"
+          if [ -f "$log" ]; then
+            grep -n -E -B 3 -A 8 'error:|fatal error:|\*\* ARCHIVE FAILED \*\*' "$log" > "reports/$GITHUB_RUN_ID/xcodebuild-errors.log" || true
+            tail -n 100 "$log" > "reports/$GITHUB_RUN_ID/xcodebuild-tail.log"
+          fi
       - name: Sign, verify and package TrollStore IPA
         run: |
           set -euo pipefail
