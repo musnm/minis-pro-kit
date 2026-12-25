@@ -1,146 +1,62 @@
-name: build-openminis-116-ipa
+name: OpenMinis 1.16 clean source port
 on:
   workflow_dispatch:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [clean116/**, .github/workflows/build-openminis-116-ipa.yml]
 permissions:
-  contents: read
-  actions: write
+  contents: write
+concurrency:
+  group: clean116-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  build:
-    runs-on: macos-26-intel
-    timeout-minutes: 240
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Checkout build kit
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          repository: musnm/minis-pro-kit
-          ref: f884882b6f6bad3138b082de1313b3a8bd85bce7
-          path: build-kit
+          path: kit
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          fetch-depth: 0
           persist-credentials: false
-      - name: Checkout OpenMinis 1.15 base
-        run: |
-          git clone --quiet --single-branch --branch 1.15 https://github.com/OpenMinis/OpenMinis.git app
-          git -C app apply --binary "$GITHUB_WORKSPACE/build-kit/ios-only.patch"
-          git -C app add -A
-          git -C app -c user.name=Build -c user.email=build@localhost commit --quiet -m 'Apply minis-pro-kit to OpenMinis 1.15'
-      - name: Merge OpenMinis 1.16
-        run: |
-          git -C app fetch --quiet https://github.com/OpenMinis/OpenMinis.git 91901db77349579890c2449d607a19e93caf5274
-          if ! git -C app -c user.name=Build -c user.email=build@localhost merge --quiet --no-edit -X theirs FETCH_HEAD; then
-            git -C app checkout --theirs -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
-            git -C app add -- scripts/ios-unit-tests.sh scripts/ios-unit-tests/static-check-allowlist.tsv
-            test -z "$(git -C app diff --name-only --diff-filter=U)"
-            git -C app -c user.name=Build -c user.email=build@localhost commit --quiet --no-edit
-          fi
-      - name: Apply safe 1.16 overlays
-        run: |
-          python3 - <<'PY'
-          import base64, gzip, hashlib, os, pathlib, subprocess
-          kit = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'build-kit'
-          overlays = [(kit.joinpath('openminis-116-safe.patch.gz.b64').read_bytes(), 'fe633273302f347d28f3e38a8a86d4adc4f69db8d2f29201d06fd158ee042bc9'),
-              (b''.join((kit / 'overlays' / f'fixes-{i:02d}.b64').read_bytes() for i in range(4)), '48b2b98ed601b5c0c1b4d76efd3ec10d2cc8fbcb02654ec9d48fb74c09ad9313')]
-          for i, (encoded, digest) in enumerate(overlays):
-              patch = gzip.decompress(base64.b64decode(encoded, validate=True))
-              assert hashlib.sha256(patch).hexdigest() == digest
-              path = pathlib.Path(os.environ['RUNNER_TEMP']) / f'openminis-overlay-{i}.patch'
-              path.write_bytes(patch)
-              subprocess.run(['git', '-C', 'app', 'apply', '--check', str(path)], check=True)
-              subprocess.run(['git', '-C', 'app', 'apply', str(path)], check=True)
-          PY
-          rm -f app/src/ios/Minis-TrollStore.entitlements
-      - name: Patch App Group fallback
-        run: python3 "$GITHUB_WORKSPACE/build-kit/patch_appgroup.py" app
-      - name: Prepare scripts and config
-        run: |
-          cd app
-          find deps scripts -type f \( -name '*.sh' -o -name configure -o -name config.guess -o -name config.sub -o -name depcomp -o -name install-sh -o -name missing -o -name ltmain.sh -o -name compile \) -exec chmod +x {} + 2>/dev/null || true
-          cp src/ios/Configs/ProviderCustomization.xcconfig.example src/ios/Configs/ProviderCustomization.xcconfig
-          xcodebuild -version
-          xcodebuild -list -project src/ios/Minis.xcodeproj
-      - name: Cache native dependencies
-        id: cache
-        uses: actions/cache@v4
+      - uses: actions/checkout@v4
         with:
-          path: |
-            app/deps/libs
-            app/deps/include
-            app/deps/frameworks
-            app/deps/resources
-            app/deps/lame-build
-            app/deps/build
-          key: minis-116-${{ runner.os }}-${{ runner.arch }}-b5d612c0-pro-safe-provider-f884882b6f6bad3138b082de1313b3a8bd85bce7
-      - name: Clone iSH ARM64 with submodules
-        run: git clone --quiet --depth 1 --recurse-submodules --shallow-submodules https://github.com/OpenMinis/ish-arm64.git app/deps/ish
-      - name: Apply iSH JIT patch
-        run: cd app/deps/ish && git apply --3way "$GITHUB_WORKSPACE/build-kit/ish-jit.patch" || git apply "$GITHUB_WORKSPACE/build-kit/ish-jit.patch"
-      - name: Use Go 1.26
-        uses: actions/setup-go@v5
+          repository: 3173270152/minis-ci-build
+          ref: 3266dc7d4694096aff518da1ef3d5dbb91a99408
+          path: pro-input
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
-          go-version: '1.26.x'
-          cache: true
-          cache-dependency-path: app/deps/rclone-mobile/go.sum
-      - name: Prepare existing build tools
-        timeout-minutes: 15
-        run: python3 "$GITHUB_WORKSPACE/build-kit/prepare_ci_tools.py"
-      - name: Repair 1.16 compatibility merge
-        run: |
-          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_compile.py" app
-          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive.py" app
-          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_archive2.py" app
-      - name: Restore product localization and settings
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_product.py" app
-      - name: Repair add-provider presentation flow
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" python3 "$GITHUB_WORKSPACE/build-kit/fix_116_provider_flow.py" app
-      - name: Parse extension Swift sources
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'xcrun swiftc -frontend -parse app/src/ios/iSH/Terminal/ModKit/*.swift'
-      - name: Build LAME
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ./deps/build_lame.sh'
-      - name: Build FFmpeg
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ./deps/build_ffmpeg.sh'
-      - name: Build iSH
-        if: steps.cache.outputs.cache-hit != 'true'
-        env:
-          ISH_JIT: "1"
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ISH_JIT=1 ./deps/build_ish.sh release'
-      - name: Prepare Alpine rootfs
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ./deps/prepare_alpine_rootfs.sh'
-      - name: Build Rclone
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" bash -c 'cd app && ./deps/build_rclone_ios.sh'
-      - name: Save completed native dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            app/deps/libs
-            app/deps/include
-            app/deps/frameworks
-            app/deps/resources
-            app/deps/lame-build
-            app/deps/build
-          key: minis-116-${{ runner.os }}-${{ runner.arch }}-b5d612c0-pro-safe-provider-f884882b6f6bad3138b082de1313b3a8bd85bce7
-      - name: Build Minis archive
-        run: |
-          cd app
-          python3 "$GITHUB_WORKSPACE/build-kit/ci_command.py" xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-      - name: Package IPA
-        run: |
-          mkdir -p out/Payload
-          APP=$(find "$RUNNER_TEMP/Minis.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
-          test -n "$APP"
-          python3 "$GITHUB_WORKSPACE/build-kit/fix_116_product.py" "$APP" --verify-archive app
-          git -C build-kit rev-parse HEAD > out/build-kit-commit.txt
-          cp -R "$APP" out/Payload/
-          cd out && zip -qry OpenMinis-1.16-safe-unsigned.ipa Payload
-          shasum -a 256 OpenMinis-1.16-safe-unsigned.ipa > OpenMinis-1.16-safe-unsigned.ipa.sha256
+          repository: musnm/minis-mod-kit
+          ref: ed1f10e5807918f3492157519a2ba228b8768e8b
+          path: modkit
+          persist-credentials: false
+      - name: Port original iOS features onto official 1.16
+        run: python3 kit/clean116/port_sources.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: OpenMinis-1.16-safe-unsigned-ipa
-          path: |
-            out/*.ipa
-            out/*.sha256
-            out/build-kit-commit.txt
-          if-no-files-found: error
-          retention-days: 30
+          name: clean116-source-report-${{ github.run_id }}
+          path: reports
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish source report
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -d reports ]; then exit 0; fi
+          mkdir -p kit/reports
+          cp -R reports/. kit/reports/
+          cd kit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record clean 1.16 source merge report $GITHUB_RUN_ID"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
