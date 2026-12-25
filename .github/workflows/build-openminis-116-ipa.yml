@@ -46,6 +46,7 @@ jobs:
           python3 kit/clean116/web_archive_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/web-archive-fixups.log"
           python3 kit/clean116/sdk_archive_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/sdk-archive-fixups.log"
           python3 kit/clean116/jit_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/jit-runtime.log"
+          python3 kit/clean116/provider_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/provider-runtime.log"
           python3 kit/clean116/repair_ishkernel_merge.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/ishkernel-merge.log"
           sed -n '1280,1400p' app/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift > "reports/$GITHUB_RUN_ID/tool-snapshot-merged.txt"
           git -C app show 91901db77349579890c2449d607a19e93caf5274:src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift | sed -n '/let snapshot: ToolSnapshot/,+100p' > "reports/$GITHUB_RUN_ID/tool-snapshot-official.txt"
