@@ -1,0 +1,46 @@
+diff --git a/src/ios/NativeOffloads/PlayerOffloadBridge.swift b/src/ios/NativeOffloads/PlayerOffloadBridge.swift
+index 918c260..74824d6 100644
+--- a/src/ios/NativeOffloads/PlayerOffloadBridge.swift
++++ b/src/ios/NativeOffloads/PlayerOffloadBridge.swift
+@@ -160,23 +160,19 @@ private class PlayerSession {
+             var width: Int = 0
+             var height: Int = 0
+ 
+-            if let dur = try? await asset.load(.duration) {
++            if let dur = Compat14MediaLoader.duration(of: asset) {
+                 durationSecs = CMTimeGetSeconds(dur)
+                 if durationSecs.isNaN || durationSecs.isInfinite { durationSecs = 0 }
+             }
+-            if let tracks = try? await asset.load(.tracks) {
+-                for track in tracks {
+-                    if let descs = try? await track.load(.formatDescriptions),
+-                       let desc = descs.first {
++            for track in Compat14MediaLoader.tracks(of: asset) {
++                if let desc = Compat14MediaLoader.formatDescriptions(of: track).first {
+                         let mediaSubType = CMFormatDescriptionGetMediaSubType(desc)
+                         codec = fourCCToString(mediaSubType)
+                     }
+                     if track.mediaType == .video {
+-                        if let size = try? await track.load(.naturalSize) {
++                    let size = Compat14MediaLoader.naturalSize(of: track)
+                             width = Int(size.width)
+                             height = Int(size.height)
+-                        }
+-                    }
+                 }
+             }
+ 
+@@ -395,9 +391,13 @@ private class PlayerSession {
+         let view = MinisAudioPreviewView(fileURL: session.fileURL)
+         let hostingVC = UIHostingController(rootView: view)
+         hostingVC.modalPresentationStyle = .pageSheet
++        // `sheetPresentationController` is iOS 15; below that the sheet is a
++        // plain page sheet (still dismissible, just without the large detent).
++        if #available(iOS 15.0, *) {
+         if let sheet = hostingVC.sheetPresentationController {
+             sheet.detents = [.large()]
+             sheet.prefersGrabberVisible = false
++            }
+         }
+ 
+         session.presentedController = hostingVC
