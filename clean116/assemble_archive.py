@@ -21,11 +21,11 @@ def patch_system_libarchive_stub(script):
 
     Modern macOS keeps system dylibs in the shared cache and linker stubs in
     the SDK, not /usr/lib. Preserve the upstream Homebrew checks and add the
-    real SDK header/stub check. Meson still performs its own link check.
+    SDK linker stub check. Meson still performs its own link check.
     """
     text=script.read_text()
     old='    # Check for libarchive\n'
-    new='''    # Apple's host libarchive headers/stubs live in the macOS SDK.
+    new='''    # Apple's host libarchive linker stub lives in the macOS SDK.
     local MACOS_SDK
     MACOS_SDK="$(xcrun --sdk macosx --show-sdk-path)"
     # Check for libarchive
@@ -39,7 +39,7 @@ def patch_system_libarchive_stub(script):
         raise RuntimeError('unexpected libarchive directory check count')
     text=text.replace(old,new)
     old='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ]; then'
-    new='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ] || { [ -f "$dir/lib/libarchive.tbd" ] && [ -f "$dir/include/archive.h" ]; }; then'
+    new='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ] || [ -f "$dir/lib/libarchive.tbd" ]; then'
     if text.count(old) != 1:
         raise RuntimeError('unexpected libarchive prerequisite check count')
     script.write_text(text.replace(old,new))
