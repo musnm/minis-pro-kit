@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='clean116-web-',dir=os.environ.get('RUNN
   assert(rejects { _=try MMKRelayClient.validate("file:///tmp/relay") })
   assert(rejects { _=try MMKRelayClient.validate("https://relay.example.com/v1/messages") })
   var a=MMKRelayAccount(name:"A",baseURL:"https://relay.example.com")
-  assert(try ModKitRelayTrust.normalizedPin(for:a)==nil)
+  let noPin=try ModKitRelayTrust.normalizedPin(for:a);assert(noPin==nil)
   a.requiresPinnedCert=true
   assert(rejects { _=try ModKitRelayTrust.normalizedPin(for:a) })
   a.pinnedCertSHA256=String(repeating:"AB",count:32)
