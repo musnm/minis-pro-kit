@@ -1,0 +1,21 @@
+4957:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4975:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4993:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5011:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5023:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5041:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5058:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5076:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5095:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5929:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5947:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5965:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5983:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5995:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6013:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6030:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6048:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6067:109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+7584:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift:1551:58: error: constant 'snapshot' used before being initialized
+7590:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift:1382:53: error: constant 'snapshot' used before being initialized
+7614:** ARCHIVE FAILED **
