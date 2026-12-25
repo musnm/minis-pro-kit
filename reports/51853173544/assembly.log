@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/runner/work/minis-pro-kit/minis-pro-kit/kit/clean116/assemble_archive.py", line 80, in <module>
+    assert data['conclusion']=='success',(label,data['conclusion'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('source', None)
