@@ -17,23 +17,33 @@ def api(path):
  with urllib.request.urlopen(request,timeout=60) as response:return json.load(response)
 
 def patch_system_libarchive_stub(script):
-    """Accept Apple's system libarchive.tbd on macOS runners.
+    """Let the host prerequisite check find Apple's selected macOS SDK.
 
-    The pinned iSH prerequisite script predates the current macOS SDK and
-    checks only .dylib/.a/.so. Meson can link Apple's /usr/lib/libarchive.tbd;
-    this changes only the host-side prerequisite check, not the shipped app.
+    Modern macOS keeps system dylibs in the shared cache and linker stubs in
+    the SDK, not /usr/lib. Preserve the upstream Homebrew checks and add the
+    real SDK header/stub check. Meson still performs its own link check.
     """
-    stub=Path('/usr/lib/libarchive.tbd')
-    if not stub.is_file() or not script.is_file():
-        return
     text=script.read_text()
+    old='    # Check for libarchive\n'
+    new='''    # Apple's host libarchive headers/stubs live in the macOS SDK.
+    local MACOS_SDK
+    MACOS_SDK="$(xcrun --sdk macosx --show-sdk-path)"
+    # Check for libarchive
+'''
+    if text.count(old) != 1:
+        raise RuntimeError('unexpected libarchive prerequisite marker count')
+    text=text.replace(old,new)
+    old='for dir in "/opt/homebrew/opt/libarchive" "/usr/local/opt/libarchive" "/usr"; do'
+    new='for dir in "/opt/homebrew/opt/libarchive" "/usr/local/opt/libarchive" "/usr" "$MACOS_SDK/usr"; do'
+    if text.count(old) != 1:
+        raise RuntimeError('unexpected libarchive directory check count')
+    text=text.replace(old,new)
     old='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ]; then'
-    new='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ] || [ -f "$dir/lib/libarchive.tbd" ]; then'
-    if old in text and 'libarchive.tbd' not in text:
-        if text.count(old) != 1:
-            raise RuntimeError('unexpected libarchive prerequisite check count')
-        script.write_text(text.replace(old,new))
-        print('Accepted macOS system libarchive.tbd for host rootfs assembly', flush=True)
+    new='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ] || { [ -f "$dir/lib/libarchive.tbd" ] && [ -f "$dir/include/archive.h" ]; }; then'
+    if text.count(old) != 1:
+        raise RuntimeError('unexpected libarchive prerequisite check count')
+    script.write_text(text.replace(old,new))
+    print('Added selected macOS SDK to host libarchive prerequisite check', flush=True)
 
 runs={}
 for label,var in [('source','SOURCE_RUN'),('native','NATIVE_RUN')]:
@@ -49,10 +59,8 @@ for archive in [root/'source-payload/ported-source.tar.gz',native]:
   for member in tf:
    assert not Path(member.name).is_absolute() and '..' not in Path(member.name).parts,member.name
   tf.extractall(app,filter='fully_trusted')
-# The official host script checks for Homebrew's libarchive names only. On
-# current Intel macOS images Apple's system linker stub is the available
-# libarchive implementation, so make that pinned host check accurate before
-# ModKit invokes it to build fakefsify/rootfs.
+# Host-only adaptation: the pinned prerequisite check predates SDK-only
+# linker stubs. Keep its file checks honest; do not skip dependency checking.
 patch_system_libarchive_stub(app/'deps/prepare_alpine_rootfs.sh')
 # Complete JIT script resource lookup without touching the official pbxproj.
 jit=ios/'Resources/husk-jit.js';assert jit.is_file()
