@@ -1,0 +1,30 @@
+diff --git a/src/ios/Views/Settings/SettingsSheet.swift b/src/ios/Views/Settings/SettingsSheet.swift
+index 247e7f9..1a44edf 100644
+--- a/src/ios/Views/Settings/SettingsSheet.swift
++++ b/src/ios/Views/Settings/SettingsSheet.swift
+@@ -23,6 +23,7 @@ private enum SettingsDestination: Hashable {
+     case soul
+     // [T-tools-master-switch]
+     case tools
++    case modelOptimization
+     case memory
+     case storage
+     case mountedFolders
+@@ -402,6 +403,8 @@ struct SettingsSheet: View {
+                     SoulSettingsView()
+                 case .tools:
+                     ToolsSettingsView()
++                case .modelOptimization:
++                    ModelOptimizationSettingsView()
+                 case .memory:
+                     MemoryManagementView()
+                 case .storage:
+@@ -507,6 +510,8 @@ struct SettingsSheet: View {
+             navPath.append(SettingsDestination.soul)
+         case .tools:
+             navPath.append(SettingsDestination.tools)
++        case .modelOptimization:
++            navPath.append(SettingsDestination.modelOptimization)
+         case .memory:
+             navPath.append(SettingsDestination.memory)
+         case .storage:
