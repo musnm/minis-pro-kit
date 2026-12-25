@@ -1,6 +1,9 @@
 name: OpenMinis 1.16 clean native dependencies
 on:
   workflow_dispatch:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-native.yml]
 permissions:
   contents: write
 jobs:
@@ -17,7 +20,7 @@ jobs:
           ref: ed1f10e5807918f3492157519a2ba228b8768e8b
           path: modkit
           persist-credentials: false
-      - name: Build real aarch64 guest analysis tools
+      - name: Build aarch64 analysis tools
         run: |
           set -euo pipefail
           mkdir -p out "reports/$GITHUB_RUN_ID"
@@ -70,63 +73,8 @@ jobs:
         with:
           go-version: 1.26.x
           cache: false
-      - name: Prepare native toolchain and original JIT patch
-        timeout-minutes: 20
-        run: |
-          set -euo pipefail
-          mkdir -p "reports/$GITHUB_RUN_ID"
-          xcodebuild -version
-          for tool in ninja llvm libarchive pkg-config lld; do brew list "$tool" >/dev/null 2>&1 || brew install "$tool"; done
-          python3 -m venv "$RUNNER_TEMP/build-tools"
-          "$RUNNER_TEMP/build-tools/bin/pip" install meson
-          echo "$RUNNER_TEMP/build-tools/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-          git -C app/deps/ish apply --check "$GITHUB_WORKSPACE/pro-input/ish-jit.patch"
-          git -C app/deps/ish apply "$GITHUB_WORKSPACE/pro-input/ish-jit.patch"
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('app/deps/build_ish.sh');s=p.read_text()
-          needle='    # Check if already configured\n';assert s.count(needle)==1
-          s=s.replace(needle,'    ISH_JIT_EMIT="false"\n    if [ "${ISH_JIT:-0}" = "1" ]; then ISH_JIT_EMIT="true"; fi\n\n'+needle)
-          s=s.replace('-Djit_emit=false\n','-Djit_emit="$ISH_JIT_EMIT"\n');p.write_text(s)
-          PY
-          python3 modkit/build/prepare_ish_ci.py --upstream app
-          find app/deps -type f \( -name '*.sh' -o -name configure -o -name config.guess -o -name config.sub -o -name depcomp -o -name install-sh -o -name missing -o -name ltmain.sh -o -name compile \) -exec chmod +x {} +
-      - name: Build LAME from source
-        run: |
-          set -euo pipefail
-          (cd app && ./deps/build_lame.sh) 2>&1 | tee "reports/$GITHUB_RUN_ID/lame.log"
-      - name: Build FFmpeg from source
-        run: |
-          set -euo pipefail
-          (cd app && ./deps/build_ffmpeg.sh) 2>&1 | tee "reports/$GITHUB_RUN_ID/ffmpeg.log"
-      - name: Build patched iSH with emitter enabled
-        env:
-          ISH_JIT: '1'
-        run: |
-          set -euo pipefail
-          export CC="$(xcrun --find clang)"
-          export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
-          (cd app && ISH_JIT=1 ./deps/build_ish.sh release) 2>&1 | tee "reports/$GITHUB_RUN_ID/ish.log"
-          nm app/deps/libs/libish_emu.a > "$RUNNER_TEMP/ish-symbols.txt"
-          grep ' _ish_jit_install_region' "$RUNNER_TEMP/ish-symbols.txt" | tee "reports/$GITHUB_RUN_ID/jit-symbol.txt"
-      - name: Build Alpine fakefs rootfs
-        run: |
-          set -euo pipefail
-          (cd app && ./deps/prepare_alpine_rootfs.sh) 2>&1 | tee "reports/$GITHUB_RUN_ID/rootfs.log"
-      - name: Build Rclone from source
-        env:
-          GOEXPERIMENT: nojsonv2
-        run: |
-          set -euo pipefail
-          (cd app && ./deps/build_rclone_ios.sh) 2>&1 | tee "reports/$GITHUB_RUN_ID/rclone.log"
-      - name: Package only successfully completed native output
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          tar -czf out/native-deps.tar.gz -C app deps/libs deps/include deps/frameworks deps/resources deps/lame-build
-          shasum -a 256 out/native-deps.tar.gz > out/native-deps.tar.gz.sha256
-          printf '%s\n' 'official=91901db77349579890c2449d607a19e93caf5274' 'ish=8a61cd5d3a6e226d6a56cfd556123b8658225f69' 'pro=3266dc7d4694096aff518da1ef3d5dbb91a99408' 'modkit=ed1f10e5807918f3492157519a2ba228b8768e8b' 'ISH_JIT=1' > out/native-inputs.txt
+      - name: Rebuild all five native dependencies
+        run: python3 kit/clean116/build_native.py
       - uses: actions/upload-artifact@v4
         with:
           name: clean116-native-deps
