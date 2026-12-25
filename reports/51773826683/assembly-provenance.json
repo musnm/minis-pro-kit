@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "official": "91901db77349579890c2449d607a19e93caf5274",
+    "ish": "8a61cd5d3a6e226d6a56cfd556123b8658225f69",
+    "pro": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+    "modkit": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+    "ISH_JIT": 1
+  },
+  "runs": {
+    "source": {
+      "id": 51773486326,
+      "head_sha": "ef1c0076b2c9ea7defbb865c8a64d9262552a418",
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 51744966885,
+      "head_sha": "5ba131da94b333db56cba1cfcba7b3b83061dba7",
+      "conclusion": "success"
+    }
+  },
+  "native_sha256": "2fa6f1e27608b009560d0e45c8ea1e36c1cb608e0d0a729572a8b0e3ea0575ed",
+  "source_manifest_sha256": "d2d8f2e27401418aee38fd408d7c46b1aa4bffb255da6b5f3d7e3f5eab185322",
+  "device_validation": "not-run"
+}

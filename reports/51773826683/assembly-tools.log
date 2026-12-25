@@ -1,0 +1,40 @@
+arm64
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest libarchive (3.8.11)
+[34m==>[0m [1mWould install 1 formula:[0m
+libarchive 3.8.11 (1.6MB)
+[34m==>[0m [1mWould install 1 dependency for libarchive:[0m
+libb2 0.98.1
+[32m==>[0m [1mFetching downloads for: [32mlibarchive[39m[0m
+✔︎ Bottle Manifest libb2 (0.98.1)
+✔︎ Bottle libb2 (0.98.1)
+✔︎ Bottle libarchive (3.8.11)
+[32m==>[0m [1mInstalling libarchive dependency: [32mlibb2[39m (0.98.1)[0m
+[34m==>[0m [1mPouring libb2--0.98.1.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libb2/0.98.1: 9 files, 112.7KB
+[32m==>[0m [1mInstalling [32mlibarchive[39m[0m
+[34m==>[0m [1mPouring libarchive--3.8.11.arm64_tahoe.bottle.1.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libarchive/3.8.11: 65 files, 4.1MB
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mlibarchive[0m
+libarchive is keg-only, which means it was not symlinked into /opt/homebrew,
+because macOS already provides this software and installing another version in
+parallel can cause all kinds of trouble.
+
+If you need to have libarchive first in your PATH, run:
+  printf '%s\n' export\ PATH\=/opt/homebrew/opt/libarchive/bin:\$PATH >> /Users/runner/.bash_profile
+
+For compilers to find libarchive you may need to set:
+  export LDFLAGS=-L/opt/homebrew/opt/libarchive/lib
+  export CPPFLAGS=-I/opt/homebrew/opt/libarchive/include
+
+For pkgconf to find libarchive you may need to set:
+  export PKG_CONFIG_PATH=/opt/homebrew/opt/libarchive/lib/pkgconfig
+Collecting meson
+  Downloading meson-1.13.1-py3-none-any.whl.metadata (1.7 kB)
+Downloading meson-1.13.1-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 36.7 MB/s  0:00:00
+Installing collected packages: meson
+Successfully installed meson-1.13.1
+1.13.1
+1.13.2
