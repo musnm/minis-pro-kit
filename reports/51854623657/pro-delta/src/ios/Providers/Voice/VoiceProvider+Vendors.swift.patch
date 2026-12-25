@@ -1,0 +1,13 @@
+diff --git a/src/ios/Providers/Voice/VoiceProvider+Vendors.swift b/src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+index 7ff3b7c..4e43351 100644
+--- a/src/ios/Providers/Voice/VoiceProvider+Vendors.swift
++++ b/src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+@@ -1106,7 +1106,7 @@ final class OpenRouterVoiceProvider: VoiceProvider {
+             // Drain the body so the server's message survives into the error —
+             // an opaque "HTTP 400" is what made this bug hard to place.
+             var errData = Data()
+-            for try await b in bytes { errData.append(b) }
++            for try await line in bytes.lines { errData.append(contentsOf: Array(line.utf8)) }
+             if isAuthFailure(status: http.statusCode, body: errData) {
+                 orLogger.error("OpenRouter voice auth failed: HTTP \(http.statusCode)")
+                 throw VoiceProviderError.authError

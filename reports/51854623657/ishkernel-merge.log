@@ -1,0 +1,1 @@
+PASS: complete official netfs/xnet code is byte-identical; no extra network/JIT boundary closings; one complete JIT category

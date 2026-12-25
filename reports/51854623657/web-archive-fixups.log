@@ -1,0 +1,1 @@
+PASS: balance, used and limit quota rows use String(format:) with no unsupported interpolation
