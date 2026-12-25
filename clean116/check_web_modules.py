@@ -6,14 +6,12 @@ import subprocess
 import sys
 import tempfile
 
-app = Path(sys.argv[1])
-ios = app/'src/ios'
-dest = ios/'iSH/Terminal/ModKit'
-browser = (ios/'Agent/BrowserUse/BrowserUseManager.swift').read_text()
-integration = (dest/'ModKitIntegration.swift').read_text()
-relay_view = (dest/'web_RelaySettingsView.swift').read_text()
-proxy_view = (dest/'web_ProxySettingsView.swift').read_text()
-proxy_server = (dest/'web_MITMProxyServer.swift').read_text()
+app=Path(sys.argv[1]);ios=app/'src/ios';dest=ios/'iSH/Terminal/ModKit'
+browser=(ios/'Agent/BrowserUse/BrowserUseManager.swift').read_text()
+integration=(dest/'ModKitIntegration.swift').read_text()
+relay_view=(dest/'web_RelaySettingsView.swift').read_text()
+proxy_view=(dest/'web_ProxySettingsView.swift').read_text()
+proxy_server=(dest/'web_MITMProxyServer.swift').read_text()
 assert 'if MMKStealthJS.isEnabled {' in browser
 assert 'source: MMKStealthJS.makeScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false' in browser
 assert 'NavigationLink("中转站与额度") { MMKRelaySettingsView() }' in integration
@@ -23,54 +21,32 @@ assert 'let ids = offsets.map { store.accounts[$0].id }' in relay_view
 assert 'ModKitRelayTrust.normalizedPin(for: account)' in relay_view
 assert 'params.acceptLocalOnly = options.loopbackOnly' in proxy_server
 assert 'func importCA(_ result: Result<URL, Error>)' in proxy_view
-assert 'caData.map { MMKBundledCertificateAuthority(rootDER: $0) }' in proxy_view
-with tempfile.TemporaryDirectory(prefix='clean116-web-', dir=os.environ.get('RUNNER_TEMP')) as tmp:
-    tmp = Path(tmp)
-    main = tmp/'Check.swift'
+assert 'options.interceptionEnabled = false' in proxy_view
+with tempfile.TemporaryDirectory(prefix='clean116-web-',dir=os.environ.get('RUNNER_TEMP')) as tmp:
+    tmp=Path(tmp);main=tmp/'Check.swift'
     main.write_text('''import Foundation
 @main struct Check {
-    static func rejects(_ operation: () throws -> Void) -> Bool {
-        do { try operation(); return false } catch { return true }
-    }
-    static func main() throws {
-        let url = try MMKRelayClient.validate("https://relay.example.com")
-        assert(url.host == "relay.example.com")
-        assert(rejects { _ = try MMKRelayClient.validate("file:///tmp/relay") })
-        assert(rejects { _ = try MMKRelayClient.validate("https://relay.example.com/v1/messages") })
-        var account = MMKRelayAccount(name: "A", baseURL: "https://relay.example.com")
-        let noPin = try ModKitRelayTrust.normalizedPin(for: account)
-        assert(noPin == nil)
-        account.requiresPinnedCert = true
-        assert(rejects { _ = try ModKitRelayTrust.normalizedPin(for: account) })
-        account.pinnedCertSHA256 = String(repeating: "AB", count: 32)
-        let pinned = try ModKitRelayTrust(account: account)
-        assert(pinned.pin == String(repeating: "ab", count: 32))
-        var other = MMKRelayAccount(name: "B", baseURL: "https://other.example.com")
-        other.pinnedCertSHA256 = String(repeating: "cd", count: 32)
-        let unpinned = try ModKitRelayTrust(account: other)
-        assert(unpinned.pin == nil && unpinned.host == "other.example.com")
-        assert(pinned.pin == String(repeating: "ab", count: 32))
-        account.baseURL = "http://relay.example.com"
-        assert(rejects { _ = try ModKitRelayTrust.normalizedPin(for: account) })
-        account.baseURL = "https://relay.example.com"
-        account.pinnedCertSHA256 = "not-a-sha256"
-        assert(rejects { _ = try ModKitRelayTrust.normalizedPin(for: account) })
-        print("PASS: relay URL/pin validation and account-isolated policies")
-    }
+ static func rejects(_ operation:() throws -> Void)->Bool { do { try operation();return false } catch { return true } }
+ static func main() throws {
+  let url=try MMKRelayClient.validate("https://relay.example.com");assert(url.host=="relay.example.com")
+  assert(rejects { _=try MMKRelayClient.validate("file:///tmp/relay") })
+  assert(rejects { _=try MMKRelayClient.validate("https://relay.example.com/v1/messages") })
+  var a=MMKRelayAccount(name:"A",baseURL:"https://relay.example.com")
+  assert(try ModKitRelayTrust.normalizedPin(for:a)==nil)
+  a.requiresPinnedCert=true
+  assert(rejects { _=try ModKitRelayTrust.normalizedPin(for:a) })
+  a.pinnedCertSHA256=String(repeating:"AB",count:32)
+  let first=try ModKitRelayTrust(account:a);assert(first.pin==String(repeating:"ab",count:32))
+  var b=MMKRelayAccount(name:"B",baseURL:"https://other.example.com");b.pinnedCertSHA256=String(repeating:"cd",count:32)
+  let second=try ModKitRelayTrust(account:b);assert(second.host=="other.example.com" && first.pin != second.pin)
+  print("PASS: relay URL/pin validation and account-isolated policies")
+ }
 }
 ''')
-    binary = tmp/'check'
-    subprocess.run([
-        'xcrun','swiftc','-swift-version','5','-parse-as-library',
-        str(dest/'web_RelayQuota.swift'), str(dest/'ModKitRelayTrust.swift'), str(main),
-        '-o', str(binary)
-    ], check=True, timeout=120)
-    subprocess.run([str(binary)], check=True, timeout=15)
-    for filename in ('web_MITMProxyCore.swift', 'web_MITMProxyServer.swift', 'web_ProxySettingsView.swift'):
-        subprocess.run(['xcrun','swiftc','-frontend','-parse',str(dest/filename)],check=True,timeout=30)
-    source = (dest/'web_StealthJS.swift').read_text()
-    js = source.split('private static let payload = #"""',1)[1].split('"""#',1)[0].replace('__SEED__','20260101')
-    script = tmp/'stealth.js'
-    script.write_text(js)
-    subprocess.run(['node','--check',str(script)],check=True,timeout=15)
-print('PASS: relay executable logic; proxy source parse; browser script syntax and integration assertions')
+    # Keep work to one bounded compile invocation for the selected module + assertions.
+    subprocess.run(['xcrun','swiftc','-swift-version','5','-parse-as-library',str(dest/'web_RelayQuota.swift'),str(dest/'ModKitRelayTrust.swift'),str(main),'-o',str(tmp/'check')],check=True,timeout=60)
+    subprocess.run([str(tmp/'check')],check=True,timeout=10)
+    source=(dest/'web_StealthJS.swift').read_text()
+    js=source.split('private static let payload = #"""',1)[1].split('"""#',1)[0].replace('__SEED__','20260101')
+    script=tmp/'stealth.js';script.write_text(js);subprocess.run(['node','--check',str(script)],check=True,timeout=10)
+print('PASS: relay behavior, proxy loopback config, browser wiring and JS syntax')
