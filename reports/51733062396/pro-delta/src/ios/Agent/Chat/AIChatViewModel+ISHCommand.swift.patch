@@ -1,0 +1,1085 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+ISHCommand.swift b/src/ios/Agent/Chat/AIChatViewModel+ISHCommand.swift
+index 7255ea3..f0a55f6 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+ISHCommand.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+ISHCommand.swift
+@@ -16,10 +16,80 @@ extension AIChatViewModel {
+ 
+     /// Execute a command via ISHExecutionCoordinator (serialized, mount-safe).
+     /// Returns clean stdout+stderr output without any TTY artifacts, plus the exit code.
+-    func executeCommand(_ command: String, timeout: TimeInterval? = nil, lineCallback: @escaping (String) -> Void) async throws -> CommandResult {
++    func executeCommand(_ command: String, timeout: TimeInterval? = nil,
++                        lineCallback: @escaping (String) -> Void,
++                        partialCallback: @escaping (String) -> Void = { _ in }) async throws -> CommandResult {
+         let effectiveTimeout = timeout ?? defaultCommandTimeout
+         logger.info("Executing command via coordinator (timeout: \(Int(effectiveTimeout))s): \(command)")
+ 
++        // [T-device-shell] Route by the user's runtime-environment choice BEFORE
++        // any iSH-specific work (bashism detection, session guard, ring buffer):
++        // a device command must not depend on the iSH kernel being booted, and
++        // must not be rewritten into a `bash` launcher that only exists in the
++        // guest. `.app` — the default, and the only option without a jailbreak
++        // or TrollStore marker — falls straight through to the old path.
++        switch AgentRunEnvironment.current {
++        case .app:
++            break
++
++        case .device:
++            if DeviceEnvironmentInfo.shared.supportsDeviceShell {
++                logger.info("Executing command via DEVICE shell (posix_spawn, timeout: \(Int(effectiveTimeout))s): \(command)")
++                return await runDeviceCommand(command, timeout: effectiveTimeout,
++                                              lineCallback: lineCallback, partialCallback: partialCallback)
++            }
++            // Unreachable in practice (`AgentRunEnvironment.current` clamps to
++            // `.app` without a marker), but never spawn into a sandbox that can
++            // reach nothing: fall through to iSH and say so in the log.
++            logger.warning("[DeviceShell] device mode selected without a JB/TrollStore marker — using App (iSH) shell")
++
++        case .hybrid:
++            guard DeviceEnvironmentInfo.shared.supportsDeviceShell else { break }
++            if await Self.deviceCommandAvailable(command, timeout: min(effectiveTimeout, 8)) {
++                let deviceResult = await runDeviceCommand(command, timeout: effectiveTimeout,
++                                                          lineCallback: lineCallback,
++                                                          partialCallback: partialCallback)
++                // [T-device-shell] Hybrid only: a command the device shell could
++                // not run (not found / not executable / spawn refused) retries in
++                // iSH and the output says so. Pure `.device` NEVER falls back —
++                // a wrong device path has to stay visible.
++                if let reason = Self.deviceFallbackReason(deviceResult) {
++                    logger.info("[DeviceShell] hybrid fallback → app: \(reason)")
++                    let appResult = try await runAppEnvironmentCommand(command, timeout: effectiveTimeout,
++                                                                       lineCallback: lineCallback,
++                                                                       partialCallback: partialCallback)
++                    return CommandResult(
++                        output: "[fallback: app] the device shell could not run this command (\(reason)); "
++                            + "it ran in the app environment instead.\n" + appResult.output,
++                        exitCode: appResult.exitCode
++                    )
++                }
++                return deviceResult
++            }
++            logger.info("[DeviceShell] hybrid: no device binary for this command — ran in app environment")
++            let appResult = try await runAppEnvironmentCommand(command, timeout: effectiveTimeout,
++                                                               lineCallback: lineCallback,
++                                                               partialCallback: partialCallback)
++            return CommandResult(
++                output: "[fallback: app] this command's binary does not exist on the device; "
++                    + "it ran in the app environment instead.\n" + appResult.output,
++                exitCode: appResult.exitCode
++            )
++        }
++
++        return try await runAppEnvironmentCommand(command, timeout: effectiveTimeout,
++                                                  lineCallback: lineCallback,
++                                                  partialCallback: partialCallback)
++    }
++
++    /// [T-device-shell] The original iSH execution path, extracted verbatim so
++    /// `executeCommand` can route to it directly and hybrid mode can retry
++    /// through it after a device-side failure. Behaviour is unchanged.
++    private func runAppEnvironmentCommand(_ command: String, timeout: TimeInterval,
++                                          lineCallback: @escaping (String) -> Void,
++                                          partialCallback: @escaping (String) -> Void) async throws -> CommandResult {
++        let effectiveTimeout = timeout
++
+         // [T-p2-shared-workspace] A helper's shell runs in its parent's bucket.
+         guard let sid = fsSessionId else {
+             return CommandResult(output: "Error: no session", exitCode: -1)
+@@ -40,7 +110,7 @@ extension AIChatViewModel {
+                     // §3.2 M3: run the script via bash by self-writing it in the
+                     // guest (base64, single line, no host→fakefs write, self-cleaning).
+                     return try await runViaBash(command, sessionId: sid, timeout: effectiveTimeout,
+-                                                lineCallback: lineCallback)
++                                                lineCallback: lineCallback, partialCallback: partialCallback)
+                 }
+                 // T1 only (script already invokes bash itself) — run as-is under sh.
+             case .unavailable(let reason):
+@@ -52,7 +122,7 @@ extension AIChatViewModel {
+         }
+         return try await runWithReminder(command, sessionId: sid, timeout: effectiveTimeout,
+                                          reminder: bashReminder, silentClass: bashism.hasSilent,
+-                                         lineCallback: lineCallback)
++                                         lineCallback: lineCallback, partialCallback: partialCallback)
+     }
+ 
+     /// Executor adapter handing OnDemandBash a way to run guest commands.
+@@ -60,7 +130,7 @@ extension AIChatViewModel {
+         OnDemandBash.Executor(run: { command, timeout in
+             let r = try? await ISHExecutionCoordinator.shared.execute(
+                 sessionId: sid, command: command, timeout: timeout,
+-                lineCallback: { _ in }, pidCallback: { _ in })
++                lineCallback: { _ in }, partialCallback: { _ in }, pidCallback: { _ in })
+             return r?.exitCode ?? -1
+         })
+     }
+@@ -79,6 +149,7 @@ extension AIChatViewModel {
+     private func runViaBash(_ script: String, sessionId sid: String,
+                             timeout: TimeInterval,
+                             lineCallback: @escaping (String) -> Void,
++                            partialCallback: @escaping (String) -> Void = { _ in },
+                             allowReinstall: Bool = true) async throws -> CommandResult {
+         // [T-heredoc-trailing-newline] Same heredoc-terminator rule applies to
+         // the decoded script bash runs: a heredoc that ends the file with no
+@@ -88,7 +159,8 @@ extension AIChatViewModel {
+         let f = "/tmp/.minis-exec-$$.sh"
+         let wrapped = "command -v bash >/dev/null 2>&1 || exit \(Self.bashMissingSentinel); "
+             + "printf %s '\(b64)' | base64 -d > \(f) && bash \(f); rc=$?; rm -f \(f); exit $rc"
+-        let result = try await runRaw(wrapped, sessionId: sid, timeout: timeout, lineCallback: lineCallback)
++        let result = try await runRaw(wrapped, sessionId: sid, timeout: timeout,
++                                      lineCallback: lineCallback, partialCallback: partialCallback)
+ 
+         // M5 self-heal: bash disappeared after we cached it available. Re-probe
+         // and, once only, try to reinstall + rerun under bash inline so THIS
+@@ -102,11 +174,13 @@ extension AIChatViewModel {
+                 let outcome = await OnDemandBash.shared.ensureBash(executor: ishExecutor(sessionId: sid))
+                 if case .available = outcome {
+                     return try await runViaBash(script, sessionId: sid, timeout: timeout,
+-                                                lineCallback: lineCallback, allowReinstall: false)
++                                                lineCallback: lineCallback, partialCallback: partialCallback,
++                                                allowReinstall: false)
+                 }
+             }
+             // Reinstall unavailable → degrade to sh so the script at least runs.
+-            return try await runRaw(script, sessionId: sid, timeout: timeout, lineCallback: lineCallback)
++            return try await runRaw(script, sessionId: sid, timeout: timeout,
++                                    lineCallback: lineCallback, partialCallback: partialCallback)
+         }
+         return result
+     }
+@@ -115,8 +189,10 @@ extension AIChatViewModel {
+     /// per the §4.2 trigger rules (non-zero exit, OR any silent-class hit).
+     private func runWithReminder(_ command: String, sessionId sid: String,
+                                  timeout: TimeInterval, reminder: String?, silentClass: Bool,
+-                                 lineCallback: @escaping (String) -> Void) async throws -> CommandResult {
+-        let result = try await runRaw(command, sessionId: sid, timeout: timeout, lineCallback: lineCallback)
++                                 lineCallback: @escaping (String) -> Void,
++                                 partialCallback: @escaping (String) -> Void = { _ in }) async throws -> CommandResult {
++        let result = try await runRaw(command, sessionId: sid, timeout: timeout,
++                                      lineCallback: lineCallback, partialCallback: partialCallback)
+         guard let reminder else { return result }
+         let shouldAppend = result.exitCode != 0 || silentClass
+         guard shouldAppend else { return result }
+@@ -126,7 +202,8 @@ extension AIChatViewModel {
+     /// The original coordinator call + output sanitation/truncation, factored
+     /// out so the bash/sh/reminder wrappers share one implementation.
+     private func runRaw(_ command: String, sessionId sid: String, timeout: TimeInterval,
+-                        lineCallback: @escaping (String) -> Void) async throws -> CommandResult {
++                        lineCallback: @escaping (String) -> Void,
++                        partialCallback: @escaping (String) -> Void = { _ in }) async throws -> CommandResult {
+         let effectiveTimeout = timeout
+ 
+         let cmdIdx = await ShellCommandRingBuffer.shared.didStart(command: command, sessionId: sid)
+@@ -164,6 +241,9 @@ extension AIChatViewModel {
+                 lineCallback: { line in
+                     MainActor.assumeIsolated { lineCallback(line) }
+                 },
++                partialCallback: { partial in
++                    MainActor.assumeIsolated { partialCallback(partial) }
++                },
+                 pidCallback: { [weak self] pid in
+                     // Unlike lineCallback, pidCallback is invoked from the
+                     // coordinator actor context (not the main queue), so we
+@@ -189,19 +269,10 @@ extension AIChatViewModel {
+         // so only the final state of each line is kept — matching what you would actually see on screen.
+         var output = Self.sanitizeTerminalOutput(result.output)
+ 
+-        // Apply truncation — keep head + tail so the model sees both the beginning and end
+-        if output.count > Self.kMaxToolResultChars {
+-            let totalChars = output.count
+-            let totalLines = output.components(separatedBy: "\n").count
+-            let halfLen = Self.kMaxToolResultChars / 2
+-            let head = String(output.prefix(halfLen))
+-            let tail = String(output.suffix(halfLen))
+-            output = head
+-                + "\n\n...\n\n"
+-                + tail
+-                + "\n\n[OUTPUT TRUNCATED] Showing first & last \(halfLen) of \(totalChars) chars (\(totalLines) lines total)."
+-                + "\nUse file_read tool to read specific sections."
+-        }
++        // Apply truncation — keep head + tail so the model sees both the beginning and end.
++        // [T-device-shell] Shared with the device route (`clampToolOutput`) so both
++        // environments truncate identically.
++        output = Self.clampToolOutput(output)
+ 
+         return CommandResult(output: output, exitCode: result.exitCode)
+     }
+@@ -271,3 +342,880 @@ extension AIChatViewModel {
+     }
+ 
+ }
++
++
++// MARK: - [T-device-shell] Device environment detection
++//
++// One detection pass decides whether this install can run commands against the
++// REAL device (a jailbroken or TrollStore-installed build) instead of inside
++// the iSH Linux guest. The answer is cached for the process lifetime — none of
++// these markers appear or disappear while the app is running.
++//
++// Four markers, exactly as specified:
++//
++//   rootful     经典有根越狱：/var/jb 不是符号链接，且 /etc/apt、
++//               /Library/MobileSubstrate、/.installed_* 三类中至少两类命中。
++//   rootless    无根越狱：/var/jb 是指向 /private/preboot/… 的符号链接。
++//   roothide    隐根越狱：根目录存在 .jbroot-<hash> 目录（隐藏的越狱根）。
++//   trollstore  巨魔：bundle 同级存在 _TrollStore / _TrollStoreLite 标记，
++//               或本进程带 platform-application entitlement（SecTask 查询）。
++//
++// An App Store build answers "no" to all four. Every probe below is a plain
++// stat/readdir/dlopen that a sandboxed app is allowed to perform, so asking the
++// question needs neither an entitlement nor a private API — only USING the
++// answer does, and that is gated behind the same detection.
++enum DeviceJailbreakKind: String, CaseIterable {
++    case rootful
++    case rootless
++    case roothide
++    case trollstore
++
++    /// 有根 / 无根 / 隐根 / 巨魔 — the exact words the product spec asks for.
++    var displayName: String {
++        switch self {
++        case .rootful:
++            return AppLocalized("有根", comment: "Runtime environment tag: rootful jailbreak")
++        case .rootless:
++            return AppLocalized("无根", comment: "Runtime environment tag: rootless jailbreak")
++        case .roothide:
++            return AppLocalized("隐根", comment: "Runtime environment tag: roothide jailbreak")
++        case .trollstore:
++            return AppLocalized("巨魔", comment: "Runtime environment tag: TrollStore install")
++        }
++    }
++}
++
++extension Notification.Name {
++    /// Posted on the main queue once the background device-environment probe
++    /// finishes, so views that read `DeviceEnvironmentInfo.current` can refresh.
++    static let deviceEnvironmentDidUpdate = Notification.Name("minis.deviceEnvironmentDidUpdate")
++}
++
++/// What this install is running on. `current` never blocks; `shared` resolves
++/// synchronously for non-UI callers.
++struct DeviceEnvironmentInfo {
++    /// Detected kinds, in display order. Empty = plain App (App Store) sandbox.
++    let kinds: [DeviceJailbreakKind]
++    /// Human-readable evidence, shown in the setting's footer and in the logs.
++    let evidence: [String]
++    /// `platform-application` entitlement, or nil when SecTask could not be queried.
++    let platformApplication: Bool?
++    /// The jailbreak root that was resolved (/var/jb, /.jbroot-*, preboot path).
++    let jailbreakRoot: String?
++
++    /// Conservative answer used until the background probe lands. Reporting
++    /// "App environment" only hides the device-shell options; it never unlocks
++    /// anything, so it is always safe to show for a few dozen milliseconds.
++    static let placeholder = DeviceEnvironmentInfo(kinds: [],
++                                                  evidence: [],
++                                                  platformApplication: nil,
++                                                  jailbreakRoot: nil)
++
++    private static let cacheLock = NSLock()
++    nonisolated(unsafe) private static var cached: DeviceEnvironmentInfo?
++    nonisolated(unsafe) private static var probing = false
++
++    /// UI path — **never blocks**.
++    ///
++    /// [T-ios26-settings-hang] `static let shared = detect()` made the first
++    /// reader (a SwiftUI body) block inside `dispatch_once` until the probe
++    /// finished. Pre-warming alone did not help: if the settings sheet opened
++    /// while the background probe was still running, the main thread waited for
++    /// it — which is exactly the 10 s scene-update watchdog (`0x8BADF00D`) seen
++    /// on iOS 26/27. `current` returns the cache or the placeholder immediately
++    /// and posts `deviceEnvironmentDidUpdate` on the main queue when the real
++    /// value lands.
++    static var current: DeviceEnvironmentInfo {
++        cacheLock.lock()
++        if let cached { cacheLock.unlock(); return cached }
++        let startProbe = !probing
++        if startProbe { probing = true }
++        cacheLock.unlock()
++        if startProbe {
++            DispatchQueue.global(qos: .utility).async {
++                let info = detect()
++                cacheLock.lock()
++                cached = info
++                probing = false
++                cacheLock.unlock()
++                DispatchQueue.main.async {
++                    NotificationCenter.default.post(name: .deviceEnvironmentDidUpdate, object: nil)
++                }
++            }
++        }
++        return placeholder
++    }
++
++    /// Non-UI path — resolves synchronously. Agent/tool code calls this off the
++    /// main thread and wants the real answer on first use.
++    static var shared: DeviceEnvironmentInfo {
++        cacheLock.lock()
++        if let cached { cacheLock.unlock(); return cached }
++        cacheLock.unlock()
++        let info = detect()
++        cacheLock.lock()
++        if cached == nil { cached = info }
++        let value = cached ?? info
++        probing = false
++        cacheLock.unlock()
++        return value
++    }
++
++    /// Start the one-shot probe at launch, off the main thread.
++    static func prewarm() {
++        _ = current
++    }
++
++    var isJailbroken: Bool { kinds.contains { $0 != .trollstore } }
++    var isTrollStore: Bool { kinds.contains(.trollstore) }
++
++    /// The device shell is offered when ANY of the four markers is present:
++    /// that is exactly the condition under which posix_spawn can reach the real
++    /// filesystem. App Store builds keep the iSH-only behaviour untouched.
++    var supportsDeviceShell: Bool { isJailbroken || isTrollStore }
++
++    /// One line for the chat title: "有根 · 巨魔", or "App 环境" when nothing
++    /// was detected. Multiple kinds are joined with the middle-dot separator.
++    var shortLabel: String {
++        guard !kinds.isEmpty else {
++            return AppLocalized("App 环境", comment: "Runtime environment tag when no jailbreak/TrollStore is detected")
++        }
++        return kinds.map { $0.displayName }.joined(separator: " · ")
++    }
++
++    /// Multi-line summary for Settings › Tools.
++    var diagnosticText: String {
++        guard !kinds.isEmpty else {
++            return AppLocalized("No jailbreak or TrollStore markers were found on this device, so commands run inside the app's own Linux environment.", comment: "Runtime environment footer: App Store build")
++        }
++        let evidenceText = evidence.isEmpty
++            ? AppLocalized("no supporting markers", comment: "Runtime environment footer: empty evidence list")
++            : evidence.joined(separator: ", ")
++        return AppLocalized("Detected: \(shortLabel). Markers: \(evidenceText).", comment: "Runtime environment footer: detected markers")
++    }
++
++    // MARK: Detection
++
++    static func detect() -> DeviceEnvironmentInfo {
++        let probeStart = CFAbsoluteTimeGetCurrent()
++        defer {
++            let ms = (CFAbsoluteTimeGetCurrent() - probeStart) * 1000
++            if ms > 40 {
++                NSLog("[DeviceShell] detect() took %.0f ms", ms)
++            }
++        }
++        let fm = FileManager.default
++        let rootNames = (try? fm.contentsOfDirectory(atPath: "/")) ?? []
++        var kinds: [DeviceJailbreakKind] = []
++        var evidence: [String] = []
++        var jailbreakRoot: String?
++
++        // ── roothide: a hidden .jbroot-<hash> directory at the root ──────────
++        let jbRootEntry = rootNames.first { $0.hasPrefix(".jbroot-") }
++
++        // ── rootless: /var/jb is a SYMLINK (dopamine / Taurine layout) ───────
++        let varJBIsSymlink = isSymlink("/var/jb")
++
++        // ── rootful evidence: at least two of the three classic markers ─────
++        // Each class is probed at the real root AND under /var/jb, because a
++        // rootless/roothide install keeps the same trees behind its own prefix.
++        var evidenceClasses = 0
++        if fm.fileExists(atPath: "/etc/apt") || fm.fileExists(atPath: "/var/jb/etc/apt") {
++            evidenceClasses += 1
++            evidence.append("/etc/apt")
++        }
++        if fm.fileExists(atPath: "/Library/MobileSubstrate")
++            || fm.fileExists(atPath: "/var/jb/Library/MobileSubstrate") {
++            evidenceClasses += 1
++            evidence.append("/Library/MobileSubstrate")
++        }
++        if let marker = rootNames.first(where: { $0.hasPrefix(".installed_") }) {
++            evidenceClasses += 1
++            evidence.append("/" + marker)
++        }
++
++        if let jbRootEntry {
++            // roothide owns the root marker; a /var/jb symlink pointing into
++            // .jbroot-* is the same install, not a separate rootless one.
++            kinds.append(.roothide)
++            jailbreakRoot = "/" + jbRootEntry
++            evidence.append("/" + jbRootEntry)
++        } else if varJBIsSymlink {
++            kinds.append(.rootless)
++            let resolved = resolvedPath("/var/jb") ?? "/var/jb"
++            jailbreakRoot = resolved
++            evidence.append("/var/jb → \(resolved)")
++        } else if evidenceClasses >= 2 {
++            kinds.append(.rootful)
++            if fm.fileExists(atPath: "/var/jb") { jailbreakRoot = "/var/jb" }
++        }
++
++        // ── trollstore: marker next to the .app, or a platform binary ───────
++        // [T-sectask-uaf-crash] Query the entitlement only when the cheap
++        // file-system marker did not already answer. That keeps the SecTask
++        // lookup — the call that used to fault inside Security — off the path
++        // for every install that does carry a marker.
++        var platformApp: Bool?
++        if let marker = trollStoreMarker() {
++            kinds.append(.trollstore)
++            evidence.append(marker)
++        } else if kinds.isEmpty {
++            platformApp = hasPlatformApplicationEntitlement()
++            // platform-application alone already means "not a sandboxed App
++            // Store build": only TrollStore/JB signing grants it, so on its own
++            // it is TrollStore evidence. When a jailbreak marker already fired
++            // we keep the jailbreak label and do not claim TrollStore.
++            if platformApp == true {
++                kinds.append(.trollstore)
++                evidence.append("platform-application entitlement")
++            }
++        }
++
++        let info = DeviceEnvironmentInfo(kinds: kinds, evidence: evidence,
++                                         platformApplication: platformApp,
++                                         jailbreakRoot: jailbreakRoot)
++        if !kinds.isEmpty {
++            NSLog("[DeviceShell] environment=\(info.shortLabel) evidence=\(evidence.joined(separator: ","))")
++        }
++        return info
++    }
++
++    // MARK: Probes
++
++    /// lstat-based symlink test: `attributesOfItem` is not guaranteed to keep
++    /// the link itself, lstat always does.
++    private static func isSymlink(_ path: String) -> Bool {
++        var st = stat()
++        guard lstat(path, &st) == 0 else { return false }
++        return (st.st_mode & mode_t(S_IFMT)) == mode_t(S_IFLNK)
++    }
++
++    /// Fully resolved path (all symlinks followed), or nil when it does not exist.
++    static func resolvedPath(_ path: String) -> String? {
++        guard let resolved = realpath(path, nil) else { return nil }
++        defer { free(resolved) }
++        return String(cString: resolved)
++    }
++
++    /// TrollStore drops a `_TrollStore` (or `_TrollStoreLite`) directory next to
++    /// the .app inside the bundle container. Some repacks put it inside the
++    /// bundle instead, so both levels are checked.
++    private static func trollStoreMarker() -> String? {
++        let fm = FileManager.default
++        let bundlePath = Bundle.main.bundlePath
++        let containerPath = (bundlePath as NSString).deletingLastPathComponent
++        let names = ["_TrollStore", "_TrollStoreLite"]
++        for name in names {
++            let beside = (containerPath as NSString).appendingPathComponent(name)
++            if fm.fileExists(atPath: beside) { return beside }
++        }
++        for name in names {
++            let inside = (bundlePath as NSString).appendingPathComponent(name)
++            if fm.fileExists(atPath: inside) { return inside }
++        }
++        return nil
++    }
++
++    /// `platform-application`, answered by `csops` first and only then by SecTask.
++    ///
++    /// [T-sectask-uaf-crash] `csops(pid, CS_OPS_STATUS, …)` answers the same
++    /// question a `platform-application` entitlement does: CS_PLATFORM_BINARY is
++    /// exactly the flag such a signature sets. It is a plain syscall — no
++    /// `SecTaskRef`, no `CFString` handed to Security — which matters because
++    /// the SecTask route is what faulted on iOS 15/16 (see
++    /// `platformApplicationViaSecTask`). SecTask stays only as a fallback for
++    /// the case where the private symbol cannot be resolved.
++    static func hasPlatformApplicationEntitlement() -> Bool? {
++        if let viaCsops = isPlatformBinaryViaCsops() { return viaCsops }
++        return platformApplicationViaSecTask()
++    }
++
++    /// CS_OPS_STATUS = 0, CS_PLATFORM_BINARY = 0x0400_0000.
++    /// Returns nil when the private symbol or the syscall is unavailable, so the
++    /// caller can fall back instead of reporting a false negative.
++    private static func isPlatformBinaryViaCsops() -> Bool? {
++        // RTLD_DEFAULT is `(void *)-2`; spelled out so the Optional never has
++        // to be implicitly unwrapped inside dlsym's IUO parameter.
++        guard let defaultHandle = UnsafeMutableRawPointer(bitPattern: -2),
++              let sym = dlsym(defaultHandle, "csops") else { return nil }
++        typealias CsopsFn = @convention(c) (pid_t, UInt32, UnsafeMutableRawPointer?, Int) -> Int32
++        let csops = unsafeBitCast(sym, to: CsopsFn.self)
++        var flags: UInt32 = 0
++        let rc = withUnsafeMutablePointer(to: &flags) { ptr -> Int32 in
++            csops(getpid(), 0, UnsafeMutableRawPointer(ptr), MemoryLayout<UInt32>.size)
++        }
++        guard rc == 0 else { return nil }
++        return (flags & 0x0400_0000) != 0
++    }
++
++    /// `platform-application` via SecTask, resolved with dlsym so the build does
++    /// not need Security.framework as a hard link dependency (and so the App
++    /// Store variant simply gets nil if the symbols are stripped).
++    ///
++    /// [T-sectask-uaf-crash] Two rules here, both learned from a SIGSEGV inside
++    /// Security on iOS 15/16 — the crash happened the first time Settings read
++    /// `DeviceEnvironmentInfo.shared`, i.e. on first access to this function:
++    ///
++    /// 1. The `CFString` key has to outlive the call. `"x" as CFString` bridges
++    ///    to a temporary whose only owner was the expression, so the raw pointer
++    ///    handed to `SecTaskCopyValueForEntitlement` could already be dangling
++    ///    (fault address was garbage, SEGV_ACCERR). `withExtendedLifetime` pins
++    ///    it for the duration of the call.
++    /// 2. Never `dlclose`. The old fallback handle was the main executable's
++    ///    (`dlopen(nil)`), and closing that is undefined behaviour; even closing
++    ///    a framework handle can pull symbols out from under later callers.
++    ///    Security lives in the dyld shared cache, so leaving it open costs
++    ///    nothing.
++    private static func platformApplicationViaSecTask() -> Bool? {
++        guard let handle = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY) else {
++            return nil
++        }
++        guard let createSym = dlsym(handle, "SecTaskCreateFromSelf"),
++              let copySym = dlsym(handle, "SecTaskCopyValueForEntitlement") else { return nil }
++
++        typealias CreateTaskFn = @convention(c) (UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
++        typealias CopyEntitlementFn = @convention(c) (UnsafeMutableRawPointer?,
++                                                      UnsafeRawPointer?,
++                                                      UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
++        let createTask = unsafeBitCast(createSym, to: CreateTaskFn.self)
++        let copyEntitlement = unsafeBitCast(copySym, to: CopyEntitlementFn.self)
++
++        guard let task = createTask(nil) else { return nil }
++        let keyString = "platform-application" as CFString
++        let value = withExtendedLifetime(keyString) {
++            copyEntitlement(task, UnsafeRawPointer(Unmanaged.passUnretained(keyString).toOpaque()), nil)
++        }
++        guard let value else { return nil }
++        let object = Unmanaged<AnyObject>.fromOpaque(value).takeRetainedValue()
++        if let number = object as? NSNumber { return number.boolValue }
++        if let flag = object as? Bool { return flag }
++        return nil
++    }
++}
++
++// MARK: - [T-device-shell] posix_spawn executor
++
++/// Cancellation/stop handle for one device-shell child. The child is spawned as
++/// the leader of its own process group, so every kill targets `-pid` and takes
++/// the whole tree down with it.
++final class DeviceShellProcessHandle: @unchecked Sendable {
++    private let lock = NSLock()
++    private var pid: pid_t = 0
++    private var cancelled = false
++
++    /// Returns true when the handle was already cancelled, so the caller can
++    /// kill a child that was spawned after the stop request.
++    func attach(_ newPid: pid_t) -> Bool {
++        lock.lock()
++        defer { lock.unlock() }
++        pid = newPid
++        return cancelled
++    }
++
++    /// The child pid, 0 before spawn. Read by `runDeviceCommand` to clear the
++    /// published pid only when it is still ours.
++    var currentPid: pid_t {
++        lock.lock()
++        defer { lock.unlock() }
++        return pid
++    }
++
++    /// SIGTERM for a graceful exit, SIGKILL 1.5 s later for anything that ignored it.
++    func cancel() {
++        lock.lock()
++        cancelled = true
++        let target = pid
++        lock.unlock()
++        guard target > 0 else { return }
++        _ = kill(-target, SIGTERM)
++        DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) {
++            _ = kill(-target, SIGKILL)
++        }
++    }
++}
++
++/// Carries the model-facing callbacks into the background execution queue.
++/// The callbacks themselves are not Sendable; the box is, and it calls them on
++/// the single reader thread — the same happens-before guarantee the iSH path
++/// gets from the coordinator (no callback outlives `run`).
++final class DeviceShellCallbackBox: @unchecked Sendable {
++    private let onLine: (String) -> Void
++    private let onPartial: (String) -> Void
++    /// Called once with the child pid, from the reader thread. Used to publish
++    /// `runningCommandPid` so the app's background keep-alive covers a device
++    /// command exactly like it covers an iSH one.
++    private let onSpawn: (pid_t) -> Void
++
++    init(onLine: @escaping (String) -> Void,
++         onPartial: @escaping (String) -> Void,
++         onSpawn: @escaping (pid_t) -> Void = { _ in }) {
++        self.onLine = onLine
++        self.onPartial = onPartial
++        self.onSpawn = onSpawn
++    }
++
++    func line(_ text: String) { onLine(text) }
++    func partial(_ text: String) { onPartial(text) }
++    func spawned(_ pid: pid_t) { onSpawn(pid) }
++}
++
++/// Runs one command in the REAL iOS environment: no iSH guest, no fakefs.
++///
++/// Mirrors what the iSH path gives the model — stdout+stderr captured together,
++/// a hard timeout, and a process-group kill so a shell that spawns children
++/// cannot outlive it — because the two routes are interchangeable from the
++/// tool's point of view.
++enum DeviceShellExecutor {
++
++    /// Jailbreak prefixes first so /var/jb/usr/bin tools win over the handful of
++    /// binaries iOS keeps in /usr/bin and /bin.
++    static let pathValue = "/var/jb/usr/bin:/var/jb/bin:/var/jb/usr/sbin:/var/jb/sbin:"
++        + "/var/jb/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
++
++    /// First existing shell wins; /bin/sh is the always-present fallback.
++    static let shellCandidates = [
++        "/var/jb/usr/bin/sh",
++        "/var/jb/bin/sh",
++        "/var/jb/usr/bin/bash",
++        "/bin/sh",
++        "/usr/bin/sh",
++    ]
++
++    /// Shell builtins — a hybrid-mode probe must not look for these on PATH.
++    static let shellBuiltins: Set<String> = [
++        "cd", "echo", "printf", "export", "unset", "set", "shift", "eval", "exec",
++        "source", ".", ":", "true", "false", "test", "[", "local", "return", "trap",
++        "umask", "wait", "read", "pwd", "type", "command", "alias", "unalias",
++        "times", "ulimit", "break", "continue", "exit", "getopts", "hash", "kill",
++        "sleep", "if", "for", "while", "case", "function", "then", "else", "fi",
++    ]
++
++    /// Grace period between SIGTERM and SIGKILL.
++    static let killGrace: TimeInterval = 2.0
++
++    struct Result {
++        let output: String
++        let exitCode: Int
++        let timedOut: Bool
++    }
++
++    static var shellPath: String {
++        let fm = FileManager.default
++        for candidate in shellCandidates where fm.isExecutableFile(atPath: candidate) {
++            return candidate
++        }
++        return "/bin/sh"
++    }
++
++    /// Where the child starts. An app's default cwd is "/", which is read-only
++    /// on iOS — a plain `mkdir out` would fail with EROFS. Prefer the real home
++    /// (a platform binary can write it), else the app container, else tmp.
++    static var workingDirectory: String {
++        let fm = FileManager.default
++        var isDirectory: ObjCBool = false
++        let candidates = ["/var/mobile", NSHomeDirectory(), NSTemporaryDirectory()]
++        for candidate in candidates {
++            guard fm.fileExists(atPath: candidate, isDirectory: &isDirectory),
++                  isDirectory.boolValue,
++                  fm.isWritableFile(atPath: candidate) else { continue }
++            return candidate
++        }
++        return NSHomeDirectory()
++    }
++
++    // MARK: Environment
++
++    /// A deliberately small, explicit environment: jailbroken tools need PATH
++    /// and HOME, and inheriting the app's own environment would leak sandbox
++    /// paths (container UUIDs) into every command output.
++    static func deviceEnvironment() -> [String] {
++        var env = [
++            "PATH=\(pathValue)",
++            "HOME=/var/mobile",
++            "TMPDIR=/tmp",
++            "LANG=en_US.UTF-8",
++            "LC_ALL=en_US.UTF-8",
++            "TERM=dumb",
++            "SHELL=\(shellPath)",
++            "PWD=\(workingDirectory)",
++        ]
++        if let root = DeviceEnvironmentInfo.shared.jailbreakRoot {
++            env.append("JB_ROOT=\(root)")
++            env.append("JBROOT=\(root)")
++        }
++        return env
++    }
++
++    // MARK: Execution
++
++    static func run(_ command: String, timeout: TimeInterval,
++                    handle: DeviceShellProcessHandle,
++                    onLine: (String) -> Void,
++                    onPartial: (String) -> Void,
++                    onSpawn: (pid_t) -> Void = { _ in }) -> Result {
++        let shell = shellPath
++        var pipeFDs: [Int32] = [0, 0]
++        guard pipe(&pipeFDs) == 0 else {
++            return Result(output: "Error: device shell pipe() failed (errno \(errno))",
++                          exitCode: -1, timedOut: false)
++        }
++        let readFD = pipeFDs[0]
++        let writeFD = pipeFDs[1]
++
++        var fileActions: posix_spawn_file_actions_t?
++        posix_spawn_file_actions_init(&fileActions)
++        posix_spawn_file_actions_adddup2(&fileActions, writeFD, STDOUT_FILENO)
++        posix_spawn_file_actions_adddup2(&fileActions, writeFD, STDERR_FILENO)
++        posix_spawn_file_actions_addclose(&fileActions, readFD)
++        posix_spawn_file_actions_addclose(&fileActions, writeFD)
++
++        // Own process group: pgid == child pid, so kill(-pid) reaches the whole
++        // tree (`sh -c "sleep 100 & wait"` included).
++        var attr: posix_spawnattr_t?
++        posix_spawnattr_init(&attr)
++        posix_spawnattr_setflags(&attr, Int16(POSIX_SPAWN_SETPGROUP))
++        posix_spawnattr_setpgroup(&attr, 0)
++
++        defer {
++            posix_spawn_file_actions_destroy(&fileActions)
++            posix_spawnattr_destroy(&attr)
++        }
++
++        // Start in a writable directory: the app's default cwd is "/", which is
++        // read-only on iOS, so a relative `mkdir out` would fail with EROFS.
++        // Expressed in the script instead of via
++        // posix_spawn_file_actions_addchdir_np so no extra SDK surface is used.
++        let script = "cd " + shellQuote(workingDirectory) + " 2>/dev/null || true; " + command
++        // Explicit element type on the literal: with the result annotated as
++        // [UnsafeMutablePointer<CChar>?], the type checker pushes that element
++        // type back into the literal and then rejects the Strings. (It compiled
++        // nowhere until this build — the payload only ever reached CI through
++        // this patch.)
++        let argvStrings: [String] = [shell, "-c", script]
++        var argv: [UnsafeMutablePointer<CChar>?] = argvStrings.map { strdup($0) }
++        argv.append(nil)
++        let envStrings: [String] = deviceEnvironment()
++        var envp: [UnsafeMutablePointer<CChar>?] = envStrings.map { strdup($0) }
++        envp.append(nil)
++
++        var pid = pid_t(0)
++        let spawnResult: Int32 = argv.withUnsafeMutableBufferPointer { argvBuf in
++            envp.withUnsafeMutableBufferPointer { envBuf in
++                posix_spawn(&pid, shell, &fileActions, &attr,
++                            argvBuf.baseAddress, envBuf.baseAddress)
++            }
++        }
++        for pointer in argv { free(pointer) }
++        for pointer in envp { free(pointer) }
++
++        guard spawnResult == 0 else {
++            _ = close(readFD)
++            _ = close(writeFD)
++            return Result(output: "Error: posix_spawn(\(shell)) failed: \(String(cString: strerror(spawnResult))) (errno \(spawnResult))",
++                          exitCode: -1, timedOut: false)
++        }
++
++        // Parent no longer writes.
++        _ = close(writeFD)
++        onSpawn(pid)
++        if handle.attach(pid) {
++            // A stop request landed between spawn and attach.
++            _ = kill(-pid, SIGTERM)
++        }
++
++        let startedAt = Date()
++        var raw = Data()
++        var pendingLine: [UInt8] = []
++        var buf = [UInt8](repeating: 0, count: 8192)
++        var timedOut = false
++        var termSentAt: Date?
++        var killSent = false
++        var outputClipped = false
++        let maxBytes = 16 * 1024 * 1024
++
++        while true {
++            let now = Date()
++            let elapsed = now.timeIntervalSince(startedAt)
++
++            if !timedOut, elapsed >= timeout {
++                timedOut = true
++                termSentAt = now
++                _ = kill(-pid, SIGTERM)
++            }
++            if let sentAt = termSentAt, !killSent, now.timeIntervalSince(sentAt) >= killGrace {
++                killSent = true
++                _ = kill(-pid, SIGKILL)
++            }
++            // A grandchild that inherited the pipe keeps it open after we killed
++            // the group; do not hang on it once the grace period is over.
++            if let sentAt = termSentAt, now.timeIntervalSince(sentAt) > killGrace + 1.0 { break }
++
++            let waitMs: Int32 = termSentAt == nil
++                ? Int32(max(20.0, min(200.0, (timeout - elapsed) * 1000.0)))
++                : 100
++            var descriptor = pollfd(fd: readFD, events: Int16(POLLIN), revents: 0)
++            let polled = poll(&descriptor, 1, waitMs)
++            if polled < 0 {
++                if errno == EINTR { continue }
++                break
++            }
++            if polled == 0 { continue }
++
++            let readCount = read(readFD, &buf, buf.count)
++            if readCount > 0 {
++                let chunk = Data(bytes: buf, count: readCount)
++                guard raw.count < maxBytes else {
++                    outputClipped = true
++                    continue
++                }
++                raw.append(chunk)
++
++                // Stream complete lines as they arrive (live tool output).
++                let bytes = [UInt8](chunk)
++                var lineStart = 0
++                for index in 0..<bytes.count where bytes[index] == 0x0A {
++                    pendingLine.append(contentsOf: bytes[lineStart..<index])
++                    onLine(String(decoding: pendingLine, as: UTF8.self))
++                    pendingLine.removeAll(keepingCapacity: true)
++                    lineStart = index + 1
++                }
++                if lineStart < bytes.count {
++                    pendingLine.append(contentsOf: bytes[lineStart..<bytes.count])
++                }
++                // `\r` progress segments (yt-dlp/curl style) feed the live badge.
++                if chunk.contains(0x0D),
++                   let tail = String(decoding: chunk, as: UTF8.self)
++                    .split(separator: "\r", omittingEmptySubsequences: true).last,
++                   !tail.isEmpty {
++                    onPartial(String(tail))
++                }
++            } else if readCount == 0 {
++                break
++            } else if errno != EINTR {
++                break
++            }
++        }
++
++        if !pendingLine.isEmpty {
++            onLine(String(decoding: pendingLine, as: UTF8.self))
++        }
++
++        var status: Int32 = 0
++        var reaped = false
++        let reapDeadline = Date().addingTimeInterval(killGrace + 2.0)
++        while Date() < reapDeadline {
++            let reapedPid = waitpid(pid, &status, WNOHANG)
++            if reapedPid == pid { reaped = true; break }
++            if reapedPid < 0 && errno != EINTR { break }
++            usleep(10_000)
++        }
++        if !reaped {
++            _ = kill(-pid, SIGKILL)
++            _ = waitpid(pid, &status, 0)
++        }
++        _ = close(readFD)
++
++        // POSIX wait-status decoding. WIFEXITED()/WEXITSTATUS() are C macros and
++        // are not visible to Swift: low 7 bits carry the signal, bits 8-15 the
++        // exit code.
++        let signalBits = status & 0x7f
++        let exitCode: Int
++        if timedOut {
++            exitCode = 124
++        } else if signalBits == 0 {
++            exitCode = Int((status >> 8) & 0xff)
++        } else if signalBits != 0x7f {
++            exitCode = 128 + Int(signalBits)
++        } else {
++            exitCode = -1
++        }
++
++        var output = String(decoding: raw, as: UTF8.self)
++        if outputClipped {
++            output += "\n\n[device-shell] Output exceeded \(maxBytes / (1024 * 1024)) MB — later output was dropped."
++        }
++        return Result(output: output, exitCode: exitCode, timedOut: timedOut)
++    }
++
++    // MARK: Hybrid probe helpers
++
++    /// Single-quote for `sh -c` (POSIX safe: ' → '\'').
++    static func shellQuote(_ value: String) -> String {
++        guard !value.isEmpty else { return "''" }
++        return "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
++    }
++
++    /// The first word that will actually be looked up on PATH, skipping
++    /// `FOO=bar` assignments and `sudo`/`env`-style wrappers. Returns nil when
++    /// the command line is not statically probeable (`$VAR`, globs, `#comment`,
++    /// operators first) — hybrid mode then keeps using iSH rather than guessing.
++    static func firstExecutableWord(_ command: String) -> String? {
++        var tokens: [String] = []
++        var current = ""
++        var quote: Character?
++        scan: for character in command {
++            if let activeQuote = quote {
++                if character == activeQuote { quote = nil } else { current.append(character) }
++                continue
++            }
++            switch character {
++            case "'", "\"":
++                quote = character
++            case " ", "\t", "\r":
++                if !current.isEmpty { tokens.append(current); current = "" }
++            case "\n", ";", "|", "&":
++                if !current.isEmpty { tokens.append(current); current = "" }
++                break scan
++            case "\\":
++                continue
++            default:
++                current.append(character)
++            }
++            if tokens.count > 8 { break scan }
++        }
++        if !current.isEmpty { tokens.append(current) }
++
++        var index = 0
++        while index < tokens.count {
++            let token = tokens[index]
++            let isAssignment = token.contains("=")
++                && !token.hasPrefix("=")
++                && !token.hasPrefix("/")
++                && token.range(of: "^[A-Za-z_][A-Za-z0-9_]*=", options: .regularExpression) != nil
++            if isAssignment { index += 1; continue }
++            if ["sudo", "env", "nohup", "nice", "time", "command", "exec"].contains(token) {
++                index += 1
++                continue
++            }
++            break
++        }
++        guard index < tokens.count else { return nil }
++        let word = tokens[index]
++        guard !word.isEmpty, word != "#", !word.hasPrefix("-") else { return nil }
++        // Dynamic or glob-expanded words cannot be answered by `command -v`
++        // on a path that has not been expanded the same way.
++        if word.contains("$") || word.contains("`") || word.contains("*")
++            || word.contains("?") || word.contains("(") {
++            return nil
++        }
++        return word
++    }
++}
++
++// MARK: - [T-device-shell] Routing (device / hybrid)
++
++extension AIChatViewModel {
++
++    /// Run one command through the device executor and shape the result exactly
++    /// like the iSH path does (CR folding + ANSI stripping + head/tail clamp),
++    /// so the model cannot tell the two environments apart by output format.
++    func runDeviceCommand(_ command: String, timeout: TimeInterval,
++                          lineCallback: @escaping (String) -> Void,
++                          partialCallback: @escaping (String) -> Void) async -> CommandResult {
++        let started = Date()
++        // Publish the child pid so the background keep-alive treats a device
++        // command like an iSH one (the single-slot `runningCommandPid` is the
++        // shape the rest of the app already expects).
++        let box = DeviceShellCallbackBox(
++            onLine: lineCallback,
++            onPartial: partialCallback,
++            onSpawn: { pid in
++                Task { @MainActor [weak self] in
++                    guard let self else { return }
++                    self.runningCommandPid = pid
++                    self.commandStartTime = Date()
++                }
++            }
++        )
++        let handle = DeviceShellProcessHandle()
++
++        // The child runs on a background queue; a cancelled tool task (the stop
++        // button) terminates the whole process group instead of leaking it.
++        let result: DeviceShellExecutor.Result = await withTaskCancellationHandler {
++            await withCheckedContinuation { (continuation: CheckedContinuation<DeviceShellExecutor.Result, Never>) in
++                DispatchQueue.global(qos: .userInitiated).async {
++                    let outcome = DeviceShellExecutor.run(command, timeout: timeout, handle: handle,
++                                                          onLine: box.line, onPartial: box.partial)
++                    continuation.resume(returning: outcome)
++                }
++            }
++        } onCancel: {
++            handle.cancel()
++        }
++
++        if runningCommandPid == handle.currentPid {
++            runningCommandPid = 0
++            commandStartTime = nil
++        }
++        var output = Self.sanitizeTerminalOutput(result.output)
++        if result.timedOut {
++            output += "\n\n[device-shell] Command timed out after \(Int(timeout))s — "
++                + "SIGTERM then SIGKILL sent to the process group. Partial output above."
++        }
++        output = Self.clampToolOutput(output)
++        logger.info("[DeviceShell] done exit=\(result.exitCode) timedOut=\(result.timedOut) "
++            + "ms=\(Int(Date().timeIntervalSince(started) * 1000)) shell=\(DeviceShellExecutor.shellPath) "
++            + "cmd=\(command.prefix(160))")
++        return CommandResult(output: output, exitCode: result.exitCode)
++    }
++
++    /// Hybrid-mode gate: does the first executable word of `command` resolve on
++    /// the DEVICE's PATH? `command -v` is run by a real device shell, so it
++    /// honours the same PATH the command itself will get.
++    nonisolated static func deviceCommandAvailable(_ command: String, timeout: TimeInterval) async -> Bool {
++        guard let word = DeviceShellExecutor.firstExecutableWord(command) else { return false }
++        if DeviceShellExecutor.shellBuiltins.contains(word) { return true }
++
++        let probe = "command -v " + DeviceShellExecutor.shellQuote(word) + " >/dev/null 2>&1"
++        let box = DeviceShellCallbackBox(onLine: { _ in }, onPartial: { _ in })
++        let handle = DeviceShellProcessHandle()
++        let outcome: DeviceShellExecutor.Result = await withCheckedContinuation {
++            (continuation: CheckedContinuation<DeviceShellExecutor.Result, Never>) in
++            DispatchQueue.global(qos: .utility).async {
++                let result = DeviceShellExecutor.run(probe, timeout: max(2.0, timeout), handle: handle,
++                                                     onLine: box.line, onPartial: box.partial)
++                continuation.resume(returning: result)
++            }
++        }
++        return outcome.exitCode == 0
++    }
++
++    /// Hybrid-only triage of a finished device run: does the exit status mean
++    /// "this binary is not runnable here"?
++    ///
++    ///   127  the shell could not find the command
++    ///   126  found but not executable / EACCES
++    ///    -1  posix_spawn itself failed (EPERM in a sandbox, ENOENT for the shell)
++    ///
++    /// Everything else — including a genuine `exit 1` from the program — is
++    /// returned as-is: falling back on every non-zero status would silently run
++    /// a failing device command a second time in a different environment.
++    nonisolated static func deviceFallbackReason(_ result: CommandResult) -> String? {
++        switch result.exitCode {
++        case 127:
++            return "command not found on the device (exit 127)"
++        case 126:
++            return "command not executable on the device (exit 126)"
++        case -1:
++            return "the device shell could not be spawned"
++        default:
++            return nil
++        }
++    }
++
++    /// Shared head+tail clamp for tool output. Extracted from `runRaw` so the
++    /// device route reports truncation in exactly the same words.
++    static func clampToolOutput(_ output: String) -> String {
++        guard output.count > Self.kMaxToolResultChars else { return output }
++        let totalChars = output.count
++        let totalLines = output.components(separatedBy: "\n").count
++        let halfLen = Self.kMaxToolResultChars / 2
++        let head = String(output.prefix(halfLen))
++        let tail = String(output.suffix(halfLen))
++        return head
++            + "\n\n...\n\n"
++            + tail
++            + "\n\n[OUTPUT TRUNCATED] Showing first & last \(halfLen) of \(totalChars) chars (\(totalLines) lines total)."
++            + "\nUse file_read tool to read specific sections."
++    }
++}

@@ -1,0 +1,41 @@
+diff --git a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantBlockV3.swift b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantBlockV3.swift
+index ec23df8..2efb500 100644
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantBlockV3.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantBlockV3.swift
+@@ -81,7 +81,7 @@ struct BridgedAssistantBlockV3: View {
+         .accessibilityIdentifier(blockAccessibilityId)
+         // Context menu on zero-size overlay so it doesn't inflate self-sizing
+         // (same pattern as BridgedAssistantFooterV3).
+-        .overlay {
++        .overlay(Group {
+             Color.clear.frame(width: 0, height: 0)
+                 .contextMenu {
+                     Button {
+@@ -147,23 +147,16 @@ struct BridgedAssistantBlockV3: View {
+                     }
+                     if let onCompact = bridge.onCompact {
+                         Divider()
+-                        Button(role: .destructive) {
++                        // `Button(role:)` is iOS 15 — same action,
++                        // only the destructive tint is lost here.
++                        Button {
+                             onCompact()
+                         } label: {
+                             Label(AppLocalized("Compact Above"), systemImage: "arrow.down.right.and.arrow.up.left")
+                         }
+                     }
+-                } preview: {
+-                    // [T-ios-longpress-menu-preview-background] This .contextMenu
+-                    // is on a zero-size Color.clear overlay (kept zero-size to
+-                    // avoid inflating self-sizing), so without an explicit preview
+-                    // SwiftUI snapshots that transparent overlay → see-through
+-                    // preview. Supply an opaque card of the message text.
+-                    MessageContextMenuPreview(text: message.blocks
+-                        .filter { if case .text = $0.kind { return true }; return false }
+-                        .map(\.content).joined(separator: "\n\n"))
+                 }
+-        }
++        })
+     }
+ 
+     /// [#414] The block the usage capsule sits right after: the message's LAST
