@@ -8,11 +8,15 @@ on:
       native_run:
         description: Successful clean native dependency run ID
         required: true
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-archive.yml]
 permissions:
   contents: write
   actions: read
 jobs:
   archive:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26-intel
     timeout-minutes: 180
     steps:
