@@ -1,0 +1,26 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift b/src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift
+index e478b56..3ed109c 100644
+--- a/src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift
++++ b/src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift
+@@ -20,7 +20,7 @@ struct ChatSearchBar: View {
+     @ObservedObject var search: ChatSearchController
+     /// Called after Done: the page restores its composer.
+     var onDone: () -> Void
+-    @FocusState private var fieldFocused: Bool
++    @State var fieldFocused: Bool = false
+ 
+     private var hasQuery: Bool { !search.normalizedQuery.isEmpty }
+     private var hasResults: Bool { search.matchCount > 0 }
+@@ -84,9 +84,9 @@ struct ChatSearchBar: View {
+         }
+         .padding(.horizontal, 12)
+         .padding(.vertical, 8)
+-        .background(.bar)
+-        .overlay(alignment: .bottom) { Divider() }
+-        .overlay(alignment: .bottom) { noticeView.offset(y: 34) }
++        .compatBackground(CompatMaterial.bar)
++        .overlay(Divider(), alignment: .bottom)
++        .overlay(noticeView.offset(y: 34), alignment: .bottom)
+         .onAppear { fieldFocused = true }
+         .onChange(of: search.focusRequest) { _ in fieldFocused = true }
+         .accessibilityElement(children: .contain)

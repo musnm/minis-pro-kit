@@ -1,0 +1,85 @@
+diff --cc src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift
+index 5574e48,df49a5c..0000000
+--- a/src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift
++++ b/src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift
+@@@ -205,16 -205,12 +205,22 @@@ private struct FolderSurface: ViewModif
+              : UIColor(red: 252/255.0, green: 252/255.0, blue: 252/255.0, alpha: 1)
+      })
+  
+++<<<<<<< HEAD
+ +    /// [UI-261027-02] The same fill in every layout: the split view's list
+ +    /// column no longer raises it a step (FIX-261026-04), by user decision.
+ +    private var fill: Color { folderCardFill }
+ +
+ +    private var shape: AnyShape {
+++||||||| 6eda552
+++    private var shape: AnyShape {
+++=======
++     private var shape: AnyShapeCompat {
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          switch kind {
+          case .lone:
+-             return AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
++             return AnyShapeCompat(RoundedRectangle(cornerRadius: 16, style: .continuous))
+          case .top:
+-             return AnyShape(UnevenRoundedRectangle(
++             return AnyShapeCompat(UnevenRoundedShape(
+                  topLeadingRadius: 16, bottomLeadingRadius: 0,
+                  bottomTrailingRadius: 0, topTrailingRadius: 16, style: .continuous))
+          case .middle:
+@@@ -234,13 -230,25 +240,55 @@@
+              //   content (blurred colorful pinned rows), so live glass
+              //   flickered frame to frame; the constant is what that glass
+              //   rendered over the flat background anyway.
+++<<<<<<< HEAD
+ +            // - EXPANDED segments: the same constant since PAR-261022-01
+ +            //   (was regularMaterial), so the whole open card is one opaque
+ +            //   sheet and a member's selection / press fill reads on it.
+ +            //   [PAR-261022-01] Over the translucent material a selected or
+ +            //   pressed member did not stand apart from the card (Windows
+ +            //   UI-261022-03).
+ +            content.background(shape.fill(fill))
+++||||||| 6eda552
+++            // - EXPANDED segments: a real material for translucency. Member
+++            //   rows sit over the STABLE list background only — nothing
+++            //   colorful ever passes behind them — so the flicker mechanism
+++            //   doesn't apply, and the material keeps the container from
+++            //   reading as a dull solid slab. regularMaterial (the brighter
+++            //   tier; ultraThin ran too dark here before).
+++            if kind == .lone {
+++                if #available(iOS 26.0, *) {
+++                    content.background(shape.fill(Self.sampledGlassColor))
+++                } else {
+++                    content.background(shape.fill(Color(UIColor.secondarySystemBackground)))
+++                }
+++            } else {
+++                if #available(iOS 26.0, *) {
+++                    content.background(shape.fill(.regularMaterial))
+++                } else {
+++                    content.background(shape.fill(Color(UIColor.secondarySystemBackground)))
+++                }
+++            }
+++=======
++             // - EXPANDED segments: a real material for translucency. Member
++             //   rows sit over the STABLE list background only — nothing
++             //   colorful ever passes behind them — so the flicker mechanism
++             //   doesn't apply, and the material keeps the container from
++             //   reading as a dull solid slab. regularMaterial (the brighter
++             //   tier; ultraThin ran too dark here before).
++             if kind == .lone {
++                 if #available(iOS 26.0, *) {
++                     content.background(shape.fill(Self.sampledGlassColor))
++                 } else {
++                     content.background(shape.fill(Color(UIColor.secondarySystemBackground)))
++                 }
++             } else {
++                 if #available(iOS 26.0, *) {
++                     content.background(CompatMaterial.regular.clipShape(shape))
++                 } else {
++                     content.background(shape.fill(Color(UIColor.secondarySystemBackground)))
++                 }
++             }
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          }
+          .overlay {
+              // Border: full hairline on the lone card (its existing look, sub-26

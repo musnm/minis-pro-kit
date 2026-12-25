@@ -1,0 +1,255 @@
+diff --git a/src/ios/Views/Settings/BackupSettingsView.swift b/src/ios/Views/Settings/BackupSettingsView.swift
+index b562f67..bf10ce7 100644
+--- a/src/ios/Views/Settings/BackupSettingsView.swift
++++ b/src/ios/Views/Settings/BackupSettingsView.swift
+@@ -164,10 +164,9 @@ struct BackupSettingsView: View {
+                     } label: {
+                         HStack(spacing: 12) {
+                             Image(systemName: "doc.zipper")
+-                                .font(.system(size: 13, weight: .semibold))
+-                                .foregroundStyle(.white)
++                                .font(.system(size: 16, weight: .semibold))
++                                .foregroundColor(.primary)
+                                 .frame(width: 28, height: 28)
+-                                .background(Color.gray, in: Circle())
+                             Text("Max Per-File Size")
+                         }
+                     }
+@@ -208,11 +207,9 @@ struct BackupSettingsView: View {
+                 Toggle(isOn: $encryptBackup.animation()) {
+                     HStack(spacing: 12) {
+                         Image(systemName: encryptBackup ? "lock.fill" : "lock.open.fill")
+-                            .font(.system(size: 13, weight: .semibold))
+-                            .foregroundStyle(.white)
++                            .font(.system(size: 16, weight: .semibold))
++                            .foregroundColor(.primary)
+                             .frame(width: 28, height: 28)
+-                            .background(encryptBackup ? Color.green : Color.gray,
+-                                        in: Circle())
+                         Text("Encrypt Backup")
+                     }
+                 }
+@@ -263,10 +260,9 @@ struct BackupSettingsView: View {
+                             Text("Restore from Backup…")
+                         } icon: {
+                             Image(systemName: "arrow.down.doc")
+-                                .font(.system(size: 9))
+-                                .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
+-                                .background(.indigo, in: Circle())
++                                .font(.system(size: 16))
++                                .foregroundColor(.primary)
++                                .frame(width: 25, height: 25)
+                         }
+                     }
+                 } footer: {
+@@ -287,7 +283,7 @@ struct BackupSettingsView: View {
+                 // belongs in the run's own entry in Backup History below,
+                 // which already shows the status text and the full log; the
+                 // control stays a control.
+-                Button(role: runController.isRunning ? .destructive : nil) {
++                CompatRoleButton(runController.isRunning ? .destructive : .default) {
+                     if runController.isRunning {
+                         BackupRunController.shared.stop()
+                         return
+@@ -314,7 +310,6 @@ struct BackupSettingsView: View {
+                     // Without maxWidth the row sizes to its content and sits
+                     // left; this is what centres it in the Form row.
+                     .frame(maxWidth: .infinity)
+-                    .fontWeight(.medium)
+                 }
+                 // The start-time requirements gate STARTING only. Applying
+                 // them while running would disable the button mid-run and
+@@ -332,7 +327,6 @@ struct BackupSettingsView: View {
+                 // spanned the middle of the card (user report: the divider
+                 // above Stop Backup looked broken). Pin it to the row's
+                 // leading edge so it runs the full card width.
+-                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+ 
+                 // A disabled button with no explanation is a dead end — say
+                 // which requirement is unmet rather than leaving the user to
+@@ -350,28 +344,24 @@ struct BackupSettingsView: View {
+                             .foregroundStyle(.secondary)
+                             .frame(maxWidth: .infinity)
+                             .multilineTextAlignment(.center)
+-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                     } else if selected.isEmpty {
+                         Text("Choose at least one thing to include.")
+                             .font(.footnote)
+                             .foregroundStyle(.secondary)
+                             .frame(maxWidth: .infinity)
+                             .multilineTextAlignment(.center)
+-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                     } else if encryptBackup && passphrase.isEmpty {
+                         Text("Set a passphrase to encrypt this backup.")
+                             .font(.footnote)
+                             .foregroundStyle(.secondary)
+                             .frame(maxWidth: .infinity)
+                             .multilineTextAlignment(.center)
+-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                     } else if encryptBackup && passphrase != confirmPassphrase {
+                         Text("Confirm the passphrase to continue.")
+                             .font(.footnote)
+                             .foregroundStyle(.secondary)
+                             .frame(maxWidth: .infinity)
+                             .multilineTextAlignment(.center)
+-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                     }
+                 }
+ 
+@@ -388,13 +378,13 @@ struct BackupSettingsView: View {
+ 
+             if let result {
+                 Section {
+-                    LabeledContent("Size", value: byteText(result.totalBytes))
++                    CompatLabeledContent("Size", value: byteText(result.totalBytes))
+                     if result.skippedFiles > 0 {
+                         // §3.4: a size-capped export has gaps, and the user is
+                         // told here rather than discovering it at restore time.
+                         // "too large" would be wrong when files were left out
+                         // on purpose — nothing exceeded anything.
+-                        LabeledContent(maxFileSizeMB == Self.noFilesTag
++                        CompatLabeledContent(maxFileSizeMB == Self.noFilesTag
+                                        ? "Files not included"
+                                        : "Excluded (too large)",
+                                        value: "\(result.skippedFiles) file(s)")
+@@ -733,10 +723,9 @@ struct BackupSettingsView: View {
+         Section {
+             HStack(spacing: 12) {
+                 Image(systemName: "iphone")
+-                    .font(.system(size: 13, weight: .semibold))
+-                    .foregroundStyle(.white)
++                    .font(.system(size: 16, weight: .semibold))
++                    .foregroundColor(.primary)
+                     .frame(width: 28, height: 28)
+-                    .background(Color.blue, in: Circle())
+                 // The placeholder is the automatic name, so an untouched field
+                 // shows the user what will be used rather than sitting blank.
+                 TextField(DeviceIdentity.automaticName, text: $deviceNameDraft)
+@@ -786,25 +775,21 @@ struct BackupSettingsView: View {
+                         BackupHistoryRow(record: r)
+                     }
+                     .swipeActions(edge: .trailing) {
+-                        Button(role: .destructive) {
++
++                        CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                             BackupHistory.shared.remove(r.id)
+-                        } label: {
+-                            Label("Remove", systemImage: "trash")
+-                        }
+-                        // Continuing an interrupted run is now an explicit act
++                        }// Continuing an interrupted run is now an explicit act
+                         // on the run itself, so the user can see WHICH backup
+                         // they are continuing. Start Backup no longer adopts it
+                         // silently — that produced a package pinned to the old
+                         // run's snapshot, missing everything written since.
+                         if isResumable(r) {
+-                            Button {
++
++                            CompatSwipeAction(AppLocalized("Resume"), systemImage: "play.circle", tint: .blue) {
+                                 let t = Task { await runExport(resuming: true) }
+                                 BackupRunController.shared.started(task: t)
+-                            } label: {
+-                                Label("Resume", systemImage: "play.circle")
+-                            }
+-                            .tint(.blue)
+-                        }
++                            }}
++                    
+                     }
+                 }
+             } header: {
+@@ -848,10 +833,9 @@ struct BackupSettingsView: View {
+                 HStack(spacing: 12) {
+                     Image(systemName: RcloneBackendCatalog.backend(for: r.backend)?.icon
+                           ?? "externaldrive.connected.to.line.below")
+-                        .font(.system(size: 13, weight: .semibold))
+-                        .foregroundStyle(.white)
++                        .font(.system(size: 16, weight: .semibold))
++                        .foregroundColor(.primary)
+                         .frame(width: 28, height: 28)
+-                        .background(Color.blue, in: Circle())
+                     VStack(alignment: .leading, spacing: 2) {
+                         Text(r.name)
+                         Text("\(r.backend.uppercased()) · /\(r.path)")
+@@ -875,11 +859,10 @@ struct BackupSettingsView: View {
+                 .contentShape(Rectangle())
+                 .onTapGesture { openedRemoteName = r.name }
+                 .swipeActions(edge: .trailing) {
+-                    Button(role: .destructive) {
++
++                    CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                         RcloneRemoteStore.remove(name: r.name)
+                         remotes = RcloneRemoteStore.remotes
+-                    } label: {
+-                        Label("Remove", systemImage: "trash")
+                     }
+                 }
+             }
+@@ -906,10 +889,9 @@ struct BackupSettingsView: View {
+                     // switch.
+                     HStack(spacing: 12) {
+                         Image(systemName: "folder.fill")
+-                            .font(.system(size: 13, weight: .semibold))
+-                            .foregroundStyle(.white)
++                            .font(.system(size: 16, weight: .semibold))
++                            .foregroundColor(.primary)
+                             .frame(width: 28, height: 28)
+-                            .background(Color.indigo, in: Circle())
+                         VStack(alignment: .leading, spacing: 2) {
+                             Text(folder.name)
+                             Text(folder.sourceDisplayName)
+@@ -929,11 +911,10 @@ struct BackupSettingsView: View {
+                         // survives, because the user may also have added it for
+                         // the agent and deleting that from here would be a
+                         // surprise.
+-                        Button(role: .destructive) {
++
++                        CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                             BackupDestinations.forget(folder.id)
+                             destinationIds = BackupDestinations.selectedIds
+-                        } label: {
+-                            Label("Remove", systemImage: "trash")
+                         }
+                     }
+                 }
+@@ -948,10 +929,9 @@ struct BackupSettingsView: View {
+             } label: {
+                 HStack(spacing: 12) {
+                     Image(systemName: "plus")
+-                        .font(.system(size: 13, weight: .semibold))
+-                        .foregroundStyle(.white)
++                        .font(.system(size: 16, weight: .semibold))
++                        .foregroundColor(.primary)
+                         .frame(width: 28, height: 28)
+-                        .background(Color.green, in: Circle())
+                     Text("Add Backup Destination…")
+                 }
+             }
+@@ -1099,8 +1079,8 @@ struct BackupSettingsView: View {
+                         BackupHistory.shared.log(runId, text, isTransient: transient)
+                     }
+                 }
+-                BackupHistory.shared.log(runId, String(
+-                    localized: "Sending \(ByteCountFormatter.string(fromByteCount: packageBytes, countStyle: .file)) to \(names.count) destination(s)…"))
++                BackupHistory.shared.log(runId, AppLocalized(
++                    "Sending \(ByteCountFormatter.string(fromByteCount: packageBytes, countStyle: .file)) to \(names.count) destination(s)…"))
+                 BackupTransferStatus.shared.begin(names: names, totalBytes: packageBytes)
+                 // [T-ios-backup-transient-success] This run's result belongs to
+                 // the visit the user is in right now. Marking it presented here
+@@ -1132,11 +1112,11 @@ struct BackupSettingsView: View {
+                 // right call once every destination has a verified copy, but
+                 // silently is the wrong way to do it: the user has no way to
+                 // tell "cleaned up" from "the backup is gone".
+-                BackupTransferStatus.shared.noteCleanup(String(
+-                    localized: "Local copy removed — \(ByteCountFormatter.string(fromByteCount: freed, countStyle: .file)) freed on this iPhone"))
++                BackupTransferStatus.shared.noteCleanup(AppLocalized(
++                    "Local copy removed — \(ByteCountFormatter.string(fromByteCount: freed, countStyle: .file)) freed on this iPhone"))
+             } else if !deliveryResults.isEmpty {
+-                BackupTransferStatus.shared.noteCleanup(String(
+-                    localized: "Local copy kept — not every destination was verified"))
++                BackupTransferStatus.shared.noteCleanup(AppLocalized(
++                    "Local copy kept — not every destination was verified"))
+             }
+             // Detached only now that the cleanup note has been recorded.
+             BackupTransferStatus.shared.logSink = nil

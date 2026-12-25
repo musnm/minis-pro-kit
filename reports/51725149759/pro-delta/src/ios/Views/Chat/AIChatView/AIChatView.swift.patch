@@ -1,0 +1,336 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView.swift b/src/ios/Views/Chat/AIChatView/AIChatView.swift
+index ac78164..cbbb55f 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView.swift
+@@ -413,7 +413,7 @@ struct AIChatView: View {
+     @State private var providerImportResult: String?
+     /// [T-multi-select-share] The open share picker (long-press "Share…" or "…" → Share…).
+     @State var shareRequest: ChatShareRequest?
+-    @State private var selectedPhotoItems: [PhotosPickerItem] = []
++    @State private var selectedPhotoItems: [CompatPhotoItem] = []
+     @State var attachmentGridHeight: CGFloat = 0
+     @State var transcriptHeight: CGFloat = 0
+     /// Tracks how much of recognizedText has already been appended to inputText.
+@@ -552,7 +552,7 @@ struct AIChatView: View {
+             // y = 0, under the status bar's clock and battery. They now live in
+             // `topBanners`, below the bar, with the scheduled-task banner.
+             messagesArea
+-                .overlay(alignment: .bottom) {
++                .overlay(Group {
+                     // Tool preview + input bar stacked at the bottom.
+                     // Both overlay on top of the message list for immersive scrolling.
+                     //
+@@ -683,7 +683,7 @@ struct AIChatView: View {
+                         inputPopupOverlay
+                             .padding(.bottom, inputBarHeight)
+                     }
+-                }
++                }, alignment: .bottom)
+                 // Collapse the expanded speech player on a tap anywhere in the chat
+                 // area. Attached as a SIMULTANEOUS TapGesture directly on the content
+                 // (no full-screen hit-test overlay, which blocked scrolling) so a tap
+@@ -698,9 +698,9 @@ struct AIChatView: View {
+                         }
+                     }
+                 )
+-                .overlay(alignment: .bottomTrailing) {
++                .overlay(Group {
+                     floatingSpeechButton
+-                }
++                }, alignment: .bottomTrailing)
+                 .overlay {
+                     // Session-loading indicator, two flavors by scenario:
+                     //  • ENTERING the session (first load, nothing rendered yet)
+@@ -822,13 +822,16 @@ struct AIChatView: View {
+                 titlePillEditSession = nil
+             }
+         }
+-        .alert(AppLocalized("Force Pull Messages"), isPresented: $showForcePullConfirm) {
+-            Button(AppLocalized("Pull from iCloud"), role: .destructive) {
++        .compatAlert(AppLocalized("Force Pull Messages"), isPresented: $showForcePullConfirm,
++            message: AppLocalized("This will delete all local messages for this chat and re-download them from iCloud. Local changes that haven't synced yet will be lost. Continue?")) {
++
++            CompatAlertAction(AppLocalized("Pull from iCloud"), role: .destructive) {
+                 runForcePull()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("This will delete all local messages for this chat and re-download them from iCloud. Local changes that haven't synced yet will be lost. Continue?"))
+         }
+         // [T-ios-json-open-provider-import-prompt] Shared/opened Provider-export
+         // JSON: let the user choose import-as-provider vs add-as-attachment.
+@@ -839,7 +842,7 @@ struct AIChatView: View {
+             onImport: { json in configStore.importInstanceJSON(json) },
+             onAttach: { url in vm.addFileAttachment(from: url) }
+         ))
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if let msg = forcePullToast {
+                 Text(msg)
+                     .font(.subheadline.weight(.medium))
+@@ -850,7 +853,7 @@ struct AIChatView: View {
+                     .padding(.top, 8)
+                     .transition(.move(edge: .top).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .top)
+         .animation(.spring(response: 0.3), value: forcePullToast)
+         // [T-browser-download-ux-v2] Downloads panel opened from the floating
+         // download button (mounted next to the scroll buttons, see
+@@ -878,66 +881,82 @@ struct AIChatView: View {
+                 }
+             }
+         }
+-        .alert("Enhanced Cache", isPresented: $showEnhancedCacheAlert) {
+-            Button("Enable") {
++        .compatAlert(AppLocalized("Enhanced Cache"), isPresented: $showEnhancedCacheAlert,
++            message: AppLocalized("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes.")) {
++
++            CompatAlertAction(AppLocalized("Enable")) {
+                 UserDefaults.standard.set(true, forKey: "enhancedCacheConfirmed")
+                 cached.vm.enhancedCacheEnabled = true
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes.")
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++        }
+         }
+-        .alert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { vm.showCompactBeforeSendPrompt }, set: { vm.showCompactBeforeSendPrompt = $0 })) {
+-            Button(AppLocalized("Compact & Send")) {
++        .compatAlert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { vm.showCompactBeforeSendPrompt }, set: { vm.showCompactBeforeSendPrompt = $0 }),
++            message: AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on.")) {
++
++            CompatAlertAction(AppLocalized("Compact & Send")) {
+                 vm.compactAndSend()
+-            }
+-            // [T-chat-auto-compact-opt-in] One-tap opt-in: compact now AND
++
++            }// [T-chat-auto-compact-opt-in] One-tap opt-in: compact now AND
+             // remember (globally, UserDefaults "autoCompactOnThreshold") to
+             // auto-compact without prompting whenever the threshold fires in
+             // future conversations.
+-            Button(AppLocalized("Compact & Enable Auto-Compact")) {
++
++            CompatAlertAction(AppLocalized("Compact & Enable Auto-Compact")) {
+                 vm.autoCompactEnabled = true
+                 vm.compactAndSend()
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+                 vm.cancelCompactBeforeSend()
++
+             }
+-        } message: {
+-            Text(AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on."))
+         }
+-        .alert(AppLocalized("Context Full"), isPresented: Binding(get: { vm.showContextExhaustedPrompt }, set: { vm.showContextExhaustedPrompt = $0 })) {
+-            Button(AppLocalized("New Session")) {
++        .compatAlert(AppLocalized("Context Full"), isPresented: Binding(get: { vm.showContextExhaustedPrompt }, set: { vm.showContextExhaustedPrompt = $0 }),
++            message: AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue.")) {
++
++            CompatAlertAction(AppLocalized("New Session")) {
+                 vm.showContextExhaustedPrompt = false
+                 vm.cancelCompactBeforeSend()
+                 NotificationCenter.default.post(name: .newChatRequested, object: nil)
++
+             }
+-            Button(AppLocalized("Clear Chat"), role: .destructive) {
++            CompatAlertAction(AppLocalized("Clear Chat"), role: .destructive) {
+                 vm.showContextExhaustedPrompt = false
+                 vm.cancelCompactBeforeSend()
+                 vm.clearChat()
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+                 vm.cancelCompactBeforeSend()
++
+             }
+-        } message: {
+-            Text(AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue."))
+         }
+         // [T-new-chat-menu-entry] Streaming guard for the "…" menu's New Chat:
+         // confirm → stop the running task, then create; cancel → stay put.
+-        .alert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm) {
+-            Button(AppLocalized("Stop & New Chat"), role: .destructive) {
++        .compatAlert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm,
++            message: AppLocalized("A task is running in this chat. Starting a new chat will stop it.")) {
++
++            CompatAlertAction(AppLocalized("Stop & New Chat"), role: .destructive) {
+                 vm.stopByUser()
+                 NotificationCenter.default.post(name: .newChatRequested, object: nil)
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("A task is running in this chat. Starting a new chat will stop it."))
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+         }
+-        .alert(AppLocalized("Clear Chat"), isPresented: $showClearChatConfirm) {
+-            Button(AppLocalized("Clear"), role: .destructive) { vm.clearChat() }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("All messages in this session will be permanently deleted."))
++        }
++        .compatAlert(AppLocalized("Clear Chat"), isPresented: $showClearChatConfirm,
++            message: AppLocalized("All messages in this session will be permanently deleted.")) {
++
++            CompatAlertAction(AppLocalized("Clear"), role: .destructive) {
++                vm.clearChat() 
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
+         }
+         // Bridge VM's slash-command "/clear" request into the local @State that
+         // drives the confirmation alert above, so the menu and slash-command
+@@ -951,8 +970,10 @@ struct AIChatView: View {
+         .alert(AppLocalized("Compact Above"), isPresented: Binding(
+             get: { compactConfirmMessageId != nil },
+             set: { if !$0 { compactConfirmMessageId = nil } }
+-        )) {
+-            Button(AppLocalized("Compact"), role: .destructive) {
++        ),
++            message: AppLocalized("Messages above this point will be compacted into a summary. This cannot be undone.")) {
++
++            CompatAlertAction(AppLocalized("Compact"), role: .destructive) {
+                 if let id = compactConfirmMessageId {
+                     // [T-ios-compact-task-binding] Must go through
+                     // startCompactTask, not a bare Task: an unretained task is
+@@ -963,10 +984,11 @@ struct AIChatView: View {
+                         await vm.compactBefore(id)
+                     }
+                 }
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("Messages above this point will be compacted into a summary. This cannot be undone."))
+         }
+         .offloadPermissionDialog()
+         .environment(\.openMinisURL, OpenMinisURLAction { url in
+@@ -984,11 +1006,12 @@ struct AIChatView: View {
+                 get: { missingMinisFileName != nil },
+                 set: { if !$0 { missingMinisFileName = nil } }
+             ),
+-            presenting: missingMinisFileName
+-        ) { _ in
+-            Button(AppLocalized("OK"), role: .cancel) { missingMinisFileName = nil }
+-        } message: { name in
+-            Text(AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud."))
++            presenting: missingMinisFileName,
++            message: { name in AppLocalized("\(name) is unavailable. It may have been deleted or not yet synced from iCloud.") }) { _ in
++
++            CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++                missingMinisFileName = nil 
++            }
+         }
+         .fullScreenCover(item: $imageGallery) { presentation in
+             MessageImageGallery(items: presentation.items, startIndex: presentation.startIndex)
+@@ -1012,8 +1035,8 @@ struct AIChatView: View {
+         }
+         .sheet(item: $previewAudioFile) { fileURL in
+             MinisAudioPreviewView(fileURL: fileURL)
+-                .presentationDetents([.large])
+-                .presentationDragIndicator(.hidden)
++                .compatDetents([.large])
++                .compatDragIndicator(.hidden)
+         }
+         .sheet(item: $previewTextFile) { fileURL in
+             MinisTextPreviewView(fileURL: fileURL)
+@@ -1113,11 +1136,11 @@ struct AIChatView: View {
+                     await vm.ensureSessionReturningId()
+                 }
+             }
+-            .presentationDetents([.large])
++            .compatDetents([.large])
+         }
+         .sheet(isPresented: $showTokenUsage) {
+             TokenUsageSheet(vm: cached.vm)
+-                .presentationDetents([.fraction(0.8), .large])
++                .compatDetents([.fraction(0.8), .large])
+         }
+         .sheet(item: $shareRequest) { request in
+             ChatShareSelectionView(request: request)
+@@ -1255,7 +1278,7 @@ struct AIChatView: View {
+                 }
+             )
+         }
+-        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItems,
++        .compatPhotoPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItems,
+                       maxSelectionCount: 50, matching: .any(of: [.images, .videos]))
+         .onChange(of: selectedPhotoItems) { items in
+             guard !items.isEmpty else { return }
+@@ -1273,7 +1296,7 @@ struct AIChatView: View {
+ 
+             // Snapshot per-item metadata synchronously (PHAsset fetch + UTI) so the
+             // concurrent loaders don't touch SwiftUI state or PhotosUI mid-flight.
+-            struct PickJob { let id: UUID; let item: PhotosPickerItem; let isVideo: Bool; let ext: String?; let date: Date? }
++            struct PickJob { let id: UUID; let item: CompatPhotoItem; let isVideo: Bool; let ext: String?; let date: Date? }
+             let jobs: [PickJob] = zip(placeholderIDs, items).map { pid, item in
+                 let isVideo = item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) })
+                 var assetDate: Date?
+@@ -1293,14 +1316,14 @@ struct AIChatView: View {
+                     for job in jobs {
+                         group.addTask {
+                             if job.isVideo {
+-                                if let videoURL = try? await job.item.loadTransferable(type: VideoFileTransferable.self) {
++                                if let videoURL = await job.item.loadFileURL() {
+                                     await MainActor.run {
+-                                        vm.finalizeVideoPlaceholder(id: job.id, from: videoURL.url, originalDate: job.date)
++                                        vm.finalizeVideoPlaceholder(id: job.id, from: videoURL, originalDate: job.date)
+                                     }
+                                 } else {
+                                     await MainActor.run { vm.markPlaceholderFailed(id: job.id) }
+                                 }
+-                            } else if let data = try? await job.item.loadTransferable(type: Data.self) {
++                            } else if let data = await job.item.loadData() {
+                                 // Preserve original encoded bytes (PNG transparency,
+                                 // HEIC, animated GIFs, EXIF) — written verbatim.
+                                 await MainActor.run {
+@@ -1398,7 +1421,8 @@ struct AIChatView: View {
+                     // Load session if: (a) VM is freshly created, or (b) cache hit but messages
+                     // are empty — this can happen on iOS 16 where NavigationStack may recreate
+                     // @StateObject unexpectedly, causing isNew=false but an empty VM.
+-                    minisLogger.info("🔄SESSION AIChatView.onAppear loading session \(sessionId) isNew=\(cached.isNew) msgs=\(vm.messages.count)")
++                    let loadLog = "🔄SESSION AIChatView.onAppear loading session \(sessionId) isNew=\(cached.isNew) msgs=\(vm.messages.count)"
++                    minisLogger.info(loadLog)
+                     // [T-ios-session-coldload-listsessions-block] .userInitiated
+                     // so the actual session-open work wins the serialized
+                     // ChatStore actor queue over background sidebar-refresh
+@@ -1451,7 +1475,13 @@ struct AIChatView: View {
+                         vm.forceScrollToBottom.send()
+                     }
+                     let totalElapsed = (CFAbsoluteTimeGetCurrent() - reuseStart) * 1000
+-                    minisLogger.info("[SessionLoad] \(sessionId) — REUSE: \(String(format: "%.1f", totalElapsed))ms [mount: \(String(format: "%.1f", mountElapsed)) | msgs: \(vm.messages.count)]")
++                    // [ios14] Split out of a single interpolation: the 176-column
++                    // expression pushed the type checker over its time limit on
++                    // the iOS 14 SDK.
++                    let elapsedText = String(format: "%.1f", totalElapsed)
++                    let mountText = String(format: "%.1f", mountElapsed)
++                    let msgCount = vm.messages.count
++                    minisLogger.info("[SessionLoad] \(sessionId) — REUSE: \(elapsedText)ms [mount: \(mountText) | msgs: \(msgCount)]")
+                 }
+             } else {
+                 minisLogger.info("🔄SESSION AIChatView.onAppear nil sessionId — draft mode")
+@@ -1690,7 +1720,7 @@ struct AIChatView: View {
+                 inputBarHealthProbe?.cancel()
+                 let probeBaseline = inputBarGeometryTick
+                 inputBarHealthProbe = Task { @MainActor in
+-                    try? await Task.sleep(for: .milliseconds(900))
++                    try? await Task.compat14Sleep(milliseconds: 900)
+                     guard !Task.isCancelled else { return }
+                     let ticked = inputBarGeometryTick != probeBaseline
+                     let age = inputBarLastGeometryAt.map { CFAbsoluteTimeGetCurrent() - $0 } ?? -1

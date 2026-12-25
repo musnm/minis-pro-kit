@@ -1,0 +1,25 @@
+diff --git a/src/ios/Views/Chat/HelperSheet.swift b/src/ios/Views/Chat/HelperSheet.swift
+index 9f8703a..c5d2c2f 100644
+--- a/src/ios/Views/Chat/HelperSheet.swift
++++ b/src/ios/Views/Chat/HelperSheet.swift
+@@ -50,14 +50,16 @@ struct HelperSheetTarget: Identifiable, Equatable {
+ /// Three detents so the height is adjustable, opening at `.medium` so the
+ /// opener stays visible behind it.
+ struct HelperTranscriptSheetStyle: ViewModifier {
+-    @State private var detent: PresentationDetent = .medium
++    /// [ios14] `PresentationDetent` is iOS 16; the compat enum keeps the same
++    /// case spellings and is mapped onto the SDK type under `#available`.
++    @State private var detent: CompatPresentationDetent = .medium
+ 
+-    static let detents: Set<PresentationDetent> = [.fraction(0.35), .medium, .large]
++    static let detents: [CompatPresentationDetent] = [.fraction(0.35), .medium, .large]
+ 
+     func body(content: Content) -> some View {
+         let base = content
+-            .presentationDetents(Self.detents, selection: $detent)
+-            .presentationDragIndicator(.visible)
++            .compatDetents(Self.detents, selection: $detent)
++            .compatDragIndicator(.visible)
+             .interactiveDismissDisabled()
+         if #available(iOS 16.4, *) {
+             base.presentationContentInteraction(.scrolls)

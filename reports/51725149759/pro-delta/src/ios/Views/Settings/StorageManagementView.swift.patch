@@ -1,0 +1,227 @@
+diff --git a/src/ios/Views/Settings/StorageManagementView.swift b/src/ios/Views/Settings/StorageManagementView.swift
+index 4df987e..023f68f 100644
+--- a/src/ios/Views/Settings/StorageManagementView.swift
++++ b/src/ios/Views/Settings/StorageManagementView.swift
+@@ -569,21 +569,26 @@ struct StorageManagementView: View {
+     /// five alerts on one expression the type checker gave up on it.
+     var body: some View {
+         storageContent
+-            .alert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation) {
+-                Button("Clean Up", role: .destructive) {
++            .compatAlert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation,
++                message: orphanConfirmationMessage) {
++
++                CompatAlertAction("Clean Up", role: .destructive) {
+                     Task { orphanCleanupResult = await vm.cleanOrphanedSessions() }
++
++                }
++                CompatAlertAction("Cancel", role: .cancel) {
++
+                 }
+-                Button("Cancel", role: .cancel) { }
+-            } message: {
+-                Text(orphanConfirmationMessage)
+             }
+             .alert(orphanCleanupResult.map(orphanResultTitle) ?? "", isPresented: Binding(
+                 get: { orphanCleanupResult != nil },
+                 set: { if !$0 { orphanCleanupResult = nil } }
+-            ), presenting: orphanCleanupResult) { _ in
+-                Button("OK", role: .cancel) { }
+-            } message: { result in
+-                Text(orphanResultMessage(result))
++            ), presenting: orphanCleanupResult,
++                message: { result in orphanResultMessage(result) }) { _ in
++
++                CompatAlertAction("OK", role: .cancel) {
++
++                }
+             }
+     }
+ 
+@@ -592,17 +597,17 @@ struct StorageManagementView: View {
+             Section {
+                 storageRow(icon: "terminal", color: .gray, label: "Shell Container", value: vm.format(vm.shellContainerSize))
+                 storageRow(icon: "cylinder", color: .blue, label: "Chat Database", value: vm.format(vm.chatDatabaseSize))
+-                storageRow(icon: "doc", color: .indigo, label: "Session Files", value: vm.format(vm.totalSessionSize))
++                storageRow(icon: "doc", color: Color(UIColor.systemIndigo), label: "Session Files", value: vm.format(vm.totalSessionSize))
+                 storageRow(icon: "doc.text", color: .orange, label: "Logs & Caches", value: vm.format(vm.logsAndCachesSize))
+-                storageRow(icon: "clock", color: .teal, label: "Temporary Files", value: vm.format(vm.temporarySize))
++                storageRow(icon: "clock", color: Color(UIColor.systemTeal), label: "Temporary Files", value: vm.format(vm.temporarySize))
+                 conditionalOverviewRows
+                 storageRow(icon: "ellipsis", color: .gray, label: "Other", value: vm.format(vm.otherSize))
+                 HStack {
+                     Text("Total")
+-                        .fontWeight(.semibold)
++                        .bold()
+                     Spacer()
+                     Text(vm.format(vm.containerTotalSize))
+-                        .fontWeight(.semibold)
++                        .bold()
+                 }
+             } header: {
+                 Text("Overview")
+@@ -612,7 +617,7 @@ struct StorageManagementView: View {
+ 
+             // [T-storage-clear-logs-caches]
+             Section {
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     showClearLogsConfirmation = true
+                 } label: {
+                     HStack {
+@@ -681,29 +686,37 @@ struct StorageManagementView: View {
+         .alert(pendingAction.map(confirmationTitle) ?? "", isPresented: Binding(
+             get: { pendingAction != nil },
+             set: { if !$0 { pendingAction = nil } }
+-        ), presenting: pendingAction) { pending in
+-            Button(pending.action == .delete ? AppLocalized("Delete") : AppLocalized("Clear \(vm.format(pending.bytes))"), role: .destructive) {
++        ), presenting: pendingAction,
++            message: { pending in confirmationMessage(pending) }) { pending in
++
++            CompatAlertAction(pending.action == .delete ? AppLocalized("Delete") : AppLocalized("Clear \(vm.format(pending.bytes))"), role: .destructive) {
+                 run(pending)
++
++            }
++            CompatAlertAction("Cancel", role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) { }
+-        } message: { pending in
+-            Text(confirmationMessage(pending))
+         }
+         .alert(actionResult.map(resultTitle) ?? "", isPresented: Binding(
+             get: { actionResult != nil },
+             set: { if !$0 { actionResult = nil } }
+-        ), presenting: actionResult) { _ in
+-            Button("OK", role: .cancel) { }
+-        } message: { result in
+-            Text(resultMessage(result))
++        ), presenting: actionResult,
++            message: { result in resultMessage(result) }) { _ in
++
++            CompatAlertAction("OK", role: .cancel) {
++
++        }
+         }
+-        .alert("Clear Logs & Caches?", isPresented: $showClearLogsConfirmation) {
+-            Button("Clear", role: .destructive) {
++        .compatAlert("Clear Logs & Caches?", isPresented: $showClearLogsConfirmation,
++            message: "Crash reports are deleted too, so send any you need first. Chats, files and settings are not affected.") {
++
++            CompatAlertAction("Clear", role: .destructive) {
+                 Task { await vm.clearLogsAndCaches() }
++
++            }
++            CompatAlertAction("Cancel", role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) { }
+-        } message: {
+-            Text("Crash reports are deleted too, so send any you need first. Chats, files and settings are not affected.")
+         }
+     }
+ 
+@@ -714,7 +727,7 @@ struct StorageManagementView: View {
+         // Only shown when non-zero: these two are failure residue, and a
+         // permanent "0 bytes" row would read as a normal part of the app.
+         if vm.orphanedSessionSize > 0 {
+-            storageRow(icon: "questionmark.folder", color: .brown, label: "Orphaned Session Files", value: vm.format(vm.orphanedSessionSize))
++            storageRow(icon: "questionmark.folder", color: Color.compatBrown, label: "Orphaned Session Files", value: vm.format(vm.orphanedSessionSize))
+         }
+         if vm.staleRootfsSize > 0 {
+             storageRow(icon: "exclamationmark.triangle", color: .red, label: "Stale Shell Leftovers", value: vm.format(vm.staleRootfsSize))
+@@ -735,7 +748,7 @@ struct StorageManagementView: View {
+     private var orphanCleanupSection: some View {
+         if vm.orphanedSessionSize > 0 || vm.isCleaningOrphans {
+             Section {
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     beginOrphanCleanup()
+                 } label: {
+                     orphanCleanupLabel
+@@ -811,19 +824,13 @@ struct StorageManagementView: View {
+             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                 // Not `role: .destructive`: that animates the row away before
+                 // the confirmation is answered.
+-                Button {
++
++                CompatSwipeAction("Delete", systemImage: "trash", tint: .red) {
+                     confirm(.delete, [session.id])
+-                } label: {
+-                    Label("Delete", systemImage: "trash")
+                 }
+-                .tint(.red)
+-                Button {
++                CompatSwipeAction("Clear Files", systemImage: "xmark.bin", tint: .orange) {
+                     confirm(.clearFiles, [session.id])
+-                } label: {
+-                    Label("Clear Files", systemImage: "xmark.bin")
+-                }
+-                .tint(.orange)
+-                .disabled(session.totalSize == 0)
++                }.disabled(session.totalSize == 0)
+             }
+         }
+     }
+@@ -862,7 +869,7 @@ struct StorageManagementView: View {
+                 }
+                 .disabled(selection.isEmpty || selectedBytes == 0 || !vm.processingIds.isEmpty)
+                 Spacer()
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     confirm(.delete, Array(selection))
+                 } label: {
+                     Text("Delete")
+@@ -878,7 +885,7 @@ struct StorageManagementView: View {
+                     .padding(.bottom, 8)
+             }
+         }
+-        .background(.bar)
++        .compatBackground(CompatMaterial.bar)
+     }
+ 
+     private func confirm(_ action: StorageManagementViewModel.SessionAction, _ ids: [String]) {
+@@ -959,9 +966,9 @@ struct StorageManagementView: View {
+     private func storageRow(icon: String, color: Color, label: String, value: String) -> some View {
+         HStack {
+             Image(systemName: icon)
+-                .font(.system(size: 9))
+-                .foregroundStyle(.white)
+-                .frame(width: 21, height: 21)
++                .font(.system(size: 16))
++                .foregroundColor(.primary)
++                .frame(width: 25, height: 25)
+                 .background(color, in: Circle())
+             // [T-storage-orphan-cleanup] `Text(label)` with a String shows the
+             // key itself: every overview row was English in every language,
+@@ -1028,7 +1035,7 @@ struct SessionStorageDetailView: View {
+             }
+ 
+             Section {
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     showClearConfirmation = true
+                 } label: {
+                     HStack {
+@@ -1053,13 +1060,16 @@ struct SessionStorageDetailView: View {
+         }
+         .navigationTitle(session.title ?? "Session")
+         .navigationBarTitleDisplayMode(.inline)
+-        .alert("Clear Session Files?", isPresented: $showClearConfirmation) {
+-            Button("Clear \(formatter.string(fromByteCount: totalFileSize))", role: .destructive) {
++        .compatAlert(AppLocalized("Clear Session Files?"), isPresented: $showClearConfirmation,
++            message: "This will delete \(formatter.string(fromByteCount: totalFileSize)) of files. This action cannot be undone.") {
++
++            CompatAlertAction("Clear \(formatter.string(fromByteCount: totalFileSize))", role: .destructive) {
+                 clearFiles()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) { }
+-        } message: {
+-            Text("This will delete \(formatter.string(fromByteCount: totalFileSize)) of files. This action cannot be undone.")
+         }
+     }
+ 

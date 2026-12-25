@@ -1,0 +1,16 @@
+diff --git a/src/ios/Views/Providers/GroupSlotPicker.swift b/src/ios/Views/Providers/GroupSlotPicker.swift
+index 397fdfd..376056c 100644
+--- a/src/ios/Views/Providers/GroupSlotPicker.swift
++++ b/src/ios/Views/Providers/GroupSlotPicker.swift
+@@ -47,9 +47,9 @@ struct GroupSlotPicker: View {
+                 selection = nil
+             } label: {
+                 if selection == nil {
+-                    Label(AppLocalized("None", comment: "No group selected"), systemImage: "checkmark")
++                    Label(LKey("None", comment: "No group selected"), systemImage: "checkmark")
+                 } else {
+-                    Text("None", comment: "No group selected")
++                    Text(AppLocalized("None", comment: "No group selected"))
+                 }
+             }
+             ForEach(store.modelGroups) { group in

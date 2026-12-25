@@ -1,0 +1,316 @@
+diff --git a/src/ios/Views/Sync/SyncMigrationDetailView.swift b/src/ios/Views/Sync/SyncMigrationDetailView.swift
+index ef46cfb..d5900e2 100644
+--- a/src/ios/Views/Sync/SyncMigrationDetailView.swift
++++ b/src/ios/Views/Sync/SyncMigrationDetailView.swift
+@@ -131,7 +131,7 @@ struct SyncMigrationDetailView: View {
+             let vm = vm ?? .empty
+             // Top status — always visible while v2 is enabled.
+             Section("Status") {
+-                LabeledContent("iCloud Sync") {
++                CompatLabeledContent("iCloud Sync") {
+                     Text(vm.v2Enabled ? "On" : "Off")
+                         .foregroundStyle(vm.v2Enabled ? .green : .secondary)
+                 }
+@@ -165,7 +165,7 @@ struct SyncMigrationDetailView: View {
+                                         .font(.caption2.weight(.semibold))
+                                         .frame(width: 16, height: 16)
+                                 }
+-                                .buttonStyle(.borderedProminent)
++                                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                                 .clipShape(Circle())
+                             } else {
+                                 Button {
+@@ -175,51 +175,51 @@ struct SyncMigrationDetailView: View {
+                                         .font(.caption2.weight(.semibold))
+                                         .frame(width: 16, height: 16)
+                                 }
+-                                .buttonStyle(.bordered)
++                                .buttonStyle(Compat14BorderedButtonStyle())
+                                 .clipShape(Circle())
+                             }
+                         }
+                     }
+                     if !vm.transportName.isEmpty {
+-                        LabeledContent("Transport", value: vm.transportName)
++                        CompatLabeledContent("Transport", value: vm.transportName)
+                     }
+                     if !vm.network.isEmpty {
+-                        LabeledContent(AppLocalized("Network"), value: vm.network)
++                        CompatLabeledContent(AppLocalized("Network"), value: vm.network)
+                     }
+                     if !vm.throttleLabel.isEmpty {
+-                        LabeledContent(AppLocalized("Throttle"), value: vm.throttleLabel)
++                        CompatLabeledContent(AppLocalized("Throttle"), value: vm.throttleLabel)
+                     }
+-                    LabeledContent(AppLocalized("Rate (last 1 min)"), value: formatRate(vm.ratePerSecond))
++                    CompatLabeledContent(AppLocalized("Rate (last 1 min)"), value: formatRate(vm.ratePerSecond))
+                 }
+             }
+ 
+             if vm.v2Enabled {
+                 Section {
+                     if vm.pendingPush > 0 {
+-                        LabeledContent(AppLocalized("Pending push"), value: "\(vm.pendingPush)")
++                        CompatLabeledContent(AppLocalized("Pending push"), value: "\(vm.pendingPush)")
+                         if vm.pendingPushNew > 0 {
+-                            LabeledContent {
++                            CompatLabeledContent {
+                                 Text("\(vm.pendingPushNew)").foregroundStyle(.secondary)
+                             } label: {
+                                 Text("· New writes").foregroundStyle(.secondary).font(.callout)
+                             }
+                         }
+                         if vm.pendingPushMigration > 0 {
+-                            LabeledContent {
++                            CompatLabeledContent {
+                                 Text("\(vm.pendingPushMigration)").foregroundStyle(.secondary)
+                             } label: {
+                                 Text("· Migration backlog").foregroundStyle(.secondary).font(.callout)
+                             }
+                         }
+                     } else {
+-                        LabeledContent(AppLocalized("Pending push")) {
++                        CompatLabeledContent(AppLocalized("Pending push")) {
+                             Text("Up to date").foregroundStyle(.secondary)
+                         }
+                     }
+-                    LabeledContent(AppLocalized("Sent this session"), value: "\(vm.totalSent)")
+-                    LabeledContent(AppLocalized("Received this session"), value: "\(vm.totalReceived)")
+-                    LabeledContent(AppLocalized("Last send"), value: relative(vm.lastSendAt))
+-                    LabeledContent(AppLocalized("Last fetch"), value: relative(vm.lastFetchAt))
++                    CompatLabeledContent(AppLocalized("Sent this session"), value: "\(vm.totalSent)")
++                    CompatLabeledContent(AppLocalized("Received this session"), value: "\(vm.totalReceived)")
++                    CompatLabeledContent(AppLocalized("Last send"), value: relative(vm.lastSendAt))
++                    CompatLabeledContent(AppLocalized("Last fetch"), value: relative(vm.lastFetchAt))
+                 } header: {
+                     Text("Sync Activity")
+                 }
+@@ -240,7 +240,7 @@ struct SyncMigrationDetailView: View {
+                vm.lastFailureMessage == nil, !vm.isCanceledByUser,
+                vm.unmigratedHistoryCount > 0 {
+                 Section {
+-                    LabeledContent {
++                    CompatLabeledContent {
+                         Text("\(vm.unmigratedHistoryCount)")
+                             .foregroundStyle(.secondary)
+                     } label: {
+@@ -294,8 +294,8 @@ struct SyncMigrationDetailView: View {
+ 
+             if let m = vm.migration {
+                 Section {
+-                    LabeledContent("Phase", value: m.phase)
+-                    LabeledContent("Status", value: m.status)
++                    CompatLabeledContent("Phase", value: m.phase)
++                    CompatLabeledContent("Status", value: m.status)
+                     progressRow(
+                         title: AppLocalized("Records pushed"),
+                         done: m.pushDone, total: m.pushTotal
+@@ -332,11 +332,11 @@ struct SyncMigrationDetailView: View {
+                         }
+                     } else {
+                         if let line = migrationActivityLine(m.activity) {
+-                            LabeledContent(AppLocalized("Activity"), value: line)
++                            CompatLabeledContent(AppLocalized("Activity"), value: line)
+                         }
+-                        LabeledContent(AppLocalized("Estimated time"), value: estimateETA(remaining: max(0, m.pushTotal - m.pushDone), rps: vm.ratePerSecond))
++                        CompatLabeledContent(AppLocalized("Estimated time"), value: estimateETA(remaining: max(0, m.pushTotal - m.pushDone), rps: vm.ratePerSecond))
+                     }
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showCancelMigrationConfirm = true
+                     } label: {
+                         Text("Cancel Migration")
+@@ -361,8 +361,8 @@ struct SyncMigrationDetailView: View {
+                 }
+ 
+                 Section {
+-                    LabeledContent(AppLocalized("Reclaimed (v1 records deleted)"), value: "\(m.v1Deleted)")
+-                    LabeledContent(AppLocalized("Pending delete"), value: "\(m.v1DeletePending)")
++                    CompatLabeledContent(AppLocalized("Reclaimed (v1 records deleted)"), value: "\(m.v1Deleted)")
++                    CompatLabeledContent(AppLocalized("Pending delete"), value: "\(m.v1DeletePending)")
+                     if v1ZoneForceDeletedAtTs > 0 {
+                         // Permanent confirmation row — once the user has
+                         // force-deleted, the destructive action is no
+@@ -381,7 +381,7 @@ struct SyncMigrationDetailView: View {
+                             }
+                         }
+                     } else {
+-                        Button(role: .destructive) {
++                        CompatRoleButton(.destructive) {
+                             showForceDeleteV1Confirm = true
+                         } label: {
+                             Group {
+@@ -423,8 +423,11 @@ struct SyncMigrationDetailView: View {
+             // deleting whole zones they no longer need.
+             iCloudZonesSection
+         }
+-        .confirmationDialog("Request Migration", isPresented: $showRequestMigrationConfirm, titleVisibility: .visible) {
+-            Button("Start Migration") {
++        .compatConfirmationDialog(AppLocalized("Request Migration"), isPresented: $showRequestMigrationConfirm, titleVisibility: .visible,
++            message: AppLocalized("About \(vm?.unmigratedHistoryCount ?? 0) local records will upload to iCloud. Estimated time ~\(max(1, (vm?.unmigratedHistoryCount ?? 0) / (50 * 60))) hr depending on iCloud throttling. You can pause or cancel any time.")
++        ) {
++
++            CompatAlertAction(AppLocalized("Start Migration")) {
+                 if #available(iOS 17.0, *) {
+                     MigrationEngine.shared.requestMigration()
+                     Task {
+@@ -432,45 +435,51 @@ struct SyncMigrationDetailView: View {
+                         await refresh()
+                     }
+                 }
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            let count = vm?.unmigratedHistoryCount ?? 0
+-            let etaH = max(1, count / (50 * 60))   // 50 records/min ballpark, hours
+-            Text(AppLocalized("About \(count) local records will upload to iCloud. Estimated time ~\(etaH) hr depending on iCloud throttling. You can pause or cancel any time."))
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+         }
+-        .confirmationDialog("Cancel Migration?", isPresented: $showCancelMigrationConfirm, titleVisibility: .visible) {
+-            Button("Cancel Migration", role: .destructive) {
++        }
++        .compatConfirmationDialog(AppLocalized("Cancel Migration?"), isPresented: $showCancelMigrationConfirm, titleVisibility: .visible,
++            message: AppLocalized("Already-uploaded records stay on iCloud. Pending history backfill stops; you can request again later.")) {
++
++            CompatAlertAction(AppLocalized("Cancel Migration"), role: .destructive) {
+                 if #available(iOS 17.0, *) {
+                     Task {
+                         await MigrationEngine.shared.cancelMigration()
+                         await refresh()
+                     }
+                 }
++
+             }
+-            Button("Keep Migrating", role: .cancel) {}
+-        } message: {
+-            Text("Already-uploaded records stay on iCloud. Pending history backfill stops; you can request again later.")
++            CompatAlertAction(AppLocalized("Keep Migrating"), role: .cancel) {
++
++        }
+         }
+-        .confirmationDialog("Reset Migration Progress?", isPresented: $showResetMigrationConfirm, titleVisibility: .visible) {
+-            Button("Reset Progress", role: .destructive) {
++        .compatConfirmationDialog(AppLocalized("Reset Migration Progress?"), isPresented: $showResetMigrationConfirm, titleVisibility: .visible,
++            message: AppLocalized("Clears this device's migration progress so it can start over — the phase, the pushed-record ledger and the backfill position.\n\nYour iCloud data is NOT deleted and the v1 zone is untouched. Records already uploaded may be re-sent, which iCloud absorbs harmlessly. Use this when migration is stuck and retrying doesn't help.")) {
++
++            CompatAlertAction(AppLocalized("Reset Progress"), role: .destructive) {
+                 if #available(iOS 17.0, *) {
+                     Task {
+                         await MigrationEngine.shared.resetMigrationProgress()
+                         await refresh()
+                     }
+                 }
++
++            }
++            CompatAlertAction(AppLocalized("Keep Current Progress"), role: .cancel) {
++
+             }
+-            Button("Keep Current Progress", role: .cancel) {}
+-        } message: {
+-            Text("Clears this device's migration progress so it can start over — the phase, the pushed-record ledger and the backfill position.\n\nYour iCloud data is NOT deleted and the v1 zone is untouched. Records already uploaded may be re-sent, which iCloud absorbs harmlessly. Use this when migration is stuck and retrying doesn't help.")
+         }
+         .confirmationDialog(
+             "Force Delete V1 Zone?",
+             isPresented: $showForceDeleteV1Confirm,
+-            titleVisibility: .visible
+-        ) {
+-            Button("Delete V1 Zone", role: .destructive) {
++            titleVisibility: .visible,
++            message: AppLocalized("This permanently deletes ALL legacy v1 records from iCloud. The cloud copy is gone for good — there is no undo. Other devices that haven't finished migrating yet will lose access to any legacy data they hadn't already pulled locally.\n\nOnly proceed if v2 push is at 100% AND every device of yours has finished migrating.")) {
++
++            CompatAlertAction(AppLocalized("Delete V1 Zone"), role: .destructive) {
+                 if #available(iOS 17.0, *) {
+                     forceDeleteV1InProgress = true
+                     forceDeleteV1Status = nil
+@@ -487,10 +496,11 @@ struct SyncMigrationDetailView: View {
+                         await refresh()
+                     }
+                 }
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("This permanently deletes ALL legacy v1 records from iCloud. The cloud copy is gone for good — there is no undo. Other devices that haven't finished migrating yet will lose access to any legacy data they hadn't already pulled locally.\n\nOnly proceed if v2 push is at 100% AND every device of yours has finished migrating.")
+         }
+         .sheet(isPresented: $showPauseDialog) {
+             PauseSyncSheet { hours in
+@@ -547,11 +557,12 @@ struct SyncMigrationDetailView: View {
+                 set: { if !$0 { pendingZoneDelete = nil } }
+             ),
+             titleVisibility: .visible,
+-            presenting: pendingZoneDelete
+-        ) { row in
++            presenting: pendingZoneDelete,
++            message: { row in zoneDeleteMessage(for: row) }) { row in
+             // First confirmation — explains what's about to happen. Tap
+             // "Continue" to advance to the second, stronger dialog.
+-            Button("Continue", role: .destructive) {
++
++            CompatAlertAction(AppLocalized("Continue"), role: .destructive) {
+                 let captured = row
+                 pendingZoneDelete = nil
+                 // Defer to next runloop so the first sheet is fully
+@@ -560,10 +571,11 @@ struct SyncMigrationDetailView: View {
+                 DispatchQueue.main.async {
+                     zoneSecondConfirm = captured
+                 }
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                pendingZoneDelete = nil 
+             }
+-            Button("Cancel", role: .cancel) { pendingZoneDelete = nil }
+-        } message: { row in
+-            Text(zoneDeleteMessage(for: row))
+         }
+         .confirmationDialog(
+             zoneSecondConfirmTitle,
+@@ -572,16 +584,18 @@ struct SyncMigrationDetailView: View {
+                 set: { if !$0 { zoneSecondConfirm = nil } }
+             ),
+             titleVisibility: .visible,
+-            presenting: zoneSecondConfirm
+-        ) { row in
++            presenting: zoneSecondConfirm,
++            message: { row in zoneSecondConfirmMessage(for: row) }) { row in
+             // Final hard-confirm. Spell out what cannot be undone.
+-            Button("Permanently Delete", role: .destructive) {
++
++            CompatAlertAction(AppLocalized("Permanently Delete"), role: .destructive) {
+                 zoneSecondConfirm = nil
+                 deletePendingZone(row)
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                zoneSecondConfirm = nil 
+             }
+-            Button("Cancel", role: .cancel) { zoneSecondConfirm = nil }
+-        } message: { row in
+-            Text(zoneSecondConfirmMessage(for: row))
+         }
+     }
+ 
+@@ -685,7 +699,7 @@ struct SyncMigrationDetailView: View {
+             if inFlight {
+                 ProgressView().controlSize(.small)
+             } else {
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     pendingZoneDelete = row
+                 } label: {
+                     Image(systemName: "trash")
+@@ -1158,7 +1172,7 @@ private struct PauseSyncSheet: View {
+                 }
+             }
+         }
+-        .presentationDetents([.medium])
+-        .presentationDragIndicator(.visible)
++        .compatDetents([.medium])
++        .compatDragIndicator(.visible)
+     }
+ }

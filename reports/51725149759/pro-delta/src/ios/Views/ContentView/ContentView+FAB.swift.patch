@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/ContentView/ContentView+FAB.swift b/src/ios/Views/ContentView/ContentView+FAB.swift
+index d5c574b..1b2b1b8 100644
+--- a/src/ios/Views/ContentView/ContentView+FAB.swift
++++ b/src/ios/Views/ContentView/ContentView+FAB.swift
+@@ -188,7 +188,7 @@ extension ContentView {
+                 // Restoring an explicit circular content shape gives the glass
+                 // surface the same hit region the filled Circle had. Applied
+                 // AFTER glassEffect so it covers the rendered disc.
+-                .contentShape(.circle)
++                .contentShape(Circle())
+                 // …and the same shape again for the context-menu PREVIEW.
+                 // `.contentShape(_:)` only sets the INTERACTION region; the
+                 // lifted platter resolves its shape separately and otherwise
+@@ -196,7 +196,7 @@ extension ContentView {
+                 // showed a grey rounded-rect slab peeking out from under the
+                 // circular button on long press. `ChatMessageRow` already
+                 // declares the two shapes separately for the same reason.
+-                .contentShape(.contextMenuPreview, Circle())
++                .compatContextMenuPreviewShape(Circle())
+         } else {
+             Circle()
+                 .fill(fallbackFill)
+@@ -327,7 +327,7 @@ extension ContentView {
+                         // enlarged, explicitly-shaped X target in
+                         // `searchClearButton` — that is what the user actually
+                         // aims at, and it now hits at all four corners.
+-                        .contentShape(.capsule)
++                        .contentShape(Capsule())
+                         .modifier(FABGlassMorphID(namespace: fabGlassNamespace))
+                         .position(x: barX + barWidth / 2, y: fabSize / 2)
+                     }

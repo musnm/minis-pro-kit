@@ -1,0 +1,192 @@
+diff --cc src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+index 5cfc55e,a41e281..0000000
+--- a/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
++++ b/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+@@@ -99,15 -88,18 +99,43 @@@ extension ContentView 
+              // Dropping on a date-bucket header moves the sessions OUT of any
+              // folder — the drag gesture works both directions, otherwise
+              // moving out would still require a trip through the menu.
+++<<<<<<< HEAD
+ +            // [FIX-261103-07] A UIKit drop zone inside the header, like the
+ +            // folder card's: SwiftUI's .dropDestination here never fired.
+ +            // [FIX-261103-10] Its area (the whole row, plus the router's
+ +            // tolerance) is decided by FolderDropRouter, highlight included.
+ +            .background {
+ +                // Bleeds into the header's own insets: the whole header row
+ +                // is the target, not just the text line.
+ +                FolderDropZone(role: .dateHeader(key: Self.dateHeaderDropKey(group.label)))
+ +                    .padding(FolderDropZone.headerBleed)
+++||||||| 6eda552
+++            .dropDestination(for: String.self) { sessionIds, _ in
+++                Task { @MainActor in
+++                    await ChatStore.shared.setFolder(nil, forSessions: sessionIds)
+++                    refreshSessionList()
+++                }
+++                return true
+++            } isTargeted: { over in
+++                if over {
+++                    dropTargetFolderId = ""
+++                } else if dropTargetFolderId == "" {
+++                    dropTargetFolderId = nil
+++                }
+++=======
++             .compatDropDestinationOfText { sessionIds, _ in
++                 Task { @MainActor in
++                     await ChatStore.shared.setFolder(nil, forSessions: sessionIds)
++                     refreshSessionList()
++                 }
++                 return true
++             } isTargeted: { over in
++                 if over {
++                     dropTargetFolderId = ""
++                 } else if dropTargetFolderId == "" {
++                     dropTargetFolderId = nil
++                 }
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+              }
+          }
+      }
+@@@ -168,60 -166,40 +196,96 @@@
+          // alone; the accessibility action keeps the card activatable for
+          // AX clients and the debug tap harness.
+          HStack(spacing: 8) {
+++<<<<<<< HEAD
+ +                // [UI-261023-02] Any member running: an arc runs round the
+ +                // tile's border. [UI-261023-05] Folded only - an open group
+ +                // shows its running rows' own spinners - and in the newest
+ +                // running member's avatar colour. The corners keep
+ +                // SessionRow's badges: bottom-trailing for paused,
+ +                // top-trailing red dot for unread - the symbols the user
+ +                // already knows from session rows, in the positions they know
+ +                // them. All of these are collapsed-only: expanded members carry
+ +                // their own indicators, and a header copy would leave the user
+ +                // guessing which row it refers to.
+ +                FolderComposedIcon(glyphs: group.glyphs,
+ +                                   isLoading: group.isCollapsed && group.anyActive,
+ +                                   loadingTint: group.activeTint)
+ +                    .overlay(alignment: .bottomTrailing) {
+ +                        // [PAR-261022-01] Both badges sit on the tile's corner,
+ +                        // ringed in the card's colour, clear of the member
+ +                        // cells (inside, they read as a fifth member).
+ +                        if group.isCollapsed && group.anyAwaitingAnswer {
+ +                            // [FEAT-261026-20] Same rule as the rows: a
+ +                            // question waiting for an answer wins over ⏸.
+++||||||| 6eda552
+++                FolderComposedIcon(glyphs: group.glyphs)
+++                    // Same overlay corners as SessionRow: spinner ring for
+++                    // running, bottom-trailing badge for paused, top-trailing
+++                    // red dot for unread — the symbols the user already knows
+++                    // from session rows, in the positions they know them.
+++                    // Collapsed-only: expanded members carry their own
+++                    // indicators, and a header copy would leave the user
+++                    // guessing which row it refers to.
+++                    .overlay {
+++                        if group.isCollapsed && group.anyActive {
+++                            SpinningRing(color: group.glyphs.first?.color ?? .gray)
+++                                .frame(width: 42, height: 42)
+++                        }
+++                    }
+++                    .overlay(alignment: .bottomTrailing) {
+++                        if group.isCollapsed && group.anyPaused {
+++=======
++                 FolderComposedIcon(glyphs: group.glyphs)
++                     // Same overlay corners as SessionRow: spinner ring for
++                     // running, bottom-trailing badge for paused, top-trailing
++                     // red dot for unread — the symbols the user already knows
++                     // from session rows, in the positions they know them.
++                     // Collapsed-only: expanded members carry their own
++                     // indicators, and a header copy would leave the user
++                     // guessing which row it refers to.
++                     .overlay {
++                         if group.isCollapsed && group.anyActive {
++                             SpinningRing(color: group.glyphs.first?.color ?? .gray)
++                                 .frame(width: 42, height: 42)
++                         }
++                     }
++                     .overlay(Group {
++                         if group.isCollapsed && group.anyPaused {
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+ +                            ZStack {
+ +                                FolderCardRing()
+ +                                    .frame(width: 14, height: 14)
+ +                                Image(systemName: UserAskPendingIndex.glyph)
+ +                                    .font(.system(size: 9, weight: .bold))
+ +                                    .foregroundStyle(.white)
+ +                                    .frame(width: 12, height: 12)
+ +                                    .background(Color.accentColor, in: Circle())
+ +                            }
+ +                            .offset(x: 6, y: 6)
+ +                            .accessibilityLabel(AppLocalized("Waiting for your answer…"))
+ +                        } else if group.isCollapsed && group.anyPaused {
+                              ZStack {
+ -                                Circle().fill(Color(UIColor.systemBackground))
+ -                                    .frame(width: 16, height: 16)
+ +                                FolderCardRing()
+ +                                    .frame(width: 14, height: 14)
+                                  Image(systemName: "exclamationmark.circle.fill")
+ -                                    .font(.system(size: 13))
+ +                                    .font(.system(size: 12))
+                                      .foregroundStyle(.orange)
+                              }
+ -                            .offset(x: 2, y: 2)
+ +                            .offset(x: 6, y: 6)
+                          }
+-                     }
+-                     .overlay(alignment: .topTrailing) {
++                     }, alignment: .bottomTrailing)
++                     .overlay(Group {
+                          if group.isCollapsed && group.anyUnread {
+                              Circle()
+                                  .fill(Color.red)
+                                  .frame(width: 8, height: 8)
+ -                                .offset(x: -1, y: 1)
+ +                                .padding(1.5)
+ +                                .background(FolderCardRing())
+ +                                // [UI-261023-09] 2pt further left and down
+ +                                // than PAR-261022-01's corner (4.5, -4.5).
+ +                                .offset(x: 2.5, y: -2.5)
+                          }
+-                     }
++                     }, alignment: .topTrailing)
+  
+                  VStack(alignment: .leading, spacing: 4) {
+                      // Folder names are user data — verbatim Text, never a
+@@@ -363,6 -323,20 +427,38 @@@
+          // ScrollViewReader anchor for the mini-bar's "back to header" jump.
+          .id("folderHeader-\(group.folderId ?? "")")
+          .listRowInsets(EdgeInsets())
+++<<<<<<< HEAD
+++||||||| 6eda552
+++        .dropDestination(for: String.self) { sessionIds, _ in
+++            guard let fid = group.folderId else { return false }
+++            Task { @MainActor in
+++                await ChatStore.shared.setFolder(fid, forSessions: sessionIds)
+++                refreshSessionList()
+++            }
+++            return true
+++        } isTargeted: { over in
+++            if over {
+++                dropTargetFolderId = group.folderId
+++            } else if dropTargetFolderId == group.folderId {
+++                dropTargetFolderId = nil
+++            }
+++        }
+++=======
++         .compatDropDestinationOfText { sessionIds, _ in
++             guard let fid = group.folderId else { return false }
++             Task { @MainActor in
++                 await ChatStore.shared.setFolder(fid, forSessions: sessionIds)
++                 refreshSessionList()
++             }
++             return true
++         } isTargeted: { over in
++             if over {
++                 dropTargetFolderId = group.folderId
++             } else if dropTargetFolderId == group.folderId {
++                 dropTargetFolderId = nil
++             }
++         }
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          .contextMenu {
+              if let fid = group.folderId, let folder = folders.first(where: { $0.id == fid }) {
+                  Button {

@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/Chat/ChatTurnScreenshot.swift b/src/ios/Views/Chat/ChatTurnScreenshot.swift
+index 1cc3395..2269584 100644
+--- a/src/ios/Views/Chat/ChatTurnScreenshot.swift
++++ b/src/ios/Views/Chat/ChatTurnScreenshot.swift
+@@ -60,7 +60,7 @@ struct ChatScreenshotPreviewSheet: View {
+                 }
+             }
+             .toolbarBackground(.visible, for: .navigationBar)
+-            .overlay(alignment: .bottom) {
++            .overlay(Group {
+                 if let toast {
+                     Text(toast)
+                         .font(.footnote.weight(.medium))
+@@ -72,7 +72,7 @@ struct ChatScreenshotPreviewSheet: View {
+                         .padding(.bottom, 32)
+                         .transition(.opacity.combined(with: .move(edge: .bottom)))
+                 }
+-            }
++            }, alignment: .bottom)
+         }
+     }
+ 

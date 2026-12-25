@@ -1,0 +1,65 @@
+diff --git a/src/ios/Views/Settings/BackupDestinationPicker.swift b/src/ios/Views/Settings/BackupDestinationPicker.swift
+index 72b8c24..bc4f5de 100644
+--- a/src/ios/Views/Settings/BackupDestinationPicker.swift
++++ b/src/ios/Views/Settings/BackupDestinationPicker.swift
+@@ -105,12 +105,11 @@ struct BackupDestinationPicker: View {
+                     }
+                 }
+                 .swipeActions(edge: .trailing) {
+-                    Button(role: .destructive) {
++
++                    CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                         RcloneRemoteStore.remove(name: r.name)
+                         reload()
+                         onChanged()
+-                    } label: {
+-                        Label("Remove", systemImage: "trash")
+                     }
+                 }
+             }
+@@ -131,7 +130,7 @@ struct BackupDestinationPicker: View {
+                         }
+                     } label: {
+                         HStack(spacing: 12) {
+-                            icon("folder.fill", .indigo)
++                            icon("folder.fill", Color(UIColor.systemIndigo))
+                             VStack(alignment: .leading, spacing: 2) {
+                                 Text(f.name)
+                                 Text(f.sourceDisplayName)
+@@ -145,12 +144,11 @@ struct BackupDestinationPicker: View {
+                     // Drops it from the destination list only — the mount
+                     // itself may also be in use by the agent, and removing
+                     // that from a backup screen would be a surprise.
+-                    Button(role: .destructive) {
++
++                    CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                         BackupDestinations.forget(f.id)
+                         reload()
+                         onChanged()
+-                    } label: {
+-                        Label("Remove", systemImage: "trash")
+                     }
+                 }
+             }
+@@ -183,7 +181,7 @@ struct BackupDestinationPicker: View {
+                 showFolderPicker = true
+             } label: {
+                 HStack(spacing: 12) {
+-                    icon("folder.badge.plus", .indigo)
++                    icon("folder.badge.plus", Color(UIColor.systemIndigo))
+                     VStack(alignment: .leading, spacing: 2) {
+                         Text("Add Folder…").foregroundStyle(.primary)
+                         // Names both cases, because "folder" alone reads as
+@@ -203,10 +201,9 @@ struct BackupDestinationPicker: View {
+ 
+     private func icon(_ name: String, _ colour: Color) -> some View {
+         Image(systemName: name)
+-            .font(.system(size: 13, weight: .semibold))
+-            .foregroundStyle(.white)
++            .font(.system(size: 16, weight: .semibold))
++            .foregroundColor(.primary)
+             .frame(width: 28, height: 28)
+-            .background(colour, in: Circle())
+     }
+ 
+     private func reload() {

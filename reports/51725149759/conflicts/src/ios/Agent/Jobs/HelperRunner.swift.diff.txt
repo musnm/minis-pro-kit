@@ -1,0 +1,18 @@
+diff --cc src/ios/Agent/Jobs/HelperRunner.swift
+index 3d1d151,f2e387c..0000000
+--- a/src/ios/Agent/Jobs/HelperRunner.swift
++++ b/src/ios/Agent/Jobs/HelperRunner.swift
+@@@ -1455,7 -1075,7 +1459,13 @@@ extension AIChatViewModel 
+                  guard !Task.isCancelled, let self, child.isProcessing,
+                        job.state == .running else { return }
+                  let info = SessionActivityTracker.shared.sessionToolInfo[childId]
+++<<<<<<< HEAD
+ +                let lastMessage = Self.runningAgentText(child)
+++||||||| 6eda552
+++                let lastMessage = SendPromptIntent.extractResponseText(from: child)
+++=======
++                 let lastMessage = IntentResponseText.extract(from: child)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                  let signature = "\(info?.toolName ?? "")|\(info?.toolStatus ?? "")|\(info?.loopIteration ?? 0)|\(lastMessage.prefix(200))"
+                  if onlyOnChange, signature == job.lastProgressSignature {
+                      logger.info("[delegate_task] progress \(job.id.prefix(8)) unchanged — skipped")

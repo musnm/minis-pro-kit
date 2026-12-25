@@ -1,0 +1,273 @@
+diff --cc src/ios/Views/ContentView/ContentView.swift
+index 3f4d7a7,f333f11..0000000
+--- a/src/ios/Views/ContentView/ContentView.swift
++++ b/src/ios/Views/ContentView/ContentView.swift
+@@@ -371,35 -364,8 +371,43 @@@ struct ContentView: View 
+      @State var sessionRefreshCooldownDeadline: Date?
+      /// Whether the initial session load has completed (prevents showing the list before we decide to auto-navigate).
+      @State var didInitialLoad = false
+++<<<<<<< HEAD
+ +    /// [UI-261025-04] Sidebar visibility in two columns, persisted: both
+ +    /// columns unless the user hid the list with the sidebar button. Was
+ +    /// `.automatic` in @State, so every rebuild of the split view - and the
+ +    /// system's own choice for the window shape - could drop to one column.
+ +    @AppStorage("splitColumnVisibility") var storedColumnVisibility = "all"
+ +    /// [UI-261025-04] The layout (one or two columns) as it was when the app
+ +    /// went to the background, held until it is active again. In the
+ +    /// background the system lays the window out again for its app-switcher
+ +    /// snapshots, and a passing compact size class swapped the split view
+ +    /// for the stack and back - the list column collapsed on return.
+ +    @State var heldWideLayout: Bool?
+ +    /// [FIX-261107-20] Bumped when a layout swap that was held back for a
+ +    /// presented screen may now go ahead; `body` reads it so it is evaluated
+ +    /// again. See `wideLayoutHeldForPresentation(_:)`.
+ +    @State var presentationLayoutRecheck = 0
+ +    /// [UI-261025-04] The list column's width in two columns, as the user
+ +    /// last dragged it (SidebarResizeHandle); the live width while dragging.
+ +    @AppStorage("sidebarColumnWidth") var sidebarColumnWidth: Double = 380
+ +    @State var sidebarDragWidth: CGFloat?
+ +    /// [UI-261025-09] The list column sits beside the detail (not a drawer
+ +    /// over it, collapsed or hidden): only then the boundary line and grip.
+ +    @State var splitColumnsSideBySide = false
+ +    /// [FIX-261026-05] The list column is a drawer over the detail (portrait
+ +    /// iPad, iPhone Duo's inner screen when narrow): choosing a chat in it
+ +    /// closes it.
+ +    @State var splitListIsDrawer = false
+ +    /// [UI-261029-01] The same, read live, for the chat page in the detail
+ +    /// column: it does not raise the keyboard by itself over an open drawer.
+ +    @State var listDrawerPresence = ListDrawerPresence()
+++||||||| 6eda552
+++    /// Controls sidebar visibility on iPad (automatic handles iPhone collapse).
+++    @State var columnVisibility: NavigationSplitViewVisibility = .automatic
+++=======
++     /// Controls sidebar visibility on iPad (automatic handles iPhone collapse).
++     @State var columnVisibility: Compat14SplitColumnVisibility = .automatic
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+  
+      /// Launch screen preference: 0=Auto, 1=Last Session, 2=New Chat.
+      @AppStorage("launchScreen") private var launchScreen: Int = 0
+@@@ -629,16 -565,128 +641,135 @@@
+      /// override where the user just chose to be.
+      static let pendingBackgroundNavigationTTL: TimeInterval = 90
+  
++     // [T-ios14-typecheck] Split out of `body`: the 5-case switch inside
++     // `.sheet(item:)` pushed the iOS 14 type checker over its budget.
++     // [T-ios14-typecheck] The five sheet bodies below used to live inline in
++     // `body`. One expression with that many closures and interpolations is more
++     // than the iOS 14 type checker can infer, so each body is its own method.
++     @ViewBuilder
++     private func deleteSessionSheet(_ session: ChatSession) -> some View {
++         DeleteConfirmSheet(info: $singleDeleteInfo, isLoading: false) {
++             print("[DELETE] onDelete called for session: \(session.id)")
++             deleteSession(session)
++             sessionToDelete = nil
++             singleDeleteInfo = nil
++         }
++         .onAppear { logDeleteSheetAppearance() }
++         .compatDetents([.medium])
++     }
++ 
++     private func logDeleteSheetAppearance() {
++         let deleteCount = singleDeleteInfo?.sessionCount ?? 0
++         let deleteInfoText = (singleDeleteInfo == nil)
++             ? "nil"
++             : "non-nil, sessionCount=\(deleteCount)"
++         print("[DELETE] Sheet appeared. singleDeleteInfo is \(deleteInfoText)")
++     }
++ 
++     @ViewBuilder
++     private func sessionEditSheet(_ session: ChatSession) -> some View {
++         SessionEditSheet(session: session) { newTitle, newCategory in
++             // [T-ios-state-publish-offmain-crash] @MainActor so the @State
++             // write after the actor-hop await stays on the main thread.
++             Task { @MainActor in
++                 await ChatStore.shared.updateSessionTitle(session.id, title: newTitle, category: newCategory)
++                 refreshSessionList()
++             }
++             sessionToEdit = nil
++         }
++         .compatDetents([.medium])
++     }
++ 
++     private func deleteConfirmDismissed() {
++         if deleteInfo == nil {
++             // Deletion was performed — reset selection mode after sheet is fully dismissed
++             isSelecting = false
++             selectedIds.removeAll()
++         } else {
++             // Cancelled — a pending delete-folder-with-sessions must not
++             // linger and attach itself to a later unrelated delete.
++             pendingDeleteFolderId = nil
++         }
++     }
++ 
++     // Mirror the delete sheet's pattern (see the comment near
++     // computeDeleteInfo): selection state is reset only after the sheet is
++     // fully dismissed to avoid animation conflicts.
++     private func folderPickerDismissed() {
++         if folderMoveApplied {
++             folderMoveApplied = false
++             isSelecting = false
++             selectedIds.removeAll()
++         }
++     }
++ 
++     @ViewBuilder
++     private func folderPickerSheet(_ req: FolderPickerRequest) -> some View {
++         FolderPickerSheet(
++             items: folderPickerItems(),
++             sessionIds: Array(req.sessionIds),
++             anyFiled: req.anyFiled
++         ) { choice in
++             Task { @MainActor in
++                 switch choice {
++                 case .existing(let folderId):
++                     await ChatStore.shared.setFolder(folderId, forSessions: Array(req.sessionIds))
++                 case .create(let name, let desc):
++                     let folder = await ChatStore.shared.createFolder(name: name, desc: desc)
++                     await ChatStore.shared.setFolder(folder.id, forSessions: Array(req.sessionIds))
++                 case .removeFromFolder:
++                     await ChatStore.shared.setFolder(nil, forSessions: Array(req.sessionIds))
++                 }
++                 refreshSessionList()
++             }
++             if req.fromMultiSelect { folderMoveApplied = true }
++             folderPickerRequest = nil
++         }
++         .compatDetents([.medium, .large])
++     }
++ 
++     @ViewBuilder
++     private func toolSheetContent(_ sheet: ToolSheet) -> some View {
++         switch sheet {
++         case .settings:
++             SettingsSheet(showTerminal: $showTerminal)
++         case .rootfsManagement:
++             CompatNavigationStack {
++                 RootfsManagementView()
++                     .toolbar {
++                         ToolbarItem(placement: .navigationBarTrailing) {
++                             Button(AppLocalized("Done")) { activeToolSheet = nil }
++                         }
++                     }
++             }
++         case .browser:
++             BrowserSheetView(pool: browserPool)
++         case .browserManagement:
++             CompatNavigationStack {
++                 BrowserManagementView(pool: browserPool)
++             }
++         case .syncMigrationDetail:
++             CompatNavigationStack {
++                 SyncMigrationDetailView()
++                     .toolbar {
++                         ToolbarItem(placement: .navigationBarTrailing) {
++                             Button(AppLocalized("Done")) { activeToolSheet = nil }
++                         }
++                     }
++             }
++         }
++     }
++ 
+      var body: some View {
+          GeometryReader { geo in
+ -            let wide = isIPad && geo.size.width >= compactThreshold
+ +            // [FIX-261107-20] Rotating an iPhone Plus / Pro Max flips the size
+ +            // class, which swaps the split view for the stack. That rebuilds
+ +            // AIChatView, and with it the state behind a file preview (Quick
+ +            // Look, image viewer, text sheet) presented from the chat - the
+ +            // preview vanished and the chat came back. While such a screen is
+ +            // up, keep the layout it was opened on; swap once it is closed.
+ +            let _ = presentationLayoutRecheck
+ +            let wide = heldWideLayout ?? wideLayoutHeldForPresentation(layoutSizeClass == .regular)
+              Group {
+                  if wide {
+                      splitLayout
+@@@ -646,38 -694,18 +777,40 @@@
+                      stackLayout
+                  }
+              }
+-             .overlay(alignment: .top) {
++             // `AnyView` erases the `Group { if … }` type so the iOS 14 SDK's
++             // type checker can finish this body (it timed out with the inline form).
++             .overlay(AnyView(Group {
+                  if let toast = forceSyncToast {
+ -                    ForceSyncToastBanner(text: toast)
+ -                        .transition(.move(edge: .top).combined(with: .opacity))
+ -                        .padding(.top, 8)
+ +                    UserAskBannerYield {
+ +                        ForceSyncToastBanner(text: toast)
+ +                    }
+ +                    .transition(.move(edge: .top).combined(with: .opacity))
+ +                    .padding(.top, 8)
+                  }
+-             }
++             }), alignment: .top)
+              .animation(.easeInOut(duration: 0.25), value: forceSyncToast)
+ +            // [FIX-261019-30] A proxy / Tailscale that keeps failing.
+ +            .overlay(alignment: .top) { UserAskBannerYield { NetworkAlertBanner() } }
+ +            // [FEAT-261030-08] A user_ask waiting in a chat not on screen.
+ +            // Last, so it is on top; the two above step aside while it shows.
+ +            .overlay(alignment: .top) { UserAskBannerHost() }
+ +            // [INV-261110-02] iOS 16 PropertyList probe at the root (nothing on 17+).
+ +            .modifier(PlistProbeModifier(site: .root))
+              .onChange(of: wide) { newWide in
+                  isWideLayout = newWide
+ +                minis_crash_info_set_field("layout", newWide ? "split" : "stack")   // [INV-261110-02] H1
+ +                // [FIX-261025-15] One column -> two: the chat open on the
+ +                // stack becomes the detail column's selection.
+ +                if newWide { adoptStackSessionIntoSplit() }
+ +            }
+ +            // [UI-261024-01] Folding / opening iPhone Duo, rotating or
+ +            // resizing the window: the sizes read off the main thread (media
+ +            // caps in attachment layout) follow at once.
+ +            .onChange(of: geo.size) { _ in SceneMetrics.refresh() }
+ +            // [FIX-261107-20] A swap held for a presented screen: apply it once
+ +            // that screen is closed.
+ +            .task(id: layoutSizeClass == .regular) {
+ +                await waitForPresentationThenRecheckLayout(target: layoutSizeClass == .regular)
+              }
+              .onAppear {
+                  isWideLayout = wide
+@@@ -971,39 -944,11 +1051,12 @@@
+              ExportPreviewSheet(fileURL: exportFileURL, previewURL: exportPreviewURL, summary: exportSummary)
+          }
+          .sheet(item: $folderPickerRequest, onDismiss: {
+-             // Mirror the delete sheet's pattern (see the comment near
+-             // computeDeleteInfo): selection state is reset only after the
+-             // sheet is fully dismissed to avoid animation conflicts.
+-             if folderMoveApplied {
+-                 folderMoveApplied = false
+-                 isSelecting = false
+-                 selectedIds.removeAll()
+-             }
++             folderPickerDismissed()
+          }) { req in
+-             FolderPickerSheet(
+-                 items: folderPickerItems(),
+-                 sessionIds: Array(req.sessionIds),
+-                 anyFiled: req.anyFiled
+-             ) { choice in
+-                 Task { @MainActor in
+-                     switch choice {
+-                     case .existing(let folderId):
+-                         await ChatStore.shared.setFolder(folderId, forSessions: Array(req.sessionIds))
+-                     case .create(let name, let desc):
+-                         let folder = await ChatStore.shared.createFolder(name: name, desc: desc)
+-                         await ChatStore.shared.setFolder(folder.id, forSessions: Array(req.sessionIds))
+-                     case .removeFromFolder:
+-                         await ChatStore.shared.setFolder(nil, forSessions: Array(req.sessionIds))
+-                     }
+-                     refreshSessionList()
+-                 }
+-                 if req.fromMultiSelect { folderMoveApplied = true }
+-                 folderPickerRequest = nil
+-             }
+-             .presentationDetents([.medium, .large])
++             folderPickerSheet(req)
+          }
+          .modifier(FolderAlertsModifier(
+ +            onImportFiles: importFilesIntoFolder,
+              folderToRename: $folderToRename,
+              renameFolderText: $renameFolderText,
+              renameFolderDesc: $renameFolderDesc,

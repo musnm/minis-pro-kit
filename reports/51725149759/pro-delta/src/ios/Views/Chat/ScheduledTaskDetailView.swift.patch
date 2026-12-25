@@ -1,0 +1,129 @@
+diff --git a/src/ios/Views/Chat/ScheduledTaskDetailView.swift b/src/ios/Views/Chat/ScheduledTaskDetailView.swift
+index fcb7c42..94785e4 100644
+--- a/src/ios/Views/Chat/ScheduledTaskDetailView.swift
++++ b/src/ios/Views/Chat/ScheduledTaskDetailView.swift
+@@ -508,29 +508,32 @@ struct ScheduledTaskDetailView: View {
+             }
+         }
+         .background(Color(.systemGroupedBackground).ignoresSafeArea())
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             if let copiedToast {
+                 Text(copiedToast)
+                     .font(.footnote.weight(.semibold))
+                     .padding(.horizontal, 14).padding(.vertical, 8)
+-                    .background(.ultraThinMaterial, in: Capsule())
++                    .compatBackground(CompatMaterial.ultraThin, in: Capsule())
+                     .padding(.bottom, 24)
+                     .transition(.opacity)
+             }
+-        }
++        }, alignment: .bottom)
+         .task { await store.load() }
+         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { t in
+             now = t
+             store.rebuildHistory()
+         }
+-        .alert(AppLocalized("Cancel this scheduled task?"), isPresented: $confirmCancel) {
+-            Button(AppLocalized("Cancel scheduled task"), role: .destructive) {
++        .compatAlert(AppLocalized("Cancel this scheduled task?"), isPresented: $confirmCancel,
++            message: AppLocalized("It won't run again.", comment: "Scheduled task detail: cancel confirmation message")) {
++
++            CompatAlertAction(AppLocalized("Cancel scheduled task"), role: .destructive) {
+                 AgentJobRegistry.shared.cancel(jobId: store.callback.jobId,
+                                                reason: "user cancelled via detail page", silent: false)
++
++            }
++            CompatAlertAction(AppLocalized("Keep"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Keep"), role: .cancel) {}
+-        } message: {
+-            Text("It won't run again.", comment: "Scheduled task detail: cancel confirmation message")
+         }
+     }
+ 
+@@ -762,7 +765,7 @@ struct ScheduledTaskDetailView: View {
+     private var actions: some View {
+         VStack(spacing: 10) {
+             if AgentJobRegistry.shared.isLiveScheduled(jobId: store.callback.jobId) {
+-                Button(role: .destructive) { confirmCancel = true } label: {
++                CompatRoleButton(.destructive) { confirmCancel = true } label: {
+                     Label(AppLocalized("Cancel scheduled task"), systemImage: "calendar.badge.minus")
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 12)
+@@ -793,7 +796,7 @@ struct ScheduledTaskDetailView: View {
+         Label(title, systemImage: systemImage)
+             .font(.subheadline.weight(.semibold))
+             .foregroundStyle(.primary)
+-            .labelStyle(.titleAndIcon)
++            .compatTitleAndIconLabelStyle()
+     }
+ 
+     private func row(_ label: String, value: String, monospaced: Bool = false, lineLimit: Int = 2) -> some View {
+@@ -803,7 +806,7 @@ struct ScheduledTaskDetailView: View {
+                 .foregroundStyle(.secondary)
+                 .frame(width: 88, alignment: .leading)
+             Text(value)
+-                .font(monospaced ? .subheadline.monospaced() : .subheadline)
++                .font(monospaced ? Font.compat14Monospaced(.subheadline) : .subheadline)
+                 .lineLimit(lineLimit)
+                 .frame(maxWidth: .infinity, alignment: .leading)
+         }
+@@ -1126,7 +1129,7 @@ struct ScheduledPillFace: View {
+         }
+         .padding(.trailing, Self.clockTrailing)
+         .background {
+-            Capsule().fill(.regularMaterial)
++            CompatMaterial.regular.clipShape(Capsule())
+             Capsule().fill(ScheduledAccent.color.opacity(0.06))
+         }
+         .clipShape(Capsule())
+@@ -1209,7 +1212,7 @@ struct ScheduledTaskBanner: View {
+     var body: some View {
+         Group {
+             if isShown {
+-                TimelineView(.periodic(from: .now, by: 1)) { context in
++                Compat14TimelineView(.periodic(from: Date(), by: 1)) { context in
+                     if let state = ScheduledBannerModel.state(snapshot()) {
+                         card(state, now: context.date)
+                     }
+@@ -1219,11 +1222,15 @@ struct ScheduledTaskBanner: View {
+         }
+         .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86), value: isShown)
+         .onChange(of: jobIds) { ids in dismissals.prune(live: ids, in: sessionId) }
+-        .alert(AppLocalized("Cancel all scheduled tasks?"), isPresented: $confirmCancelAll) {
+-            Button(AppLocalized("Cancel All"), role: .destructive) { cancelAll() }
+-            Button(AppLocalized("Not Now"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("Every task still planned in this conversation will be cancelled."))
++        .compatAlert(AppLocalized("Cancel all scheduled tasks?"), isPresented: $confirmCancelAll,
++            message: AppLocalized("Every task still planned in this conversation will be cancelled.")) {
++
++            CompatAlertAction(AppLocalized("Cancel All"), role: .destructive) {
++                cancelAll() 
++            }
++            CompatAlertAction(AppLocalized("Not Now"), role: .cancel) {
++
++            }
+         }
+     }
+ 
+@@ -1260,7 +1267,7 @@ struct ScheduledTaskBanner: View {
+                 Button(AppLocalized("Run Now")) { runNow(state.job.id, run: state.job.runsDone) }
+             }
+         }
+-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
++        .compat14DynamicTypeSize(.xxxLarge)
+         .padding(.horizontal, 12)
+         .padding(.top, 6)
+         .padding(.bottom, 4)
+@@ -1335,7 +1342,7 @@ struct ScheduledTaskBanner: View {
+         Button { skipNext(jobId) } label: {
+             Label(AppLocalized("Skip Next Run"), systemImage: "forward.end")
+         }
+-        Button(role: .destructive) { confirmCancelAll = true } label: {
++        CompatRoleButton(.destructive) { confirmCancelAll = true } label: {
+             Label(AppLocalized("Cancel All Scheduled Tasks"), systemImage: "xmark.circle")
+         }
+     }

@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/Rootfs/MirrorSpeedTestView.swift b/src/ios/Views/Rootfs/MirrorSpeedTestView.swift
+index 864d300..392e12a 100644
+--- a/src/ios/Views/Rootfs/MirrorSpeedTestView.swift
++++ b/src/ios/Views/Rootfs/MirrorSpeedTestView.swift
+@@ -469,7 +469,7 @@ struct MirrorsSectionView: View {
+                     Image(systemName: "bolt.fill")
+                         .font(.system(size: 9))
+                         .foregroundStyle(.white)
+-                        .frame(width: 21, height: 21)
++                        .frame(width: 25, height: 25)
+                         .background(.orange, in: Circle())
+                 }
+             }
+@@ -488,7 +488,7 @@ struct MirrorsSectionView: View {
+                         Image(systemName: category.systemImage)
+                             .font(.system(size: 9))
+                             .foregroundStyle(.white)
+-                            .frame(width: 21, height: 21)
++                            .frame(width: 25, height: 25)
+                             .background(category.iconColor, in: Circle())
+                         Text(category.displayName)
+                         Spacer()
+@@ -587,7 +587,7 @@ struct MirrorCategoryDetailView: View {
+                         Image(systemName: "bolt.fill")
+                             .font(.system(size: 9))
+                             .foregroundStyle(.white)
+-                            .frame(width: 21, height: 21)
++                            .frame(width: 25, height: 25)
+                             .background(.orange, in: Circle())
+                     }
+                 }

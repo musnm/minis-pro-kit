@@ -1,0 +1,66 @@
+diff --git a/src/ios/Views/Settings/ConfigAuditDetailView.swift b/src/ios/Views/Settings/ConfigAuditDetailView.swift
+index d53d483..838a1a8 100644
+--- a/src/ios/Views/Settings/ConfigAuditDetailView.swift
++++ b/src/ios/Views/Settings/ConfigAuditDetailView.swift
+@@ -23,13 +23,13 @@ struct ConfigAuditDetailView: View {
+     var body: some View {
+         List {
+             Section {
+-                LabeledContent("Status") { ConfigAuditStatusBadge(status: status) }
+-                LabeledContent("Changed by") { Text(Self.actorLabel(entry.actor)) }
+-                LabeledContent("Requested") {
++                CompatLabeledContent("Status") { ConfigAuditStatusBadge(status: status) }
++                CompatLabeledContent("Changed by") { Text(Self.actorLabel(entry.actor)) }
++                CompatLabeledContent("Requested") {
+                     Text(entry.at.formatted(date: .abbreviated, time: .standard))
+                 }
+                 if let confirmed = entry.confirmedAt {
+-                    LabeledContent("Resolved") {
++                    CompatLabeledContent("Resolved") {
+                         Text(confirmed.formatted(date: .abbreviated, time: .standard))
+                     }
+                 }
+@@ -63,7 +63,7 @@ struct ConfigAuditDetailView: View {
+ 
+             if status == .applied {
+                 Section {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         confirmRevert = true
+                     } label: {
+                         Label("Revert This Change", systemImage: "arrow.uturn.backward")
+@@ -80,19 +80,25 @@ struct ConfigAuditDetailView: View {
+         .listStyle(.insetGrouped)
+         .navigationTitle("Change Details")
+         .navigationBarTitleDisplayMode(.inline)
+-        .confirmationDialog("Revert this change?", isPresented: $confirmRevert, titleVisibility: .visible) {
+-            Button("Revert", role: .destructive) { performRevert() }
+-            Button("Cancel", role: .cancel) { }
+-        } message: {
+-            Text(verbatim: ConfigAuditRevert.dialogMessage(for: entry))
++        .compatConfirmationDialog("Revert this change?", isPresented: $confirmRevert, titleVisibility: .visible,
++            message: ConfigAuditRevert.dialogMessage(for: entry)) {
++
++            CompatAlertAction("Revert", role: .destructive) {
++                performRevert() 
++            }
++            CompatAlertAction("Cancel", role: .cancel) {
++
++            }
+         }
+         .alert(resultTitle ?? "", isPresented: Binding(
+             get: { resultTitle != nil },
+             set: { if !$0 { resultTitle = nil } }
+-        )) {
+-            Button("OK", role: .cancel) { }
+-        } message: {
+-            Text(verbatim: resultBody)
++        ),
++            message: resultBody) {
++
++            CompatAlertAction("OK", role: .cancel) {
++
++            }
+         }
+     }
+ 

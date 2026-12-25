@@ -1,0 +1,15 @@
+diff --git a/src/ios/Agent/BrowserUse/BrowserUseJavaScript.swift b/src/ios/Agent/BrowserUse/BrowserUseJavaScript.swift
+index 46ac9c0..7563825 100644
+--- a/src/ios/Agent/BrowserUse/BrowserUseJavaScript.swift
++++ b/src/ios/Agent/BrowserUse/BrowserUseJavaScript.swift
+@@ -864,8 +864,8 @@ enum BrowserUseJS {
+ 
+             if (mutated) {
+                 // Wait for settle: no mutations for 300ms, up to 1s total
+-                var settleStart = Date.now();
+-                while (Date.now() - settleStart < 1000) {
++                var settleStart = Date()();
++                while (Date()() - settleStart < 1000) {
+                     mutated = false;
+                     await new Promise(function(r) { setTimeout(r, 300); });
+                     if (!mutated) break;

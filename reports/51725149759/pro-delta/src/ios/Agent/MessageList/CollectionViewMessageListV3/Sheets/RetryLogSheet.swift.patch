@@ -1,0 +1,13 @@
+diff --git a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift
+index 3359d80..cb581a4 100644
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift
+@@ -82,7 +82,7 @@ struct RetryLogSheet: View {
+                 }
+             }
+         }
+-        .presentationDetents([.medium, .large])
++        .compatDetents([.medium, .large])
+         .onAppear { if !live.isEmpty { lastSeen = live } }
+         .onChange(of: live) { new in if !new.isEmpty { lastSeen = new } }
+     }

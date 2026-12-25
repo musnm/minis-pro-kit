@@ -1,0 +1,111 @@
+diff --git a/src/ios/Views/Rootfs/RootfsManagementView.swift b/src/ios/Views/Rootfs/RootfsManagementView.swift
+index a40eeaa..1647baa 100644
+--- a/src/ios/Views/Rootfs/RootfsManagementView.swift
++++ b/src/ios/Views/Rootfs/RootfsManagementView.swift
+@@ -62,7 +62,7 @@ struct RootfsManagementView: View {
+                             Image(systemName: "folder.fill")
+                                 .font(.system(size: 9))
+                                 .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
++                                .frame(width: 25, height: 25)
+                                 .background(.blue, in: Circle())
+                         }
+                     }
+@@ -88,7 +88,7 @@ struct RootfsManagementView: View {
+                             Image(systemName: "arrow.down.circle.fill")
+                                 .font(.system(size: 9))
+                                 .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
++                                .frame(width: 25, height: 25)
+                                 .background(.green, in: Circle())
+                         }
+                     }
+@@ -101,7 +101,7 @@ struct RootfsManagementView: View {
+                             Image(systemName: "arrow.clockwise")
+                                 .font(.system(size: 9))
+                                 .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
++                                .frame(width: 25, height: 25)
+                                 .background(.orange, in: Circle())
+                         }
+                     }
+@@ -114,8 +114,8 @@ struct RootfsManagementView: View {
+                             Image(systemName: "archivebox.fill")
+                                 .font(.system(size: 9))
+                                 .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
+-                                .background(.indigo, in: Circle())
++                                .frame(width: 25, height: 25)
++                                .compatBackground(Color(UIColor.systemIndigo), in: Circle())
+                         }
+                     }
+                     .disabled(viewModel.isProcessing)
+@@ -129,8 +129,8 @@ struct RootfsManagementView: View {
+                             Image(systemName: "arrow.up.circle.fill")
+                                 .font(.system(size: 9))
+                                 .foregroundStyle(.white)
+-                                .frame(width: 21, height: 21)
+-                                .background(.teal, in: Circle())
++                                .frame(width: 25, height: 25)
++                                .compatBackground(Color(UIColor.systemTeal), in: Circle())
+                         }
+                     }
+                     .disabled(viewModel.isProcessing || !viewModel.isInstalled)
+@@ -175,21 +175,27 @@ struct RootfsManagementView: View {
+         .onAppear {
+             viewModel.refresh()
+         }
+-        .alert("Reset Rootfs?", isPresented: $viewModel.showResetConfirmation) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Reset", role: .destructive) {
++        .compatAlert(AppLocalized("Reset Rootfs?"), isPresented: $viewModel.showResetConfirmation,
++            message: AppLocalized("This will delete the entire rootfs. All data will be lost. The app will need to restart to reinstall.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
++            CompatAlertAction(AppLocalized("Reset"), role: .destructive) {
+                 viewModel.resetRootfs(keepUserData: false)
++
+             }
+-        } message: {
+-            Text("This will delete the entire rootfs. All data will be lost. The app will need to restart to reinstall.")
+         }
+-        .alert("Reset with Backup?", isPresented: $viewModel.showResetWithBackupConfirmation) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Reset & Backup", role: .destructive) {
++        .compatAlert(AppLocalized("Reset with Backup?"), isPresented: $viewModel.showResetWithBackupConfirmation,
++            message: AppLocalized("This will backup your /root directory, then reset the rootfs. You can restore the backup later.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
++            CompatAlertAction(AppLocalized("Reset & Backup"), role: .destructive) {
+                 viewModel.resetRootfs(keepUserData: true)
++
+             }
+-        } message: {
+-            Text("This will backup your /root directory, then reset the rootfs. You can restore the backup later.")
+         }
+         .sheet(isPresented: $showFileBrowser) {
+             NavigationStack {
+@@ -355,8 +361,8 @@ struct ContainerNetworkSection: View {
+                 Text("Custom").tag(ContainerDnsSettings.Mode.custom)
+             }
+             if mode == .custom {
+-                TextField("One IPv4 or IPv6 address per line", text: $draft, axis: .vertical)
+-                    .lineLimit(2...6)
++                TextField("One IPv4 or IPv6 address per line", text: $draft)
++                    .lineLimit(6)
+                     .font(.system(.body, design: .monospaced))
+                     .textInputAutocapitalization(.never)
+                     .autocorrectionDisabled()
+@@ -374,7 +380,7 @@ struct ContainerNetworkSection: View {
+                     .disabled(!parsed.invalid.isEmpty || parsed.servers.isEmpty || !draftChanged)
+             }
+             if !inUse.isEmpty {
+-                LabeledContent("In Use", value: inUse.joined(separator: "\n"))
++                CompatLabeledContent("In Use", value: inUse.joined(separator: "\n"))
+                     .font(.system(.footnote, design: .monospaced))
+             }
+         } header: {

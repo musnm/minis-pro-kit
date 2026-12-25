@@ -1,0 +1,57 @@
+diff --cc src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+index b73eae9,181beef..0000000
+--- a/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+@@@ -1412,32 -1363,22 +1412,52 @@@ extension AIChatViewModel 
+      private func createInitialBinding(for sessionId: String, preserveThinkingLevel: Bool = false) async {
+          let store = ProviderConfigStore.shared
+  
+++<<<<<<< HEAD
+ +        // [INV-261108-02 round 3] Tier -1 — a model the user picked on the
+ +        // draft (a group pick is `initialGroupId`, tier 0 below).
+ +        if let picked = draftModelSource,
+ +           let entryId = { () -> String? in
+ +               switch picked {
+ +               case .directEntry(let eid, _): return eid
+ +               case .group(_, let eid): return eid
+ +               }
+ +           }(),
+ +           let entry = store.entry(for: entryId) {
+ +            var subSource: SessionModelSource? = nil
+ +            if let subGroupId = store.defaultSubGroupId,
+ +               let subGroup = store.group(for: subGroupId),
+ +               let subEntryId = ModelGroupRouter.resolve(group: subGroup, sessionId: sessionId, store: store) {
+ +                subSource = .group(groupId: subGroupId, resolvedEntryId: subEntryId)
+ +            }
+ +            store.setBinding(SessionModelBinding(sessionId: sessionId, primarySource: picked, subModelSource: subSource),
+ +                             for: sessionId)
+ +            if case .group(let groupId, _) = picked, let group = store.group(for: groupId) {
+ +                applyGroupSessionDefaults(group: group, sessionId: sessionId, preserveThinkingLevel: preserveThinkingLevel)
+ +            }
+ +            Task { await ChatStore.shared.updateSessionModelId(sessionId, modelId: entry.model.id) }
+ +            logger.info("[NewSessionDefault] tier=-1 picked-on-draft sid=\(sessionId.prefix(8)) entry=\(entryId.prefix(8)) modelId=\(entry.model.id)")
+ +            return
+ +        }
+ +
+++||||||| 6eda552
+++=======
++         // [T-opt-freeze] Freeze the resolved model-optimisation mode into this
++         // session's inference config as the last step of session creation.
++         // `defer` covers every exit below (all four tiers, including the final
++         // "no binding" fall-through) with one call; `resolvedModelID` is filled
++         // in by whichever tier wins, and stays nil when nothing resolved (the
++         // freeze then records the global mode, which is the same answer
++         // `isOptimized(for: nil)` gives).
++         var resolvedModelID: String?
++         defer { ModelOptimizationSettings.freeze(for: sessionId, modelID: resolvedModelID) }
++         // [T-tool-loading-mode] Pin the tool-loading mode now, not on the first
++         // request: the mode changes both the tools array and the system prompt,
++         // so an already-running conversation must never pick up a later
++         // Settings change. A defer covers every tier below (explicit group,
++         // default group, direct entry, no-provider), and is idempotent.
++         defer { ToolLoadingSettings.freeze(for: sessionId, isHelper: isHelper) }
++ 
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          // Tier 0 — explicit group from long-press FAB.
+          let overrideGroupId = initialGroupId
+          // Tier 1 — default group (current behaviour).

@@ -1,0 +1,20 @@
+diff --cc src/ios/Views/Chat/UserAskCardView.swift
+index 27178f1,dfea0f8..0000000
+--- a/src/ios/Views/Chat/UserAskCardView.swift
++++ b/src/ios/Views/Chat/UserAskCardView.swift
+@@@ -453,7 -752,9 +453,15 @@@ private struct UserAskPendingCard: Vie
+                      if abs(h - questionFullHeight) > 0.5 { questionFullHeight = h }
+                  }
+                  .padding(q.type == .confirm ? 8 : 0)
+++<<<<<<< HEAD
+ +                .background(q.type == .confirm ? AnyShapeStyle(UserAskTint.confirmFill) : AnyShapeStyle(Color.clear),
+++||||||| 6eda552
+++                .background(q.type == .confirm ? AnyShapeStyle(Color(UIColor.tertiarySystemFill)) : AnyShapeStyle(Color.clear),
+++=======
++                 // [ios14] `AnyShapeStyle` is iOS 15 and both branches are plain
++                 // colours, so the ternary returns a Color directly.
++                 .compatBackground(q.type == .confirm ? Color(UIColor.tertiarySystemFill) : Color.clear,
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                              in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                  .textSelection(.enabled)
+                  .padding(.bottom, 6)

@@ -1,0 +1,174 @@
+diff --git a/src/ios/Views/Providers/ProviderQuotaSection.swift b/src/ios/Views/Providers/ProviderQuotaSection.swift
+index 42cf4ab..010c55e 100644
+--- a/src/ios/Views/Providers/ProviderQuotaSection.swift
++++ b/src/ios/Views/Providers/ProviderQuotaSection.swift
+@@ -74,17 +74,17 @@ struct ProviderQuotaSection: View {
+             if case .pools(let sid) = display, let subject = quota.subject(sid) {
+                 let pools = quota.pools(of: sid)
+                 if let newest = pools.map(\.observedAt).max(), let source = pools.first?.provenance.source {
+-                    Text(String(format: String(localized: "%@ · updated %@"),
++                    Text(String(format: AppLocalized( "%@ · updated %@"),
+                                 QuotaFormat.source(source), Self.relative(newest)))
+                 }
+                 if let err = subject.lastRefresh?.error {
+-                    Text(String(format: String(localized: "Last refresh failed: %@"), Self.message(for: err)))
++                    Text(String(format: AppLocalized( "Last refresh failed: %@"), Self.message(for: err)))
+                         .foregroundStyle(.orange)
+                 }
+                 let sharing = quota.sharingInstanceIds(for: instance.id)
+                     .compactMap { ProviderConfigStore.shared.instance(for: $0)?.label }
+                 if !sharing.isEmpty {
+-                    Text(String(format: String(localized: "Same account as “%@” — the same balance, don't add them up"),
++                    Text(String(format: AppLocalized( "Same account as “%@” — the same balance, don't add them up"),
+                                 sharing.joined(separator: "”, “")))
+                 }
+             }
+@@ -101,8 +101,8 @@ struct ProviderQuotaSection: View {
+     /// or what was checked when nothing answered.
+     static func relayDetectionText(_ d: (text: String, found: Bool, at: Date)) -> String {
+         d.found
+-            ? String(format: String(localized: "Relay type: %@ (detected %@)"), d.text, relative(d.at))
+-            : String(format: String(localized: "No balance endpoint found on this relay (%@, %@)"), d.text, relative(d.at))
++            ? String(format: AppLocalized( "Relay type: %@ (detected %@)"), d.text, relative(d.at))
++            : String(format: AppLocalized( "No balance endpoint found on this relay (%@, %@)"), d.text, relative(d.at))
+     }
+ 
+     // MARK: - Content
+@@ -167,10 +167,10 @@ struct ProviderQuotaSection: View {
+         let result = await quota.refresh(instanceId: instance.id, forced: true, reason: "manual")
+         switch result {
+         case .blocked(.serverCooldown(let until)):
+-            blockedMessage = String(format: String(localized: "The provider asked to wait until %@."),
++            blockedMessage = String(format: AppLocalized( "The provider asked to wait until %@."),
+                                     until.formatted(date: .omitted, time: .shortened))
+         case .blocked(.forcedDebounce):
+-            blockedMessage = String(localized: "Just refreshed — try again in a few seconds.")
++            blockedMessage = AppLocalized( "Just refreshed — try again in a few seconds.")
+         default:
+             blockedMessage = nil
+         }
+@@ -182,13 +182,13 @@ struct ProviderQuotaSection: View {
+         switch pool.kind {
+         case .prepaidBalance:
+             if case .currency(let code) = pool.unit {
+-                return String(format: String(localized: "Balance · %@"), code)
++                return String(format: AppLocalized( "Balance · %@"), code)
+             }
+-            return pool.vendorLabel ?? String(localized: "Balance")
+-        case .spendCap: return pool.vendorLabel ?? String(localized: "Spend limit")
+-        case .allowance: return pool.vendorLabel ?? String(localized: "Allowance")
+-        case .usageWindow: return pool.vendorLabel ?? String(localized: "Usage limit")
+-        case .rateLimit: return pool.vendorLabel ?? String(localized: "Rate limit")
++            return pool.vendorLabel ?? AppLocalized( "Balance")
++        case .spendCap: return pool.vendorLabel ?? AppLocalized( "Spend limit")
++        case .allowance: return pool.vendorLabel ?? AppLocalized( "Allowance")
++        case .usageWindow: return pool.vendorLabel ?? AppLocalized( "Usage limit")
++        case .rateLimit: return pool.vendorLabel ?? AppLocalized( "Rate limit")
+         }
+     }
+ 
+@@ -201,36 +201,36 @@ struct ProviderQuotaSection: View {
+     static func message(for reason: QuotaSubject.UnsupportedReason) -> String {
+         switch reason {
+         case .vendorHasNoQuotaAPI:
+-            return String(localized: "This provider doesn't offer a balance or quota lookup.")
++            return AppLocalized( "This provider doesn't offer a balance or quota lookup.")
+         case .unknownVendor:
+-            return String(localized: "Balance lookup isn't available for this endpoint.")
++            return AppLocalized( "Balance lookup isn't available for this endpoint.")
+         case .providerTypeUnsupported:
+-            return String(localized: "Balance lookup isn't supported for this provider yet.")
++            return AppLocalized( "Balance lookup isn't supported for this provider yet.")
+         case .passiveNotImplemented:
+-            return String(localized: "This provider only reports quota alongside replies; showing it isn't supported yet.")
++            return AppLocalized( "This provider only reports quota alongside replies; showing it isn't supported yet.")
+         case .capabilityProbeFailed:
+-            return String(localized: "This endpoint didn't answer the balance lookup. Minis will check again tomorrow, or tap refresh to check now.")
++            return AppLocalized( "This endpoint didn't answer the balance lookup. Minis will check again tomorrow, or tap refresh to check now.")
+         }
+     }
+ 
+     static func message(for err: QuotaError) -> String {
+         switch err.kind {
+         case .unauthorized:
+-            return String(localized: "The API key was rejected. Update the key to see the balance.")
++            return AppLocalized( "The API key was rejected. Update the key to see the balance.")
+         case .forbidden:
+-            return String(localized: "This key isn't allowed to read the balance.")
++            return AppLocalized( "This key isn't allowed to read the balance.")
+         case .notFound:
+-            return String(localized: "This endpoint doesn't offer a balance lookup.")
++            return AppLocalized( "This endpoint doesn't offer a balance lookup.")
+         case .rateLimited:
+-            return String(localized: "The provider is rate limiting balance lookups. Minis will try again later.")
++            return AppLocalized( "The provider is rate limiting balance lookups. Minis will try again later.")
+         case .server:
+-            return String(localized: "The provider's server returned an error. Minis will try again later.")
++            return AppLocalized( "The provider's server returned an error. Minis will try again later.")
+         case .network:
+-            return String(localized: "Couldn't reach the provider.")
++            return AppLocalized( "Couldn't reach the provider.")
+         case .badResponse, .unsupportedResponse:
+-            return String(localized: "The provider returned an unexpected answer.")
++            return AppLocalized( "The provider returned an unexpected answer.")
+         case .missingCredential:
+-            return String(localized: "Add an API key to see the balance.")
++            return AppLocalized( "Add an API key to see the balance.")
+         }
+     }
+ }
+@@ -262,11 +262,11 @@ extension QuotaTone {
+ extension QuotaStatus {
+     var localizedName: String {
+         switch self {
+-        case .available: return String(localized: "Available")
+-        case .low: return String(localized: "Low")
+-        case .rateLimited: return String(localized: "Rate limited")
+-        case .exhausted: return String(localized: "Used up")
+-        case .unknown: return String(localized: "Unknown")
++        case .available: return AppLocalized( "Available")
++        case .low: return AppLocalized( "Low")
++        case .rateLimited: return AppLocalized( "Rate limited")
++        case .exhausted: return AppLocalized( "Used up")
++        case .unknown: return AppLocalized( "Unknown")
+         }
+     }
+ }
+@@ -296,8 +296,8 @@ struct QuotaStatusChip: View {
+     var body: some View {
+         let tone = QuotaToneRules.tone(status)
+         let label = status.freshness == .stale && tone != .muted
+-            ? String(format: String(localized: "%@ · stale"), status.status.localizedName)
+-            : (status.freshness == .expired ? String(localized: "Expired") : status.status.localizedName)
++            ? String(format: AppLocalized( "%@ · stale"), status.status.localizedName)
++            : (status.freshness == .expired ? AppLocalized( "Expired") : status.status.localizedName)
+         HStack(spacing: 4) {
+             Circle().fill(tone.color).frame(width: 6, height: 6)
+             Text(label)
+@@ -331,7 +331,7 @@ struct QuotaWindowLine: View {
+                         .font(.caption.monospacedDigit())
+                         .foregroundStyle(tone == .healthy ? Color.secondary : tone.color)
+                 } else if let r = window.amounts?.remaining {
+-                    Text(String(format: String(localized: "%@ left"), QuotaFormat.amount(r, unit: pool.unit)))
++                    Text(String(format: AppLocalized( "%@ left"), QuotaFormat.amount(r, unit: pool.unit)))
+                         .font(.caption.monospacedDigit())
+                         .foregroundStyle(.secondary)
+                 }
+@@ -340,7 +340,7 @@ struct QuotaWindowLine: View {
+                 QuotaUsageBar(fraction: fraction, tone: tone)
+             }
+             if let reset = window.resetsAt {
+-                Text(String(format: String(localized: "Resets %@"), ProviderQuotaSection.relative(reset)))
++                Text(String(format: AppLocalized( "Resets %@"), ProviderQuotaSection.relative(reset)))
+                     .font(.caption2)
+                     .foregroundStyle(.secondary)
+             }
+@@ -436,7 +436,7 @@ struct QuotaPoolRow: View {
+                 if let fraction = QuotaBarRules.poolFraction(pool) {
+                     QuotaUsageBar(fraction: fraction, tone: tone)
+                 }
+-                Text(String(format: String(localized: "%@ of %@ used"),
++                Text(String(format: AppLocalized( "%@ of %@ used"),
+                             QuotaFormat.amount(used, unit: pool.unit), QuotaFormat.amount(total, unit: pool.unit))
+                      + (util.map { " · " + QuotaFormat.percent($0.percent) } ?? ""))
+                     .font(.caption)

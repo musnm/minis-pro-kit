@@ -1,0 +1,48 @@
+diff --git a/src/ios/Views/Settings/BackupCategoryIcon.swift b/src/ios/Views/Settings/BackupCategoryIcon.swift
+index ddfb8a4..f1647ab 100644
+--- a/src/ios/Views/Settings/BackupCategoryIcon.swift
++++ b/src/ios/Views/Settings/BackupCategoryIcon.swift
+@@ -32,10 +32,9 @@ struct BackupActionIcon: View {
+ 
+     var body: some View {
+         Image(systemName: systemName)
+-            .font(.system(size: 9))
+-            .foregroundStyle(.white)
+-            .frame(width: 21, height: 21)
+-            .background(tint, in: Circle())
++            .font(.system(size: 16))
++            .foregroundColor(.primary)
++            .frame(width: 25, height: 25)
+     }
+ }
+ 
+@@ -44,10 +43,9 @@ struct BackupCategoryIcon: View {
+ 
+     var body: some View {
+         Image(systemName: Self.symbol(for: category))
+-            .font(.system(size: 13, weight: .semibold))
+-            .foregroundStyle(.white)
++            .font(.system(size: 16, weight: .semibold))
++            .foregroundColor(.primary)
+             .frame(width: 28, height: 28)
+-            .background(Self.tint(for: category), in: Circle())
+     }
+ 
+     static func symbol(for c: BackupCategory) -> String {
+@@ -66,13 +64,13 @@ struct BackupCategoryIcon: View {
+     static func tint(for c: BackupCategory) -> Color {
+         switch c {
+         case .chats: return .blue
+-        case .sharedFiles: return .indigo
++        case .sharedFiles: return Color(UIColor.systemIndigo)
+         case .skills: return .orange
+         case .memory: return .pink
+-        case .providers: return .teal
++        case .providers: return Color(UIColor.systemTeal)
+         case .mcpServers: return .cyan
+         case .voiceCorrections: return .purple
+-        case .environmentVariables: return .brown
++        case .environmentVariables: return Color.compatBrown
+         }
+     }
+ }

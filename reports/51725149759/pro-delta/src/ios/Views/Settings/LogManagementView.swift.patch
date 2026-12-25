@@ -1,0 +1,64 @@
+diff --git a/src/ios/Views/Settings/LogManagementView.swift b/src/ios/Views/Settings/LogManagementView.swift
+index 52a28ec..483c8f5 100644
+--- a/src/ios/Views/Settings/LogManagementView.swift
++++ b/src/ios/Views/Settings/LogManagementView.swift
+@@ -188,7 +188,7 @@ struct LogManagementView: View {
+ 
+             if !vm.logFiles.isEmpty {
+                 Section {
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showDeleteAllConfirm = true
+                     } label: {
+                         HStack {
+@@ -204,8 +204,8 @@ struct LogManagementView: View {
+             }
+         }
+         .toolbar {
++            ToolbarItemGroup(placement: .compatTopBarTrailing) {
+             if !vm.logFiles.isEmpty && tab == "logs" {
+-                ToolbarItem(placement: .topBarTrailing) {
+                     Button {
+                         showShareSheet = true
+                     } label: {
+@@ -217,14 +217,17 @@ struct LogManagementView: View {
+         .sheet(isPresented: $showShareSheet) {
+             LogShareSheet(urls: vm.logFiles.map(\.url))
+         }
+-        .alert("Delete All Logs?", isPresented: $showDeleteAllConfirm) {
+-            Button("Delete All", role: .destructive) {
++        .compatAlert(AppLocalized("Delete All Logs?"), isPresented: $showDeleteAllConfirm,
++            message: "This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.") {
++
++            CompatAlertAction(AppLocalized("Delete All"), role: .destructive) {
+                 LoggingManager.shared.deleteAllLogs()
+                 vm.load()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("This will delete \(vm.format(vm.totalSize)) of log files. This action cannot be undone.")
+         }
+     }
+ }
+@@ -249,7 +252,7 @@ struct LogDetailView: View {
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar {
+             ToolbarItem(placement: .topBarTrailing) {
+-                ShareLink(item: url)
++                CompatShareLink(item: url)
+             }
+         }
+         .task {
+@@ -269,7 +272,7 @@ private struct LogTextView: UIViewRepresentable {
+     let text: String
+ 
+     func makeUIView(context: Context) -> UITextView {
+-        let textView = UITextView(usingTextLayoutManager: true)
++        let textView = Compat14TextViewFactory.make()
+         textView.isEditable = false
+         textView.isSelectable = true
+         textView.backgroundColor = .clear

@@ -1,0 +1,19 @@
+diff --git a/src/ios/Views/ContentView/ContentView+RemoteSessions.swift b/src/ios/Views/ContentView/ContentView+RemoteSessions.swift
+index 53c6a91..9c82eff 100644
+--- a/src/ios/Views/ContentView/ContentView+RemoteSessions.swift
++++ b/src/ios/Views/ContentView/ContentView+RemoteSessions.swift
+@@ -44,7 +44,13 @@ extension ContentView {
+             Section {
+                 ForEach(entry.ids, id: \.self) { sessionId in
+                     if let session = byId["\(entry.deviceId):\(sessionId)"] {
+-                        NavigationLink(value: "remote:\(entry.deviceId):\(session.id)") {
++                        // [ios14] `NavigationLink(value:)` is iOS 16. The compat
++                        // link keeps the value for the 16+ stack and falls back to
++                        // an explicit destination push on 14/15, which is why the
++                        // destination builder is duplicated here.
++                        CompatValueNavigationLink(value: "remote:\(entry.deviceId):\(session.id)") {
++                            chatStackDestination(for: "remote:\(entry.deviceId):\(session.id)")
++                        } label: {
+                             RemoteSessionRow(session: session)
+                         }
+                         .listRowInsets(EdgeInsets())

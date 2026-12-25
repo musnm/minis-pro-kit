@@ -1,0 +1,89 @@
+diff --cc src/ios/Views/Chat/ChatExportRenderer.swift
+index f19bcfc,f374e50..0000000
+--- a/src/ios/Views/Chat/ChatExportRenderer.swift
++++ b/src/ios/Views/Chat/ChatExportRenderer.swift
+@@@ -298,44 -287,25 +298,84 @@@ private struct ChatExportHeaderView: Vi
+      private var avatar: some View {
+          let icon = SoulStore.cachedMetadata.icon
+          let size = Self.avatarSize
+++<<<<<<< HEAD
+ +        if SoulIconImage.decode(icon) != nil {
+ +            SoulIconView(icon: icon, size: size, cornerRadius: size / 2)
+ +                .frame(width: size, height: size)
+ +                .clipShape(Circle())
+ +                .overlay(Circle().stroke(Color(uiColor: .separator), lineWidth: 0.5))
+ +        } else if icon.isEmpty, let sparkle = Self.defaultSparkle {
+ +            Image(uiImage: sparkle)
+ +                .resizable()
+ +                .scaledToFit()
+ +                .frame(width: size * Self.glyphScale, height: size * Self.glyphScale)
+ +                .frame(width: size, height: size)
+ +        } else {
+ +            SoulIconView(icon: icon, size: size * Self.glyphScale)
+ +                .frame(width: size, height: size)
+ +        }
+ +    }
+ +
+ +    /// Glyph size within the avatar box: 22 of 28 pt, the in-app header's 22 pt glyph.
+ +    private static let glyphScale: CGFloat = 22.0 / 28.0
+ +
+ +    /// [FIX-261107-03] The in-app header's gradient sparkle as a transparent 3x
+ +    /// bitmap (see `avatar`). Nil only if rendering fails; the emoji sparkle is
+ +    /// drawn instead.
+ +    @MainActor private static let defaultSparkle: UIImage? = {
+ +        let points = avatarSize * glyphScale
+ +        let renderer = ImageRenderer(content:
+ +            Image(systemName: "sparkles")
+ +                .font(.system(size: points, weight: .semibold))
+ +                .foregroundStyle(LinearGradient(
+++||||||| 6eda552
+++        let isImage = SoulIconImage.decode(icon) != nil
+++        ZStack {
+++            Circle().fill(Color(uiColor: .secondarySystemBackground))
+++            SoulIconView(
+++                icon: icon,
+++                size: isImage ? size : size * 0.55,
+++                sparkleGradient: LinearGradient(
+++=======
++         let isImage = SoulIconImage.decode(icon) != nil
++         ZStack {
++             Circle().fill(Color(compat14UIColor: .secondarySystemBackground))
++             SoulIconView(
++                 icon: icon,
++                 size: isImage ? size : size * 0.55,
++                 sparkleGradient: LinearGradient(
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                      colors: [Color(red: 0.72, green: 0.69, blue: 0.59),
+                               Color(red: 0.6, green: 0.6, blue: 0.55)],
+                      startPoint: .topLeading,
+++<<<<<<< HEAD
+ +                    endPoint: .bottomTrailing))
+ +        )
+ +        renderer.scale = 3
+ +        renderer.isOpaque = false
+ +        return renderer.uiImage
+ +    }()
+++||||||| 6eda552
+++                    endPoint: .bottomTrailing
+++                ),
+++                cornerRadius: isImage ? size / 2 : nil
+++            )
+++        }
+++        .frame(width: size, height: size)
+++        .clipShape(Circle())
+++        .overlay(Circle().stroke(Color(uiColor: .separator), lineWidth: 0.5))
+++    }
+++=======
++                     endPoint: .bottomTrailing
++                 ),
++                 cornerRadius: isImage ? size / 2 : nil
++             )
++         }
++         .frame(width: size, height: size)
++         .clipShape(Circle())
++         .overlay(Circle().stroke(Color(compat14UIColor: .separator), lineWidth: 0.5))
++     }
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+  
+      /// "model · date" on one line when it fits; otherwise one part per line, so a
+      /// narrow page never splits the date itself. Chosen by layout rather than by

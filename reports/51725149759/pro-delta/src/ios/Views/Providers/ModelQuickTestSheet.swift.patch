@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/Providers/ModelQuickTestSheet.swift b/src/ios/Views/Providers/ModelQuickTestSheet.swift
+index 626fbc9..eae152e 100644
+--- a/src/ios/Views/Providers/ModelQuickTestSheet.swift
++++ b/src/ios/Views/Providers/ModelQuickTestSheet.swift
+@@ -78,7 +78,7 @@ struct ModelQuickTestSheet: View {
+         HStack(spacing: 10) {
+             Image(systemName: "bolt.badge.checkmark")
+                 .font(.title3)
+-                .foregroundStyle(.tint)
++                .foregroundColor(.accentColor)
+                 .frame(width: 34, height: 34)
+                 .background(Color.accentColor.opacity(0.12))
+                 .clipShape(RoundedRectangle(cornerRadius: 8))
+@@ -376,7 +376,7 @@ private struct TestCard: View {
+     var body: some View {
+         VStack(alignment: .leading, spacing: 8) {
+             HStack(spacing: 8) {
+-                Image(systemName: run.kind.icon).foregroundStyle(.tint)
++                Image(systemName: run.kind.icon).foregroundColor(.accentColor)
+                 Text(run.kind.title).font(.subheadline.weight(.semibold))
+                 Spacer()
+                 statusBadge

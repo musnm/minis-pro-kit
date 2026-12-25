@@ -1,0 +1,42 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift b/src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift
+index 4f0fba2..f0d169f 100644
+--- a/src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift
++++ b/src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift
+@@ -41,7 +41,7 @@ struct CompactSummarySheet: View {
+                     .padding(.top, 8)
+                 if onRevert != nil {
+                     Divider()
+-                    Button(role: .destructive) {
++                    CompatRoleButton(.destructive) {
+                         showRevertConfirm = true
+                     } label: {
+                         HStack(spacing: 6) {
+@@ -76,18 +76,21 @@ struct CompactSummarySheet: View {
+                     }
+                 }
+             }
+-            .alert("Revert this compact?", isPresented: $showRevertConfirm) {
+-                Button("Cancel", role: .cancel) {}
+-                Button("Revert", role: .destructive) {
++            .compatAlert(AppLocalized("Revert this compact?"), isPresented: $showRevertConfirm,
++                message: AppLocalized("The summary will be discarded and the messages it covered will become active again. This may push the conversation past the model's context window — if that happens, long-press a message to re-compact from that point.")) {
++
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++                }
++                CompatAlertAction(AppLocalized("Revert"), role: .destructive) {
+                     let action = onRevert
+                     dismiss()
+                     action?()
+-                }
+-            } message: {
+-                Text("The summary will be discarded and the messages it covered will become active again. This may push the conversation past the model's context window — if that happens, long-press a message to re-compact from that point.")
++
+             }
+         }
+-        .presentationDetents([.large])
++        }
++        .compatDetents([.large])
+     }
+ }
+ 

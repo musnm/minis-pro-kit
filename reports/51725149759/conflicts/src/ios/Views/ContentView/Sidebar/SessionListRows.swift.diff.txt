@@ -1,0 +1,96 @@
+diff --cc src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+index e60fb3c,1401283..0000000
+--- a/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+@@@ -78,11 -67,10 +78,11 @@@ struct SessionStackRow: View 
+              // SessionRow's cheap custom ==.
+              .equatable()
+          }
+ -        .buttonStyle(SessionRowPressStyle())
+ +        .buttonStyle(SessionRowPressStyle(inFolder: inFolder, isLastInFolder: isLastInFolder))
+ +        .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
+          // Entry D: long-press then move drags the session id; the system
+          // arbitrates against .contextMenu on the same press.
+-         .draggable(session.id)
++         .compatDraggableText(session.id)
+          .overlay {
+              if isRegeneratingTitle {
+                  ZStack {
+@@@ -149,14 -125,10 +149,20 @@@ struct SessionSplitRow: View 
+              isActive: isActive,
+              isSuspended: isSuspended,
+              highlightQuery: highlightQuery,
+ -            matchSnippet: matchSnippet
+ +            matchSnippet: matchSnippet,
+ +            topInset: SessionRowInsets.top(inFolder: inFolder),
+ +            bottomInset: SessionRowInsets.bottom(inFolder: inFolder, isLast: isLastInFolder),
+ +            unreadSource: unreadSource
+          )
+          .equatable()
+++<<<<<<< HEAD
+ +        .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
+ +        .draggable(session.id)
+++||||||| 6eda552
+++        .draggable(session.id)
+++=======
++         .compatDraggableText(session.id)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          .overlay {
+              if isRegeneratingTitle {
+                  ZStack {
+@@@ -185,13 -155,25 +191,55 @@@
+              ZStack {
+                  if inFolder {
+                      FolderMemberRowBackground(isLast: isLastInFolder)
+++<<<<<<< HEAD
+ +                        .overlay { if isDropTarget { FolderMemberRowDropTint(isLast: isLastInFolder) } }
+ +                }
+ +                // Flush selection band inside the group; the last member's
+ +                // band takes the container's bottom radii.
+ +                if isHighlighted {
+ +                    SessionRowFill(inFolder: inFolder, isLastInFolder: isLastInFolder,
+ +                                   color: Self.highlightFill)
+++||||||| 6eda552
+++                    // Flush selection band inside the group; the last member's
+++                    // band takes the container's bottom radii.
+++                    if isHighlighted {
+++                        UnevenRoundedRectangle(
+++                            topLeadingRadius: 0,
+++                            bottomLeadingRadius: isLastInFolder ? 16 : 0,
+++                            bottomTrailingRadius: isLastInFolder ? 16 : 0,
+++                            topTrailingRadius: 0,
+++                            style: .continuous
+++                        )
+++                        .fill(Self.highlightFill)
+++                        .padding(.horizontal, 6)
+++                        .padding(.bottom, isLastInFolder ? 4 : 0)
+++                    }
+++                } else {
+++                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+++                        .fill(isHighlighted ? Self.highlightFill : Color.clear)
+++                        .padding(.horizontal, 6)
+++                        .padding(.vertical, 2)
+++=======
++                     // Flush selection band inside the group; the last member's
++                     // band takes the container's bottom radii.
++                     if isHighlighted {
++                         UnevenRoundedShape(
++                             topLeadingRadius: 0,
++                             bottomLeadingRadius: isLastInFolder ? 16 : 0,
++                             bottomTrailingRadius: isLastInFolder ? 16 : 0,
++                             topTrailingRadius: 0,
++                             style: .continuous
++                         )
++                         .fill(Self.highlightFill)
++                         .padding(.horizontal, 6)
++                         .padding(.bottom, isLastInFolder ? 4 : 0)
++                     }
++                 } else {
++                     RoundedRectangle(cornerRadius: 10, style: .continuous)
++                         .fill(isHighlighted ? Self.highlightFill : Color.clear)
++                         .padding(.horizontal, 6)
++                         .padding(.vertical, 2)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                  }
+              }
+          )

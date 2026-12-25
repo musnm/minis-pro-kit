@@ -1,0 +1,87 @@
+diff --git a/src/ios/Views/Chat/MinisMediaViews.swift b/src/ios/Views/Chat/MinisMediaViews.swift
+index b908b1a..1bb88f0 100644
+--- a/src/ios/Views/Chat/MinisMediaViews.swift
++++ b/src/ios/Views/Chat/MinisMediaViews.swift
+@@ -522,7 +522,7 @@ struct AsyncVideoTile: View {
+                     .font(.system(size: 10))
+                     .foregroundStyle(.white)
+                     .padding(4)
+-                    .background(.black.opacity(0.5))
++                    .compatBackground(Color.black.opacity(0.5))
+                     .clipShape(Circle())
+                     .padding(4)
+             }
+@@ -612,8 +612,8 @@ struct AsyncCacheURLImageTile: View {
+ /// presentation lives on AIChatView (a stable NavigationStack root), and cell-level
+ /// views forward URL taps up through this environment action.
+ struct OpenMinisURLAction {
+-    var handler: (URL) -> OpenURLAction.Result
+-    func callAsFunction(_ url: URL) -> OpenURLAction.Result { handler(url) }
++    var handler: (URL) -> CompatURLActionResult
++    func callAsFunction(_ url: URL) -> CompatURLActionResult { handler(url) }
+ }
+ 
+ private struct OpenMinisURLKey: EnvironmentKey {
+@@ -635,7 +635,7 @@ struct MinisOpenURLHandler: ViewModifier {
+ 
+     func body(content: Content) -> some View {
+         content
+-            .environment(\.openURL, OpenURLAction { url in
++            .compatOpenURL(CompatOpenURLAction { url in
+                 openMinisURL(url)
+             })
+     }
+@@ -686,7 +686,7 @@ private struct MinisImageView: View {
+         } else if let url {
+             // Fall through to default async loading for non-minis URLs
+             let maxH = UIScreen.main.bounds.height / 2
+-            AsyncImage(url: url) { phase in
++            Compat14AsyncImage(url: url) { phase in
+                 switch phase {
+                 case .success(let image):
+                     image
+@@ -833,18 +833,18 @@ struct MinisImageFilePreviewView: View {
+                 ProgressView()
+                     .tint(.white)
+             }
+-            .overlay(alignment: .topLeading) {
++            .overlay(Group {
+                 Button { dismiss() } label: {
+                     Image(systemName: "xmark")
+                         .font(.body.weight(.semibold))
+                         .foregroundStyle(ChatColors.primaryText)
+                         .frame(width: 44, height: 44)
+                         .contentShape(Circle())
+-                        .background(.ultraThinMaterial, in: Circle())
++                        .compatBackground(CompatMaterial.ultraThin, in: Circle())
+                 }
+                 .padding(.horizontal)
+                 .padding(.top, 2)
+-            }
++            }, alignment: .topLeading)
+             .onAppear {
+                 if let data = try? Data(contentsOf: fileURL),
+                    let img = UIImage(data: data) {
+@@ -984,7 +984,7 @@ private struct MinisTextView: UIViewRepresentable {
+     let text: String
+ 
+     func makeUIView(context: Context) -> UITextView {
+-        let textView = UITextView(usingTextLayoutManager: true)
++        let textView = Compat14TextViewFactory.make()
+         textView.isEditable = false
+         textView.isSelectable = true
+         textView.backgroundColor = .clear
+@@ -1170,11 +1170,11 @@ struct MinisHTMLPreviewView: View {
+                                       sourceSessionId: AIChatViewModel.activeSessionId)
+                 }
+         }
+-        .presentationDetents([.large])
++        .compatDetents([.large])
+         // [T-ios-html-preview-wide-sheet] Widen to a page-style sheet on
+         // iPad/Mac, matching MinisMarkdownPreviewView. iPhone unaffected.
+         .modifier(WideSheetSizingModifier())
+-        .presentationDragIndicator(.hidden)
++        .compatDragIndicator(.hidden)
+         .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+     }
+ }

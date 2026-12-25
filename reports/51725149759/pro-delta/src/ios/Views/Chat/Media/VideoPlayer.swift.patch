@@ -1,0 +1,40 @@
+diff --git a/src/ios/Views/Chat/Media/VideoPlayer.swift b/src/ios/Views/Chat/Media/VideoPlayer.swift
+index b1e20ed..e8331fd 100644
+--- a/src/ios/Views/Chat/Media/VideoPlayer.swift
++++ b/src/ios/Views/Chat/Media/VideoPlayer.swift
+@@ -242,7 +242,7 @@ struct MinisVideoFullscreenPlayer: View {
+                                 .foregroundStyle(ChatColors.primaryText)
+                                 .frame(width: 44, height: 44)
+                                 .contentShape(Circle())
+-                                .background(.ultraThinMaterial, in: Circle())
++                                .compatBackground(CompatMaterial.ultraThin, in: Circle())
+                         }
+ 
+                         Spacer()
+@@ -269,7 +269,7 @@ struct MinisVideoFullscreenPlayer: View {
+                             .foregroundStyle(ChatColors.primaryText)
+                             .frame(width: 44, height: 44)
+                             .contentShape(Circle())
+-                            .background(.ultraThinMaterial, in: Circle())
++                            .compatBackground(CompatMaterial.ultraThin, in: Circle())
+                         }
+                         .disabled(saveStatus == .saving || saveStatus == .saved)
+ 
+@@ -282,7 +282,7 @@ struct MinisVideoFullscreenPlayer: View {
+                                 .foregroundStyle(ChatColors.primaryText)
+                                 .frame(width: 44, height: 44)
+                                 .contentShape(Circle())
+-                                .background(.ultraThinMaterial, in: Circle())
++                                .compatBackground(CompatMaterial.ultraThin, in: Circle())
+                         }
+                     }
+                     .padding(.horizontal)
+@@ -377,7 +377,7 @@ struct MinisVideoFullscreenPlayer: View {
+             if let item = p.currentItem {
+                 Task { @MainActor in
+                     // Wait for duration to become available
+-                    let dur = try? await item.asset.load(.duration)
++                    let dur = await Compat14MediaLoading.duration(of: item.asset)
+                     if let dur, dur.isNumeric {
+                         duration = dur.seconds
+                     }

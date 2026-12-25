@@ -1,0 +1,79 @@
+diff --git a/src/ios/Views/Backup/ICloudBackupView.swift b/src/ios/Views/Backup/ICloudBackupView.swift
+index 0dce7fc..b1b621b 100644
+--- a/src/ios/Views/Backup/ICloudBackupView.swift
++++ b/src/ios/Views/Backup/ICloudBackupView.swift
+@@ -125,26 +125,29 @@ struct ICloudBackupView: View {
+         .alert("Restore Backup", isPresented: .init(
+             get: { showRestoreConfirm != nil },
+             set: { if !$0 { showRestoreConfirm = nil } }
+-        )) {
+-            Button("Cancel", role: .cancel) { showRestoreConfirm = nil }
+-            Button("Restore", role: .destructive) {
++        ),
++            message: showRestoreConfirm.map { "This will replace your current \($0.category.displayName.lowercased()) data with the backup from \($0.date.compat14Formatted(date: .abbreviated, time: .shortened)). This cannot be undone." }
++        ) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                showRestoreConfirm = nil 
++            }
++            CompatAlertAction(AppLocalized("Restore"), role: .destructive) {
+                 if let entry = showRestoreConfirm {
+                     performRestore(entry: entry)
+                 }
+-            }
+-        } message: {
+-            if let entry = showRestoreConfirm {
+-                Text("This will replace your current \(entry.category.displayName.lowercased()) data with the backup from \(entry.date.formatted(date: .abbreviated, time: .shortened)). This cannot be undone.")
++
+             }
+         }
+         .alert("Error", isPresented: .init(
+             get: { showError != nil },
+             set: { if !$0 { showError = nil } }
+-        )) {
+-            Button("OK") { showError = nil }
+-        } message: {
+-            if let error = showError {
+-                Text(error)
++        ),
++            message: showError
++        ) {
++
++            CompatAlertAction(AppLocalized("OK")) {
++                showError = nil 
+             }
+         }
+     }
+@@ -172,19 +175,16 @@ struct ICloudBackupView: View {
+             }
+         }
+         .swipeActions(edge: .trailing) {
+-            Button(role: .destructive) {
++
++            CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                 deleteBackup(entry)
+-            } label: {
+-                Label("Delete", systemImage: "trash")
+             }
+         }
+         .swipeActions(edge: .leading) {
+-            Button {
++
++            CompatSwipeAction(AppLocalized("Restore"), systemImage: "arrow.counterclockwise", tint: .blue) {
+                 showRestoreConfirm = entry
+-            } label: {
+-                Label("Restore", systemImage: "arrow.counterclockwise")
+             }
+-            .tint(.blue)
+         }
+         .contextMenu {
+             Button {
+@@ -194,7 +194,7 @@ struct ICloudBackupView: View {
+             }
+             .disabled(manager.isRestoring || manager.isBackingUp)
+ 
+-            Button(role: .destructive) {
++            CompatRoleButton(.destructive) {
+                 deleteBackup(entry)
+             } label: {
+                 Label("Delete", systemImage: "trash")

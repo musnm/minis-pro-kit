@@ -1,0 +1,55 @@
+diff --git a/src/ios/Views/Providers/QuotaPickerHints.swift b/src/ios/Views/Providers/QuotaPickerHints.swift
+index 08bc996..0816c1f 100644
+--- a/src/ios/Views/Providers/QuotaPickerHints.swift
++++ b/src/ios/Views/Providers/QuotaPickerHints.swift
+@@ -89,7 +89,7 @@ struct QuotaSectionHeaderBadge: View {
+                 // header's layout is unchanged.
+                 .offset(y: 2)
+                 .textCase(nil)
+-                .accessibilityLabel(Text(String(format: String(localized: "Account quota: %@"), text)))
++                .accessibilityLabel(Text(String(format: AppLocalized( "Account quota: %@"), text)))
+                 .accessibilityHint(Text("Shows quota details"))
+             }
+         }
+@@ -153,12 +153,12 @@ struct ModelQuotaMemberPill: View {
+         var value = p.text
+         switch p.level {
+         case .normal: break
+-        case .low: value += String(localized: ", quota low")
+-        case .depleted: value += ", " + String(localized: "Quota used up")
++        case .low: value += AppLocalized( ", quota low")
++        case .depleted: value += ", " + AppLocalized( "Quota used up")
+         }
+-        if p.isManual { return String(format: String(localized: "Manually mapped quota for this model: %@"), value) }
+-        if p.isModelSpecific { return String(format: String(localized: "This model's own quota: %@"), value) }
+-        return String(format: String(localized: "Account quota: %@"), value)
++        if p.isManual { return String(format: AppLocalized( "Manually mapped quota for this model: %@"), value) }
++        if p.isModelSpecific { return String(format: AppLocalized( "This model's own quota: %@"), value) }
++        return String(format: AppLocalized( "Account quota: %@"), value)
+     }
+ }
+ 
+@@ -199,8 +199,8 @@ struct ModelQuotaHintView: View {
+ extension ModelQuotaHintView {
+     static func spoken(_ value: String, isManual: Bool) -> String {
+         isManual
+-            ? String(format: String(localized: "Manually mapped quota for this model: %@"), value)
+-            : String(format: String(localized: "This model's own quota: %@"), value)
++            ? String(format: AppLocalized( "Manually mapped quota for this model: %@"), value)
++            : String(format: AppLocalized( "This model's own quota: %@"), value)
+     }
+ }
+ 
+@@ -239,9 +239,9 @@ enum QuotaHintStyle {
+ 
+     static func word(_ s: QuotaStatus) -> String {
+         switch s {
+-        case .exhausted: return String(localized: "Quota used up")
+-        case .rateLimited: return String(localized: "Rate limited")
+-        case .low: return String(localized: "Quota low")
++        case .exhausted: return AppLocalized( "Quota used up")
++        case .rateLimited: return AppLocalized( "Rate limited")
++        case .low: return AppLocalized( "Quota low")
+         case .available, .unknown: return ""
+         }
+     }

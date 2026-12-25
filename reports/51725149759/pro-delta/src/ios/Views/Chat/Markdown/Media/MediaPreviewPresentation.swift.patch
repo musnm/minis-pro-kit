@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/Markdown/Media/MediaPreviewPresentation.swift b/src/ios/Views/Chat/Markdown/Media/MediaPreviewPresentation.swift
+index 0d2fbdf..5958159 100644
+--- a/src/ios/Views/Chat/Markdown/Media/MediaPreviewPresentation.swift
++++ b/src/ios/Views/Chat/Markdown/Media/MediaPreviewPresentation.swift
+@@ -142,7 +142,7 @@ final class AudioTapGesture: UITapGestureRecognizer {
+         // Playback continues seamlessly — global player is shared with preview
+         let preview = MinisAudioPreviewView(fileURL: url)
+         let hosting = UIHostingController(rootView: preview)
+-        if let sheet = hosting.sheetPresentationController {
++        if #available(iOS 15.0, *), let sheet = hosting.sheetPresentationController {
+             sheet.detents = [.large()]
+             sheet.prefersGrabberVisible = false
+         }

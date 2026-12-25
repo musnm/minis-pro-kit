@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/AlwaysOnOverlay.swift b/src/ios/Views/Chat/AlwaysOnOverlay.swift
+index b2d0d3d..782fb34 100644
+--- a/src/ios/Views/Chat/AlwaysOnOverlay.swift
++++ b/src/ios/Views/Chat/AlwaysOnOverlay.swift
+@@ -163,7 +163,7 @@ struct AlwaysOnOverlayView: View {
+             soul = SoulStore.cachedMetadata
+         }
+         .statusBarHidden(true)
+-        .persistentSystemOverlays(.hidden)
++        .compatPersistentSystemOverlaysHidden()
+     }
+ 
+     private var content: some View {

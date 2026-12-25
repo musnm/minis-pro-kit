@@ -1,0 +1,33 @@
+diff --git a/src/ios/Agent/BrowserUse/BrowserHistory.swift b/src/ios/Agent/BrowserUse/BrowserHistory.swift
+index ec0e4fc..6533c74 100644
+--- a/src/ios/Agent/BrowserUse/BrowserHistory.swift
++++ b/src/ios/Agent/BrowserUse/BrowserHistory.swift
+@@ -135,7 +135,9 @@ struct BrowserHistoryView: View {
+             .toolbar {
+                 ToolbarItem(placement: .topBarLeading) {
+                     if !historyStore.entries.isEmpty {
+-                        Button("Clear", role: .destructive) {
++                        // `Button(role:)` is iOS 15; the confirm dialog still
++                        // guards the action, so only the red tint is lost.
++                        Button(AppLocalized("Clear")) {
+                             showClearConfirm = true
+                         }
+                     }
+@@ -144,12 +146,13 @@ struct BrowserHistoryView: View {
+                     Button("Done") { dismiss() }
+                 }
+             }
+-            .confirmationDialog("Clear Browsing History?", isPresented: $showClearConfirm, titleVisibility: .visible) {
+-                Button("Clear All History", role: .destructive) {
++            .compatConfirmationDialog(AppLocalized("Clear Browsing History?"), isPresented: $showClearConfirm, titleVisibility: .visible,
++                message: AppLocalized("This will remove all browsing history from the past 7 days.")) {
++
++                CompatAlertAction(AppLocalized("Clear All History"), role: .destructive) {
+                     historyStore.clearAll()
++
+                 }
+-            } message: {
+-                Text("This will remove all browsing history from the past 7 days.")
+             }
+         }
+     }

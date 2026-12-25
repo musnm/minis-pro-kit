@@ -1,0 +1,67 @@
+diff --cc src/ios/Views/ContentView/ContentView+SessionList.swift
+index 4947b98,ccdfaef..0000000
+--- a/src/ios/Views/ContentView/ContentView+SessionList.swift
++++ b/src/ios/Views/ContentView/ContentView+SessionList.swift
+@@@ -400,18 -286,9 +400,24 @@@ extension ContentView 
+          #endif
+          .opacity(didInitialLoad ? 1 : 0)
+          .overlay { if didInitialLoad, filteredSessions.isEmpty, !isSearching { emptyState } }
+++<<<<<<< HEAD
+ +        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+ +        // [FIX-261107-10] iOS 16 only: transaction size into the crash context.
+ +        .modifier(IOS16TransactionProbeModifier())
+++||||||| 6eda552
+++        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+++=======
++         .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          .safeAreaInset(edge: .bottom) {
+              if isSelecting { selectionToolbar }
+ +            // [UI-261025-02] In the vertical bar search and new chat are bar
+ +            // items; only the search bar, while searching, sits at the bottom
+ +            // of the list.
+ +            else if homeUsesVerticalBar { homeSearchRow }
+ +            // [FIX-261027-01] One column on a horizontal bar (every other
+ +            // iPhone, Slide Over): the floating buttons in the bottom corners,
+ +            // with the search bar beside new chat while searching.
+              else if !hidesFABForOnboarding(listIsEmpty: filteredSessions.isEmpty) { fabRow }
+          }
+          // [T-home-fab-keyboard-inset] Mirror of the voice panel's structural
+@@@ -540,25 -375,19 +546,31 @@@
+          // [T-macos27-liquid-glass-navbar] See MacOS27GlassWorkaround. Applied to
+          // the Mac sidebar List only; the iPhone compact list (the other branch
+          // of sessionList) is unaffected and does not get it.
+-         .modifier(MacOS27OpaqueNavigationBar(background: Material.bar))
++         .macos27OpaqueNavigationBar()
+          .opacity(didInitialLoad ? 1 : 0)
+          .overlay { if didInitialLoad, displaySessions.isEmpty, !isSearching { emptyState } }
+++<<<<<<< HEAD
+ +        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+ +        // [FIX-261107-10] iOS 16 only: transaction size into the crash context.
+ +        .modifier(IOS16TransactionProbeModifier())
+++||||||| 6eda552
+++        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
+++=======
++         .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          .safeAreaInset(edge: .bottom) {
+              if isSelecting { selectionToolbar }
+ +            // [UI-261025-04] Two columns: the floating buttons, in the list
+ +            // column's bottom corner.
+              else if !hidesFABForOnboarding(listIsEmpty: displaySessions.isEmpty) { fabRow }
+          }
+ -        // [T-home-fab-keyboard-inset] Same structural immunity as the compact
+ -        // list above — see that call site for the full rationale. On iPad the
+ -        // sidebar column never hosts a keyboard unless the inline search bar
+ -        // is open (the chat column's composer avoidance is its own subtree).
+ -        .ignoresSafeArea(.keyboard, edges: showSearchBar ? [] : .bottom)
+ +        // [UI-261025-04] No keyboard immunity in two columns (it was
+ +        // [T-home-fab-keyboard-inset], as the compact list above): the
+ +        // keyboard of the chat column's composer covers this column's bottom
+ +        // too, and the floating buttons have to rise above it - the inset
+ +        // they live in follows the keyboard. The cost is the case that
+ +        // immunity guarded: a stale keyboard inset (stranded responder)
+ +        // lifts the buttons until it clears.
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar { sidebarToolbarContent }
+          }

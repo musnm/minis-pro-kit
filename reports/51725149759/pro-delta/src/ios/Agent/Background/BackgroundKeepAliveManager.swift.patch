@@ -1,0 +1,48 @@
+diff --git a/src/ios/Agent/Background/BackgroundKeepAliveManager.swift b/src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+index 61536fe..173fe4f 100644
+--- a/src/ios/Agent/Background/BackgroundKeepAliveManager.swift
++++ b/src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+@@ -643,8 +643,14 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
+                 case .began:
+                     self.lastAudioInterruption = "began"
+                     self.lastAudioInterruptionAt = Date()
+-                    let wasSuspended = (note.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt)
++                    // Interruption *reason* is iOS 14.5. Below that the key
++                    // does not exist, so the interruption is still handled but
++                    // the "app was suspended" cause cannot be read.
++                    var wasSuspended = false
++                    if #available(iOS 14.5, *) {
++                        wasSuspended = (note.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt)
+                         == AVAudioSession.InterruptionReason.appWasSuspended.rawValue
++                    }
+                     logger.info("[BKA][Interrupt] began — appWasSuspended=\(wasSuspended) wasPlaying=\(self.silentAudioIsPlaying)")
+                     self.recordBKAEvent("Interrupt began")
+                 case .ended:
+@@ -974,10 +980,16 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
+     private func refreshActiveTaskBadge(sessions: Set<String>, enabled: Bool) {
+         let total = AppBadge.total(runningSessions: sessions.count, notificationsEnabled: enabled,
+                                    unseenNotifications: unseenBadgeCount)
++        // `UNUserNotificationCenter.setBadgeCount` is iOS 16; the app icon
++        // badge property is the 14-compatible way to set the same number.
++        if #available(iOS 16.0, *) {
+         UNUserNotificationCenter.current().setBadgeCount(total) { err in
+             if let err {
+                 logger.error("[Badge] setBadgeCount failed: \(err.localizedDescription)")
+             }
++            }
++        } else {
++            UIApplication.shared.applicationIconBadgeNumber = total
+         }
+     }
+ 
+@@ -2254,7 +2266,9 @@ struct BackgroundInterruptionBanner: View {
+         .padding(.top, 4)
+         .background(
+             RoundedRectangle(cornerRadius: 16)
+-                .fill(Color.orange.gradient)
++                // `Color.gradient` is iOS 16 — same two-stop vertical ramp.
++                .fill(LinearGradient(colors: [Color.orange.opacity(0.85), Color.orange],
++                                     startPoint: .top, endPoint: .bottom))
+                 .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+         )
+         .padding(.horizontal, 12)

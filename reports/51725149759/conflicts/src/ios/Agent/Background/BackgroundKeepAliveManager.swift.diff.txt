@@ -1,0 +1,79 @@
+diff --cc src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+index 0970792,173fe4f..0000000
+--- a/src/ios/Agent/Background/BackgroundKeepAliveManager.swift
++++ b/src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+@@@ -1152,33 -977,48 +1158,49 @@@ final class BackgroundKeepAliveManager
+          )
+      }
+  
+++<<<<<<< HEAD
+ +    @discardableResult
+ +    private func refreshActiveTaskBadge(unread: Set<String>, sessions: Set<String>, enabled: Bool) -> Int {
+ +        // [FIX-261028-01] Read now, not with the published sets: by the time
+ +        // this runs, a draft->real move has registered its alias.
+ +        let total = AppBadge.total(unreadSessions: unread, runningSessions: sessions, notificationsEnabled: enabled,
+ +                                   draftAliases: SessionActivityTracker.shared.draftAliases,
+ +                                   subAgentSessions: SessionActivityTracker.shared.subAgentSessions)
+ +        lastBadgeTotal = total
+++||||||| 6eda552
+++    private func refreshActiveTaskBadge(sessions: Set<String>, enabled: Bool) {
+++        let total = AppBadge.total(runningSessions: sessions.count, notificationsEnabled: enabled,
+++                                   unseenNotifications: unseenBadgeCount)
+++=======
++     private func refreshActiveTaskBadge(sessions: Set<String>, enabled: Bool) {
++         let total = AppBadge.total(runningSessions: sessions.count, notificationsEnabled: enabled,
++                                    unseenNotifications: unseenBadgeCount)
++         // `UNUserNotificationCenter.setBadgeCount` is iOS 16; the app icon
++         // badge property is the 14-compatible way to set the same number.
++         if #available(iOS 16.0, *) {
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          UNUserNotificationCenter.current().setBadgeCount(total) { err in
+              if let err {
+                  logger.error("[Badge] setBadgeCount failed: \(err.localizedDescription)")
+              }
++             }
++         } else {
++             UIApplication.shared.applicationIconBadgeNumber = total
+          }
+ +        return total
+      }
+  
+ -    // [T-mac-dock-badge] The badge used to be written two ways: this refresh
+ -    // SET it to the running count, and each notification ADDED one to whatever
+ -    // the icon showed. The next refresh (any busy-set change) overwrote the
+ -    // additions, so finished tasks fell off the count. On iPhone the app is
+ -    // usually suspended right after a task ends, which hid it; on a Mac it keeps
+ -    // running. One ledger now: the badge is always recomputed from both parts.
+ -
+ -    private static let unseenBadgeKey = "appBadgeUnseenNotificationCount"
+ -
+ -    /// Notifications posted while the user was away, not yet seen. Persisted so
+ -    /// a relaunch in the background does not reset the icon to the running count.
+ -    private var unseenBadgeCount: Int {
+ -        get { UserDefaults.standard.integer(forKey: Self.unseenBadgeKey) }
+ -        set { UserDefaults.standard.set(newValue, forKey: Self.unseenBadgeKey) }
+ -    }
+ -
+ -    /// Count one more notification the user has not seen. Returns the new badge
+ -    /// total for the notification's `content.badge`.
+ +    /// The badge as of now, applied to the icon and returned for a
+ +    /// notification's own `badge` (the system sets the icon from it on
+ +    /// delivery, so it must be the same number). A finished turn marks its
+ +    /// conversation unread before its notification is posted, so the count
+ +    /// already includes it.
+      @discardableResult
+ -    func noteUnseenNotification() -> Int {
+ -        unseenBadgeCount += 1
+ -        refreshActiveTaskBadge()
+ -        let total = AppBadge.total(runningSessions: SessionActivityTracker.shared.busySessions.count,
+ -                                   notificationsEnabled: backgroundNotificationsEnabled,
+ -                                   unseenNotifications: unseenBadgeCount)
+ -        logger.info("[Badge] unseen notification -> unseen=\(unseenBadgeCount) total=\(total)")
+ +    func appBadgeTotal() -> Int {
+ +        let unread = SessionBadgeStore.shared.unreadSessionIds
+ +        let running = SessionActivityTracker.shared.busySessions
+ +        let total = refreshActiveTaskBadge(unread: unread, sessions: running, enabled: backgroundNotificationsEnabled)
+ +        logger.info("[Badge] total=\(total) unread=\(unread.count) running=\(running.count) notifications=\(backgroundNotificationsEnabled)")
+          return total
+      }
+  

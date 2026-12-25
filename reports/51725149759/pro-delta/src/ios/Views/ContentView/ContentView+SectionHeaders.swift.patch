@@ -1,0 +1,70 @@
+diff --git a/src/ios/Views/ContentView/ContentView+SectionHeaders.swift b/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+index 27e5238..a41e281 100644
+--- a/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
++++ b/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+@@ -88,7 +88,7 @@ extension ContentView {
+             // Dropping on a date-bucket header moves the sessions OUT of any
+             // folder — the drag gesture works both directions, otherwise
+             // moving out would still require a trip through the menu.
+-            .dropDestination(for: String.self) { sessionIds, _ in
++            .compatDropDestinationOfText { sessionIds, _ in
+                 Task { @MainActor in
+                     await ChatStore.shared.setFolder(nil, forSessions: sessionIds)
+                     refreshSessionList()
+@@ -180,7 +180,7 @@ extension ContentView {
+                                 .frame(width: 42, height: 42)
+                         }
+                     }
+-                    .overlay(alignment: .bottomTrailing) {
++                    .overlay(Group {
+                         if group.isCollapsed && group.anyPaused {
+                             ZStack {
+                                 Circle().fill(Color(UIColor.systemBackground))
+@@ -191,15 +191,15 @@ extension ContentView {
+                             }
+                             .offset(x: 2, y: 2)
+                         }
+-                    }
+-                    .overlay(alignment: .topTrailing) {
++                    }, alignment: .bottomTrailing)
++                    .overlay(Group {
+                         if group.isCollapsed && group.anyUnread {
+                             Circle()
+                                 .fill(Color.red)
+                                 .frame(width: 8, height: 8)
+                                 .offset(x: -1, y: 1)
+                         }
+-                    }
++                    }, alignment: .topTrailing)
+ 
+                 VStack(alignment: .leading, spacing: 4) {
+                     // Folder names are user data — verbatim Text, never a
+@@ -209,8 +209,8 @@ extension ContentView {
+                     Group {
+                         if searchResultsActive,
+                            SearchKeywords.firstHit(in: group.label, terms: SearchKeywords.terms(searchQuery)) != nil {
+-                            Text(SessionRow.highlightedAttributedString(
+-                                text: group.label, query: searchQuery, baseColor: Color(UIColor.label)))
++                            SessionRow.highlightedAttributedString(
++                                text: group.label, query: searchQuery, baseColor: Color(UIColor.label))
+                         } else {
+                             Text(group.label).foregroundStyle(Color(UIColor.label))
+                         }
+@@ -323,7 +323,7 @@ extension ContentView {
+         // ScrollViewReader anchor for the mini-bar's "back to header" jump.
+         .id("folderHeader-\(group.folderId ?? "")")
+         .listRowInsets(EdgeInsets())
+-        .dropDestination(for: String.self) { sessionIds, _ in
++        .compatDropDestinationOfText { sessionIds, _ in
+             guard let fid = group.folderId else { return false }
+             Task { @MainActor in
+                 await ChatStore.shared.setFolder(fid, forSessions: sessionIds)
+@@ -383,7 +383,7 @@ extension ContentView {
+                 // The one destructive item, last, with the count in the title
+                 // so the consequence is visible in the menu itself, not only
+                 // in the confirmation sheet.
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     requestDeleteFolderWithSessions(folder)
+                 } label: {
+                     Label("Delete Group & \(group.totalCount) Sessions", systemImage: "trash")

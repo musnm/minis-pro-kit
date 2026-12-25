@@ -1,0 +1,195 @@
+diff --git a/src/ios/Views/Chat/ChatInputBar.swift b/src/ios/Views/Chat/ChatInputBar.swift
+index b2394e8..d6fd6f1 100644
+--- a/src/ios/Views/Chat/ChatInputBar.swift
++++ b/src/ios/Views/Chat/ChatInputBar.swift
+@@ -40,8 +40,9 @@ struct SwipeToSendHint: View {
+             HStack(spacing: 8) {
+                 Image(systemName: "arrow.up.circle.fill")
+                     .font(.system(size: 34))
+-                    .symbolRenderingMode(.palette)
+-                    .foregroundStyle(chipFg, chipBg)
++                    // Native two-tone palette (symbolRenderingMode) on iOS 15+;
++                    // iOS 14 has no palette rendering, so it keeps one tone.
++                    .compatForegroundPalette(chipFg, chipBg)
+                     .shadow(color: Color.black.opacity(0.18), radius: 6, y: 2)
+                 Text(isEnqueue
+                      ? AppLocalized("Release to queue")
+@@ -69,91 +70,11 @@ struct SwipeToSendHint: View {
+ }
+ 
+ // MARK: - Flow Layout
+-
+-/// A custom Layout that arranges subviews in a wrapping horizontal flow.
+-private struct FlowLayout: Layout {
+-    var hSpacing: CGFloat = 8
+-    var vSpacing: CGFloat = 8
+-    var alignment: HorizontalAlignment = .leading
+-
+-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+-        let result = arrange(proposal: proposal, subviews: subviews)
+-        // Use the full proposed width so the layout fills its container.
+-        return CGSize(width: proposal.width ?? result.size.width, height: result.size.height)
+-    }
+-
+-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+-        let result = arrange(proposal: proposal, subviews: subviews)
+-        let containerWidth = bounds.width
+-        for (index, position) in result.positions.enumerated() {
+-            let xOffset: CGFloat
+-            if alignment == .trailing {
+-                let rowWidth = result.rowWidths[result.rowIndices[index]]
+-                xOffset = containerWidth - rowWidth + position.x
+-            } else {
+-                xOffset = position.x
+-            }
+-            subviews[index].place(
+-                at: CGPoint(x: bounds.minX + xOffset, y: bounds.minY + position.y),
+-                proposal: ProposedViewSize(result.sizes[index])
+-            )
+-        }
+-    }
+-
+-    private struct ArrangeResult {
+-        var positions: [CGPoint]
+-        var sizes: [CGSize]
+-        var size: CGSize
+-        var rowWidths: [CGFloat]
+-        var rowIndices: [Int]
+-    }
+-
+-    private func arrange(proposal: ProposedViewSize, subviews: Subviews) -> ArrangeResult {
+-        let maxWidth = proposal.width ?? .infinity
+-        var positions: [CGPoint] = []
+-        var sizes: [CGSize] = []
+-        var rowIndices: [Int] = []
+-        var rowWidths: [CGFloat] = []
+-        var x: CGFloat = 0
+-        var y: CGFloat = 0
+-        var rowHeight: CGFloat = 0
+-        var totalWidth: CGFloat = 0
+-        var currentRowStart = 0
+-        var currentRow = 0
+-
+-        for (i, subview) in subviews.enumerated() {
+-            let size = subview.sizeThatFits(.unspecified)
+-            if x + size.width > maxWidth, x > 0 {
+-                // Finish current row
+-                rowWidths.append(x - hSpacing)
+-                currentRow += 1
+-                x = 0
+-                y += rowHeight + vSpacing
+-                rowHeight = 0
+-                currentRowStart = i
+-            }
+-            positions.append(CGPoint(x: x, y: y))
+-            sizes.append(size)
+-            rowIndices.append(currentRow)
+-            rowHeight = max(rowHeight, size.height)
+-            x += size.width + hSpacing
+-            totalWidth = max(totalWidth, x - hSpacing)
+-        }
+-        // Last row
+-        if !subviews.isEmpty {
+-            rowWidths.append(x - hSpacing)
+-        }
+-
+-        return ArrangeResult(
+-            positions: positions,
+-            sizes: sizes,
+-            size: CGSize(width: totalWidth, height: y + rowHeight),
+-            rowWidths: rowWidths,
+-            rowIndices: rowIndices
+-        )
+-    }
+-}
+-
++//
++// [ios14] The wrapping flow used to be a local `Layout` implementation, but
++// `Layout` itself is iOS 16. `CompatFlowLayout` (Shared/Compat/CompatFlowLayout.swift)
++// is the replacement: a real `Layout` on 16 and a horizontally scrolling row on
++// 14/15, so the attachment chips stay reachable either way.
+ // MARK: - Input Attachment Grid
+ 
+ struct AttachmentGridHeightKey: PreferenceKey {
+@@ -181,7 +102,7 @@ struct InputAttachmentGridView: View {
+     @State private var previewTarget: AttachmentPreviewTarget?
+ 
+     var body: some View {
+-        FlowLayout(hSpacing: 8, vSpacing: 8) {
++        CompatFlowLayout(hSpacing: 8, vSpacing: 8) {
+             ForEach(attachments) { attachment in
+                 AttachmentChip(attachment: attachment, onRemove: {
+                     onRemove(attachment)
+@@ -359,7 +280,7 @@ private struct AttachmentChip: View {
+                             .font(.system(size: 10))
+                             .foregroundStyle(.white)
+                             .padding(4)
+-                            .background(.black.opacity(0.5))
++                            .compatBackground(Color.black.opacity(0.5))
+                             .clipShape(Circle())
+                             .padding(4)
+                     }
+@@ -669,24 +590,6 @@ private struct AttachmentPreviewView: UIViewControllerRepresentable {
+     }
+ }
+ 
+-// MARK: - Video File Transferable (for PhotosPicker video export)
+-
+-struct VideoFileTransferable: Transferable {
+-    let url: URL
+-
+-    static var transferRepresentation: some TransferRepresentation {
+-        FileRepresentation(contentType: .movie) { video in
+-            SentTransferredFile(video.url)
+-        } importing: { received in
+-            // Copy to a temp location so the file outlives the picker callback
+-            let tmp = FileManager.default.temporaryDirectory
+-                .appendingPathComponent(UUID().uuidString.prefix(8) + "_" + received.file.lastPathComponent)
+-            try FileManager.default.copyItem(at: received.file, to: tmp)
+-            return Self(url: tmp)
+-        }
+-    }
+-}
+-
+ // MARK: - Camera Picker (UIImagePickerController wrapper)
+ 
+ struct CameraPicker: UIViewControllerRepresentable {
+@@ -804,7 +707,7 @@ struct UserAttachmentList: View {
+     }
+ 
+     var body: some View {
+-        FlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
++        CompatFlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
+             ForEach(attachments) { meta in
+                 if meta.isImage {
+                     AsyncImageTile(meta: meta, tileSize: tileSize) {
+@@ -990,7 +893,7 @@ struct QueuedAttachmentPreview: View {
+     private let tileSize: CGFloat = UserAttachmentTileMetrics.tile
+ 
+     var body: some View {
+-        FlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
++        CompatFlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
+             ForEach(attachments) { attachment in
+                 switch attachment.kind {
+                 case .image:
+@@ -1332,12 +1235,9 @@ class PastableUITextView: UITextView, UIDropInteractionDelegate {
+         let newline = UIKeyCommand(input: "\r", modifierFlags: .shift, action: #selector(handleShiftReturnKey))
+         // Arrow keys for slash menu navigation
+         let up = UIKeyCommand(input: UIKeyCommand.inputUpArrow, modifierFlags: [], action: #selector(handleArrowUp))
+-        up.wantsPriorityOverSystemBehavior = true
+         let down = UIKeyCommand(input: UIKeyCommand.inputDownArrow, modifierFlags: [], action: #selector(handleArrowDown))
+-        down.wantsPriorityOverSystemBehavior = true
+         // Tab for slash menu autocomplete
+         let tab = UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(handleTab))
+-        tab.wantsPriorityOverSystemBehavior = true
+         return [send, newline, up, down, tab]
+     }
+ 
+@@ -1795,6 +1695,7 @@ struct PastableTextView: UIViewRepresentable {
+         return tv
+     }
+ 
++    @available(iOS 16.0, *)
+     func sizeThatFits(_ proposal: ProposedViewSize, uiView tv: PastableUITextView, context: Context) -> CGSize? {
+         let width = proposal.width ?? UIScreen.main.bounds.width
+         // [T-share-url-input-height] UITextView.sizeThatFits returns the

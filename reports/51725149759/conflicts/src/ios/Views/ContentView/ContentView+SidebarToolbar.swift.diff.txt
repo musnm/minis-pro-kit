@@ -1,0 +1,69 @@
+diff --cc src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+index 30c7686,704fa7c..0000000
+--- a/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
++++ b/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+@@@ -296,6 -275,19 +296,36 @@@ extension ContentView 
+                      // under the buttons. One line, shrink a little, then ellipse.
+                      .lineLimit(1)
+                      .minimumScaleFactor(0.85)
+++<<<<<<< HEAD
+++||||||| 6eda552
+++                    .overlay(alignment: .leading) {
+++                        if canOpenSync {
+++                            Button {
+++                                activeToolSheet = .syncMigrationDetail
+++                            } label: {
+++                                titleSyncIndicator(for: migrationSubtitle)
+++                                    .contentShape(Rectangle())
+++                                    .padding(4)
+++                            }
+++                            .buttonStyle(.plain)
+++                            .offset(x: -27)
+++                        }
+++                    }
+++=======
++                     .overlay(Group {
++                         if canOpenSync {
++                             Button {
++                                 activeToolSheet = .syncMigrationDetail
++                             } label: {
++                                 titleSyncIndicator(for: migrationSubtitle)
++                                     .contentShape(Rectangle())
++                                     .padding(4)
++                             }
++                             .buttonStyle(.plain)
++                             .offset(x: -27)
++                         }
++                     }, alignment: .leading)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                  // [T-ios-migration-timer-toolbar-uaf-crash] The migration-subtitle
+                  // refresh driver used to live HERE, on this `titleLabel` Text inside
+                  // the churny toolbar principal item. That item rebuilds whenever
+@@@ -353,19 -345,15 +383,25 @@@
+                  }
+              } else {
+                  Button {
+-                     activeToolSheet = .settings
++                     // [T-ios26-settings-hang] Present on the next runloop turn.
++                     // Assigning here runs in the toolbar action, and SwiftUI then
++                     // builds the whole settings sheet inside the same layout pass
++                     // (watchdog trace: _UIHostingView.layoutSubviews →
++                     // preferencesDidChange → SheetBridge.present). One runloop
++                     // hop keeps that work out of the scene-update deadline.
++                     DispatchQueue.main.async { activeToolSheet = .settings }
+                  } label: {
+ -                    Image(systemName: "gear")
+ +                    // [UI-261024-01] Title + symbol: the bar shows the symbol,
+ +                    // the system overflow menu and VoiceOver the title.
+ +                    Label {
+ +                        Text("Settings")
+ +                    } icon: {
+ +                        Image(systemName: "gear")
+ +                            // [FIX-261024-07] A mounted folder needs re-selecting.
+ +                            .overlay(alignment: .topTrailing) {
+ +                                MountReauthorizationDot().offset(x: 3, y: -3)
+ +                            }
+ +                    }
+                  }
+              }
+          }

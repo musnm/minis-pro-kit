@@ -1,0 +1,94 @@
+diff --cc src/ios/Views/Chat/SessionMemoryView.swift
+index 4c29bdf,e4cf39b..0000000
+--- a/src/ios/Views/Chat/SessionMemoryView.swift
++++ b/src/ios/Views/Chat/SessionMemoryView.swift
+@@@ -290,6 -291,17 +290,32 @@@ private struct MemoryContentView: View 
+                  }
+              }
+          }
+++<<<<<<< HEAD
+++||||||| 6eda552
+++        .overlay(alignment: .bottom) {
+++            if saved {
+++                Text("Saved")
+++                    .font(.caption)
+++                    .padding(.horizontal, 12)
+++                    .padding(.vertical, 6)
+++                    .background(.ultraThinMaterial, in: Capsule())
+++                    .padding(.bottom, 8)
+++                    .transition(.move(edge: .bottom).combined(with: .opacity))
+++            }
+++        }
+++=======
++         .overlay(Group {
++             if saved {
++                 Text("Saved")
++                     .font(.caption)
++                     .padding(.horizontal, 12)
++                     .padding(.vertical, 6)
++                     .compatBackground(CompatMaterial.ultraThin, in: Capsule())
++                     .padding(.bottom, 8)
++                     .transition(.move(edge: .bottom).combined(with: .opacity))
++             }
++         }, alignment: .bottom)
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+      }
+  
+      private func save() {
+@@@ -380,17 -395,32 +406,53 @@@ private struct MemoryWriteDetailView: V
+                  }
+              }
+          }
+++<<<<<<< HEAD
+++        .alert("Revoke Memory", isPresented: $showRevokeAlert) {
+++            Button("Cancel", role: .cancel) {}
+++            Button("Revoke", role: .destructive) {
+++||||||| 6eda552
+++        .overlay(alignment: .bottom) {
+++            if saved {
+++                Text("Saved")
+++                    .font(.caption)
+++                    .padding(.horizontal, 12)
+++                    .padding(.vertical, 6)
+++                    .background(.ultraThinMaterial, in: Capsule())
+++                    .padding(.bottom, 8)
+++                    .transition(.move(edge: .bottom).combined(with: .opacity))
+++            }
+++        }
+ +        .alert("Revoke Memory", isPresented: $showRevokeAlert) {
+ +            Button("Cancel", role: .cancel) {}
+ +            Button("Revoke", role: .destructive) {
+++=======
++         .overlay(Group {
++             if saved {
++                 Text("Saved")
++                     .font(.caption)
++                     .padding(.horizontal, 12)
++                     .padding(.vertical, 6)
++                     .compatBackground(CompatMaterial.ultraThin, in: Capsule())
++                     .padding(.bottom, 8)
++                     .transition(.move(edge: .bottom).combined(with: .opacity))
++             }
++         }, alignment: .bottom)
++         .compatAlert(AppLocalized("Revoke Memory"), isPresented: $showRevokeAlert,
++             message: AppLocalized("Remove this memory entry from the daily log? This cannot be undone.")) {
++ 
++             CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
++         }
++             CompatAlertAction(AppLocalized("Revoke"), role: .destructive) {
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+                  revokeResult = revokeEntry()
+                  showResultAlert = true
++ 
+              }
+-         } message: {
+-             Text("Remove this memory entry from the daily log? This cannot be undone.")
+          }
+          .alert(revokeResult ?? "", isPresented: $showResultAlert) {
+-             Button("OK") {
++ 
++             CompatAlertAction(AppLocalized("OK")) {
+                  if revokeResult?.hasPrefix("Removed") == true {
+                      dismiss()
+                  }

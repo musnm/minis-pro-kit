@@ -1,0 +1,159 @@
+diff --git a/src/ios/Views/ContentView/Sidebar/SessionRow.swift b/src/ios/Views/ContentView/Sidebar/SessionRow.swift
+index eaf9fd9..3e3082e 100644
+--- a/src/ios/Views/ContentView/Sidebar/SessionRow.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionRow.swift
+@@ -24,19 +24,19 @@ func sessionCategoryIcon(for category: String?) -> (systemName: String, color: C
+     switch category {
+     case "code":         return ("terminal.fill", .orange)
+     case "writing":      return ("doc.text.fill", .blue)
+-    case "research":     return ("globe.americas.fill", .teal)
+-    case "analysis":     return ("chart.pie.fill", .indigo)
++    case "research":     return ("globe.americas.fill", Color(UIColor.systemTeal))
++    case "analysis":     return ("chart.pie.fill", Color(UIColor.systemIndigo))
+     case "creative":     return ("paintbrush.pointed.fill", .pink)
+     case "chat":         return ("bubble.left.fill", .green)
+     case "math":         return ("number.circle.fill", .purple)
+     case "translation":  return ("character.bubble", .cyan)
+     case "health":       return ("heart.fill", .red)
+-    case "finance":      return ("banknote.fill", .mint)
++    case "finance":      return ("banknote.fill", Color.compatMint)
+     case "travel":       return ("map.fill", .orange)
+     case "education":    return ("book.closed.fill", .blue)
+     case "design":       return ("paintpalette.fill", .pink)
+     case "productivity": return ("calendar.badge.checkmark", .yellow)
+-    case "support":      return ("gearshape.fill", .brown)
++    case "support":      return ("gearshape.fill", Color.compatBrown)
+     case "other":        return ("square.grid.2x2.fill", .gray)
+     default:             return ("bubble.left.fill", .gray)
+     }
+@@ -235,7 +235,7 @@ struct SessionRow: View, Equatable {
+                             .frame(width: 42, height: 42)
+                     }
+                 }
+-                .overlay(alignment: .bottomTrailing) {
++                .overlay(Group {
+                     // Lock badge takes precedence over source / remote
+                     // badges: the locked state is the most important
+                     // affordance for the user when scanning the list.
+@@ -254,18 +254,18 @@ struct SessionRow: View, Equatable {
+                         badgeCircle(icon: "icloud.fill", color: .blue, iconSize: 7)
+                             .offset(x: 2, y: 2)
+                     }
+-                }
++                }, alignment: .bottomTrailing)
+                 // [T-ios-session-unread-badge] Top-trailing red unread dot,
+                 // independent of the bottom-trailing corner badge above so an
+                 // unread session can also show ⏸ / iCloud without conflict.
+-                .overlay(alignment: .topTrailing) {
++                .overlay(Group {
+                     if showsUnreadDot {
+                         Circle()
+                             .fill(Color.red)
+                             .frame(width: 8, height: 8)
+                             .offset(x: -1, y: 1)
+                     }
+-                }
++                }, alignment: .topTrailing)
+ 
+             // Title + subtitle. For locked sessions both lines are blurred
+             // so neither the conversation topic nor the last message reads
+@@ -382,49 +382,55 @@ struct SessionRow: View, Equatable {
+     private func highlightedText(_ text: String, font: Font, color: Color) -> some View {
+         if let query = highlightQuery, !query.isEmpty,
+            SearchKeywords.firstHit(in: text, terms: SearchKeywords.terms(query)) != nil {
+-            Text(Self.highlightedAttributedString(text: text, query: query, baseColor: color))
++            Self.highlightedAttributedString(text: text, query: query, baseColor: color)
+                 .font(font)
+         } else {
+             Text(text).font(font).foregroundStyle(color)
+         }
+     }
+ 
+-    /// Build a SwiftUI `AttributedString` with `backgroundColor` painted on
+-    /// every case-insensitive occurrence of every keyword of `query`
+-    /// ([T-search-multi-keyword]: whitespace separates keywords, and a line
+-    /// holding several has all of them marked). Matches Android
+-    /// `highlightedAnnotatedString` (commit 545d585) — same theme-aware
+-    /// tint, same case-insensitive match, same span-style approach.
++    /// Build the row title with every case-insensitive occurrence of every
++    /// keyword of `query` marked ([T-search-multi-keyword]: whitespace
++    /// separates keywords, and a line holding several has all of them marked).
++    /// Matches Android `highlightedAnnotatedString` (commit 545d585) — same
++    /// theme-aware tint, same case-insensitive match, same span-style approach.
+     /// (T-search-highlight 8edb74f2)
+-    static func highlightedAttributedString(text: String, query: String, baseColor: Color) -> AttributedString {
++    ///
++    /// [ios14] `AttributedString` is iOS 15 and per-run `backgroundColor` has no
++    /// `Text` equivalent before it, so hits are drawn in `Color.accentColor`
++    /// plus `.bold()` instead of on an accent wash. The keyword set, the
++    /// case-insensitivity and the tint's theme-awareness are unchanged.
++    static func highlightedAttributedString(text: String, query: String, baseColor: Color) -> Text {
+         PerfTrace.measure("SessionRow.highlightedAttributedString") {
+             highlightedAttributedStringImpl(text: text, query: query, baseColor: baseColor)
+         }
+     }
+ 
+-    private static func highlightedAttributedStringImpl(text: String, query: String, baseColor: Color) -> AttributedString {
+-        var attr = AttributedString(text)
+-        attr.foregroundColor = baseColor
+-        guard !query.isEmpty else { return attr }
+-        let highlightBg = Color.accentColor.opacity(0.25)
++    private static func highlightedAttributedStringImpl(text: String, query: String, baseColor: Color) -> Text {
++        guard !query.isEmpty else { return Text(verbatim: text).foregroundColor(baseColor) }
+         let totalChars = text.count
++        var out = Text(verbatim: "")
++        var cursor = 0
+         for range in SearchKeywords.hitRanges(in: text, terms: SearchKeywords.terms(query)) {
+             let lo = text.distance(from: text.startIndex, to: range.lowerBound)
+             let hi = text.distance(from: text.startIndex, to: range.upperBound)
+-            // Clamp to attr length; `AttributedString.index(_:offsetByCharacters:)`
+-            // traps on out-of-range, so we guard up front. AttributedString
+-            // built from a Swift `String` shares the same character count
+-            // as `text.count` (grapheme-cluster clusters identical), so a
+-            // single bounds check is enough.
+-            guard lo >= 0, hi <= totalChars, lo < hi else { continue }
+-            let attrLo = attr.index(attr.startIndex, offsetByCharacters: lo)
+-            let attrHi = attr.index(attr.startIndex, offsetByCharacters: hi)
+-            let r = attrLo..<attrHi
+-            attr[r].backgroundColor = highlightBg
+-            attr[r].foregroundColor = Color.accentColor
+-            attr[r].inlinePresentationIntent = .stronglyEmphasized
++            guard lo >= cursor, hi <= totalChars, lo < hi else { continue }
++            let loIdx = text.index(text.startIndex, offsetBy: lo)
++            let hiIdx = text.index(text.startIndex, offsetBy: hi)
++            if lo > cursor {
++                let from = text.index(text.startIndex, offsetBy: cursor)
++                out = out + Text(verbatim: String(text[from..<loIdx])).foregroundColor(baseColor)
+         }
+-        return attr
++            out = out + Text(verbatim: String(text[loIdx..<hiIdx]))
++                .foregroundColor(Color.accentColor)
++                .bold()
++            cursor = hi
++        }
++        if cursor < totalChars {
++            let from = text.index(text.startIndex, offsetBy: cursor)
++            out = out + Text(verbatim: String(text[from...])).foregroundColor(baseColor)
++        }
++        return out
+     }
+ 
+ 
+@@ -558,7 +564,7 @@ struct RemoteSessionRow: View {
+                 .frame(width: 44, height: 44)
+                 .background(iconColor.opacity(0.18))
+                 .clipShape(Circle())
+-                .overlay(alignment: .bottomTrailing) {
++                .overlay(Group {
+                     Image(systemName: "icloud.fill")
+                         .font(.system(size: 7, weight: .bold))
+                         .foregroundStyle(.white)
+@@ -566,7 +572,7 @@ struct RemoteSessionRow: View {
+                         .background(Color.blue)
+                         .clipShape(Circle())
+                         .offset(x: 2, y: 2)
+-                }
++                }, alignment: .bottomTrailing)
+ 
+             VStack(alignment: .leading, spacing: 4) {
+                 Text(session.title ?? "Untitled")

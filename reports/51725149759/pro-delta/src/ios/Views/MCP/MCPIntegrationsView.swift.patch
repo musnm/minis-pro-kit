@@ -1,0 +1,19 @@
+diff --git a/src/ios/Views/MCP/MCPIntegrationsView.swift b/src/ios/Views/MCP/MCPIntegrationsView.swift
+index ac1237e..9d95fec 100644
+--- a/src/ios/Views/MCP/MCPIntegrationsView.swift
++++ b/src/ios/Views/MCP/MCPIntegrationsView.swift
+@@ -47,12 +47,10 @@ struct MCPIntegrationsView: View {
+                         }
+                     }
+                     .swipeActions(edge: .leading, allowsFullSwipe: false) {
+-                        Button {
++
++                        CompatSwipeAction(AppLocalized("Tools"), systemImage: "arrow.clockwise", tint: .blue) {
+                             toolsServer = server
+-                        } label: {
+-                            Label(AppLocalized("Tools"), systemImage: "arrow.clockwise")
+                         }
+-                        .tint(.blue)
+                     }
+                 }
+                 .onDelete { offsets in

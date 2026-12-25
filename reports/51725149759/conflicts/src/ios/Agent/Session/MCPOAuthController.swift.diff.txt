@@ -1,0 +1,26 @@
+diff --cc src/ios/Agent/Session/MCPOAuthController.swift
+index acd0d21,04239d7..0000000
+--- a/src/ios/Agent/Session/MCPOAuthController.swift
++++ b/src/ios/Agent/Session/MCPOAuthController.swift
+@@@ -910,13 -614,7 +910,21 @@@ extension MCPOAuthController: SFSafariV
+  extension MCPOAuthController: ASWebAuthenticationPresentationContextProviding {
+      nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+          MainActor.assumeIsolated {
+++<<<<<<< HEAD
+ +            #if os(iOS)
+ +            UIApplication.shared.connectedScenes
+ +                .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+ +                .first ?? ASPresentationAnchor()
+ +            #else
+ +            NSApplication.shared.keyWindow ?? ASPresentationAnchor()
+ +            #endif
+++||||||| 6eda552
+++            UIApplication.shared.connectedScenes
+++                .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+++                .first ?? ASPresentationAnchor()
+++=======
++             Compat14AppWindow.key ?? ASPresentationAnchor()
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          }
+      }
+  }

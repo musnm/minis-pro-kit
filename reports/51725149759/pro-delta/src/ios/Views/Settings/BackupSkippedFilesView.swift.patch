@@ -1,0 +1,15 @@
+diff --git a/src/ios/Views/Settings/BackupSkippedFilesView.swift b/src/ios/Views/Settings/BackupSkippedFilesView.swift
+index 1e8d0f5..5e5e315 100644
+--- a/src/ios/Views/Settings/BackupSkippedFilesView.swift
++++ b/src/ios/Views/Settings/BackupSkippedFilesView.swift
+@@ -45,8 +45,8 @@ struct BackupSkippedFilesView: View {
+     var body: some View {
+         List {
+             Section {
+-                LabeledContent("Files", value: "\(record.skippedFiles)")
+-                LabeledContent("Total size", value: ByteCountFormatter.string(
++                CompatLabeledContent("Files", value: "\(record.skippedFiles)")
++                CompatLabeledContent("Total size", value: ByteCountFormatter.string(
+                     fromByteCount: record.skippedEntries.reduce(0) { $0 + $1.size },
+                     countStyle: .file))
+             } footer: {

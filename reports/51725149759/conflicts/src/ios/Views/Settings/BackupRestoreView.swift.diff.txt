@@ -1,0 +1,68 @@
+diff --cc src/ios/Views/Settings/BackupRestoreView.swift
+index 478b266,bd6a23e..0000000
+--- a/src/ios/Views/Settings/BackupRestoreView.swift
++++ b/src/ios/Views/Settings/BackupRestoreView.swift
+@@@ -122,14 -118,15 +122,32 @@@ struct BackupRestoreView: View 
+          // floated as a speech bubble over the middle of the category list,
+          // pointing at an unrelated row. A centred alert is the right shape for
+          // a single yes/no about the whole operation.
+++<<<<<<< HEAD
+ +        .alert("Restore this backup?", isPresented: $showConfirm) {
+ +            Button("Restore") { Task { await runImport() } }
+ +            Button("Cancel", role: .cancel) {}
+ +        } message: {
+ +            // [T-b01-restore-merge] Providers, models, groups and API keys now
+ +            // take the backup's settings; other categories still keep the newer
+ +            // copy. Say both, and that local-only items stay.
+ +            Text("Items from the backup are merged into your existing data. Providers, models and model groups that also exist here, including a group with the same name, take the backup's settings, so an older backup can overwrite newer settings, including API keys. Nothing that exists only on this device is deleted.")
+++||||||| 6eda552
+++        .alert("Restore this backup?", isPresented: $showConfirm) {
+++            Button("Restore") { Task { await runImport() } }
+++            Button("Cancel", role: .cancel) {}
+++        } message: {
+++            Text("Items from the backup are merged into your existing data. Nothing is deleted, and anything you've changed more recently is kept.")
+++=======
++         .compatAlert("Restore this backup?", isPresented: $showConfirm,
++             message: AppLocalized("Items from the backup are merged into your existing data. Nothing is deleted, and anything you've changed more recently is kept.")) {
++ 
++             CompatAlertAction("Restore") {
++                 Task { await runImport() } 
++             }
++             CompatAlertAction("Cancel", role: .cancel) {
++ 
++             }
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+          }
+          .onAppear {
+              remotes = RcloneRemoteStore.remotes
+@@@ -548,21 -536,13 +566,27 @@@
+  
+      private func reportSection(_ r: BackupImporter.Report) -> some View {
+          Section {
+-             LabeledContent("Restored", value: "\(r.totalImported)")
+-             if r.totalUpdated > 0 { LabeledContent("Updated", value: "\(r.totalUpdated)") }
++             CompatLabeledContent("Restored", value: "\(r.totalImported)")
++             if r.totalUpdated > 0 { CompatLabeledContent("Updated", value: "\(r.totalUpdated)") }
+              // "Skipped" is the expected outcome for anything already present,
+              // so it is labelled as such rather than looking like a failure.
+++<<<<<<< HEAD
+ +            LabeledContent("Already up to date", value: "\(r.totalSkipped)")
+ +            // [FIX-261106-05] Told apart from "Already up to date": these were
+ +            // not restored, for a reason the user may want to act on.
+ +            if r.totalKeptNewerLocal > 0 {
+ +                LabeledContent("Kept, newer on this device", value: "\(r.totalKeptNewerLocal)")
+ +            }
+ +            if r.totalSkippedRunning > 0 {
+ +                LabeledContent("Skipped, chat was running", value: "\(r.totalSkippedRunning)")
+ +            }
+++||||||| 6eda552
+++            LabeledContent("Already up to date", value: "\(r.totalSkipped)")
+++=======
++             CompatLabeledContent("Already up to date", value: "\(r.totalSkipped)")
+++>>>>>>> c3094b17c3a69647f25cd4477829b7f491a45038
+              if r.totalUnreadable > 0 {
+-                 LabeledContent("Unreadable", value: "\(r.totalUnreadable)")
++                 CompatLabeledContent("Unreadable", value: "\(r.totalUnreadable)")
+              }
+              let credsRestored = r.categories.reduce(0) { $0 + $1.credentialsRestored }
+              if credsRestored > 0 {

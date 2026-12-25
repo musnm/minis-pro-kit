@@ -1,0 +1,36 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift b/src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift
+index ec38f18..5d285ac 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift
+@@ -53,9 +53,16 @@ extension AIChatView {
+                 icon
+             }
+             .confirmationDialog("Add Attachment", isPresented: $showAttachmentMenu) {
+-                Button { showCamera = true } label: { Label("Take Photo", systemImage: "camera") }
+-                Button { showPhotoPicker = true } label: { Label("Choose Photos & Videos", systemImage: "photo.on.rectangle") }
+-                Button { showDocumentPicker = true } label: { Label("Add File", systemImage: "doc") }
++
++                CompatAlertAction(AppLocalized("Take Photo")) {
++                    showCamera = true 
++                }
++                CompatAlertAction(AppLocalized("Choose Photos & Videos")) {
++                    showPhotoPicker = true 
++                }
++                CompatAlertAction(AppLocalized("Add File")) {
++                    showDocumentPicker = true 
++                }
+             }
+         }
+     }
+@@ -473,9 +480,9 @@ extension AIChatView {
+         .padding(.horizontal, 16)
+         .padding(.top, topPadding)
+         .padding(.bottom, 10)
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if composerResizeEnabled { composerResizeHandle }
+-        }
++        }, alignment: .top)
+     }
+ 
+     /// The grab affordance. Dragging UP makes the composer taller, so the drag

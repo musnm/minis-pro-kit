@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/SessionSkillsView.swift b/src/ios/Views/Chat/SessionSkillsView.swift
+index 3fbf2c2..941788a 100644
+--- a/src/ios/Views/Chat/SessionSkillsView.swift
++++ b/src/ios/Views/Chat/SessionSkillsView.swift
+@@ -146,7 +146,7 @@ struct SessionSkillsView: View {
+             .navigationTitle("Skills in Session")
+             .navigationBarTitleDisplayMode(.inline)
+             .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
+-                        prompt: Text(AppLocalized("Search skills")))
++                        prompt: AppLocalized("Search skills"))
+             .onAppear { store.reload() }
+             .toolbar {
+                 ToolbarItem(placement: .topBarTrailing) {

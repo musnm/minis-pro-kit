@@ -1,0 +1,251 @@
+diff --git a/src/ios/Views/Providers/ProviderInstanceDetailView.swift b/src/ios/Views/Providers/ProviderInstanceDetailView.swift
+index f660e20..76c0c14 100644
+--- a/src/ios/Views/Providers/ProviderInstanceDetailView.swift
++++ b/src/ios/Views/Providers/ProviderInstanceDetailView.swift
+@@ -161,16 +161,19 @@ struct ProviderInstanceDetailView: View {
+                     }
+                 }
+             }
+-            .presentationDetents([.medium])
++            .compatDetents([.medium])
+         }
+-        .alert("Delete Provider", isPresented: $showDeleteConfirm) {
+-            Button("Delete", role: .destructive) {
++        .compatAlert(AppLocalized("Delete Provider"), isPresented: $showDeleteConfirm,
++            message: AppLocalized("This will remove the provider and all its model entries. API keys will be deleted from the Keychain.")) {
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.removeInstance(instanceId)
+                 dismiss()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("This will remove the provider and all its model entries. API keys will be deleted from the Keychain.")
+         }
+         .alert(
+             AppLocalized("Delete Model"),
+@@ -178,17 +181,18 @@ struct ProviderInstanceDetailView: View {
+                 get: { pendingDeleteModelEntry != nil },
+                 set: { if !$0 { pendingDeleteModelEntry = nil } }
+             ),
+-            presenting: pendingDeleteModelEntry
+-        ) { entry in
+-            Button("Delete", role: .destructive) {
++            presenting: pendingDeleteModelEntry,
++            message: { entry in "Are you sure you want to delete \"\(entry.model.displayName)\"? This action cannot be undone." }) { entry in
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.removeEntry(entry.id)
+                 pendingDeleteModelEntry = nil
++
+             }
+-            Button("Cancel", role: .cancel) {
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+                 pendingDeleteModelEntry = nil
++
+             }
+-        } message: { entry in
+-            Text("Are you sure you want to delete \"\(entry.model.displayName)\"? This action cannot be undone.")
+         }
+     }
+ 
+@@ -435,7 +439,7 @@ struct ProviderInstanceDetailView: View {
+                             Label("Voice Service", systemImage: "waveform")
+                             Spacer()
+                             if store.isVoiceShadowDisabled(instance.id) {
+-                                Text("Hidden", comment: "Voice shadow disabled badge")
++                                Text(AppLocalized("Hidden", comment: "Voice shadow disabled badge"))
+                                     .font(.caption)
+                                     .foregroundStyle(.secondary)
+                             }
+@@ -449,7 +453,7 @@ struct ProviderInstanceDetailView: View {
+ 
+             // MARK: Danger Zone
+             Section {
+-                Button("Delete Provider", role: .destructive) {
++                CompatRoleButton(.destructive, AppLocalized("Delete Provider")) {
+                     showDeleteConfirm = true
+                 }
+             }
+@@ -460,11 +464,11 @@ struct ProviderInstanceDetailView: View {
+                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(label).json")
+                 let _ = try? json.write(to: tempURL, atomically: true, encoding: .utf8)
+                 ProviderShareSheet(url: tempURL)
+-                    .presentationDetents([.medium])
++                    .compatDetents([.medium])
+             } else {
+                 Text("Failed to export provider configuration.")
+                     .foregroundStyle(.secondary)
+-                    .presentationDetents([.medium])
++                    .compatDetents([.medium])
+             }
+         }
+     }
+@@ -606,7 +610,7 @@ struct ProviderInstanceDetailView: View {
+                         }
+                         .font(.caption.weight(.medium))
+                     }
+-                    Button(AppLocalized("Sign Out"), role: .destructive) {
++                    CompatRoleButton(.destructive, AppLocalized("Sign Out")) {
+                         oauthLogout(instance)
+                         oauthRefreshTrigger.toggle()
+                     }
+@@ -618,7 +622,7 @@ struct ProviderInstanceDetailView: View {
+                     .font(.caption.weight(.medium))
+                 }
+             }
+-            .buttonStyle(.bordered)
++            .buttonStyle(Compat14BorderedButtonStyle())
+             .controlSize(.small)
+         }
+         .id(oauthRefreshTrigger)
+@@ -883,13 +887,13 @@ struct ProviderInstanceDetailView: View {
+                     }
+                     .font(.caption.weight(.medium))
+ 
+-                    Button("Remove", role: .destructive) {
++                    CompatRoleButton(.destructive, AppLocalized("Remove")) {
+                         ProviderKeychainHelper.deleteOAuthString(instanceId: instance.id, account: "manual-oauth-token")
+                         oauthRefreshTrigger.toggle()
+                     }
+                     .font(.caption.weight(.medium))
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.small)
+             } else {
+                 Button("Set Manual Bearer Token") {
+@@ -1041,19 +1045,19 @@ struct ProviderInstanceDetailView: View {
+             if modality.contains(.imageOutput) {
+                 Image(systemName: "photo.badge.plus")
+                     .font(.caption2)
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                     .accessibilityLabel(AppLocalized("Image output"))
+             }
+             if modality.contains(.audioOutput) {
+                 Image(systemName: "speaker.wave.2")
+                     .font(.caption2)
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                     .accessibilityLabel(AppLocalized("Audio output"))
+             }
+             if modality.contains(.videoOutput) {
+                 Image(systemName: "video.badge.plus")
+                     .font(.caption2)
+-                    .foregroundStyle(.tint)
++                    .foregroundColor(.accentColor)
+                     .accessibilityLabel(AppLocalized("Video output"))
+             }
+         }
+@@ -1532,7 +1536,7 @@ struct ModelEntryDetailSheet: View {
+                             // stays visible while editing. Single-line +
+                             // trailing alignment lost the cursor past the row
+                             // edge with no horizontal autoscroll.
+-                            TextField("model-id", text: $modelId, axis: .vertical)
++                            TextField(AppLocalized("model-id"), text: $modelId)
+                                 .font(.system(.body, design: .monospaced))
+                                 .multilineTextAlignment(.trailing)
+                                 .textInputAutocapitalization(.never)
+@@ -1615,7 +1619,7 @@ struct ModelEntryDetailSheet: View {
+                             if supportsThinking {
+                                 Label(AppLocalized("Supported"), systemImage: "checkmark.circle.fill")
+                                     .foregroundStyle(.green)
+-                                    .labelStyle(.titleAndIcon)
++                                    .compatTitleAndIconLabelStyle()
+                             } else if entry.baseModel.supportsReasoning == false {
+                                 Text(AppLocalized("Not Supported"))
+                                     .foregroundStyle(.secondary)
+@@ -1626,7 +1630,7 @@ struct ModelEntryDetailSheet: View {
+                                     showForceThinkingAlert = true
+                                 }
+                                 .font(.caption)
+-                                .buttonStyle(.bordered)
++                                .buttonStyle(Compat14BorderedButtonStyle())
+                                 .controlSize(.mini)
+                             }
+                         }
+@@ -1665,7 +1669,7 @@ struct ModelEntryDetailSheet: View {
+ 
+                 if !entry.isCustom && !entry.overrides.isEmpty {
+                     Section {
+-                        Button(role: .destructive) {
++                        CompatRoleButton(.destructive) {
+                             showResetAlert = true
+                         } label: {
+                             HStack {
+@@ -1712,7 +1716,7 @@ struct ModelEntryDetailSheet: View {
+             // views activates constraints across hierarchies. `.immediately`
+             // hides the keyboard outright on the first scroll, so it is never
+             // left minimized for that path to resurrect.
+-            .scrollDismissesKeyboard(.immediately)
++            .compat14ScrollDismissesKeyboardImmediately()
+             .toolbar {
+                 ToolbarItem(placement: .topBarLeading) {
+                     Button("Cancel") {
+@@ -1736,30 +1740,34 @@ struct ModelEntryDetailSheet: View {
+                 // pin a stale TestSession.
+                 ModelQuickTestSheet(entry: entry)
+                     .id(entry.id)
+-                    .presentationDetents([.medium, .large])
+-                    .presentationDragIndicator(.visible)
++                    .compatDetents([.medium, .large])
++                    .compatDragIndicator(.visible)
+             }
+             .alert(
+                 AppLocalized("Force Enable Thinking"),
+-                isPresented: $showForceThinkingAlert
+-            ) {
+-                Button(AppLocalized("Enable"), role: .destructive) {
++                isPresented: $showForceThinkingAlert,
++                message: AppLocalized("The provider has not declared whether this model supports thinking. Force-enabling may cause errors — you can disable it or retry if needed.")) {
++
++                CompatAlertAction(AppLocalized("Enable"), role: .destructive) {
+                     supportsThinking = true
++
++                }
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+                 }
+-                Button(AppLocalized("Cancel"), role: .cancel) {}
+-            } message: {
+-                Text(AppLocalized("The provider has not declared whether this model supports thinking. Force-enabling may cause errors — you can disable it or retry if needed."))
+             }
+             .alert(
+                 AppLocalized("Reset Model Settings"),
+-                isPresented: $showResetAlert
+-            ) {
+-                Button(AppLocalized("Reset"), role: .destructive) {
++                isPresented: $showResetAlert,
++                message: AppLocalized("This will clear all customizations (including force-enabled thinking) and restore the provider's default values.")) {
++
++                CompatAlertAction(AppLocalized("Reset"), role: .destructive) {
+                     resetToDefault()
++
++                }
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+                 }
+-                Button(AppLocalized("Cancel"), role: .cancel) {}
+-            } message: {
+-                Text(AppLocalized("This will clear all customizations (including force-enabled thinking) and restore the provider's default values."))
+             }
+         }
+     }
+@@ -1820,9 +1828,9 @@ struct ModelEntryDetailSheet: View {
+             if maxTokensExceedsApiLimit, let apiMax = entry.baseModel.maxOutputTokens {
+                 HStack(spacing: 6) {
+                     Image(systemName: "exclamationmark.triangle.fill")
+-                    Text(String(
+-                        localized: "Above the provider's reported limit of \(apiMax) — the API may reject requests."
+-                    ))
++                    // [ios14] `String(localized:)` is iOS 15; AppLocalized is
++                    // the app's own table lookup for the same key.
++                    Text(AppLocalized("Above the provider's reported limit of \(apiMax) — the API may reject requests."))
+                 }
+                 .font(.caption)
+                 .foregroundStyle(.orange)

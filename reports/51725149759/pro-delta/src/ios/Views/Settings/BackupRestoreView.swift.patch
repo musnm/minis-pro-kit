@@ -1,0 +1,224 @@
+diff --git a/src/ios/Views/Settings/BackupRestoreView.swift b/src/ios/Views/Settings/BackupRestoreView.swift
+index 47b3c95..bd6a23e 100644
+--- a/src/ios/Views/Settings/BackupRestoreView.swift
++++ b/src/ios/Views/Settings/BackupRestoreView.swift
+@@ -45,7 +45,7 @@ struct BackupRestoreView: View {
+     @State private var inspectTask: Task<Void, Never>?
+     @State private var isWorking = false
+     @State private var statusText = ""
+-    @FocusState private var passphraseFocused: Bool
++    @State var passphraseFocused: Bool = false
+     @State private var errorText: String?
+     @State private var report: BackupImporter.Report?
+     @State private var showConfirm = false
+@@ -118,11 +118,15 @@ struct BackupRestoreView: View {
+         // floated as a speech bubble over the middle of the category list,
+         // pointing at an unrelated row. A centred alert is the right shape for
+         // a single yes/no about the whole operation.
+-        .alert("Restore this backup?", isPresented: $showConfirm) {
+-            Button("Restore") { Task { await runImport() } }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("Items from the backup are merged into your existing data. Nothing is deleted, and anything you've changed more recently is kept.")
++        .compatAlert("Restore this backup?", isPresented: $showConfirm,
++            message: AppLocalized("Items from the backup are merged into your existing data. Nothing is deleted, and anything you've changed more recently is kept.")) {
++
++            CompatAlertAction("Restore") {
++                Task { await runImport() } 
++            }
++            CompatAlertAction("Cancel", role: .cancel) {
++
++            }
+         }
+         .onAppear {
+             remotes = RcloneRemoteStore.remotes
+@@ -160,7 +164,7 @@ struct BackupRestoreView: View {
+                             name: folder.name,
+                             subtitle: AppLocalized("Shared Folder"),
+                             systemName: "externaldrive.connected.to.line.below.fill",
+-                            tint: .teal)
++                            tint: Color(UIColor.systemTeal))
+                     }
+                     .disabled(isWorking)
+                 }
+@@ -172,7 +176,7 @@ struct BackupRestoreView: View {
+                             name: r.name,
+                             subtitle: "\(r.backend.uppercased()) · /\(r.path)",
+                             systemName: "network",
+-                            tint: .indigo)
++                            tint: Color(UIColor.systemIndigo))
+                     }
+                     .disabled(isWorking)
+                 }
+@@ -278,7 +282,7 @@ struct BackupRestoreView: View {
+                 } label: {
+                     Text("Cancel")
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.small)
+                 .layoutPriority(1)
+             }
+@@ -309,31 +313,31 @@ struct BackupRestoreView: View {
+                 }
+             }
+ 
+-            LabeledContent("Created",
++            CompatLabeledContent("Created",
+                            value: m.createdAt.formatted(date: .abbreviated, time: .shortened))
+             // The data cut-off, when the package records one. Distinct from
+             // "Created": anything changed after this instant is deliberately
+             // not in the package, and the user should see that before
+             // deciding this is the backup they want.
+             if let snapshotAt = m.snapshotAt, snapshotAt != m.createdAt {
+-                LabeledContent("Data as of",
++                CompatLabeledContent("Data as of",
+                                value: snapshotAt.formatted(date: .abbreviated, time: .shortened))
+             }
+-            LabeledContent("From", value: "\(m.deviceName) · \(m.app.platform) \(m.app.version)")
++            CompatLabeledContent("From", value: "\(m.deviceName) · \(m.app.platform) \(m.app.version)")
+             if m.encryption != nil {
+-                LabeledContent("Encrypted", value: AppLocalized("Yes"))
++                CompatLabeledContent("Encrypted", value: AppLocalized("Yes"))
+             }
+             if let limits = m.limits.maxFileBytes, limits == 0 {
+                 // The package was made with file contents switched off, so it
+                 // can restore conversations but none of their attachments.
+                 // Saying "size limit" here would be misleading — nothing was
+                 // too big, the user chose to leave files out.
+-                LabeledContent("File contents",
++                CompatLabeledContent("File contents",
+                                value: "Not included (\(m.limits.skippedFiles) file(s) listed)")
+             } else if let limits = m.limits.maxFileBytes, limits > 0 {
+                 // §3.4 — the package is known-incomplete, and the user should
+                 // learn that here rather than after restoring.
+-                LabeledContent("Excluded (size limit)",
++                CompatLabeledContent("Excluded (size limit)",
+                                value: "\(m.limits.skippedFiles) file(s)")
+             }
+ 
+@@ -502,9 +506,9 @@ struct BackupRestoreView: View {
+                         Text(statusText.isEmpty ? AppLocalized("Working…") : statusText)
+                             .foregroundStyle(.secondary)
+                     } else {
+-                        BackupActionIcon(systemName: "arrow.down.doc.fill", tint: .indigo)
++                        BackupActionIcon(systemName: "arrow.down.doc.fill", tint: Color(UIColor.systemIndigo))
+                         Text("Start Restore")
+-                            .fontWeight(.semibold)
++                            .bold()
+                     }
+                     Spacer(minLength: 0)
+                 }
+@@ -532,17 +536,17 @@ struct BackupRestoreView: View {
+ 
+     private func reportSection(_ r: BackupImporter.Report) -> some View {
+         Section {
+-            LabeledContent("Restored", value: "\(r.totalImported)")
+-            if r.totalUpdated > 0 { LabeledContent("Updated", value: "\(r.totalUpdated)") }
++            CompatLabeledContent("Restored", value: "\(r.totalImported)")
++            if r.totalUpdated > 0 { CompatLabeledContent("Updated", value: "\(r.totalUpdated)") }
+             // "Skipped" is the expected outcome for anything already present,
+             // so it is labelled as such rather than looking like a failure.
+-            LabeledContent("Already up to date", value: "\(r.totalSkipped)")
++            CompatLabeledContent("Already up to date", value: "\(r.totalSkipped)")
+             if r.totalUnreadable > 0 {
+-                LabeledContent("Unreadable", value: "\(r.totalUnreadable)")
++                CompatLabeledContent("Unreadable", value: "\(r.totalUnreadable)")
+             }
+             let credsRestored = r.categories.reduce(0) { $0 + $1.credentialsRestored }
+             if credsRestored > 0 {
+-                LabeledContent("API keys restored", value: "\(credsRestored)")
++                CompatLabeledContent("API keys restored", value: "\(credsRestored)")
+             }
+             // [T-restore-result-severity] Two tiers, told apart by colour AND
+             // icon so the difference survives for colour-blind users:
+@@ -925,10 +929,9 @@ struct FolderPackageListView: View {
+                 // the destination detail screen: reveal, then a named
+                 // confirmation; no full swipe, since the file is really gone.
+                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                    Button(role: .destructive) {
++
++                    CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                         pendingDelete = pkg
+-                    } label: {
+-                        Label(AppLocalized("Delete"), systemImage: "trash")
+                     }
+                 }
+             }
+@@ -1293,8 +1296,8 @@ struct ServerPackageListView: View {
+                 }
+                 .buttonStyle(.plain)
+                 .disabled(path.isEmpty || loading)
+-                .foregroundStyle(path.isEmpty || loading ? AnyShapeStyle(.tertiary)
+-                                                         : AnyShapeStyle(.tint))
++                .foregroundColor(path.isEmpty || loading ? Color(UIColor.tertiaryLabel)
++                                                        : Color.accentColor)
+                 .accessibilityLabel(AppLocalized("Up One Level"))
+ 
+                 ScrollViewReader { proxy in
+@@ -1329,7 +1332,7 @@ struct ServerPackageListView: View {
+             .frame(maxWidth: .infinity, alignment: .leading)
+             // A bar, not a card: full-bleed background with a hairline under
+             // it, which is what a pinned location bar looks like on iOS.
+-            .background(.bar)
++            .compatBackground(CompatMaterial.bar)
+ 
+             Divider()
+         }
+@@ -1355,7 +1358,7 @@ struct ServerPackageListView: View {
+                     .padding(.vertical, 3)
+             }
+             .buttonStyle(.plain)
+-            .foregroundStyle(.tint)
++            .foregroundColor(.accentColor)
+             .disabled(loading)
+         }
+     }
+@@ -1396,7 +1399,7 @@ struct ServerPackageListView: View {
+                                     .foregroundStyle(.primary)
+                             } icon: {
+                                 Image(systemName: "folder.fill")
+-                                    .foregroundStyle(.tint)
++                                    .foregroundColor(.accentColor)
+                             }
+                             Spacer(minLength: 8)
+                             // Kept so a folder still reads as "opens
+@@ -1433,12 +1436,10 @@ struct ServerPackageListView: View {
+                     // confirmed by name, no full swipe — SMB / WebDAV / SFTP
+                     // have no trash to undo it from.
+                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                        Button(role: .destructive) {
++
++                        CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                             pendingConfirm = .delete(e.asPackage)
+-                        } label: {
+-                            Label(AppLocalized("Delete"), systemImage: "trash")
+-                        }
+-                        .disabled(downloadingKey != nil || loading)
++                        }.disabled(downloadingKey != nil || loading)
+                     }
+                 }
+             }
+@@ -1478,7 +1479,7 @@ struct ServerPackageListView: View {
+                     .foregroundStyle(.secondary)
+             }
+ 
+-            Button(role: .cancel) {
++            CompatRoleButton(.cancel) {
+                 // Takes effect at the next poll tick rather than instantly;
+                 // the partial file is removed by the transfer layer.
+                 cancelFlag.value = true
+@@ -1487,11 +1488,11 @@ struct ServerPackageListView: View {
+             } label: {
+                 Text("Cancel").frame(maxWidth: .infinity)
+             }
+-            .buttonStyle(.bordered)
++            .buttonStyle(Compat14BorderedButtonStyle())
+             .disabled(cancelFlag.value)
+         }
+         .padding(24)
+-        .presentationDetents([.height(240)])
++        .compatDetents([.height(240)])
+         // No swipe-to-dismiss: leaving the sheet would hide a transfer that is
+         // still running, which is how the concurrency problem started.
+         .interactiveDismissDisabled(true)
