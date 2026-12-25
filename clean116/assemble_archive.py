@@ -17,13 +17,13 @@ def api(path):
  with urllib.request.urlopen(request,timeout=60) as response:return json.load(response)
 
 def patch_host_rootfs_compat(script):
-    """Adapt only the host-side fakefsify build for an Intel macOS runner.
+    """Adapt only host-side fakefsify configuration for an Intel runner.
 
-    The rootfs payload remains Alpine aarch64. fakefsify itself is a host
-    utility, while the pinned Meson invocation otherwise tries to compile the
-    ARM64 guest emulator and selects a nonexistent guest-arm64/gadgets-x86_64
-    directory on Intel. Building the host utility with the existing x86 guest
-    gadget set does not alter the generated rootfs or shipped iOS sources.
+    fakefsify is the only artifact needed here. The pinned Meson project also
+    configures an x86 guest VDSO, which requires Homebrew LLD but is unrelated
+    to fakefsify and is not shipped. Replace that host-only VDSO target with a
+    placeholder so Meson can configure/build fakefsify using the existing
+    x86_64 gadget set. The Alpine payload remains aarch64.
     """
     text=script.read_text()
     old='            -Dguest_arch=arm64\n'
@@ -31,7 +31,14 @@ def patch_host_rootfs_compat(script):
     if text.count(old) != 1:
         raise RuntimeError('unexpected rootfs guest_arch setting count')
     script.write_text(text.replace(old,new))
-    print('Selected host-compatible guest_arch for fakefsify build', flush=True)
+    vdso=script.parent/'ish/vdso/x86/meson.build'
+    if not vdso.is_file():
+        raise RuntimeError('pinned x86 VDSO Meson file is missing')
+    original=vdso.read_text()
+    if 'fuse-ld=lld' not in original or 'custom_target' not in original:
+        raise RuntimeError('unexpected pinned x86 VDSO Meson file')
+    vdso.write_text("""# Host-only fakefsify assembly does not need the guest x86 VDSO.\n# Keep a target with the expected output so the pinned Meson graph configures\n# without requiring Homebrew LLVM/LLD on an Intel archive runner.\nvdso = custom_target('vdso-host-stub',\n    output: 'libvdso.so.elf',\n    command: ['touch', '@OUTPUT@'])\n""")
+    print('Selected host-compatible fakefsify build without guest VDSO', flush=True)
 
 def patch_system_libarchive_stub(script):
     """Let the host prerequisite check find Apple's selected macOS SDK.
