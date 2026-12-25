@@ -14,20 +14,20 @@ The 1.15 checkout is used **only as the old patch's three-way merge ancestor**, 
 
 ## Actual verification status
 
-- [Source run 51809199705](https://github.com/musnm/minis-pro-kit/actions/runs/51809199705) passed source assembly, official provider/home/localization assertions, and **77 changed-surface Swift parse checks**. The actual relay settings view also **typechecked against the iOS SDK**, and relay URL/pin/account isolation and Web-module checks passed. This is not full application compilation or a device test.
+- [Source run 51824470104](https://github.com/musnm/minis-pro-kit/actions/runs/51824470104) passed source assembly, official provider/home/localization assertions, and **77 changed-surface Swift parse checks**. The actual relay settings view also **typechecked against the iOS SDK**, and relay URL/pin/account isolation and Web-module checks passed. This is not full application compilation or a device test.
+- The source contract now verifies that extension tools execute **exactly once in the execution dispatcher**, and that snapshot construction is byte-identical to official 1.16. This fixes the wrong-switch hook exposed by [archive 51809589227](https://github.com/musnm/minis-pro-kit/actions/runs/51809589227): the hook had entered the snapshot switch, leaving `snapshot` uninitialized instead of dispatching the extension tool.
 - [Native run 51744966885](https://github.com/musnm/minis-pro-kit/actions/runs/51744966885) succeeded: all five native dependencies and the analysis-tool guest rootfs were built.
-- [Archive run 51806096513](https://github.com/musnm/minis-pro-kit/actions/runs/51806096513) passed assembly and 814 full-tree Swift parse checks, then failed compiling the relay optional-limit value. Its diagnostic no longer contained the earlier unavailable iOS 27 API errors. The balance, used and limit quota values are now all fixed, and the actual view typecheck above passes.
-- [Archive run 51809589227](https://github.com/musnm/minis-pro-kit/actions/runs/51809589227) was dispatched with source `51809199705` and native `51744966885`. At this documentation update it is running; no successful archive or IPA has been established.
+- [Archive run 51827041547](https://github.com/musnm/minis-pro-kit/actions/runs/51827041547) was dispatched with source `51824470104` and native `51744966885`. No successful archive or IPA has yet been established for this revision.
 - `clean116/sign_app.py` uses normal ad-hoc signing, merges the original TrollStore entitlement file and checks the embedded main-app and extension entitlements. It has **not yet passed on a new archive**.
 - **No new IPA is ready.** No on-device JIT, provider-sheet responsiveness, environment-label, or runtime UI/localization result has passed.
 
 ## Toolchain adaptations
 
-The prior archive failed on references to iOS 27 APIs absent from the iPhoneOS 26.5 SDK and relay-settings String interpolation. The source pipeline applies `clean116/sdk_archive_fixups.py` and `clean116/web_archive_fixups.py` before packaging sources. Existing toolbar/menu structure is retained, but unavailable reserved-region, bar-item visibility-priority and vertical-bar trait hooks are omitted in this SDK build. This is a compile-time fallback, **not proof of identical iOS 27 fold/toolbar behavior**. The runner used Xcode 26.6 with the iPhoneOS 26.5 SDK.
+Earlier archives failed on references to iOS 27 APIs absent from the iPhoneOS 26.5 SDK and relay-settings String interpolation. The source pipeline applies `clean116/sdk_archive_fixups.py` and `clean116/web_archive_fixups.py` before packaging sources. Existing toolbar/menu structure is retained, but unavailable reserved-region, bar-item visibility-priority and vertical-bar trait hooks are omitted in this SDK build. This is a compile-time fallback, **not proof of identical iOS 27 fold/toolbar behavior**. The runner used Xcode 26.6 with the iPhoneOS 26.5 SDK.
 
 ## Feature scope
 
-See [FEATURES.md](FEATURES.md) and the machine-readable [current integration report](reports/51809199705/modkit-integration.json).
+See [FEATURES.md](FEATURES.md) and the machine-readable [current integration report](reports/51824470104/modkit-integration.json).
 
 ModKit source hooks cover host access, analysis tools, persona, browser scripts, relay/quota, GitHub, terminal and context-window modules. Official cloud backup and Live Activity are retained. Module 06 has CA-file handling and proxy settings, but its upstream HTTPS issuer is missing; HTTPS decryption is not implemented and forwarding/rules/CONNECT remain runtime-unverified.
 
