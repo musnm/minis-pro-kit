@@ -1,33 +1,38 @@
 #!/usr/bin/env python3
-"""Repair or validate the Objective-C category tail produced by the 1.15/1.16 merge."""
+"""Validate the actual network/JIT category boundary, not just the file tail."""
 from pathlib import Path
+import subprocess
 import sys
 
 app = Path(sys.argv[1])
-p = app / "src/ios/iSH/ISHKernel.m"
-s = p.read_text()
-
-# resolve_sources.py closes TransparentNet before appending the donor's JIT
-# category. Depending on the merge output, the final category close can occur
-# once (already correct) or twice (the archive failure seen in run 51827041547).
-extra_tail = "}\n\n@end\n"
-bad_tail = extra_tail + extra_tail
-removed_duplicate = False
-if s.endswith(bad_tail):
-    s = s[:-len(extra_tail)]
-    removed_duplicate = True
-elif not s.endswith(extra_tail):
-    raise SystemExit("ISHKernel.m tail does not match the expected Objective-C category structure")
-
-if "<<<<<<<" in s or ">>>>>>>" in s or "|||||||" in s:
+rel = "src/ios/iSH/ISHKernel.m"
+s = (app / rel).read_text()
+official = subprocess.check_output(
+    ["git", "-C", str(app), "show", "91901db77349579890c2449d607a19e93caf5274:" + rel],
+    text=True,
+)
+network = "// MARK: - [T-netfs-host-call] Network mounts"
+jit = "#pragma mark - JIT substrate (public)"
+for marker in (network, jit):
+    if s.count(marker) != 1:
+        raise SystemExit("ISHKernel.m boundary marker count is not one: " + marker)
+if any(marker in s for marker in ("<<<<<<<", ">>>>>>>", "|||||||")):
     raise SystemExit("ISHKernel.m still contains merge markers")
-if s.count("@implementation ISHKernel (TransparentNet)") != 1:
-    raise SystemExit("TransparentNet category count is not exactly one")
-if s.count("@implementation ISHKernel (JITSubstrate)") != 1:
-    raise SystemExit("JITSubstrate category count is not exactly one")
 
-p.write_text(s)
-if removed_duplicate:
-    print("PASS: removed duplicate ISHKernel category tail; Objective-C category structure is balanced")
-else:
-    print("PASS: ISHKernel category tail is already balanced; no duplicate tail found")
+# diff3 has two complete additions at EOF. An extra }/@end inserted BETWEEN
+# them (archive 51827041547:4114/4116) is invisible to an endswith() tail check.
+# Compare the entire official network addition up to the donor JIT pragma.
+start, end = s.index(network), s.index(jit)
+if start >= end:
+    raise SystemExit("ISHKernel.m network/JIT category order is incorrect")
+expected = official[official.index(network):].rstrip()
+actual = s[start:end].rstrip()
+if actual != expected:
+    raise SystemExit("ISHKernel.m network categories differ from official 1.16 or contain extra boundary tokens")
+for category in ("Netfs", "TransparentNet", "JITSubstrate"):
+    if s.count("@implementation ISHKernel (" + category + ")") != 1:
+        raise SystemExit(category + " category count is not exactly one")
+jit_text = s[end:].strip()
+if jit_text.count("@end") != 1 or not jit_text.endswith("}\n\n@end"):
+    raise SystemExit("ISHKernel.m donor JIT category is not complete")
+print("PASS: complete official netfs/xnet code is byte-identical; no extra network/JIT boundary closings; one complete JIT category")
