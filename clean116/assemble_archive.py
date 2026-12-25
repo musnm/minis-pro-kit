@@ -16,10 +16,28 @@ def api(path):
  request=urllib.request.Request('https://api.github.com'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
  with urllib.request.urlopen(request,timeout=60) as response:return json.load(response)
 
+def patch_system_libarchive_stub(script):
+    """Accept Apple's system libarchive.tbd on macOS runners.
+
+    The pinned iSH prerequisite script predates the current macOS SDK and
+    checks only .dylib/.a/.so. Meson can link Apple's /usr/lib/libarchive.tbd;
+    this changes only the host-side prerequisite check, not the shipped app.
+    """
+    stub=Path('/usr/lib/libarchive.tbd')
+    if not stub.is_file() or not script.is_file():
+        return
+    text=script.read_text()
+    old='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ]; then'
+    new='if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ] || [ -f "$dir/lib/libarchive.tbd" ]; then'
+    if old in text and 'libarchive.tbd' not in text:
+        if text.count(old) != 1:
+            raise RuntimeError('unexpected libarchive prerequisite check count')
+        script.write_text(text.replace(old,new))
+        print('Accepted macOS system libarchive.tbd for host rootfs assembly', flush=True)
+
 runs={}
 for label,var in [('source','SOURCE_RUN'),('native','NATIVE_RUN')]:
  data=api('/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ[var])
- # Native build includes both the guest rootfs and compiled libraries.
  assert data['conclusion']=='success',(label,data['conclusion'])
  runs[label]={'id':data['id'],'head_sha':data['head_sha'],'conclusion':data['conclusion']}
 inputs=json.loads((root/'native-payload/native-inputs.json').read_text());assert inputs==expected,inputs
@@ -28,23 +46,24 @@ with native.open('rb') as f:actual=hashlib.file_digest(f,'sha256').hexdigest()
 assert actual==(root/'native-payload/native-deps.tar.gz.sha256').read_text().split()[0]
 for archive in [root/'source-payload/ported-source.tar.gz',native]:
  with tarfile.open(archive) as tf:
-  # Files originate only from this repo's named, verified Actions runs.
   for member in tf:
    assert not Path(member.name).is_absolute() and '..' not in Path(member.name).parts,member.name
   tf.extractall(app,filter='fully_trusted')
+# The official host script checks for Homebrew's libarchive names only. On
+# current Intel macOS images Apple's system linker stub is the available
+# libarchive implementation, so make that pinned host check accurate before
+# ModKit invokes it to build fakefsify/rootfs.
+patch_system_libarchive_stub(app/'deps/prepare_alpine_rootfs.sh')
 # Complete JIT script resource lookup without touching the official pbxproj.
 jit=ios/'Resources/husk-jit.js';assert jit.is_file()
 resources=ios/'iSH/Terminal/ProFeatures/Resources';resources.mkdir(exist_ok=True)
-# The synchronized group copies loose JS resources automatically.
 (resources/'husk-jit.js').write_bytes(jit.read_bytes())
-# The original helper declares these queries; preserve official URL settings.
 p=ios/'Info.plist';info=plistlib.loads(p.read_bytes())
 queries=info.setdefault('LSApplicationQueriesSchemes',[])
 for scheme in ['stikjit','apple-magnifier','stikdebug']:
  if scheme not in queries:queries.append(scheme)
 p.write_bytes(plistlib.dumps(info))
 subprocess.run(['python3','modkit/build/prepare_reverse_tools.py','--upstream',str(app),'--input-tar',str(root/'reverse-payload/reverse-rootfs.tar'),'--report-dir',str(report)],check=True)
-# The final source hash makes edits after source assembly visible in the report.
 source_hash=hashlib.sha256()
 for file in sorted(ios.rglob('*')):
  if file.is_file() and file.suffix in ('.swift','.m','.h','.entitlements','.plist'):
