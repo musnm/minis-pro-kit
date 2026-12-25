@@ -5,11 +5,9 @@ on:
       source_run:
         description: Successful clean source assembly run ID
         required: true
-        default: '51736263765'
       native_run:
         description: Successful clean native dependency run ID
         required: true
-        default: '51735212942'
 permissions:
   contents: write
   actions: read
