@@ -1,0 +1,15 @@
+diff --git a/src/ios/MinisTests/Standalone/InputAttachmentPreviewIndexTests.swift b/src/ios/MinisTests/Standalone/InputAttachmentPreviewIndexTests.swift
+old mode 100755
+new mode 100644
+index 612a9fa..e565aca
+--- a/src/ios/MinisTests/Standalone/InputAttachmentPreviewIndexTests.swift
++++ b/src/ios/MinisTests/Standalone/InputAttachmentPreviewIndexTests.swift
+@@ -80,7 +80,7 @@ check("the strip owns exactly one sheet, keyed by that id",
+       grid.components(separatedBy: ".sheet(").count - 1 == 1 && grid.contains(".sheet(item: $previewTarget) { target in"))
+ check("the preview gets every loaded attachment and the tapped id",
+       grid.contains("attachments: attachments.filter { $0.loadState == .ready },\n                initialID: target.id,"))
+-let preview = between(bar, "private struct AttachmentPreviewView: UIViewControllerRepresentable {", "// MARK: - Video File Transferable") ?? ""
++let preview = between(bar, "private struct AttachmentPreviewView: UIViewControllerRepresentable {", "// MARK: - Camera Picker (UIImagePickerController wrapper)") ?? ""
+ check("QuickLook opens on the tapped item (index set before it is shown)",
+       preview.contains("controller.dataSource = context.coordinator\n        // Set before the controller is shown, so it opens on the tapped item.\n        controller.currentPreviewItemIndex = initialIndex"))
+ check("QuickLook lists all of them", preview.contains("func numberOfPreviewItems(in controller: QLPreviewController) -> Int { urls.count }"))
