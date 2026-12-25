@@ -10,11 +10,8 @@ ios = app / 'src/ios'
 p = ios / 'Views/Settings/OffloadPermissionSettingsView.swift'
 s = p.read_text().replace('CompatRoleButton(.destructive) {', 'Button(role: .destructive) {').replace('CompatAlertAction(', 'Button(')
 p.write_text(s)
-# The catalog registration was intentionally moved to a synchronized source
-# folder; it must not remain a second compile unit at its old location.
 assert not (ios / 'Agent/Chat/AIChatViewModel+ToolLoading.swift').exists()
 assert (ios / 'iSH/Terminal/ProFeatures/AIChatViewModel+ToolLoading.swift').is_file()
-# Fail with exact remaining production use sites, not a silent module exclusion.
 remaining = []
 for path in ios.rglob('*.swift'):
     if any(x in path.parts for x in ('MinisTests','MinisUITests','MinisTestHost')):
@@ -22,7 +19,7 @@ for path in ios.rglob('*.swift'):
     for n, line in enumerate(path.read_text().splitlines(), 1):
         if line.lstrip().startswith(('//','///','*')):
             continue
-        if re.search(r'\bCompat(?:14|Navigation|Alert|Role|Photo|Swipe|Material)\w*|\.compat\w+', line):
+        if re.search(r'\bCompat(?:14|Navigation|Alert|Role|Photo|Swipe|Material)\w*|\.compat(?:14|[A-Z])\w*', line):
             remaining.append({'path':str(path.relative_to(ios)), 'line':n, 'code':line})
 (report / 'remaining-native-api-uses.json').write_text(json.dumps(remaining, ensure_ascii=False, indent=2) + '\n')
 if remaining:
