@@ -14,10 +14,13 @@ on:
 permissions:
   contents: write
   actions: read
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_UPGRADE: '1'
 jobs:
   archive:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -54,13 +57,19 @@ jobs:
           github-token: ${{ github.token }}
           path: reverse-payload
       - name: Install rootfs assembly tools
+        timeout-minutes: 10
         run: |
           set -euo pipefail
+          mkdir -p "reports/$GITHUB_RUN_ID"
+          exec > >(tee "reports/$GITHUB_RUN_ID/assembly-tools.log") 2>&1
+          uname -m
           for tool in ninja libarchive pkg-config; do
             if ! brew list "$tool" >/dev/null 2>&1; then brew install "$tool"; fi
           done
           python3 -m venv "$RUNNER_TEMP/archive-tools"
-          "$RUNNER_TEMP/archive-tools/bin/pip" install --disable-pip-version-check meson
+          "$RUNNER_TEMP/archive-tools/bin/pip" install --disable-pip-version-check --timeout 60 --retries 2 meson
+          "$RUNNER_TEMP/archive-tools/bin/meson" --version
+          ninja --version
           echo "$RUNNER_TEMP/archive-tools/bin" >> "$GITHUB_PATH"
       - name: Assemble pinned source and freshly compiled dependencies
         env:
