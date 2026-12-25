@@ -1,0 +1,94 @@
+[
+  {
+    "path": "src/ios/Shared/ShareCoordinator.swift",
+    "resolution": "Official declarations moved to dedicated files; do not reintroduce old compatibility copies"
+  },
+  {
+    "path": "src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift",
+    "resolution": "Official declarations moved to dedicated files; do not reintroduce old compatibility copies"
+  },
+  {
+    "path": "src/ios/Views/Settings/ToolsSettingsView.swift",
+    "resolution": "Keep new environment, JIT, optimization settings; AgentToolSwitch already lives in official 1.16"
+  },
+  {
+    "path": "src/ios/Views/Settings/OffloadPermissionSettingsView.swift",
+    "resolution": "Preserve official PermissionsList and add the category row implementation"
+  },
+  {
+    "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+    "resolution": "Use Pro risk details and approval buttons, retain official description localization below"
+  },
+  {
+    "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+    "resolution": "Localized the retained description using the official resolver"
+  },
+  {
+    "path": "src/ios/MinisApp.swift",
+    "resolution": "Keep 1.16 keyboard/scheduler startup and add nonblocking device probe"
+  },
+  {
+    "path": "src/ios/Agent/Jobs/HelperRunner.swift",
+    "resolution": "Keep official runningAgentText; optimization freeze already merged separately"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+Persistence.swift",
+    "resolution": "Freeze settings on every creation tier, including the official draft-model selection tier"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift",
+    "resolution": "Retain 1.16 URL owner/network handling and Pro streamed progress/device diagnostics"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift",
+    "resolution": "Fix original docs-tool bounds check to index the message, not the block as a message"
+  },
+  {
+    "path": "src/ios/Agent/ISH/ISHExecutionCoordinator.swift",
+    "resolution": "Spawn moved to spawnQueue in 1.16: do not resurrect the old synchronous spawn block"
+  },
+  {
+    "path": "src/ios/Agent/ISH/ISHExecutionCoordinator.swift",
+    "resolution": "Wire progress to the actual 1.16 spawn; default callback preserves existing coordinator callers"
+  },
+  {
+    "path": "src/ios/iSH/ISHShellExecutor.m",
+    "resolution": "Place official spawn-pending accounting in the new partial-callback implementation"
+  },
+  {
+    "path": "src/ios/iSH/ISHKernel.m",
+    "resolution": "Keep complete official netfs/xnet categories and append original JITSubstrate category"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+    "resolution": "Keep official trace/retry/empty-response algorithms and pass the stable system-prefix feature into them"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+    "resolution": "Forward stable prefix through the new EmptyResponseGroupLoop request"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+    "resolution": "Keep official platform/manual/time guidance while retaining the Pro stable/dynamic split and tool-document markers"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+    "resolution": "Adapt frozen date construction to removal of old clock-storage fields"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+FileTools.swift",
+    "resolution": "Preserve both official network windows/snapshots and Pro device file allowlist/remap/fallback"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+FileTools.swift",
+    "resolution": "Use a non-reading sentinel only for the official network-data branch"
+  },
+  {
+    "path": "src/ios/Localizable.xcstrings",
+    "resolution": "All official keys/values unchanged; add only feature-localization keys"
+  },
+  {
+    "path": "src/ios/Minis.xcodeproj/project.pbxproj",
+    "resolution": "Retain official 1.16 project; feature sources/resources are registered separately"
+  }
+]
