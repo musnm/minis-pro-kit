@@ -1,0 +1,3 @@
+PASS: extension tools use execution dispatch exactly once; official snapshot assignment paths unchanged
+PASS: original provider/home presentation, official localization, Pro JIT/device/tool features, actual ModKit dispatch hooks
+Source assertions do not prove on-device JIT availability or provider-sheet responsiveness.

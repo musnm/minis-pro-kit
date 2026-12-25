@@ -1,0 +1,51 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift b/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+index d39bb31..181beef 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+@@ -1363,6 +1363,22 @@ extension AIChatViewModel {
+     private func createInitialBinding(for sessionId: String, preserveThinkingLevel: Bool = false) async {
+         let store = ProviderConfigStore.shared
+ 
++        // [T-opt-freeze] Freeze the resolved model-optimisation mode into this
++        // session's inference config as the last step of session creation.
++        // `defer` covers every exit below (all four tiers, including the final
++        // "no binding" fall-through) with one call; `resolvedModelID` is filled
++        // in by whichever tier wins, and stays nil when nothing resolved (the
++        // freeze then records the global mode, which is the same answer
++        // `isOptimized(for: nil)` gives).
++        var resolvedModelID: String?
++        defer { ModelOptimizationSettings.freeze(for: sessionId, modelID: resolvedModelID) }
++        // [T-tool-loading-mode] Pin the tool-loading mode now, not on the first
++        // request: the mode changes both the tools array and the system prompt,
++        // so an already-running conversation must never pick up a later
++        // Settings change. A defer covers every tier below (explicit group,
++        // default group, direct entry, no-provider), and is idempotent.
++        defer { ToolLoadingSettings.freeze(for: sessionId, isHelper: isHelper) }
++
+         // Tier 0 — explicit group from long-press FAB.
+         let overrideGroupId = initialGroupId
+         // Tier 1 — default group (current behaviour).
+@@ -1370,6 +1386,7 @@ extension AIChatViewModel {
+            let group = store.group(for: groupId),
+            let entryId = ModelGroupRouter.resolve(group: group, sessionId: sessionId, store: store) {
+             let primarySource = SessionModelSource.group(groupId: groupId, resolvedEntryId: entryId)
++            resolvedModelID = store.entry(for: entryId)?.model.id
+ 
+             // Resolve sub source
+             var subSource: SessionModelSource? = nil
+@@ -1410,6 +1427,7 @@ extension AIChatViewModel {
+         // whose modelId still maps to a usable entry on this device. Skip
+         // the freshly-created session we're binding for.
+         if let entry = await Self.resolveLastUsedEntry(excludingSessionId: sessionId, store: store) {
++            resolvedModelID = entry.model.id
+             let source = SessionModelSource.directEntry(modelEntryId: entry.id)
+             let binding = SessionModelBinding(
+                 sessionId: sessionId,
+@@ -1426,6 +1444,7 @@ extension AIChatViewModel {
+ 
+         // Tier 3 — latest provider + latest text-output model.
+         if let entry = Self.resolveLatestProviderTextEntry(store: store) {
++            resolvedModelID = entry.model.id
+             let source = SessionModelSource.directEntry(modelEntryId: entry.id)
+             let binding = SessionModelBinding(
+                 sessionId: sessionId,
