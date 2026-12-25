@@ -1,0 +1,276 @@
+diff --git a/src/ios/Views/Chat/AssistantBlockView.swift b/src/ios/Views/Chat/AssistantBlockView.swift
+index 37adac1..1c2f8ef 100644
+--- a/src/ios/Views/Chat/AssistantBlockView.swift
++++ b/src/ios/Views/Chat/AssistantBlockView.swift
+@@ -1,6 +1,15 @@
+ import SwiftUI
+ import Combine
+ 
++/// [T-tool-group-collapse] Settings switch for folding runs of tool calls.
++/// Read straight from UserDefaults rather than through @AppStorage: the
++/// reader is a per-block view rebuilt constantly, and one KVO observer per
++/// block buys nothing — flipping the switch applies on the next render.
++enum ToolGroupCollapse {
++    static let defaultsKey = "chat.collapseToolRuns"
++    static var isEnabled: Bool { UserDefaults.standard.bool(forKey: defaultsKey) }
++}
++
+ // MARK: - Assistant Block View (individual block — isolated invalidation)
+ 
+ struct AssistantBlockView: View {
+@@ -23,8 +32,26 @@ struct AssistantBlockView: View {
+     @Binding var highlightedBlockId: UUID?
+     @Binding var detailBlock: AssistantBlock?
+     private var isHighlighted: Bool { highlightedBlockId == block.id }
++    /// [T-tool-group-collapse] Expanded state of the folded run this block
++    /// owns (only meaningful on the first block of a run).
++    @State private var isToolRunExpanded = false
+ 
+     var body: some View {
++        Group {
++            // [T-tool-group-collapse] With the feature on, the FIRST block of a
++            // run of consecutive tool calls renders the whole run (summary row +
++            // optional detail rows); every other block in the run renders
++            // nothing, so the run occupies one row instead of N.
++            if ToolGroupCollapse.isEnabled, let run = toolRun, run.blocks.count > 1 {
++                if run.isFirst { toolRunRow(run) }
++            } else {
++                blockBody
++            }
++        }
++    }
++
++    @ViewBuilder
++    private var blockBody: some View {
+         switch block.kind {
+         case .text:
+             if !block.content.isEmpty {
+@@ -154,6 +181,112 @@ struct AssistantBlockView: View {
+         .fixedSize(horizontal: false, vertical: true)
+         .modifier(MinisOpenURLHandler())
+     }
++
++    // MARK: - Tool-run folding  [T-tool-group-collapse]
++
++    /// One run of consecutive tool blocks, as seen from a block inside it.
++    private struct ToolRun {
++        let isFirst: Bool
++        let blocks: [AssistantBlock]
++    }
++
++    /// The run of consecutive tool blocks this block belongs to, or nil when
++    /// this block is not a tool call at all.
++    private var toolRun: ToolRun? {
++        guard block.toolStatus != nil else { return nil }
++        let all = message.blocks
++        guard let idx = all.firstIndex(where: { $0.id == block.id }) else { return nil }
++        var start = idx
++        while start > 0 && all[start - 1].toolStatus != nil { start -= 1 }
++        var end = idx
++        while end + 1 < all.count && all[end + 1].toolStatus != nil { end += 1 }
++        return ToolRun(isFirst: idx == start, blocks: Array(all[start...end]))
++    }
++
++    @ViewBuilder
++    private func toolRunRow(_ run: ToolRun) -> some View {
++        VStack(alignment: .leading, spacing: 4) {
++            Button {
++                withAnimation(.easeInOut(duration: 0.16)) { isToolRunExpanded.toggle() }
++            } label: {
++                HStack(spacing: 8) {
++                    Image(systemName: "square.stack.3d.up")
++                        .font(.system(size: 11, weight: .medium))
++                        .foregroundColor(.secondary)
++                    Text(toolRunSummary(run))
++                        .font(.system(size: 12, weight: .medium))
++                        .foregroundColor(ChatColors.primaryText.opacity(0.8))
++                        .lineLimit(1)
++                    Spacer(minLength: 0)
++                    Image(systemName: isToolRunExpanded ? "chevron.up" : "chevron.down")
++                        .font(.system(size: 9, weight: .semibold))
++                        .foregroundColor(.secondary)
++                }
++                .padding(.horizontal, 10)
++                .padding(.vertical, 6)
++                .background(ChatColors.primaryText.opacity(0.05))
++                .clipShape(Capsule())
++                .contentShape(Capsule())
++            }
++            .buttonStyle(.plain)
++            .accessibilityLabel(Text(toolRunSummary(run)))
++
++            if isToolRunExpanded {
++                VStack(alignment: .leading, spacing: 3) {
++                    ForEach(run.blocks) { b in
++                        HStack(spacing: 8) {
++                            Image(systemName: toolRunIcon(b))
++                                .font(.system(size: 10))
++                                .foregroundColor(.secondary)
++                                .frame(width: 16)
++                            Text(toolRunTitle(b))
++                                .font(.system(size: 12))
++                                .foregroundColor(ChatColors.primaryText)
++                                .lineLimit(1)
++                            Spacer(minLength: 0)
++                            if let d = b.toolDuration, d >= 0.1 {
++                                Text(String(format: "%.1fs", d))
++                                    .font(.system(size: 10, design: .monospaced))
++                                    .foregroundColor(.secondary)
++                            }
++                        }
++                        .padding(.horizontal, 10)
++                    }
++                }
++            }
++        }
++        .frame(maxWidth: .infinity, alignment: .leading)
++    }
++
++    /// "运行了 N 个工具 · 12.3s" — the elapsed half is dropped when no block
++    /// reported a duration (fast, non-shell tools).
++    private func toolRunSummary(_ run: ToolRun) -> String {
++        var text = String(format: AppLocalized("%d tool calls"), run.blocks.count)
++        let total = run.blocks.reduce(0.0) { $0 + ($1.toolDuration ?? 0) }
++        if total >= 0.1 { text += String(format: " · %.1fs", total) }
++        return text
++    }
++
++    private func toolRunTitle(_ b: AssistantBlock) -> String {
++        if let summary = b.toolSummary, !summary.isEmpty { return summary }
++        return b.toolDescription
++    }
++
++    private func toolRunIcon(_ b: AssistantBlock) -> String {
++        switch b.kind {
++        case .shellTool:     return "terminal"
++        case .fileReadTool:  return "doc.text"
++        case .fileWriteTool: return "doc.text.fill"
++        case .fileEditTool:  return "square.and.pencil"
++        case .browserTool:   return "globe"
++        case .readImageTool: return "photo"
++        case .memoryTool:    return "brain.head.profile"
++        case .delegateTool:  return "slider.horizontal.3"
++        case .userAskTool:   return "questionmark.bubble"
++        case .text, .thinking, .info: return "wrench.and.screwdriver"
++        }
++    }
++
+ }
+ 
+ // MARK: - Shimmer Overlay (continuous diagonal shine via offset animation)
+@@ -379,6 +512,18 @@ struct ToolCapsuleView: View {
+         }
+     }
+ 
++    /// One short token for the pill: "62% · 1.1 MB/s", or "12s" for commands
++    /// that never report a percentage (apk, silent daemons).
++    static func compactProgress(_ p: ToolProgressState) -> String {
++        var bits: [String] = []
++        if let f = p.fraction { bits.append("\(Int(f * 100))%") }
++        if let rate = p.rateBytesPerSec, rate > 0 {
++            bits.append(ByteCountFormatter.string(fromByteCount: Int64(rate), countStyle: .file) + "/s")
++        }
++        if bits.isEmpty { bits.append(String(format: "%.0fs", p.elapsed)) }
++        return bits.joined(separator: " · ")
++    }
++
+     var body: some View {
+         HStack {
+             HStack(spacing: 8) {
+@@ -430,6 +575,18 @@ struct ToolCapsuleView: View {
+                         .foregroundStyle(ChatColors.tertiaryText)
+                 }
+ 
++                // [T-shell-progress] Compact live progress in the pill.
++                //
++                // The full bar lives in the detail sheet; here one short token
++                // is enough to answer "is it moving?". Deliberately NOT drawn
++                // from `content`: a progress bar must not enter the transcript.
++                if let p = block.progress, isActive {
++                    Text(Self.compactProgress(p))
++                        .font(.system(size: 11, weight: .regular, design: .monospaced))
++                        .foregroundColor(p.isStalled ? Color.orange : ChatColors.tertiaryText)
++                        .lineLimit(1)
++                }
++
+                 // Stop button for running commands
+                 if case .running = block.toolStatus {
+                     Button {
+@@ -946,6 +1103,14 @@ struct ThinkingBlockView: View {
+         )
+     }
+ 
++    /// [T-thinking-full-view] Whole reasoning text, for the full-screen
++    /// reader. The streaming buffer can run ahead of `content` (content is
++    /// windowed for rendering), so take whichever is longer.
++    private var fullThinkingText: String {
++        let buffered = block.thinkingContentBuffer
++        return buffered.count > block.content.count ? buffered : block.content
++    }
++
+     init(block: AssistantBlock, isStreaming: Bool) {
+         self.block = block
+         self.isStreaming = isStreaming
+@@ -990,6 +1155,7 @@ struct ThinkingBlockView: View {
+                             .font(.system(size: 11, weight: .medium, design: .monospaced))
+                             .foregroundStyle(.blue.opacity(0.6))
+                     }
++                    ThinkingExpandButton(text: { fullThinkingText })
+                     Image(systemName: isExpanded.wrappedValue ? "chevron.up" : "chevron.down")
+                         .font(.system(size: 11, weight: .medium))
+                         .foregroundStyle(.blue.opacity(0.5))
+@@ -1381,6 +1547,54 @@ struct ThinkingLevelSheetView: View {
+ 
+ // MARK: - Tool Copy Button
+ 
++
++/// [T-thinking-full-view] Full-screen reader + one-tap copy for a long thinking
++/// block. Its own view so the sheet's presentation state never touches the
++/// block's expand/collapse flag, which is what drives the cell's cached height.
++private struct ThinkingExpandButton: View {
++    /// Evaluated when the sheet opens / the copy button is tapped, so a block
++    /// that is still streaming shows its latest text rather than a snapshot.
++    let text: () -> String
++    @State private var showFull = false
++
++    var body: some View {
++        Button {
++            showFull = true
++        } label: {
++            Image(systemName: "arrow.up.left.and.arrow.down.right")
++                .font(.system(size: 10, weight: .semibold))
++                .foregroundColor(.blue.opacity(0.55))
++                .frame(width: 22, height: 22)
++                .contentShape(Rectangle())
++        }
++        .buttonStyle(.plain)
++        .accessibilityLabel(LKey("View full thinking"))
++        .sheet(isPresented: $showFull) {
++            CompatNavigationStack {
++                ScrollView {
++                    Text(text())
++                        .font(.system(size: 13))
++                        .compatTextSelection(.enabled)
++                        .frame(maxWidth: .infinity, alignment: .leading)
++                        .padding(16)
++                }
++                .navigationTitle(LKey("Deep Thinking"))
++                .navigationBarTitleDisplayMode(.inline)
++                .toolbar {
++                    ToolbarItem(placement: .compatTopBarLeading) {
++                        Button(AppLocalized("Copy All")) {
++                            UIPasteboard.general.string = text()
++                        }
++                    }
++                    ToolbarItem(placement: .compatTopBarTrailing) {
++                        Button(AppLocalized("Done")) { showFull = false }
++                    }
++                }
++            }
++        }
++    }
++}
++
+ private struct ToolCopyButton: View {
+     var accentColor: Color = .green
+     let content: () -> String

@@ -1,0 +1,7 @@
+[
+  {
+    "path": "Providers/Quota/QuotaPersistence.swift",
+    "line": 186,
+    "code": "        case .compatibleInterface: return String(localized: \"Compatible interface (unverified)\")"
+  }
+]

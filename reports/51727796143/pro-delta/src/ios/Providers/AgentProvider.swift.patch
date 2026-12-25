@@ -1,0 +1,34 @@
+diff --git a/src/ios/Providers/AgentProvider.swift b/src/ios/Providers/AgentProvider.swift
+index 55af4b7..980d651 100644
+--- a/src/ios/Providers/AgentProvider.swift
++++ b/src/ios/Providers/AgentProvider.swift
+@@ -384,6 +384,18 @@ protocol AgentProvider {
+     /// context meter counts that text only when it is really sent, so each
+     /// provider answers with the same gate its request builder uses.
+     func echoesReasoningContent(thinkingLevel: ThinkingLevel) -> Bool
++
++    /// [T-sysprompt-split] Register the static half of the assembled system
++    /// prompt for the requests that follow, so a provider that can cache blocks
++    /// separately (Anthropic) sends `[static][dynamic]` instead of one block.
++    ///
++    /// The provider cuts the prompt it is handed at this boundary itself, so a
++    /// prompt re-assembled mid-run (group fallback, model switch) stays in sync:
++    /// whatever follows the static half ships as the dynamic block. Providing it
++    /// is optional — the default does nothing, which is right for OpenAI /
++    /// Gemini / Antigravity / Responses, where the system prompt is a single
++    /// string anyway.
++    func applySystemPromptStablePrefix(_ stable: String?)
+ }
+ 
+ // BEGIN ResponseIdleTimeoutSetting
+@@ -442,6 +454,10 @@ extension AgentProvider {
+     /// signed / encrypted form, never as `reasoningContent` text.
+     func echoesReasoningContent(thinkingLevel: ThinkingLevel) -> Bool { false }
+ 
++    /// [T-sysprompt-split] Default: nothing to split — the single string is what
++    /// goes on the wire. See AnthropicAgentProvider for the two-block form.
++    func applySystemPromptStablePrefix(_ stable: String?) {}
++
+     func streamAgentMessage(
+         messages: [AgentMessage],
+         systemPrompt: String?,
