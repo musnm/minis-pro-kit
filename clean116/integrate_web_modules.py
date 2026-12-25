@@ -212,8 +212,12 @@ patch(proxy,'''    func exportCA() {}
             try caData.write(to:url,options:.atomic);exportedCAURL=url
         } catch { stateText=error.localizedDescription }
     }''')
-# Avoid reporting a configured identity or decrypting a TLS stream: nil CA is
-# intentional until a real issuer is integrated. Keep Network's TLS untouched.
+# Two SDK errors surfaced in archive: the timer closure receives a nonoptional
+# model and the old String interpolation specifier is not available here.
+patch(proxy,'Task { @MainActor in self?.refreshCaptures() }','Task { @MainActor in self.refreshCaptures() }')
+relay_view=dest/'web_RelaySettingsView.swift'
+patch(relay_view,'import SwiftUI','import Foundation\nimport SwiftUI')
+patch(relay_view,'LabeledContent("余额", value: "\\(quota.balance, specifier: "%.2f") \\(quota.currency)")','LabeledContent("余额", value: String(format: "%.2f", quota.balance) + " " + quota.currency)')
 
 integration=dest/'ModKitIntegration.swift'
 text=integration.read_text()
