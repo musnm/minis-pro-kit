@@ -1,0 +1,21 @@
+diff --git a/src/ios/Views/Settings/CrashDiagnosticsView.swift b/src/ios/Views/Settings/CrashDiagnosticsView.swift
+index b3e455d..f7334a5 100644
+--- a/src/ios/Views/Settings/CrashDiagnosticsView.swift
++++ b/src/ios/Views/Settings/CrashDiagnosticsView.swift
+@@ -165,10 +165,12 @@ struct CrashDiagnosticsView: View {
+         .sheet(item: Binding(get: { exportURL.map(ExportedFile.init) }, set: { exportURL = $0?.url })) { file in
+             CrashDiagnosticsShareSheet(url: file.url)
+         }
+-        .alert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+-            Button("OK", role: .cancel) {}
+-        } message: {
+-            Text(exportError ?? "")
++        .compatAlert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } }),
++            message: exportError ?? "") {
++
++            CompatAlertAction("OK", role: .cancel) {
++
++            }
+         }
+     }
+ 

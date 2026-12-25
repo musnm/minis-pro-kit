@@ -1,0 +1,175 @@
+diff --git a/src/ios/Views/Rootfs/AOJITSettingsView.swift b/src/ios/Views/Rootfs/AOJITSettingsView.swift
+index 4731141..6da2dc3 100644
+--- a/src/ios/Views/Rootfs/AOJITSettingsView.swift
++++ b/src/ios/Views/Rootfs/AOJITSettingsView.swift
+@@ -60,8 +60,10 @@ struct AOJITImage: Identifiable, Equatable {
+     /// packages in the app bundle (AOJITRestore/, run by restore.sh with a
+     /// rollback download, a dry run and a rollback on failure).
+     let restorePackages: [String]
+-    /// What the core package does, for the restore warning.
+-    let coreRole: LocalizedStringKey?
++    /// What the core package does, for the restore warning. Plain `String`:
++    /// it is concatenated into the warning text, and a `LocalizedStringKey`
++    /// cannot take part in string concatenation.
++    let coreRole: String?
+     /// Which commands get faster.
+     let affects: LocalizedStringKey
+ 
+@@ -600,6 +602,33 @@ struct AOJITSettingsSection: View {
+     @State private var pendingRestore: AOJITImage?
+ 
+     var body: some View {
++        sectionContent
++            .onAppear { if model.enabled { model.refresh() } }
++            // [T-aojit-fix-confirm] Fix runs `apk add <pkg>=<version>` in the
++            // user's container, which can replace (even downgrade) an installed
++            // package. Say exactly what will be installed and let the user confirm.
++            .compatConfirmationDialog(
++                fixTitle,
++                isPresented: fixPresented,
++                titleVisibility: .visible,
++                presenting: pendingFix,
++                message: fixMessage,
++                actions: fixActions
++            )
++            // [T-aojit-restore] Plan B for a core package: a warning, not a plain
++            // confirmation. The destructive button is the only way to start it.
++            .compatAlert(
++                restoreTitle,
++                isPresented: restorePresented,
++                presenting: pendingRestore,
++                message: restoreMessage,
++                actions: restoreActions
++            )
++    }
++
++    // [T-ios14-typecheck] Split out of `body`: one Section header+footer+two
++    // dialogs in a single expression made the iOS 14 type checker give up.
++    private var sectionContent: some View {
+         Section {
+             Toggle(isOn: Binding(get: { model.enabled }, set: { model.setEnabled($0) })) {
+                 Label("AOJIT Optimization", systemImage: "bolt.horizontal.circle")
+@@ -618,42 +647,69 @@ struct AOJITSettingsSection: View {
+         } header: {
+             Text("AOJIT")
+         } footer: {
++            footerContent
++        }
++    }
++
++    @ViewBuilder
++    private var footerContent: some View {
+             VStack(alignment: .leading, spacing: 6) {
+                 Text("Runs JIT code recorded and compiled ahead of time for the libraries below, instead of emulating them instruction by instruction. Shell pipelines typically run 2–4× faster. Applies to commands started after switching.")
+                 // [T-aojit-family]
+                 Text("Each library has one image, recorded from the build listed: that build runs at full speed. Other versions of the same library still run the code that did not change from the image and emulate the rest, so they get part of the gain.")
+                 if !model.enabled {
+-                    Text("Covers: \(AOJITImage.catalog.map(\.name).joined(separator: ", "))")
++                // Joined outside the interpolation: the nested string literal
++                // inside `\(…)` made the iOS 14 checker give up.
++                let covered = AOJITImage.catalog.map(\.name).joined(separator: ", ")
++                Text(verbatim: "Covers: " + covered)
+                 }
+             }
+         }
+-        .onAppear { if model.enabled { model.refresh() } }
+-        // [T-aojit-fix-confirm] Fix runs `apk add <pkg>=<version>` in the
+-        // user's container, which can replace (even downgrade) an installed
+-        // package. Say exactly what will be installed and let the user confirm.
+-        .confirmationDialog(
+-            pendingFix.map { AppLocalized("Install \($0.build.package)?") } ?? "",
+-            isPresented: Binding(get: { pendingFix != nil }, set: { if !$0 { pendingFix = nil } }),
+-            titleVisibility: .visible,
+-            presenting: pendingFix
+-        ) { image in
+-            Button("Install \(image.build.package)") { model.fix(image) }
+-            Button("Cancel", role: .cancel) {}
+-        } message: { image in
+-            Text("Runs “apk add \(image.apkSpec ?? "")” in the Shell Container. If another version of \(image.name) is installed, it is replaced with this one, which may be older. Other packages are not changed.")
++
++    private var fixTitle: String {
++        pendingFix.map { AppLocalized("Install \($0.build.package)?") } ?? ""
++        }
++
++    private var fixPresented: Binding<Bool> {
++        Binding(get: { pendingFix != nil }, set: { if !$0 { pendingFix = nil } })
++    }
++
++    private func fixMessage(_ image: AOJITImage) -> String {
++        "Runs “apk add \(image.apkSpec ?? "")” in the Shell Container. If another version of \(image.name) is installed, it is replaced with this one, which may be older. Other packages are not changed."
++    }
++
++    @CompatAlertBuilder
++    private func fixActions(_ image: AOJITImage) -> [CompatAlertElement] {
++        CompatAlertAction("Install \(image.build.package)") {
++            model.fix(image)
++        }
++        CompatAlertAction("Cancel", role: .cancel) {
++        }
++    }
++
++    private var restoreTitle: String {
++        pendingRestore.map { AppLocalized("Restore \($0.build.package)?") } ?? ""
++    }
++
++    private var restorePresented: Binding<Bool> {
++        Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } })
++    }
++
++    private func restoreMessage(_ image: AOJITImage) -> String {
++        let role: String = image.coreRole ?? ""
++        // Resolved through Compat14LocalizationValue directly: the plain
++        // literal picked the LocalizedStringKey overload here and the result
++        // could not be assigned to String.
++        let detail: String = Compat14LocalizationValue("This is a core system package: if it breaks, no program in the Shell Container can start. Minis first downloads the installed build for a rollback and does a dry run, stops without changing anything if other packages would be affected, and rolls back if the install fails. Back up files you cannot lose before continuing. The next apk upgrade may replace the restored build again.").resolved(in: AppBundle.current)
++        return role + "\n\n" + detail
++    }
++
++    @CompatAlertBuilder
++    private func restoreActions(_ image: AOJITImage) -> [CompatAlertElement] {
++        CompatAlertAction("Restore", role: .destructive) {
++            model.restore(image)
+         }
+-        // [T-aojit-restore] Plan B for a core package: a warning, not a plain
+-        // confirmation. The destructive button is the only way to start it.
+-        .alert(
+-            pendingRestore.map { AppLocalized("Restore \($0.build.package)?") } ?? "",
+-            isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
+-            presenting: pendingRestore
+-        ) { image in
+-            Button("Restore", role: .destructive) { model.restore(image) }
+-            Button("Cancel", role: .cancel) {}
+-        } message: { image in
+-            Text(image.coreRole ?? "") + Text(verbatim: "\n\n")
+-                + Text("This is a core system package: if it breaks, no program in the Shell Container can start. Minis first downloads the installed build for a rollback and does a dry run, stops without changing anything if other packages would be affected, and rolls back if the install fails. Back up files you cannot lose before continuing. The next apk upgrade may replace the restored build again.")
++        CompatAlertAction("Cancel", role: .cancel) {
+         }
+     }
+ 
+@@ -692,7 +748,7 @@ struct AOJITSettingsSection: View {
+             if !image.restorePackages.isEmpty, case .mismatch = state {
+                 Text("You can put back the build bundled with Minis.")
+                     .font(.caption2).foregroundStyle(.secondary)
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     pendingRestore = image
+                 } label: {
+                     if model.fixing == image.id {
+@@ -701,7 +757,7 @@ struct AOJITSettingsSection: View {
+                         Text("Restore bundled \(image.build.package)")
+                     }
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.small)
+                 .disabled(model.fixing != nil)
+             }
+@@ -717,7 +773,7 @@ struct AOJITSettingsSection: View {
+                         Text("Fix: install \(image.build.package)")
+                     }
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.small)
+                 .disabled(model.fixing != nil)
+             }

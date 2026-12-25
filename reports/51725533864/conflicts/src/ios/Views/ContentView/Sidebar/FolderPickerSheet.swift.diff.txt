@@ -1,0 +1,24 @@
+diff --cc src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+index db36bf6,a75a328..0000000
+--- a/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
++++ b/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+@@@ -107,10 -78,10 +107,19 @@@ struct FolderPickerSheet: View 
+  
+      @State private var newFolderName = ""
+      @State private var newFolderDesc = ""
+++<<<<<<< HEAD
+ +    /// [FIX-261108-01] The global switch (first Groups row). Same key as
+ +    /// Settings and minis-config `chat.autoGrouping`; @AppStorage observes it.
+ +    @AppStorage(AutoGroupingSetting.key) private var autoGroupingOn = AutoGroupingSetting.defaultValue
+ +    @FocusState private var nameFieldFocused: Bool
+++||||||| 6eda552
+++    @FocusState private var nameFieldFocused: Bool
+++=======
++     // [T-ios14-memberwise] Default value keeps the synthesized memberwise
++     // initializer internal; without it the whole init is private and callers
++     // outside this file cannot construct the sheet.
++     @State private var nameFieldFocused: Bool = false
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+      @Environment(\.dismiss) private var dismiss
+      @State private var suggesting = false
+      @State private var suggestedMerge: (folderId: String, folderName: String)?

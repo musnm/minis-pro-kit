@@ -1,0 +1,45 @@
+diff --cc src/ios/Views/Chat/MinisMediaViews.swift
+index dc3d52d,1bb88f0..0000000
+--- a/src/ios/Views/Chat/MinisMediaViews.swift
++++ b/src/ios/Views/Chat/MinisMediaViews.swift
+@@@ -703,8 -685,8 +703,16 @@@ private struct MinisImageView: View 
+              }
+          } else if let url {
+              // Fall through to default async loading for non-minis URLs
+++<<<<<<< HEAD
+ +            let maxH = SceneMetrics.bounds.height / 2
+ +            AsyncImage(url: url) { phase in
+++||||||| 6eda552
+++            let maxH = UIScreen.main.bounds.height / 2
+++            AsyncImage(url: url) { phase in
+++=======
++             let maxH = UIScreen.main.bounds.height / 2
++             Compat14AsyncImage(url: url) { phase in
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  switch phase {
+                  case .success(let image):
+                      image
+@@@ -1423,22 -1174,9 +1431,22 @@@ struct MinisHTMLPreviewView: View 
+          // [T-ios-html-preview-wide-sheet] Widen to a page-style sheet on
+          // iPad/Mac, matching MinisMarkdownPreviewView. iPhone unaffected.
+          .modifier(WideSheetSizingModifier())
+-         .presentationDragIndicator(.hidden)
++         .compatDragIndicator(.hidden)
+          .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+      }
+ +
+ +    /// [FEAT-261108-03] The sheet goes away and the same web view moves into
+ +    /// a floating window.
+ +    private func floatPage() {
+ +        let content = FloatingWebContent(holder: holder, url: fileURL, isLocalFile: true)
+ +        if FloatingWindowStore.shared.openInActiveChat(content, after: 0.45) { dismiss() }
+ +    }
+ +
+ +    /// The sheet was pulled away: it is already gone, so the page moves now.
+ +    private func floatAfterPull() {
+ +        let content = FloatingWebContent(holder: holder, url: fileURL, isLocalFile: true)
+ +        FloatingWindowStore.shared.openInActiveChat(content, after: 0.1)
+ +    }
+  }
+  
+  

@@ -1,0 +1,14 @@
+diff --git a/src/ios/Views/Rootfs/ISHTerminalView.swift b/src/ios/Views/Rootfs/ISHTerminalView.swift
+index 9b7f12e..39668b1 100644
+--- a/src/ios/Views/Rootfs/ISHTerminalView.swift
++++ b/src/ios/Views/Rootfs/ISHTerminalView.swift
+@@ -96,8 +96,8 @@ struct ISHTerminalView: View {
+         .navigationTitle("Minis Shell")
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar {
++            ToolbarItemGroup(placement: .navigationBarLeading) {
+             if showCloseButton {
+-                ToolbarItem(placement: .navigationBarLeading) {
+                     Button { dismiss() } label: {
+                         Image(systemName: "xmark")
+                     }

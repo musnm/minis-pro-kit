@@ -1,0 +1,119 @@
+diff --cc src/ios/Views/Rootfs/FileBrowserView.swift
+index a987476,79cad3e..0000000
+--- a/src/ios/Views/Rootfs/FileBrowserView.swift
++++ b/src/ios/Views/Rootfs/FileBrowserView.swift
+@@@ -745,15 -756,52 +751,114 @@@ private struct FileBrowserRow: View 
+      }
+  
+      var body: some View {
+++<<<<<<< HEAD
+ +        FileItemRow(item: item, onTap: onTap, onExport: onExport) { actions }
+ +            .contextMenu { actions }
+++||||||| 6eda552
+++        FileItemRow(item: item, onTap: onTap, onExport: onExport)
+++            .contextMenu {
+++                Button {
+++                    // [T-ios-file-context-copy-abs-path] Copy the file's guest
+++                    // absolute path (e.g. /var/minis/workspace/.../L3_0001.png)
+++                    // to the system clipboard. displayPath() is the same
+++                    // host-URL → guest-path mapping the breadcrumb uses, so we
+++                    // reuse it instead of reconstructing the path by hand.
+++                    UIPasteboard.general.string = viewModel.displayPath(for: item.url)
+++                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+++                    onCopiedPath()
+++                } label: {
+++                    Label(AppLocalized("Copy Absolute Path"), systemImage: "document.on.clipboard")
+++                }
+++                Button { onCopy() } label: {
+++                    Label("Copy to…", systemImage: "doc.on.doc")
+++                }
+++                Button { onMove() } label: {
+++                    Label("Move to…", systemImage: "folder")
+++                }
+++                Divider()
+++                if !item.isDirectory {
+++                    Button { onExport() } label: {
+++                        Label("Export", systemImage: "square.and.arrow.up")
+++                    }
+++                    if isHTML {
+++                        // WebApp entry point — file browser surfaces both
+++                        // shared and mounted folders, so this single hook
+++                        // covers two of the three required entry points.
+++                        Button {
+++                            showAddWebApp = true
+++                        } label: {
+++                            Label("Add to Home Screen", systemImage: "rectangle.stack.badge.plus")
+++                        }
+++                    }
+++                }
+++                Button(role: .destructive) {
+++                    itemToDelete = item
+++                } label: {
+++                    Label("Delete", systemImage: "trash")
+++                }
+++            }
+++=======
++         FileItemRow(item: item, onTap: onTap, onExport: onExport)
++             .contextMenu {
++                 Button {
++                     // [T-ios-file-context-copy-abs-path] Copy the file's guest
++                     // absolute path (e.g. /var/minis/workspace/.../L3_0001.png)
++                     // to the system clipboard. displayPath() is the same
++                     // host-URL → guest-path mapping the breadcrumb uses, so we
++                     // reuse it instead of reconstructing the path by hand.
++                     UIPasteboard.general.string = viewModel.displayPath(for: item.url)
++                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
++                     onCopiedPath()
++                 } label: {
++                     Label(AppLocalized("Copy Absolute Path"), systemImage: "document.on.clipboard")
++                 }
++                 Button { onCopy() } label: {
++                     Label("Copy to…", systemImage: "doc.on.doc")
++                 }
++                 Button { onMove() } label: {
++                     Label("Move to…", systemImage: "folder")
++                 }
++                 Divider()
++                 if !item.isDirectory {
++                     Button { onExport() } label: {
++                         Label("Export", systemImage: "square.and.arrow.up")
++                     }
++                     if isHTML {
++                         // WebApp entry point — file browser surfaces both
++                         // shared and mounted folders, so this single hook
++                         // covers two of the three required entry points.
++                         Button {
++                             showAddWebApp = true
++                         } label: {
++                             Label("Add to Home Screen", systemImage: "rectangle.stack.badge.plus")
++                         }
++                     }
++                 }
++                 CompatRoleButton(.destructive) {
++                     itemToDelete = item
++                 } label: {
++                     Label("Delete", systemImage: "trash")
++                 }
++             }
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+              .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+++<<<<<<< HEAD
+ +                if !item.isRemote {
+ +                    Button(role: .destructive) {
+ +                        itemToDelete = item
+ +                    } label: {
+ +                        Label("Delete", systemImage: "trash")
+ +                    }
+++||||||| 6eda552
+++                Button(role: .destructive) {
+++                    itemToDelete = item
+++                } label: {
+++                    Label("Delete", systemImage: "trash")
+++=======
++ 
++                 CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
++                     itemToDelete = item
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  }
+              }
+              .sheet(isPresented: $showAddWebApp) {

@@ -1,0 +1,96 @@
+diff --git a/src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift b/src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift
+index 2c18cc5..4bb8c1c 100644
+--- a/src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift
++++ b/src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift
+@@ -49,14 +49,16 @@ struct FolderAlertsModifier: ViewModifier {
+                 isPresented: Binding(
+                     get: { folderToRename != nil },
+                     set: { if !$0 { folderToRename = nil } }
+-                )
+-            ) {
+-                TextField("Group Name", text: $renameFolderText)
+-                // The one-sentence auto-grouping context — hidden in the
++                )) {
++
++                CompatAlertInput(AppLocalized("Group Name"), text: $renameFolderText)// The one-sentence auto-grouping context — hidden in the
+                 // list, surfaced for editing exactly here as requested.
+-                TextField("Description (optional)", text: $renameFolderDesc)
+-                Button("Cancel", role: .cancel) { folderToRename = nil }
+-                Button("Rename") {
++
++                CompatAlertInput(AppLocalized("Description (optional)"), text: $renameFolderDesc)
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                    folderToRename = nil 
++                }
++                CompatAlertAction(AppLocalized("Rename")) {
+                     let name = renameFolderText.trimmingCharacters(in: .whitespacesAndNewlines)
+                     if let folder = folderToRename, !name.isEmpty {
+                         // [T-folder-duplicate-name] Renaming onto an existing
+@@ -69,6 +71,7 @@ struct FolderAlertsModifier: ViewModifier {
+                         }
+                     }
+                     folderToRename = nil
++
+                 }
+             }
+             // [T-folder-duplicate-name] Follow-up for a blocked rename. A plain
+@@ -82,21 +85,24 @@ struct FolderAlertsModifier: ViewModifier {
+                     get: { renameCollision != nil },
+                     set: { if !$0 { renameCollision = nil } }
+                 ),
+-                presenting: renameCollision
+-            ) { pair in
+-                Button("Change Name") {
++                presenting: renameCollision,
++                message: { pair in "A group named “\(pair.target.name)” already exists. Choose a different name, or move this group's chats into it." }) { pair in
++
++                CompatAlertAction(AppLocalized("Change Name")) {
+                     // Reopen the rename dialog with the text still in place so
+                     // the user edits rather than retypes.
+                     folderToRename = pair.source
+                     renameCollision = nil
++
+                 }
+-                Button("Move Chats There") {
++                CompatAlertAction(AppLocalized("Move Chats There")) {
+                     onMergeInto(pair.source, pair.target)
+                     renameCollision = nil
++
++                }
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                    renameCollision = nil 
+                 }
+-                Button("Cancel", role: .cancel) { renameCollision = nil }
+-            } message: { pair in
+-                Text("A group named “\(pair.target.name)” already exists. Choose a different name, or move this group's chats into it.")
+             }
+             .alert(
+                 "Dissolve Group?",
+@@ -104,18 +110,18 @@ struct FolderAlertsModifier: ViewModifier {
+                     get: { folderToDissolve != nil },
+                     set: { if !$0 { folderToDissolve = nil } }
+                 ),
+-                presenting: folderToDissolve
++                presenting: folderToDissolve,
++                message: { folder in "\(memberCount(folder.id)) sessions will move back to the main list. No session will be deleted." }
+             ) { folder in
+-                Button("Cancel", role: .cancel) { folderToDissolve = nil }
+-                Button("Dissolve") {
++
++                CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                    folderToDissolve = nil 
++                }
++                CompatAlertAction(AppLocalized("Dissolve")) {
+                     onDissolve(folder)
+                     folderToDissolve = nil
+-                }
+-            } message: { folder in
+-                // Spell out that no session is deleted — this action sits one
+-                // menu away from the one that deletes everything, and the
+-                // wording is what keeps them apart.
+-                Text("\(memberCount(folder.id)) sessions will move back to the main list. No session will be deleted.")
++
+             }
+     }
+ }
++}

@@ -1,0 +1,32 @@
+diff --cc src/ios/Views/Chat/ToolLiveSheet.swift
+index 19213e8,9cc2bb2..0000000
+--- a/src/ios/Views/Chat/ToolLiveSheet.swift
++++ b/src/ios/Views/Chat/ToolLiveSheet.swift
+@@@ -864,20 -835,9 +871,26 @@@ extension FloatingToolBar 
+                  // preview off. Mounted here, not inside ToolPreviewThumbnail,
+                  // because that view renders itself again for a sub agent's
+                  // inner tool and the menus would nest.
+-                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 8))
++                 .compatContextMenuPreviewShape(RoundedRectangle(cornerRadius: 8))
+                  .contextMenu {
+++<<<<<<< HEAD
+ +                    // [UI-261025-08] Move to the other side - the same switch
+ +                    // as the drag. Worded and drawn by the physical side it
+ +                    // lands on (the label is computed from the layout
+ +                    // direction; the arrow glyph mirrors with it).
+ +                    let toRight = !trailing != rightToLeft
+ +                    Button {
+ +                        Self.setToolPreviewTrailing(!trailing)
+ +                    } label: {
+ +                        Label(toRight ? AppLocalized("Move Preview to Right") : AppLocalized("Move Preview to Left"),
+ +                              systemImage: trailing ? "arrow.left.to.line" : "arrow.right.to.line")
+ +                    }
+ +                    Button(role: .destructive) {
+++||||||| 6eda552
+++                    Button(role: .destructive) {
+++=======
++                     CompatRoleButton(.destructive) {
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                          Self.closeToolPreview()
+                      } label: {
+                          Label(AppLocalized("Close Preview Window"), systemImage: "eye.slash")

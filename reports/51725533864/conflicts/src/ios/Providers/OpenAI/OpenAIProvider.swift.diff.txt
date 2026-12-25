@@ -1,0 +1,76 @@
+diff --cc src/ios/Providers/OpenAI/OpenAIProvider.swift
+index d35f99a,072b9e2..0000000
+--- a/src/ios/Providers/OpenAI/OpenAIProvider.swift
++++ b/src/ios/Providers/OpenAI/OpenAIProvider.swift
+@@@ -714,8 -714,17 +714,34 @@@ final class OpenAIProvider: LLMProvide
+          )
+  
+          // [T-ios-stream-connection-reuse] Own session for this stream; see
+++<<<<<<< HEAD
+ +        // `makeStreamingSession()`. Invalidated on every exit path below.
+ +        let (session, byteStream, response, trace) = try await openStream(request)
+++||||||| 6eda552
+++        // `makeStreamingSession()`. Invalidated on every exit path below so the
+++        // connection is torn down rather than returned to a long-lived pool.
+++        let session = makeStreamingSession()
+++        let byteStream: URLSession.AsyncBytes
+++        let response: URLResponse
+++        do {
+++            (byteStream, response) = try await session.bytes(for: request)
+++        } catch {
+++            session.finishTasksAndInvalidate()
+++            throw error
+++        }
+++=======
++         // `makeStreamingSession()`. Invalidated on every exit path below so the
++         // connection is torn down rather than returned to a long-lived pool.
++         let session = makeStreamingSession()
++         let byteStream: Compat14AsyncBytes
++         let response: URLResponse
++         do {
++             (byteStream, response) = try await session.bytes(for: request)
++         } catch {
++             session.finishTasksAndInvalidate()
++             throw error
++         }
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+  
+          if !(200..<300).contains(statusCode) {
+@@@ -1094,10 -1067,17 +1120,36 @@@
+              request.timeoutInterval = longer
+          }
+          // [T-ios-stream-connection-reuse] Own session for this stream; see
+++<<<<<<< HEAD
+ +        // `makeStreamingSession()`. This is the agent loop's request path —
+ +        // the one the 22:11 stall (e42a32d37) happened on. Invalidated on
+ +        // every exit path below.
+ +        let (session, byteStream, response, trace) = try await openStream(request)
+++||||||| 6eda552
+++        // `makeStreamingSession()`. This is the agent loop's request path — the
+++        // one the 22:11 stall happened on.
+++        let session = makeStreamingSession()
+++        let byteStream: URLSession.AsyncBytes
+++        let response: URLResponse
+++        do {
+++            (byteStream, response) = try await session.bytes(for: request)
+++        } catch {
+++            session.finishTasksAndInvalidate()
+++            throw error
+++        }
+++=======
++         // `makeStreamingSession()`. This is the agent loop's request path — the
++         // one the 22:11 stall happened on.
++         let session = makeStreamingSession()
++         let byteStream: Compat14AsyncBytes
++         let response: URLResponse
++         do {
++             (byteStream, response) = try await session.bytes(for: request)
++         } catch {
++             session.finishTasksAndInvalidate()
++             throw error
++         }
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+          // [T-quota-codex-subscription] Passive usage: the Codex backend reports the
+          // subscription's windows on every reply, errors (429) included.

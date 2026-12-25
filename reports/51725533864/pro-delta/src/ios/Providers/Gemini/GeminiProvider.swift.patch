@@ -1,0 +1,13 @@
+diff --git a/src/ios/Providers/Gemini/GeminiProvider.swift b/src/ios/Providers/Gemini/GeminiProvider.swift
+index c6236cc..0a7a151 100644
+--- a/src/ios/Providers/Gemini/GeminiProvider.swift
++++ b/src/ios/Providers/Gemini/GeminiProvider.swift
+@@ -657,7 +657,7 @@ final class GeminiProvider: LLMProvider {
+     // MARK: - Helpers
+ 
+     /// Check streaming response — reads the byte stream to extract error body on non-2xx status.
+-    private func checkStreamHTTPResponse(_ response: URLResponse, bytes: URLSession.AsyncBytes) async throws {
++    private func checkStreamHTTPResponse(_ response: URLResponse, bytes: Compat14AsyncBytes) async throws {
+         guard let http = response as? HTTPURLResponse else { return }
+         guard !(200..<300).contains(http.statusCode) else { return }
+ 

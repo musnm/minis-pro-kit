@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Providers/AgentLoopModelsView.swift b/src/ios/Views/Providers/AgentLoopModelsView.swift
+index a7843e7..08fea1f 100644
+--- a/src/ios/Views/Providers/AgentLoopModelsView.swift
++++ b/src/ios/Views/Providers/AgentLoopModelsView.swift
+@@ -117,7 +117,7 @@ struct AgentLoopModelsSection: View {
+                     if !badges.isEmpty {
+                         Text("·")
+                             .font(.caption2)
+-                            .foregroundStyle(.quaternary)
++                            .foregroundColor(Color(UIColor.quaternaryLabel))
+                         ForEach(badges, id: \.self) { badge in
+                             Text(badge)
+                                 .font(.system(size: 9, weight: .medium))

@@ -1,0 +1,34 @@
+diff --git a/src/ios/Views/Settings/MountedFoldersSettingsView.swift b/src/ios/Views/Settings/MountedFoldersSettingsView.swift
+index 3c0c8e0..1692a5a 100644
+--- a/src/ios/Views/Settings/MountedFoldersSettingsView.swift
++++ b/src/ios/Views/Settings/MountedFoldersSettingsView.swift
+@@ -69,10 +69,9 @@ struct MountedFoldersSettingsView: View {
+                             )
+                         }
+                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                            Button(role: .destructive) {
++
++                            CompatSwipeAction(AppLocalized("Remove"), systemImage: "trash", role: .destructive) {
+                                 model.remove(id: entry.id)
+-                            } label: {
+-                                Label("Remove", systemImage: "trash")
+                             }
+                         }
+                     }
+@@ -161,10 +160,12 @@ struct MountedFoldersSettingsView: View {
+         }
+         .alert(AppLocalized("Error"),
+                isPresented: Binding(get: { errorText != nil },
+-                                    set: { if !$0 { errorText = nil } })) {
+-            Button(AppLocalized("OK"), role: .cancel) { errorText = nil }
+-        } message: {
+-            Text(errorText ?? "")
++                                    set: { if !$0 { errorText = nil } }),
++            message: errorText ?? "") {
++
++            CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++                errorText = nil 
++            }
+         }
+     }
+ 

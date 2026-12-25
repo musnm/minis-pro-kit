@@ -1,0 +1,39 @@
+diff --cc src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+index 8705dff,58722d3..0000000
+--- a/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
++++ b/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+@@@ -603,9 -551,8 +603,17 @@@ struct SpeechPlayerControl: View 
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+++<<<<<<< HEAD
+ +        // As wide as the controls capsule under it.
+ +        .frame(width: controlsWidth > 0 ? controlsWidth : Self.volumeRowWidth)
+ +        .background(Capsule().fill(.ultraThinMaterial))
+++||||||| 6eda552
+++        .frame(width: Self.volumeRowWidth)
+++        .background(Capsule().fill(.ultraThinMaterial))
+++=======
++         .frame(width: Self.volumeRowWidth)
++         .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+          .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+          .accessibilityElement(children: .contain)
+      }
+@@@ -675,15 -618,8 +683,15 @@@
+          .padding(.horizontal, 14)
+          .padding(.vertical, 9)
+          // No shadow — a faint border instead, matching the scroll-to-bottom pill.
+-         .background(Capsule().fill(.ultraThinMaterial))
++         .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+          .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+ +        // Measured for the volume row above, which is made exactly as wide
+ +        // (the model's name changes this width).
+ +        .background(GeometryReader { proxy in
+ +            Color.clear
+ +                .onAppear { controlsWidth = proxy.size.width }
+ +                .onChange(of: proxy.size.width) { controlsWidth = $0 }
+ +        })
+          // Drag to reposition. Highest priority so the outer tap-to-dismiss layer
+          // doesn't steal it.
+          .highPriorityGesture(dragGesture)

@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift b/src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift
+index 445341d..6e1ad29 100644
+--- a/src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift
++++ b/src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift
+@@ -84,7 +84,7 @@ struct SessionLockGateOverlay: View {
+     private var gateView: some View {
+         ZStack {
+             Rectangle()
+-                .fill(.regularMaterial)
++                .compatFill(CompatMaterial.regular)
+                 .ignoresSafeArea()
+                 .overlay {
+                     Color(UIColor.systemBackground).opacity(0.4)
+@@ -115,7 +115,7 @@ struct SessionLockGateOverlay: View {
+                           systemImage: "faceid")
+                         .font(.system(size: 16, weight: .semibold))
+                         .padding(.horizontal, 22).padding(.vertical, 10)
+-                        .background(.tint, in: Capsule())
++                        .compatBackground(Color.accentColor, in: Capsule())
+                         .foregroundStyle(.white)
+                 }
+             }

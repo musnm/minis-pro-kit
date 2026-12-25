@@ -1,0 +1,64 @@
+diff --git a/src/ios/Agent/BrowserUse/BrowserManagementView.swift b/src/ios/Agent/BrowserUse/BrowserManagementView.swift
+index 3c4105d..f57cfc8 100644
+--- a/src/ios/Agent/BrowserUse/BrowserManagementView.swift
++++ b/src/ios/Agent/BrowserUse/BrowserManagementView.swift
+@@ -44,12 +44,13 @@ struct BrowserManagementView: View {
+                 Button("Done") { dismiss() }
+             }
+         }
+-        .confirmationDialog("Clear All Cookies?", isPresented: $showClearConfirm, titleVisibility: .visible) {
+-            Button("Clear All", role: .destructive) {
++        .compatConfirmationDialog(AppLocalized("Clear All Cookies?"), isPresented: $showClearConfirm, titleVisibility: .visible,
++            message: AppLocalized("This will remove all cookies and website data from the Minis browser.")) {
++
++            CompatAlertAction(AppLocalized("Clear All"), role: .destructive) {
+                 clearAllCookies()
++
+             }
+-        } message: {
+-            Text("This will remove all cookies and website data from the Minis browser.")
+         }
+         .task {
+             await loadCookies()
+@@ -131,10 +132,12 @@ struct BrowserManagementView: View {
+                     }
+                 }
+             }
+-            TextField("Enter custom user agent...", text: $customUA, axis: .vertical)
++            // `TextField(axis:)` and `lineLimit(_: ClosedRange)` are iOS 16; a
++            // single-line field is the 14 fallback (a UA is one line anyway).
++            TextField(AppLocalized("Enter custom user agent..."), text: $customUA)
+                 .font(.system(size: 11, design: .monospaced))
+                 .foregroundStyle(.secondary)
+-                .lineLimit(2...4)
++                .lineLimit(2)
+                 .onSubmit {
+                     pool.customUserAgentString = customUA
+                     pool.setUserAgentProfile(.custom)
+@@ -373,11 +376,12 @@ struct BrowserManagementView: View {
+                     .foregroundStyle(.secondary)
+             }
+ 
+-            Button(role: .destructive) {
++            Button {
+                 showClearConfirm = true
+             } label: {
+                 Label("Clear All Cookies", systemImage: "trash")
+             }
++            .foregroundColor(.red)
+             .disabled(cookieCount == 0)
+         } header: {
+             Text("Cookies & Data")
+@@ -404,10 +408,9 @@ struct BrowserManagementView: View {
+                         Spacer()
+                     }
+                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+-                        Button(role: .destructive) {
++
++                        CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                             clearCookies(for: group.domain)
+-                        } label: {
+-                            Label("Delete", systemImage: "trash")
+                         }
+                     }
+                 }

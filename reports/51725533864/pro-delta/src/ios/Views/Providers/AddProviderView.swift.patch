@@ -1,0 +1,100 @@
+diff --git a/src/ios/Views/Providers/AddProviderView.swift b/src/ios/Views/Providers/AddProviderView.swift
+index 6957c50..4102d6e 100644
+--- a/src/ios/Views/Providers/AddProviderView.swift
++++ b/src/ios/Views/Providers/AddProviderView.swift
+@@ -94,16 +94,16 @@ struct AIDataSharingConsentView: View {
+                             .font(.body.weight(.semibold))
+                             .frame(maxWidth: .infinity)
+                     }
+-                    .buttonStyle(.borderedProminent)
++                    .buttonStyle(Compat14BorderedProminentButtonStyle())
+                     .controlSize(.large)
+ 
+-                    Button("Cancel", role: .cancel) {
++                    CompatRoleButton(.cancel, AppLocalized("Cancel")) {
+                         onDecline()
+                     }
+                     .font(.body)
+                 }
+                 .padding()
+-                .background(.bar)
++                .compatBackground(CompatMaterial.bar)
+             }
+         }
+     }
+@@ -317,17 +317,21 @@ struct AddProviderView: View {
+         .confirmationDialog(
+             AppLocalized("You have unsaved provider settings."),
+             isPresented: $showUnsavedExitDialog,
+-            titleVisibility: .visible
+-        ) {
++            titleVisibility: .visible) {
+             if canSaveCurrentInput {
+-                Button(AppLocalized("Save & Exit")) {
++
++                CompatAlertAction(AppLocalized("Save & Exit")) {
+                     saveCurrentInputAndExit()
+-                }
+-            }
+-            Button(AppLocalized("Discard Changes"), role: .destructive) {
++
++                }}
++
++            CompatAlertAction(AppLocalized("Discard Changes"), role: .destructive) {
+                 cleanupAndDismiss()
++
++                }
++            CompatAlertAction(AppLocalized("Keep Editing"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Keep Editing"), role: .cancel) {}
+         }
+         .sheet(isPresented: $showDataSharingConsent) {
+             AIDataSharingConsentView(
+@@ -366,12 +370,14 @@ struct AddProviderView: View {
+         .fileImporter(isPresented: $showImportFile, allowedContentTypes: [.json]) { result in
+             handleImport(result)
+         }
+-        .alert(AppLocalized("Import"), isPresented: $showImportResult) {
+-            Button("OK") {
++        .compatAlert(AppLocalized("Import"), isPresented: $showImportResult,
++            message: importMessage
++        ) {
++
++            CompatAlertAction(AppLocalized("OK")) {
+                 if importSucceeded { dismiss() }
++
+             }
+-        } message: {
+-            if let msg = importMessage { Text(msg) }
+         }
+         .onAppear {
+             if !consentAccepted && store.instances.isEmpty {
+@@ -1318,13 +1324,13 @@ struct AddProviderView: View {
+                 .foregroundStyle(.cyan)
+         case .openAIResponses:
+             Image(systemName: "arrow.trianglehead.2.counterclockwise")
+-                .foregroundStyle(.mint)
++                .foregroundColor(Color.compatMint)
+         case .xAI:
+             Image(systemName: "x.circle")
+                 .foregroundStyle(.gray)
+         case .kimiCode:
+             Image(systemName: "moon.stars")
+-                .foregroundStyle(.indigo)
++                .foregroundColor(Color(UIColor.systemIndigo))
+         case .githubCopilot:
+             Image(systemName: "chevron.left.forwardslash.chevron.right")
+                 .foregroundStyle(.primary)
+@@ -1341,9 +1347,9 @@ struct AddProviderView: View {
+         case .openAI: return .green
+         case .antigravity: return .orange
+         case .openRouter: return .cyan
+-        case .openAIResponses: return .mint
++        case .openAIResponses: return Color.compatMint
+         case .xAI: return .gray
+-        case .kimiCode: return .indigo
++        case .kimiCode: return Color(UIColor.systemIndigo)
+         case .githubCopilot: return .primary
+         case .unsupported: return .gray
+         }

@@ -1,0 +1,48 @@
+diff --git a/src/ios/Views/Providers/CopilotDeviceLoginSheet.swift b/src/ios/Views/Providers/CopilotDeviceLoginSheet.swift
+index 7b4dfe9..a89e29a 100644
+--- a/src/ios/Views/Providers/CopilotDeviceLoginSheet.swift
++++ b/src/ios/Views/Providers/CopilotDeviceLoginSheet.swift
+@@ -17,7 +17,6 @@ private let copilotOAuthLog = AppLogger(category: "CopilotOAuth")
+ /// has already pressed would be too late — so the first thing this sheet does is
+ /// state it plainly and require an explicit "I understand" before a single
+ /// request goes out.
+-@available(iOS 16.0, *)
+ struct CopilotDeviceLoginSheet: View {
+     let instanceId: String
+     var onFinish: (Bool) -> Void
+@@ -73,7 +72,7 @@ struct CopilotDeviceLoginSheet: View {
+                         .foregroundStyle(.secondary)
+                         .multilineTextAlignment(.center)
+                     Button(AppLocalized("Try Again")) { start() }
+-                        .buttonStyle(.borderedProminent)
++                        .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 }
+             }
+             .frame(maxWidth: .infinity, maxHeight: .infinity)
+@@ -174,7 +173,7 @@ struct CopilotDeviceLoginSheet: View {
+                               comment: "Copilot disclaimer: explicit consent button"))
+                 .frame(maxWidth: .infinity)
+         }
+-        .buttonStyle(.borderedProminent)
++        .buttonStyle(Compat14BorderedProminentButtonStyle())
+         .tint(.orange)
+     }
+ 
+@@ -213,7 +212,7 @@ struct CopilotDeviceLoginSheet: View {
+             }
+             .padding(.vertical, 12)
+             .padding(.horizontal, 20)
+-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
++            .compatBackground(Color.compat14Quaternary, in: RoundedRectangle(cornerRadius: 12))
+         }
+         .buttonStyle(.plain)
+ 
+@@ -231,7 +230,7 @@ struct CopilotDeviceLoginSheet: View {
+         } label: {
+             Label(AppLocalized("Open verification page"), systemImage: "safari")
+         }
+-        .buttonStyle(.borderedProminent)
++        .buttonStyle(Compat14BorderedProminentButtonStyle())
+ 
+         HStack(spacing: 6) {
+             ProgressView().controlSize(.small)

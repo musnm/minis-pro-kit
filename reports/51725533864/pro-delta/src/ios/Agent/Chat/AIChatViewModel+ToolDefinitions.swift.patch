@@ -1,0 +1,42 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift b/src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift
+index d0a9d11..39d8712 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift
+@@ -27,7 +27,12 @@ extension AIChatViewModel {
+ 
+     // MARK: - Tool Definitions (Canonical)
+ 
+-    func makeAgentTools() -> [AgentToolDefinition] {
++    /// - Parameter fullSchemas: internal. `true` skips the tool-loading
++    ///   slimming step and returns the complete definitions for every
++    ///   registered tool; `load_tool_docs` uses it to render documentation, so
++    ///   the text can never drift from what the alwaysOn path sends. Callers
++    ///   on the request path use the default.
++    func makeAgentTools(fullSchemas: Bool = false) -> [AgentToolDefinition] {
+         // [T-memory-toggle-gates-injection-and-tools-ios] memory_get and
+         // memory_write are conditionally registered. When the per-session
+         // toggle is off, drop both tool definitions so the LLM never sees
+@@ -253,6 +258,23 @@ extension AIChatViewModel {
+             tools.append(Self.userAskToolDefinition)
+         }
+ 
++        // [T-tool-loading-mode] onDemand: keep the four core schemas intact,
++        // shrink every other tool to one line + parameter names, and add the
++        // docs tool. Nothing is added to `tools` after a docs load — see the
++        // cache contract at the top of AIChatViewModel+ToolLoading.swift.
++        // `fullSchemas` is the documentation view and must always be complete.
++        if !fullSchemas, resolvedToolLoadingMode == .onDemand {
++            tools = tools.map { $0.isCoreTool ? $0 : $0.slimmed() }
++            var documentIDs = tools.map(\.name)
++            documentIDs.append(contentsOf: ToolDocCatalog.availableCLIIDs(
++                browserEnabled: Self.toolEnabled(.browser)))
++            // Sorted + de-duplicated: the enum in the schema is part of the
++            // cached prefix, so its order must not depend on dictionary or
++            // roster iteration.
++            let available = Array(Set(documentIDs)).sorted()
++            tools.append(ToolDocCatalog.definition(available: available))
++        }
++
+         return tools
+     }
+ 

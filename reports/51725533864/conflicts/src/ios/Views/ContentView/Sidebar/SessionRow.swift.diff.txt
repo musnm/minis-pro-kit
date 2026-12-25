@@ -1,0 +1,62 @@
+diff --cc src/ios/Views/ContentView/Sidebar/SessionRow.swift
+index 6989b91,3e3082e..0000000
+--- a/src/ios/Views/ContentView/Sidebar/SessionRow.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionRow.swift
+@@@ -415,24 -227,15 +415,24 @@@ struct SessionRow: View, Equatable 
+                  .background(iconBackgroundColor.opacity(isHighlighted ? 0.35 : 0.18))
+                  .clipShape(Circle())
+                  .overlay {
+ -                    if isSuspended {
+ -                        SuspendedRing(color: .yellow)
+ -                            .frame(width: 42, height: 42)
+ -                    } else if isActive {
+ -                        SpinningRing(color: iconBackgroundColor)
+ -                            .frame(width: 42, height: 42)
+ +                    // [UI-261109-badge-opaque] The ring's stroke runs right
+ +                    // under the unread dot and the corner badge; drawn
+ +                    // through them the bright arc made the dot look
+ +                    // translucent. The ring is cut away under each badge
+ +                    // (plus a 1.5pt gap), whatever the row's background.
+ +                    Group {
+ +                        if isSuspended {
+ +                            SuspendedRing(color: .yellow)
+ +                                .frame(width: 42, height: 42)
+ +                        } else if isActive {
+ +                            SpinningRing(color: iconBackgroundColor)
+ +                                .frame(width: 42, height: 42)
+ +                        }
+                      }
+ +                    .frame(width: 44, height: 44)
+ +                    .mask(BadgeCutout(unreadDot: showsUnreadDot, cornerBadge: showsCornerBadge))
+                  }
+-                 .overlay(alignment: .bottomTrailing) {
++                 .overlay(Group {
+                      // Lock badge takes precedence over source / remote
+                      // badges: the locked state is the most important
+                      // affordance for the user when scanning the list.
+@@@ -473,19 -263,9 +473,25 @@@
+                          Circle()
+                              .fill(Color.red)
+                              .frame(width: 8, height: 8)
+ +                            .compositingGroup()
+                              .offset(x: -1, y: 1)
+ +                            // [FEAT-261024-04] The dot scales in when a chat
+ +                            // turns unread and out when it is read. Inside
+ +                            // the cell only: no List update.
+ +                            // [UI-261109-badge-opaque] Scale only: never
+ +                            // half-transparent over a running ring (Reduce
+ +                            // Motion keeps its fade).
+ +                            .transition(reduceMotion ? .opacity : .scale)
+                      }
+++<<<<<<< HEAD
+ +                }
+ +                .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.7),
+ +                           value: showsUnreadDot)
+++||||||| 6eda552
+++                }
+++=======
++                 }, alignment: .topTrailing)
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+  
+              // Title + subtitle. For locked sessions both lines are blurred
+              // so neither the conversation topic nor the last message reads

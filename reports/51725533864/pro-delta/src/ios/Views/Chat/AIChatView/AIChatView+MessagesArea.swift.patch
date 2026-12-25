@@ -1,0 +1,38 @@
+diff --git a/src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift b/src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift
+index daeda00..e11333e 100644
+--- a/src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift
++++ b/src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift
+@@ -102,7 +102,7 @@ extension AIChatView {
+                     .padding(.horizontal, 24)
+             }
+         }
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             // Open the overlay only when at least one button will actually
+             // render — i.e. the gate is the OR of the two buttons' own
+             // conditions. Otherwise an in-between state (e.g. far from top but
+@@ -147,13 +147,13 @@ extension AIChatView {
+                 // The capsule must not cover these floating scroll-jump buttons.
+                 .capsuleProtectedFrame("scrollButtons")
+             }
+-        }
++        }, alignment: .bottom)
+         // [T-browser-download-ux-v2] Floating download button — same visual
+         // family as the scroll buttons, stacked ABOVE their slot (the scroll
+         // group can show up to two 36pt buttons + spacing, so offset by 92pt)
+         // so the two never overlap regardless of scroll state. Hidden while
+         // the session has no download records.
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             BrowserDownloadFloatingButton(sessionId: vm.sessionId ?? "") {
+                 showDownloadsPanel = true
+             }
+@@ -163,7 +163,7 @@ extension AIChatView {
+             .padding(.bottom, inputBarHeight + (hasFloatingPreview ? 80 : 12) + 92)
+             .animation(.easeInOut(duration: 0.2), value: hasFloatingPreview)
+             .capsuleProtectedFrame("downloadButton")
+-        }
++        }, alignment: .bottom)
+     }
+ 
+     /// Shared label style for the floating scroll buttons (up / down).

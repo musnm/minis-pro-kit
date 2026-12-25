@@ -1,0 +1,103 @@
+diff --git a/src/ios/Views/Chat/WebPreviewSheet.swift b/src/ios/Views/Chat/WebPreviewSheet.swift
+index 4c660b1..eb014bb 100644
+--- a/src/ios/Views/Chat/WebPreviewSheet.swift
++++ b/src/ios/Views/Chat/WebPreviewSheet.swift
+@@ -46,7 +46,11 @@ final class WebViewHolder: NSObject, ObservableObject {
+         config.processPool = BrowserUseManager.sharedProcessPool
+         config.websiteDataStore = .default()
+         config.defaultWebpagePreferences.allowsContentJavaScript = true
++        // `isElementFullscreenEnabled` is iOS 15.4; below it the fullscreen
++        // API simply stays off (element fullscreen did not exist on 14).
++        if #available(iOS 15.4, *) {
+         config.preferences.isElementFullscreenEnabled = true
++        }
+         config.setURLSchemeHandler(BrowserUseManager.sharedMinisSchemeHandler, forURLScheme: "minis")
+ 
+         // Bridge JS window.print() to the native print dialog, matching
+@@ -471,7 +475,7 @@ extension WebViewHolder: WKUIDelegate {
+         guard let presenter = dialogPresenter() else { reply.send(()); return }
+ 
+         let alert = UIAlertController(title: dialogTitle, message: message, preferredStyle: .alert)
+-        alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { _ in
++        alert.addAction(UIAlertAction(title: AppLocalized( "OK"), style: .default) { _ in
+             reply.send(())
+         })
+         presenter.present(alert, animated: true)
+@@ -485,10 +489,10 @@ extension WebViewHolder: WKUIDelegate {
+         guard let presenter = dialogPresenter() else { reply.send(false); return }
+ 
+         let alert = UIAlertController(title: dialogTitle, message: message, preferredStyle: .alert)
+-        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in
++        alert.addAction(UIAlertAction(title: AppLocalized( "Cancel"), style: .cancel) { _ in
+             reply.send(false)
+         })
+-        alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { _ in
++        alert.addAction(UIAlertAction(title: AppLocalized( "OK"), style: .default) { _ in
+             reply.send(true)
+         })
+         presenter.present(alert, animated: true)
+@@ -507,10 +511,10 @@ extension WebViewHolder: WKUIDelegate {
+             field.text = defaultText
+             field.clearButtonMode = .whileEditing
+         }
+-        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in
++        alert.addAction(UIAlertAction(title: AppLocalized( "Cancel"), style: .cancel) { _ in
+             reply.send(nil)
+         })
+-        alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { [weak alert] _ in
++        alert.addAction(UIAlertAction(title: AppLocalized( "OK"), style: .default) { [weak alert] _ in
+             // JS distinguishes "" (user confirmed an empty box) from nil
+             // (cancelled), so an empty field must still come back as "".
+             reply.send(alert?.textFields?.first?.text ?? "")
+@@ -745,7 +749,7 @@ struct MinisSafariView: View {
+                 .padding(.bottom, 18) // clears the home-indicator gutter
+         }
+         .statusBarHidden(true)
+-        .persistentSystemOverlays(.hidden)
++        .compatPersistentSystemOverlaysHidden()
+         .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
+         .sheet(isPresented: $showShareSheet) {
+             MinisShareSheet(url: shareURL)
+@@ -781,7 +785,7 @@ struct MinisSafariView: View {
+                 Label(AppLocalized("Share"), systemImage: "square.and.arrow.up")
+             }
+             Divider()
+-            Button(role: .destructive) {
++            CompatRoleButton(.destructive) {
+                 exitFullscreen(returnToSheet: false)
+             } label: {
+                 Label(AppLocalized("Close"), systemImage: "xmark")
+@@ -793,7 +797,7 @@ struct MinisSafariView: View {
+                 .frame(width: 44, height: 44)
+                 .background(
+                     Circle()
+-                        .fill(.ultraThinMaterial)
++                        .compatFill(CompatMaterial.ultraThin)
+                 )
+                 .overlay(
+                     Circle()
+@@ -884,7 +888,7 @@ struct MinisLinkPreviewView: View {
+                 .ignoresSafeArea(.keyboard)
+                 .navigationTitle(holder.pageTitle.isEmpty ? (url.host ?? url.absoluteString) : holder.pageTitle)
+                 .navigationBarTitleDisplayMode(.inline)
+-                .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
++                .compatToolbarMaterialBackground(CompatMaterial.ultraThin, for: .navigationBar)
+                 .toolbarBackground(.visible, for: .navigationBar)
+                 .toolbar {
+                     ToolbarItem(placement: .cancellationAction) {
+@@ -904,13 +908,13 @@ struct MinisLinkPreviewView: View {
+                     }
+                 }
+         }
+-        .presentationDetents([.large])
++        .compatDetents([.large])
+         // [T-ios-html-preview-wide-sheet] Widen to a page-style sheet on
+         // iPad/Mac, reusing the shared modifier from AIChatView.swift. iPhone
+         // unaffected (presentationSizing is iOS18+ and .page only affects
+         // iPad/Mac form sheets).
+         .modifier(WideSheetSizingModifier())
+-        .presentationDragIndicator(.hidden)
++        .compatDragIndicator(.hidden)
+         // [T-webview-preview-swipe-dismiss] Interactive-dismiss arbitration is
+         // now done at the gesture layer by WebViewDismissArbiterGate (above),
+         // which vetoes the sheet dismiss pan synchronously when the touch is on

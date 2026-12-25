@@ -1,0 +1,152 @@
+diff --git a/src/ios/Views/Chat/UserAskCardView.swift b/src/ios/Views/Chat/UserAskCardView.swift
+index a25b587..dfea0f8 100644
+--- a/src/ios/Views/Chat/UserAskCardView.swift
++++ b/src/ios/Views/Chat/UserAskCardView.swift
+@@ -683,7 +683,7 @@ private struct UserAskPendingCard: View {
+                     .foregroundStyle(ChatColors.secondaryText)
+             }
+             if let expires = ask.expiresAt {
+-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
++                Compat14TimelineView(.periodic(from: Date(), by: 1)) { ctx in
+                     let left = max(0, Int(expires.timeIntervalSince(ctx.date)))
+                     Label(String(format: "%d:%02d", left / 60, left % 60), systemImage: "timer")
+                         .font(.system(size: t.meta, weight: .medium).monospacedDigit())
+@@ -752,7 +752,9 @@ private struct UserAskPendingCard: View {
+                     if abs(h - questionFullHeight) > 0.5 { questionFullHeight = h }
+                 }
+                 .padding(q.type == .confirm ? 8 : 0)
+-                .background(q.type == .confirm ? AnyShapeStyle(Color(UIColor.tertiarySystemFill)) : AnyShapeStyle(Color.clear),
++                // [ios14] `AnyShapeStyle` is iOS 15 and both branches are plain
++                // colours, so the ternary returns a Color directly.
++                .compatBackground(q.type == .confirm ? Color(UIColor.tertiarySystemFill) : Color.clear,
+                             in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                 .textSelection(.enabled)
+                 .padding(.bottom, 6)
+@@ -972,6 +974,10 @@ private struct UserAskPendingCard: View {
+             // A long locale at a large font falls back to the pair on its own
+             // right-aligned row with Previous below on the left, then to a stack.
+             let showsPrevious = PendingAsk.showsPrevious(at: index)
++            // [ios14] `ViewThatFits` is iOS 16. Below it the compact
++            // two-row variant (the second choice above) is used unconditionally:
++            // Previous on its own row, Cancel + Allow together on the first.
++            if #available(iOS 16.0, *) {
+             ViewThatFits(in: .horizontal) {
+                 HStack(spacing: 8) {
+                     if showsPrevious {
+@@ -981,6 +987,25 @@ private struct UserAskPendingCard: View {
+                     cancelButton
+                     allowOnceButton
+                 }
++                    confirmCompactRows(showsPrevious: showsPrevious)
++                    VStack(alignment: .trailing, spacing: 8) {
++                        cancelButton
++                        allowOnceButton
++                        if showsPrevious {
++                            previousButton(fill: false)
++                                .frame(maxWidth: .infinity, alignment: .leading)
++                        }
++                    }
++                }
++            } else {
++                confirmCompactRows(showsPrevious: showsPrevious)
++            }
++        }
++    }
++
++    /// The compact confirm layout: Cancel + Allow on their own right-aligned
++    /// row, Previous below on the left.
++    private func confirmCompactRows(showsPrevious: Bool) -> some View {
+                 VStack(alignment: .leading, spacing: 12) {
+                     HStack(spacing: 8) {
+                         Spacer(minLength: 0)
+@@ -989,16 +1014,6 @@ private struct UserAskPendingCard: View {
+                     }
+                     if showsPrevious {
+                         previousButton(fill: false)
+-                    }
+-                }
+-                VStack(alignment: .trailing, spacing: 8) {
+-                    cancelButton
+-                    allowOnceButton
+-                    if showsPrevious {
+-                        previousButton(fill: false)
+-                            .frame(maxWidth: .infinity, alignment: .leading)
+-                    }
+-                }
+             }
+         }
+     }
+@@ -1308,7 +1323,7 @@ enum UserAskInputPresenter {
+             },
+             onCancel: { close() }))
+         hostRef = host
+-        if let sheet = host.sheetPresentationController {
++        if #available(iOS 15.0, *), let sheet = host.sheetPresentationController {
+             // [T-user-ask-dictation-style] One detent. With .medium as well,
+             // dropping the keyboard for dictation let the sheet fall back to
+             // the medium detent - a height jump - and on iOS 26 a partial-
+@@ -1358,7 +1373,7 @@ private struct UserAskInputSheet: View {
+     let onDone: (String) -> Void
+     let onCancel: () -> Void
+     @State private var text = ""
+-    @FocusState private var focused: Bool
++    @State var focused: Bool = false
+     @ObservedObject private var center = UserAskCenter.shared
+     @ObservedObject private var fonts = FontSettings.shared
+     private var t: UserAskTypography { .current }
+@@ -1388,8 +1403,8 @@ private struct UserAskInputSheet: View {
+                 // editing with the keyboard. Grows with the text between 3 and 8
+                 // lines, then scrolls. One hairline frame: a TextEditor in a
+                 // filled box read as a thick double frame in dark mode.
+-                TextField("", text: $text, axis: .vertical)
+-                    .lineLimit(3...8)
++                TextField("", text: $text)
++                    .lineLimit(8)
+                     .font(.system(size: t.question))
+                     .focused($focused)
+                     .padding(.horizontal, 12)
+@@ -1400,6 +1415,9 @@ private struct UserAskInputSheet: View {
+                     )
+                     .allowsHitTesting(!voiceActive)
+                     .overlay {
++                        // `Group` gives the builder a concrete type; without it the
++                        // iOS 14 SDK's checker times out on this chain.
++                        Group {
+                         if voiceActive {
+                             Color.clear
+                                 .contentShape(Rectangle())
+@@ -1410,6 +1428,7 @@ private struct UserAskInputSheet: View {
+                                 .accessibilityAction(named: Text(AppLocalized("Edit"))) { editFromVoice() }
+                         }
+                     }
++                    }
+                 HStack {
+                     Button {
+                         voiceActive ? leaveVoice() : enterVoice()
+@@ -1417,10 +1436,10 @@ private struct UserAskInputSheet: View {
+                         Label(voiceActive ? AppLocalized("Stop dictation") : AppLocalized("Dictate"),
+                               systemImage: voiceActive ? "keyboard" : "mic.fill")
+                     }
+-                    .buttonStyle(.bordered)
++                    .buttonStyle(Compat14BorderedButtonStyle())
+                     Spacer()
+                     Text("\(text.count)/\(UserAskParser.maxInputLength)")
+-                        .font(.caption.monospacedDigit())
++                        .font(.caption)
+                         .foregroundStyle(.secondary)
+                 }
+                 if voiceActive {
+@@ -1741,7 +1760,12 @@ extension UserAskSummary {
+         let locale = bundle.bundleURL.pathExtension == "lproj"
+             ? Locale(identifier: bundle.bundleURL.deletingPathExtension().lastPathComponent)
+             : Locale.current
+-        return String(localized: "Question not sent (\(count) times)", bundle: bundle, locale: locale)
++        // [ios14] `AppLocalized(_:bundle:locale:)` is the iOS 15 spelling; the
++        // 14-compatible table lookup takes the bundle only, so the format is
++        // resolved from that bundle and then formatted in `locale` by hand.
++        let format = bundle.localizedString(forKey: "Question not sent (%lld times)",
++                                            value: nil, table: nil)
++        return String(format: format, locale: locale, count)
+     }
+ }
+ 

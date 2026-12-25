@@ -1,0 +1,67 @@
+diff --git a/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift b/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+index 199d8cf..58722d3 100644
+--- a/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
++++ b/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+@@ -153,7 +153,7 @@ struct SpeechPlayerControl: View {
+     private func scheduleRecompute() {
+         recomputeTask?.cancel()
+         recomputeTask = Task { @MainActor in
+-            try? await Task.sleep(for: .milliseconds(250))
++            try? await Task.compat14Sleep(milliseconds: 250)
+             guard !Task.isCancelled else { return }
+             recompute()
+         }
+@@ -211,7 +211,7 @@ struct SpeechPlayerControl: View {
+             } else if descentTask == nil {
+                 VoiceLog.log("[capsule] descent \(Int(avoidLift)) → \(Int(newLift)) ARMED — applying after \(Self.descentSettleMillis)ms of stability")
+                 descentTask = Task { @MainActor in
+-                    try? await Task.sleep(for: .milliseconds(Self.descentSettleMillis))
++                    try? await Task.compat14Sleep(milliseconds: Double(Self.descentSettleMillis))
+                     guard !Task.isCancelled else { return }
+                     descentTask = nil
+                     // Re-evaluate from a FRESH requiredLift at fire time — the
+@@ -439,7 +439,7 @@ struct SpeechPlayerControl: View {
+     private func scheduleReclamp() {
+         reclampTask?.cancel()
+         reclampTask = Task { @MainActor in
+-            try? await Task.sleep(for: .milliseconds(150))
++            try? await Task.compat14Sleep(milliseconds: 150)
+             guard !Task.isCancelled, !isDragging else { return }
+             let clamped = clampedOffset(dragOffset)
+             if abs(clamped.width - dragOffset.width) > 0.5 || abs(clamped.height - dragOffset.height) > 0.5 {
+@@ -484,7 +484,7 @@ struct SpeechPlayerControl: View {
+         ZStack(alignment: .bottomTrailing) {
+             // No shadow — a faint border instead, matching the scroll-to-bottom pill.
+             Circle()
+-                .fill(.ultraThinMaterial)
++                .compatFill(CompatMaterial.ultraThin)
+                 .frame(width: 40, height: 40)
+                 .overlay(Circle().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+             speakerGlyph(size: 15, ring: 40).frame(width: 40, height: 40)
+@@ -552,7 +552,7 @@ struct SpeechPlayerControl: View {
+         .padding(.horizontal, 12)
+         .padding(.vertical, 6)
+         .frame(width: Self.volumeRowWidth)
+-        .background(Capsule().fill(.ultraThinMaterial))
++        .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+         .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+         .accessibilityElement(children: .contain)
+     }
+@@ -618,7 +618,7 @@ struct SpeechPlayerControl: View {
+         .padding(.horizontal, 14)
+         .padding(.vertical, 9)
+         // No shadow — a faint border instead, matching the scroll-to-bottom pill.
+-        .background(Capsule().fill(.ultraThinMaterial))
++        .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+         .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+         // Drag to reposition. Highest priority so the outer tap-to-dismiss layer
+         // doesn't steal it.
+@@ -663,7 +663,7 @@ private struct RotatingArc: View {
+     private let period: Double = 0.9
+ 
+     var body: some View {
+-        TimelineView(.animation) { context in
++        Compat14TimelineView(.animation) { context in
+             let t = context.date.timeIntervalSinceReferenceDate
+             let angle = Angle(degrees: (t / period).truncatingRemainder(dividingBy: 1) * 360)
+             Circle()

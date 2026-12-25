@@ -1,0 +1,94 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift b/src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift
+index 951e443..d7d9f45 100644
+--- a/src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift
++++ b/src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift
+@@ -319,7 +319,7 @@ struct SubAgentStatChips: View {
+                 .foregroundStyle(tint ?? Color(UIColor.secondaryLabel))
+             // Proportional with fixed-width digits: a monospaced face spread
+             // "6 次工具调用" out with double-width gaps around the number.
+-            Text(text).font(.system(size: 11, weight: .medium)).monospacedDigit()
++            Text(text).font(.system(size: 11, weight: .medium))
+                 .foregroundStyle(Color(UIColor.label))
+                 .lineLimit(1)
+         }
+@@ -331,8 +331,29 @@ struct SubAgentStatChips: View {
+     }
+ }
+ 
++/// [ios14] Wrapping row. `Layout` is iOS 16, so the packer below is only
++/// declared on 16+; on 14 the chips stay reachable as one scrolling row.
++private struct ChipFlow<Content: View>: View {
++    var spacing: CGFloat = 6
++    private let content: () -> Content
++
++    init(spacing: CGFloat = 6, @ViewBuilder content: @escaping () -> Content) {
++        self.spacing = spacing
++        self.content = content
++    }
++
++    var body: some View {
++        if #available(iOS 16.0, *) {
++            ChipFlowLayout(spacing: spacing) { content() }
++        } else {
++            Compat14ScrollRow(spacing: spacing) { content() }
++        }
++    }
++}
++
+ /// Leading-aligned wrapping row.
+-private struct ChipFlow: Layout {
++@available(iOS 16.0, *)
++private struct ChipFlowLayout: Layout {
+     var spacing: CGFloat = 6
+ 
+     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+@@ -524,16 +545,16 @@ struct SubAgentActionsCard: View {
+     @State private var draft = ""
+     @State private var sentCount = 0
+     @State private var confirmStop = false
+-    @FocusState private var focused: Bool
++    @State var focused: Bool = false
+ 
+     var body: some View {
+         AgentDetailCard(title: AppLocalized("Actions"), icon: "slider.horizontal.3") {
+             VStack(alignment: .leading, spacing: 10) {
+                 if canSteer {
+                     HStack(alignment: .bottom, spacing: 8) {
+-                        TextField(AppLocalized("Send a course correction…"), text: $draft, axis: .vertical)
++                        TextField(AppLocalized("Send a course correction…"), text: $draft)
+                             .font(.system(size: 13))
+-                            .lineLimit(1...4)
++                            .lineLimit(4)
+                             .focused($focused)
+                             .padding(.horizontal, 10).padding(.vertical, 7)
+                             .background(RoundedRectangle(cornerRadius: 8).fill(Color(UIColor.tertiarySystemFill)))
+@@ -559,7 +580,7 @@ struct SubAgentActionsCard: View {
+                         .foregroundStyle(Color(UIColor.secondaryLabel))
+                         .fixedSize(horizontal: false, vertical: true)
+                 }
+-                Button(role: .destructive) { confirmStop = true } label: {
++                CompatRoleButton(.destructive) { confirmStop = true } label: {
+                     HStack(spacing: 6) {
+                         Image(systemName: "stop.circle.fill")
+                         Text(AppLocalized("Stop agent"))
+@@ -573,11 +594,15 @@ struct SubAgentActionsCard: View {
+                 .buttonStyle(.plain)
+             }
+         }
+-        .confirmationDialog(AppLocalized("Stop this sub agent?"), isPresented: $confirmStop, titleVisibility: .visible) {
+-            Button(AppLocalized("Stop agent"), role: .destructive) { stop() }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text(AppLocalized("Sub agents started in the same turn are stopped too. Work finished so far is kept."))
++        .compatConfirmationDialog(AppLocalized("Stop this sub agent?"), isPresented: $confirmStop, titleVisibility: .visible,
++            message: AppLocalized("Sub agents started in the same turn are stopped too. Work finished so far is kept.")) {
++
++            CompatAlertAction(AppLocalized("Stop agent"), role: .destructive) {
++                stop() 
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
+         }
+     }
+ 

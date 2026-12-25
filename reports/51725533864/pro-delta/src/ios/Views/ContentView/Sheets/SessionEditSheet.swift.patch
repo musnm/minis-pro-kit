@@ -1,0 +1,46 @@
+diff --git a/src/ios/Views/ContentView/Sheets/SessionEditSheet.swift b/src/ios/Views/ContentView/Sheets/SessionEditSheet.swift
+index dc78f34..f04d653 100644
+--- a/src/ios/Views/ContentView/Sheets/SessionEditSheet.swift
++++ b/src/ios/Views/ContentView/Sheets/SessionEditSheet.swift
+@@ -24,19 +24,19 @@ struct SessionEditSheet: View {
+     private static let categories: [(key: String, label: String, icon: String, color: Color)] = [
+         ("code",         "Code",         "terminal.fill",               .orange),
+         ("writing",      "Writing",      "doc.text.fill",               .blue),
+-        ("research",     "Research",     "globe.americas.fill",         .teal),
+-        ("analysis",     "Analysis",     "chart.pie.fill",              .indigo),
++        ("research",     "Research",     "globe.americas.fill",         Color(UIColor.systemTeal)),
++        ("analysis",     "Analysis",     "chart.pie.fill",              Color(UIColor.systemIndigo)),
+         ("creative",     "Creative",     "paintbrush.pointed.fill",     .pink),
+         ("chat",         "Chat",         "bubble.left.fill",            .green),
+         ("math",         "Math",         "number.circle.fill",          .purple),
+         ("translation",  "Translation",  "character.bubble",            .cyan),
+         ("health",       "Health",       "heart.fill",                  .red),
+-        ("finance",      "Finance",      "banknote.fill",               .mint),
++        ("finance",      "Finance",      "banknote.fill",               Color.compatMint),
+         ("travel",       "Travel",       "map.fill",                    .orange),
+         ("education",    "Education",    "book.closed.fill",            .blue),
+         ("design",       "Design",       "paintpalette.fill",           .pink),
+         ("productivity", "Productivity", "calendar.badge.checkmark",    .yellow),
+-        ("support",      "Support",      "gearshape.fill",              .brown),
++        ("support",      "Support",      "gearshape.fill",              Color.compatBrown),
+         ("other",        "Other",        "square.grid.2x2.fill",       .gray),
+     ]
+ 
+@@ -103,7 +103,7 @@ struct SessionEditSheet: View {
+                         guard !title.isEmpty else { return }
+                         onSave(title, editCategory.isEmpty ? nil : editCategory)
+                     }
+-                    .bold()
++                    .font(.body.weight(.semibold))
+                     .disabled(editTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                 }
+             }
+@@ -140,7 +140,7 @@ struct SpinningRing: View {
+     let color: Color
+ 
+     var body: some View {
+-        TimelineView(.animation) { timeline in
++        Compat14TimelineView(.animation) { timeline in
+             let angle = timeline.date.timeIntervalSinceReferenceDate.remainder(dividingBy: 1.0) * 360
+             Circle()
+                 .trim(from: 0, to: 0.3)

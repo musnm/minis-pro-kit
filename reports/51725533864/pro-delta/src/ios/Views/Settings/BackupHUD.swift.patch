@@ -1,0 +1,22 @@
+diff --git a/src/ios/Views/Settings/BackupHUD.swift b/src/ios/Views/Settings/BackupHUD.swift
+index 63fa286..e200c76 100644
+--- a/src/ios/Views/Settings/BackupHUD.swift
++++ b/src/ios/Views/Settings/BackupHUD.swift
+@@ -27,7 +27,7 @@ struct BackupHUD: View {
+         }
+         .padding(.horizontal, 14)
+         .padding(.vertical, 10)
+-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
++        .compatBackground(CompatMaterial.regular, in: RoundedRectangle(cornerRadius: 12))
+         .shadow(radius: 8, y: 2)
+         .padding(.horizontal, 24)
+         .transition(.move(edge: .top).combined(with: .opacity))
+@@ -40,7 +40,7 @@ extension View {
+     /// Bound to an optional so clearing the message dismisses it; the caller
+     /// decides how long it lives.
+     func backupHUD(_ message: Binding<String?>, isError: Bool = true) -> some View {
+-        overlay(alignment: .top) {
++        compatOverlay(alignment: .top) {
+             if let text = message.wrappedValue {
+                 BackupHUD(text: text, isError: isError)
+                     .padding(.top, 8)

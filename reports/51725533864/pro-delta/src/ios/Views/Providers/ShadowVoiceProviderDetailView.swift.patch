@@ -1,0 +1,94 @@
+diff --git a/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift b/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+index b74df2e..c37ee30 100644
+--- a/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
++++ b/src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+@@ -21,18 +21,18 @@ struct ShadowVoiceProviderDetailView: View {
+     var body: some View {
+         List {
+             Section {
+-                LabeledContent {
++                CompatLabeledContent {
+                     Text(instance?.label ?? "—")
+                         .foregroundStyle(.secondary)
+                 } label: {
+                     Label {
+-                        Text("Credential from", comment: "Shadow voice credential label")
++                        Text(AppLocalized("Credential from", comment: "Shadow voice credential label"))
+                     } icon: {
+                         styledIcon("key.fill", color: .blue)
+                     }
+                 }
+                 if let base = instance?.effectiveCustomBaseURL {
+-                    LabeledContent {
++                    CompatLabeledContent {
+                         Text(base)
+                             .font(.system(.caption, design: .monospaced))
+                             .foregroundStyle(.secondary)
+@@ -40,9 +40,9 @@ struct ShadowVoiceProviderDetailView: View {
+                             .truncationMode(.middle)
+                     } label: {
+                         Label {
+-                            Text("Endpoint", comment: "Shadow voice endpoint label")
++                            Text(AppLocalized("Endpoint", comment: "Shadow voice endpoint label"))
+                         } icon: {
+-                            styledIcon("link", color: .teal)
++                            styledIcon("link", color: Color(UIColor.systemTeal))
+                         }
+                     }
+                 }
+@@ -52,7 +52,7 @@ struct ShadowVoiceProviderDetailView: View {
+             }
+ 
+             if let asr = shadow?.inputModels, !asr.isEmpty {
+-                Section(AppLocalized("Speech to Text", comment: "ASR section")) {
++                Section(header: Text(LKey("Speech to Text", comment: "ASR section"))) {
+                     ForEach(asr) { entry in
+                         modelRow(entry, systemImage: "waveform.and.mic", color: .purple)
+                     }
+@@ -60,7 +60,7 @@ struct ShadowVoiceProviderDetailView: View {
+             }
+ 
+             if let tts = shadow?.outputModels, !tts.isEmpty {
+-                Section(AppLocalized("Text to Speech", comment: "TTS section")) {
++                Section(header: Text(LKey("Text to Speech", comment: "TTS section"))) {
+                     ForEach(tts) { entry in
+                         modelRow(entry, systemImage: "speaker.wave.2.fill", color: .green)
+                     }
+@@ -72,14 +72,14 @@ struct ShadowVoiceProviderDetailView: View {
+                     get: { !store.isVoiceShadowDisabled(instanceId) },
+                     set: { store.setVoiceShadowDisabled(!$0, for: instanceId) }
+                 )) {
+-                    Text("Show in Voice Services", comment: "Shadow voice enable toggle")
++                    Text(AppLocalized("Show in Voice Services", comment: "Shadow voice enable toggle"))
+                 }
+             } footer: {
+                 Text("Turn off to hide this voice service. The provider's text models are unaffected.",
+                      comment: "Shadow voice toggle note")
+             }
+         }
+-        .navigationTitle(shadow?.displayName ?? instance?.label ?? AppLocalized("Voice Service"))
++        .navigationTitle(LKey(shadow?.displayName ?? instance?.label ?? AppLocalized("Voice Service")))
+         .navigationBarTitleDisplayMode(.inline)
+         .sheet(item: $quickTestEntry) { entry in
+             // [T-quicktest-stale-session] Fresh identity per model — see
+@@ -87,16 +87,15 @@ struct ShadowVoiceProviderDetailView: View {
+             // sheet identity and its stale TestSession.
+             ModelQuickTestSheet(entry: entry)
+                 .id(entry.id)
+-                .presentationDetents([.medium, .large])
++                .compatDetents([.medium, .large])
+         }
+     }
+ 
+     private func styledIcon(_ systemName: String, color: Color) -> some View {
+         Image(systemName: systemName)
+-            .font(.system(size: 9))
+-            .foregroundStyle(.white)
+-            .frame(width: 21, height: 21)
+-            .background(color, in: Circle())
++            .font(.system(size: 16))
++            .foregroundColor(.primary)
++            .frame(width: 25, height: 25)
+     }
+ 
+     private func modelRow(_ entry: ModelEntry, systemImage: String, color: Color) -> some View {

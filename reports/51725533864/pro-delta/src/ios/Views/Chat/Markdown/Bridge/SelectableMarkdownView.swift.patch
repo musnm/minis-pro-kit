@@ -1,0 +1,23 @@
+diff --git a/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift b/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift
+index 2c0986d..2d7b8e5 100644
+--- a/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift
++++ b/src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift
+@@ -544,10 +544,16 @@ struct SelectableMarkdownView: UIViewRepresentable {
+         // becomes a measurable chunk of every updateUIView pass (and
+         // updateUIView runs on each SwiftUI body re-evaluation, so it
+         // multiplies during streaming and self-sizing measurement loops).
+-        let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)
++        // [ios14] `Regex` / `ranges(of:)` are iOS 16; NSRegularExpression has
++        // the same pattern semantics and runs on every OS here.
++        let imagePattern = try? NSRegularExpression(pattern: "!\\[([^\\]]*)\\]\\(([^)]+)\\)")
++        let imageMatches = imagePattern.map {
++            $0.matches(in: markdown, range: NSRange(markdown.startIndex..., in: markdown))
++        } ?? []
+         if !imageMatches.isEmpty {
+             for match in imageMatches {
+-                let matchStr = String(markdown[match])
++                guard let range = Range(match.range, in: markdown) else { continue }
++                let matchStr = String(markdown[range])
+                 imgLogger.info("[MinisImage][StreamParse] image markdown found: \(matchStr)")
+             }
+             let imageBlockCount = content.blocks.flatMap { Self.collectImageNodes(from: $0) }.count

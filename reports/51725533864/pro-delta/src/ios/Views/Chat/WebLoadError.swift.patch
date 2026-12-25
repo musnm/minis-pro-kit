@@ -1,0 +1,20 @@
+diff --git a/src/ios/Views/Chat/WebLoadError.swift b/src/ios/Views/Chat/WebLoadError.swift
+index a1a6167..06c6379 100644
+--- a/src/ios/Views/Chat/WebLoadError.swift
++++ b/src/ios/Views/Chat/WebLoadError.swift
+@@ -124,13 +124,13 @@ struct WebLoadErrorOverlay: View {
+                 Label(AppLocalized("Try Again"), systemImage: "arrow.clockwise")
+                     .font(.subheadline.weight(.medium))
+             }
+-            .buttonStyle(.borderedProminent)
++            .buttonStyle(Compat14BorderedProminentButtonStyle())
+             .controlSize(.regular)
+             .padding(.top, 2)
+         }
+         .padding(28)
+         .frame(maxWidth: 360)
+         .frame(maxWidth: .infinity, maxHeight: .infinity)
+-        .background(.background)
++        .compatBackground(Color(UIColor.systemBackground))
+     }
+ }

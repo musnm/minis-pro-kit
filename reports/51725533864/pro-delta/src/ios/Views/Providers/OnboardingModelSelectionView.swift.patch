@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/Providers/OnboardingModelSelectionView.swift b/src/ios/Views/Providers/OnboardingModelSelectionView.swift
+index c538a71..f71e5ec 100644
+--- a/src/ios/Views/Providers/OnboardingModelSelectionView.swift
++++ b/src/ios/Views/Providers/OnboardingModelSelectionView.swift
+@@ -57,7 +57,7 @@ struct OnboardingModelSelectionView: View {
+                                 } label: {
+                                     Label("Retry", systemImage: "arrow.clockwise")
+                                 }
+-                                .buttonStyle(.bordered)
++                                .buttonStyle(Compat14BorderedButtonStyle())
+                                 manualAddButton
+                             }
+                         }
+@@ -133,7 +133,7 @@ struct OnboardingModelSelectionView: View {
+             } label: {
+                 Label("Add Model Manually", systemImage: "plus")
+             }
+-            .buttonStyle(.bordered)
++            .buttonStyle(Compat14BorderedButtonStyle())
+         } else if !targets.isEmpty {
+             Menu {
+                 ForEach(targets) { inst in
+@@ -142,7 +142,7 @@ struct OnboardingModelSelectionView: View {
+             } label: {
+                 Label("Add Model Manually", systemImage: "plus")
+             }
+-            .buttonStyle(.bordered)
++            .buttonStyle(Compat14BorderedButtonStyle())
+         }
+     }
+ 

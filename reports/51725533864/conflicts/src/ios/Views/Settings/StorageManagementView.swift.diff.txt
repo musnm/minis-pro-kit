@@ -1,0 +1,132 @@
+diff --cc src/ios/Views/Settings/StorageManagementView.swift
+index 605070c,023f68f..0000000
+--- a/src/ios/Views/Settings/StorageManagementView.swift
++++ b/src/ios/Views/Settings/StorageManagementView.swift
+@@@ -794,14 -568,17 +794,27 @@@ struct StorageManagementView: View 
+      /// clean-up. They hang here and not on `storageContent`'s own chain: with
+      /// five alerts on one expression the type checker gave up on it.
+      var body: some View {
+++<<<<<<< HEAD
+ +        temporaryCleanupAlerts
+ +            .alert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation) {
+ +                Button("Clean Up", role: .destructive) {
+++||||||| 6eda552
+++        storageContent
+++            .alert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation) {
+++                Button("Clean Up", role: .destructive) {
+++=======
++         storageContent
++             .compatAlert("Clean Up Orphaned Session Files?", isPresented: $showCleanOrphansConfirmation,
++                 message: orphanConfirmationMessage) {
++ 
++                 CompatAlertAction("Clean Up", role: .destructive) {
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                      Task { orphanCleanupResult = await vm.cleanOrphanedSessions() }
++ 
++                 }
++                 CompatAlertAction("Cancel", role: .cancel) {
++ 
+                  }
+-                 Button("Cancel", role: .cancel) { }
+-             } message: {
+-                 Text(orphanConfirmationMessage)
+              }
+              .alert(orphanCleanupResult.map(orphanResultTitle) ?? "", isPresented: Binding(
+                  get: { orphanCleanupResult != nil },
+@@@ -813,62 -592,14 +828,68 @@@
+              }
+      }
+  
+ +    /// [T-storage-clear-temp] The two alerts of "Clear Temporary Files", on
+ +    /// their own layer for the same type-checker reason as the orphan ones.
+ +    private var temporaryCleanupAlerts: some View {
+ +        storageContent
+ +            .alert("Clear Temporary Files?", isPresented: $showClearTempConfirmation) {
+ +                Button("Clear", role: .destructive) {
+ +                    Task { tempCleanupResult = await vm.clearTemporaryFiles() }
+ +                }
+ +                Button("Cancel", role: .cancel) { }
+ +            } message: {
+ +                Text("Some temporary files may still be in use. Clearing them can disrupt tasks that are running, such as background services, proxies, logs being written, and backups, exports or shares in progress. Stop those tasks first if you can.")
+ +            }
+ +            .alert(tempCleanupResult.map(tempResultTitle) ?? "", isPresented: Binding(
+ +                get: { tempCleanupResult != nil },
+ +                set: { if !$0 { tempCleanupResult = nil } }
+ +            ), presenting: tempCleanupResult) { _ in
+ +                Button("OK", role: .cancel) { }
+ +            } message: { result in
+ +                Text(tempResultMessage(result))
+ +            }
+ +    }
+ +
+ +    private func tempResultTitle(_ result: StorageManagementViewModel.TemporaryCleanupResult) -> String {
+ +        AppLocalized("Freed \(vm.format(result.freedBytes))")
+ +    }
+ +
+ +    private func tempResultMessage(_ result: StorageManagementViewModel.TemporaryCleanupResult) -> String {
+ +        var lines: [String] = []
+ +        switch result.shell {
+ +        case .cleaned:
+ +            break
+ +        case .notRunning:
+ +            lines.append(AppLocalized("The Shell Container is not running yet, so its temporary files were not cleared. Open the terminal once, then try again."))
+ +        case .failed:
+ +            lines.append(AppLocalized("The Shell Container's temporary files could not be cleared. Try again later."))
+ +        }
+ +        if result.failedCount > 0 {
+ +            lines.append(AppLocalized("\(result.failedCount) items could not be removed."))
+ +        }
+ +        if result.skippedCount > 0 {
+ +            lines.append(AppLocalized("\(result.skippedCount) items still in use were kept."))
+ +        }
+ +        return lines.isEmpty ? AppLocalized("Temporary files were cleared.") : lines.joined(separator: "\n\n")
+ +    }
+ +
+      private var storageContent: some View {
+ -        List {
+ +        SettingsList {
+              Section {
+                  storageRow(icon: "terminal", color: .gray, label: "Shell Container", value: vm.format(vm.shellContainerSize))
+ +                storageRow(icon: "clock.arrow.circlepath", color: .gray, label: "Shell Temporary Files", value: vm.format(vm.shellTemporarySize))
+                  storageRow(icon: "cylinder", color: .blue, label: "Chat Database", value: vm.format(vm.chatDatabaseSize))
+-                 storageRow(icon: "doc", color: .indigo, label: "Session Files", value: vm.format(vm.totalSessionSize))
++                 storageRow(icon: "doc", color: Color(UIColor.systemIndigo), label: "Session Files", value: vm.format(vm.totalSessionSize))
+                  storageRow(icon: "doc.text", color: .orange, label: "Logs & Caches", value: vm.format(vm.logsAndCachesSize))
+++<<<<<<< HEAD
+ +                if StorageManagementViewModel.hasAppTemporaryDirectory {
+ +                    storageRow(icon: "clock", color: .teal, label: "Temporary Files", value: vm.format(vm.temporarySize))
+ +                }
+++||||||| 6eda552
+++                storageRow(icon: "clock", color: .teal, label: "Temporary Files", value: vm.format(vm.temporarySize))
+++=======
++                 storageRow(icon: "clock", color: Color(UIColor.systemTeal), label: "Temporary Files", value: vm.format(vm.temporarySize))
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  conditionalOverviewRows
+                  storageRow(icon: "ellipsis", color: .gray, label: "Other", value: vm.format(vm.otherSize))
+                  HStack {
+@@@ -1142,21 -824,14 +1171,15 @@@
+              .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                  // Not `role: .destructive`: that animates the row away before
+                  // the confirmation is answered.
+-                 Button {
++ 
++                 CompatSwipeAction("Delete", systemImage: "trash", tint: .red) {
+                      confirm(.delete, [session.id])
+-                 } label: {
+-                     Label("Delete", systemImage: "trash")
+                  }
+-                 .tint(.red)
+-                 Button {
++                 CompatSwipeAction("Clear Files", systemImage: "xmark.bin", tint: .orange) {
+                      confirm(.clearFiles, [session.id])
+-                 } label: {
+-                     Label("Clear Files", systemImage: "xmark.bin")
+-                 }
+-                 .tint(.orange)
+-                 .disabled(session.totalSize == 0)
++                 }.disabled(session.totalSize == 0)
+              }
+ +            #endif
+          }
+      }
+  

@@ -1,0 +1,49 @@
+diff --cc src/ios/Views/Skills/SkillsManagementView.swift
+index 321360b,8a70fe8..0000000
+--- a/src/ios/Views/Skills/SkillsManagementView.swift
++++ b/src/ios/Views/Skills/SkillsManagementView.swift
+@@@ -644,19 -552,9 +646,25 @@@ private struct SkillDetailView: View 
+                              .buttonStyle(.plain)
+                          }
+                      }
+++<<<<<<< HEAD
+ +                    LabeledContent("Version", value: skill.version)
+ +                    // [FEAT-261107-01] What the model is told besides the name.
+ +                    if !skill.triggers.isEmpty {
+ +                        LabeledContent(AppLocalized("Triggers")) {
+ +                            Text(skill.triggers.joined(separator: ", "))
+ +                                .font(.caption)
+ +                                .foregroundStyle(.secondary)
+ +                                .multilineTextAlignment(.trailing)
+ +                        }
+ +                    }
+ +                    SkillPromptLengthNote(description: skill.description, triggers: skill.triggers, explains: true)
+++||||||| 6eda552
+++                    LabeledContent("Version", value: skill.version)
+++=======
++                     CompatLabeledContent("Version", value: skill.version)
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                      if let modDate = latestFileModDate {
+-                         LabeledContent("Last Modified") {
++                         CompatLabeledContent("Last Modified") {
+                              Text(Self.relativeTime(modDate))
+                                  .foregroundStyle(.secondary)
+                          }
+@@@ -1035,9 -929,9 +1046,17 @@@ private struct SkillFileDetailView: Vie
+      var body: some View {
+          TextEditor(text: $content)
+              .font(.system(.caption, design: .monospaced))
+ +            .keepsLeftToRight()  // [FEAT-261105-11] skill file source
+              .padding(.horizontal, 8)
+++<<<<<<< HEAD
+ +            .overlay(alignment: .bottom) {
+++||||||| 6eda552
+++            .onChange(of: content) { _ in hasChanges = true }
+++            .overlay(alignment: .bottom) {
+++=======
++             .onChange(of: content) { _ in hasChanges = true }
++             .overlay(Group {
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  if let saveError {
+                      Text(saveError)
+                          .foregroundStyle(.red)

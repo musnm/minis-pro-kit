@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/Chat/Media/MessageImageGallery.swift b/src/ios/Views/Chat/Media/MessageImageGallery.swift
+index 975bed2..fd86d4c 100644
+--- a/src/ios/Views/Chat/Media/MessageImageGallery.swift
++++ b/src/ios/Views/Chat/Media/MessageImageGallery.swift
+@@ -285,7 +285,7 @@ struct MessageImageGallery: View {
+                         .truncationMode(.middle)
+                         .padding(.horizontal, 14)
+                         .padding(.vertical, 8)
+-                        .background(.ultraThinMaterial, in: Capsule())
++                        .compatBackground(CompatMaterial.ultraThin, in: Capsule())
+                         .padding(.bottom, 24)
+                         .allowsHitTesting(false)
+                 }
+@@ -355,7 +355,7 @@ struct MessageImageGallery: View {
+                 .foregroundStyle(ChatColors.primaryText)
+                 .frame(width: 44, height: 44)
+                 .contentShape(Circle())
+-                .background(.ultraThinMaterial, in: Circle())
++                .compatBackground(CompatMaterial.ultraThin, in: Circle())
+             }
+             .disabled(saveStatus != .idle || currentImage == nil)
+ 
+@@ -394,7 +394,7 @@ struct MessageImageGallery: View {
+             .foregroundStyle(tint ?? ChatColors.primaryText)
+             .frame(width: 44, height: 44)
+             .contentShape(Circle())
+-            .background(.ultraThinMaterial, in: Circle())
++            .compatBackground(CompatMaterial.ultraThin, in: Circle())
+     }
+ 
+     private func loadIfNeeded(item: GalleryItem) async {

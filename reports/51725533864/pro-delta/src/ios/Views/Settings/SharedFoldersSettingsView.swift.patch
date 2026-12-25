@@ -1,0 +1,18 @@
+diff --git a/src/ios/Views/Settings/SharedFoldersSettingsView.swift b/src/ios/Views/Settings/SharedFoldersSettingsView.swift
+index 666c867..5c86bf9 100644
+--- a/src/ios/Views/Settings/SharedFoldersSettingsView.swift
++++ b/src/ios/Views/Settings/SharedFoldersSettingsView.swift
+@@ -77,10 +77,9 @@ private struct SharedFolderRow: View {
+     var body: some View {
+         HStack(spacing: 12) {
+             Image(systemName: entry.iconName)
+-                .font(.system(size: 9))
+-                .foregroundStyle(.white)
+-                .frame(width: 21, height: 21)
+-                .background(entry.iconColor, in: Circle())
++                .font(.system(size: 16))
++                .foregroundColor(.primary)
++                .frame(width: 25, height: 25)
+ 
+             VStack(alignment: .leading, spacing: 2) {
+                 HStack(spacing: 6) {

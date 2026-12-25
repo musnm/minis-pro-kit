@@ -1,0 +1,45 @@
+diff --git a/src/ios/Views/Settings/ConfigAuditView.swift b/src/ios/Views/Settings/ConfigAuditView.swift
+index 2e8d646..ace85ce 100644
+--- a/src/ios/Views/Settings/ConfigAuditView.swift
++++ b/src/ios/Views/Settings/ConfigAuditView.swift
+@@ -25,7 +25,7 @@ struct ConfigAuditView: View {
+                         .foregroundStyle(.secondary)
+                     Spacer()
+                     if !entries.isEmpty {
+-                        Button("Clear All", role: .destructive) {
++                        CompatRoleButton(.destructive, AppLocalized("Clear All")) {
+                             ConfigAuditLog.shared.clearAll()
+                             reload()
+                         }
+@@ -63,14 +63,16 @@ struct ConfigAuditView: View {
+                 set: { if !$0 { revertCandidate = nil } }
+             ),
+             titleVisibility: .visible,
+-            presenting: revertCandidate
+-        ) { entry in
+-            Button("Revert", role: .destructive) {
++            presenting: revertCandidate,
++            message: { entry in ConfigAuditRevert.dialogMessage(for: entry) }) { entry in
++
++            CompatAlertAction(AppLocalized("Revert"), role: .destructive) {
+                 performRevert(entry)
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button("Cancel", role: .cancel) { }
+-        } message: { entry in
+-            Text(verbatim: ConfigAuditRevert.dialogMessage(for: entry))
+         }
+     }
+ 
+@@ -142,7 +144,7 @@ struct ConfigAuditView: View {
+                     }
+                     .font(.caption)
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(Compat14BorderedButtonStyle())
+                 .controlSize(.small)
+                 .disabled(revertingId == entry.id)
+                 .padding(.top, 2)

@@ -1,0 +1,155 @@
+diff --cc src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+index 9516360,07ef280..0000000
+--- a/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
++++ b/src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+@@@ -44,19 -39,7 +44,25 @@@ struct InlineVoiceInputView: View 
+      @State private var voiceUsageHintGeneration = 0
+      /// Tear down voice mode (X button / done).
+  
+++<<<<<<< HEAD
+ +    /// Whether the transcript editor holds the keyboard. [FIX-261027-04] A
+ +    /// plain flag kept by `TranscriptEditor` (a UITextView, which a
+ +    /// @FocusState cannot drive): setting it true focuses the editor, the
+ +    /// editor reports every begin and end of editing back.
+ +    @State private var editFocused = false
+ +    /// [FIX-261027-04] Height of the editor's text (its content size), and of
+ +    /// the status row under it, for the edit layout's band and chrome.
+ +    @State private var editContentHeight: CGFloat = 0
+ +    @State private var editStatusRowHeight: CGFloat = 22
+ +    /// [FIX-261027-04] Set once the tool preview has had time to leave after
+ +    /// the editor asked for its room (`ComposerRoom.toolPreviewYielded`); only
+ +    /// then may the transcript step down a text size for want of room.
+ +    @State private var editYieldSettled = false
+++||||||| 6eda552
+++    @FocusState private var editFocused: Bool
+++=======
++     @State var editFocused: Bool = false
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+      /// [T-voice-bg-fg-gap] Last global frame this panel reported — read by the
+      /// keyboard/lifecycle log lines so position is visible at event edges.
+      @State private var lastPanelFrame: CGRect = .zero
+@@@ -1055,34 -782,46 +1064,110 @@@
+          // both branches uniformly (if/else is a statement, not chainable).
+          Group {
+          if viewModel.isEditingTranscript {
+++<<<<<<< HEAD
+ +            // [T-voice-edit-nested-scroll] NO outer ScrollView here: the
+ +            // editor is a UITextView, which scrolls itself. Nesting it in a
+ +            // SwiftUI ScrollView made the text above the caret unreachable by
+ +            // either scroller.
+ +            //
+ +            // [FIX-261027-04] A UITextView of our own instead of
+ +            // `TextField(axis: .vertical)`: it fills the band and scrolls in
+ +            // it, reports its content height (the band follows the text, at
+ +            // least `editMinLines` lines), starts with the caret at the end
+ +            // of the transcript scrolled into view, and keeps the caret in
+ +            // view whenever the selection or the band's height changes - the
+ +            // keyboard coming up shrinks the band under the caret. The
+ +            // keyboard's Done bar is gone: on iOS 26 it floats over the
+ +            // composer's button row, and the status row's Exit does the same.
+ +            TranscriptEditor(
+ +                text: viewModel.transcript,
+ +                font: UIFont.preferredFont(
+ +                    forTextStyle: Self.transcriptUIStyles[transcriptTier],
+ +                    compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))),
+ +                inset: Self.editTextInset,
+ +                isFocused: $editFocused,
+ +                onTextChange: { viewModel.setTranscript($0); inputText = $0 },
+ +                onContentHeight: { h in
+ +                    guard abs(h - editContentHeight) > 0.5 else { return }
+ +                    editContentHeight = h
+++||||||| 6eda552
+++            // [T-voice-edit-nested-scroll] NO outer ScrollView here.
+++            // `TextField(axis: .vertical)` is backed by a UITextView, which IS a
+++            // UIScrollView. Wrapping it in a SwiftUI ScrollView nested two
+++            // scrollers: `.fixedSize(vertical:)` asked SwiftUI for the field's
+++            // full intrinsic height, but the UITextView still clipped itself to
+++            // the band height and kept its own scrolling, while the outer
+++            // ScrollView measured content that "fit" and refused to scroll. With
+++            // a transcript taller than the band, the text above the caret became
+++            // unreachable by EITHER scroller — the reported "can't drag the top
+++            // half back into view" freeze. The text view scrolls itself here,
+++            // which also restores native caret-tracking that the wrapped form
+++            // lost.
+++            TextField("", text: Binding(
+++                get: { viewModel.transcript },
+++                set: { viewModel.setTranscript($0); inputText = $0 }
+++            ), axis: .vertical)
+++                .focused($editFocused)
+++                .font(.body)
+++                .multilineTextAlignment(.center)
+++                .foregroundStyle(ChatColors.primaryText)
+++                .onAppear { editFocused = true }
+++                .toolbar {
+++                    ToolbarItemGroup(placement: .keyboard) {
+++                        Spacer()
+++                        Button {
+++                            // [T-voice-panel-gap-after-edit] Focus teardown is
+++                            // owned by the isEditingTranscript observer (which
+++                            // also force-resigns the responder). Clearing
+++                            // `editFocused` here as well would make the observer
+++                            // see focus already false and skip that release.
+++                            viewModel.endEditing(resume: false)
+++                        } label: {
+++                            Text("Done", comment: "Finish transcript editing")
+++                                .font(.body.weight(.semibold))
+++                        }
+++                    }
+++=======
++             // [T-voice-edit-nested-scroll] NO outer ScrollView here.
++             // `TextField(axis: .vertical)` is backed by a UITextView, which IS a
++             // UIScrollView. Wrapping it in a SwiftUI ScrollView nested two
++             // scrollers: `.fixedSize(vertical:)` asked SwiftUI for the field's
++             // full intrinsic height, but the UITextView still clipped itself to
++             // the band height and kept its own scrolling, while the outer
++             // ScrollView measured content that "fit" and refused to scroll. With
++             // a transcript taller than the band, the text above the caret became
++             // unreachable by EITHER scroller — the reported "can't drag the top
++             // half back into view" freeze. The text view scrolls itself here,
++             // which also restores native caret-tracking that the wrapped form
++             // lost.
++             TextField("", text: Binding(
++                 get: { viewModel.transcript },
++                 set: { viewModel.setTranscript($0); inputText = $0 }
++             ))
++                 .focused($editFocused)
++                 .font(.body)
++                 .multilineTextAlignment(.center)
++                 .foregroundStyle(ChatColors.primaryText)
++                 .onAppear { editFocused = true }
++                 .toolbar {
++                     ToolbarItemGroup(placement: .keyboard) {
++                         Spacer()
++                         Button {
++                             // [T-voice-panel-gap-after-edit] Focus teardown is
++                             // owned by the isEditingTranscript observer (which
++                             // also force-resigns the responder). Clearing
++                             // `editFocused` here as well would make the observer
++                             // see focus already false and skip that release.
++                             viewModel.endEditing(resume: false)
++                         } label: {
++                             Text(AppLocalized("Done", comment: "Finish transcript editing"))
++                                 .font(.body.weight(.semibold))
++                         }
++                     }
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  }
+ -                // Fill the band and let the text view scroll inside it. Without
+ -                // an explicit height the field would size to its content and
+ -                // overflow the fixed-height band instead of scrolling.
+ +            )
+ +                .onAppear { editFocused = true }
+                  .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                  // [T-voice-scroll-gesture-priority] Boundary probe (zero-size,
+                  // non-interactive) — reports the text view's scroll position to
+@@@ -1108,9 -851,8 +1193,9 @@@
+                              Color.clear.preference(key: TranscriptContentHeightKey.self,
+                                                     value: geo.size.height)
+                          })
+ +                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { transcriptTextWidth = $0 }
+                          .contextMenu {
+-                             Button(role: .destructive) {
++                             CompatRoleButton(.destructive) {
+                                  viewModel.clearTranscript()
+                                  VoiceLog.log("cleared transcript via long-press")
+                              } label: {

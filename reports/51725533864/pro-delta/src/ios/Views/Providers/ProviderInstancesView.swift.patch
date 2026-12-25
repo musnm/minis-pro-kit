@@ -1,0 +1,105 @@
+diff --git a/src/ios/Views/Providers/ProviderInstancesView.swift b/src/ios/Views/Providers/ProviderInstancesView.swift
+index 303ec9b..d77c251 100644
+--- a/src/ios/Views/Providers/ProviderInstancesView.swift
++++ b/src/ios/Views/Providers/ProviderInstancesView.swift
+@@ -49,17 +49,13 @@ struct ProviderInstancesView: View {
+                                 // position for Delete. `allowsFullSwipe: false`
+                                 // so a long swipe cannot delete a provider (and
+                                 // its keys) without the confirmation below.
+-                                Button(role: .destructive) {
++
++                                CompatSwipeAction("Delete", systemImage: "trash", role: .destructive) {
+                                     pendingDeleteInstance = instance
+-                                } label: {
+-                                    Label("Delete", systemImage: "trash")
+                                 }
+-                                Button {
++                                CompatSwipeAction("Edit", systemImage: "pencil", tint: .blue) {
+                                     editingInstanceId = instance.id
+-                                } label: {
+-                                    Label("Edit", systemImage: "pencil")
+                                 }
+-                                .tint(.blue)
+                             }
+                         }
+                         .onMove { source, destination in
+@@ -102,7 +98,7 @@ struct ProviderInstancesView: View {
+                     VStack(spacing: 8) {
+                         Image(systemName: "key.slash")
+                             .font(.system(size: 32))
+-                            .foregroundStyle(.quaternary)
++                            .foregroundColor(Color(UIColor.quaternaryLabel))
+                         Text("No providers configured")
+                             .font(.subheadline)
+                             .foregroundStyle(.secondary)
+@@ -118,8 +114,8 @@ struct ProviderInstancesView: View {
+         .navigationTitle("Providers")
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar {
++            ToolbarItemGroup(placement: .compatTopBarLeading) {
+             if !store.instances.isEmpty {
+-                ToolbarItem(placement: .topBarLeading) {
+                     EditButton()
+                 }
+             }
+@@ -205,22 +201,27 @@ struct ProviderInstancesView: View {
+                 get: { pendingDeleteInstance != nil },
+                 set: { if !$0 { pendingDeleteInstance = nil } }
+             ),
+-            presenting: pendingDeleteInstance
+-        ) { instance in
+-            Button("Delete", role: .destructive) {
++            presenting: pendingDeleteInstance,
++            message: { _ in AppLocalized("This will remove the provider and all its model entries. API keys will be deleted from the Keychain.") }) { instance in
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.removeInstance(instance.id)
+                 pendingDeleteInstance = nil
++
+             }
+-            Button("Cancel", role: .cancel) { pendingDeleteInstance = nil }
+-        } message: { _ in
+-            Text("This will remove the provider and all its model entries. API keys will be deleted from the Keychain.")
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                pendingDeleteInstance = nil 
++        }
+         }
+-        .alert(AppLocalized("Import"), isPresented: $showImportResult) {
+-            Button("OK") {}
+-        } message: {
+-            if let msg = importMessage { Text(msg) }
++        .compatAlert(AppLocalized("Import"), isPresented: $showImportResult,
++            message: importMessage
++        ) {
++
++            CompatAlertAction(AppLocalized("OK")) {
++
++            }
+         }
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if let msg = forceSyncToast {
+                 Text(msg)
+                     .font(.subheadline.weight(.medium))
+@@ -231,7 +232,7 @@ struct ProviderInstancesView: View {
+                     .padding(.top, 8)
+                     .transition(.move(edge: .top).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .top)
+         .animation(.spring(response: 0.3), value: forceSyncToast)
+     }
+ 
+@@ -442,10 +443,10 @@ private struct InstanceRow: View {
+                         .foregroundStyle(.secondary)
+                     Text("·")
+                         .font(.caption)
+-                        .foregroundStyle(.quaternary)
++                        .foregroundColor(Color(UIColor.quaternaryLabel))
+                     Text(credentialSummary)
+                         .font(.caption)
+-                        .foregroundStyle(credentialDisplay.needsReauth ? AnyShapeStyle(Color.red) : AnyShapeStyle(.secondary))
++                        .foregroundColor(credentialDisplay.needsReauth ? Color.red : Color(UIColor.secondaryLabel))
+                         .lineLimit(1)
+                 }
+                 if modelCount > 0 {

@@ -1,0 +1,112 @@
+diff --git a/src/ios/Views/Rootfs/FileBrowserView.swift b/src/ios/Views/Rootfs/FileBrowserView.swift
+index 64e0fd4..79cad3e 100644
+--- a/src/ios/Views/Rootfs/FileBrowserView.swift
++++ b/src/ios/Views/Rootfs/FileBrowserView.swift
+@@ -151,7 +151,7 @@ struct FileBrowserView: View {
+         .navigationTitle("Files")
+         .navigationBarTitleDisplayMode(.inline)
+         // [T-ios-copy-abs-path-copied-toast] Self-dismissing "Copied" capsule.
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             if copiedToast {
+                 Label(AppLocalized("Copied"), systemImage: "checkmark.circle.fill")
+                     .font(.subheadline.weight(.medium))
+@@ -162,7 +162,7 @@ struct FileBrowserView: View {
+                     .padding(.bottom, 32)
+                     .transition(.move(edge: .bottom).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .bottom)
+         .animation(.spring(response: 0.3), value: copiedToast)
+         .toolbar {
+             ToolbarItem(placement: .navigationBarLeading) {
+@@ -186,27 +186,31 @@ struct FileBrowserView: View {
+                 DocumentExportView(fileURL: file.url)
+             }
+         }
+-        .alert("Error", isPresented: $viewModel.showError) {
+-            Button("OK", role: .cancel) {}
+-        } message: {
+-            Text(viewModel.errorMessage)
++        .compatAlert(AppLocalized("Error"), isPresented: $viewModel.showError,
++            message: viewModel.errorMessage) {
++
++            CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++
++            }
+         }
+         .alert(
+             "Delete \"\(itemToDelete?.name ?? "")\"?",
+             isPresented: Binding(
+                 get: { itemToDelete != nil },
+                 set: { if !$0 { itemToDelete = nil } }
+-            )
+-        ) {
+-            Button("Delete", role: .destructive) {
++            ),
++            message: "\(itemToDelete?.formattedSize ?? "") · This action cannot be undone.") {
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 if let item = itemToDelete {
+                     viewModel.deleteItem(item)
+                     itemToDelete = nil
+                 }
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                itemToDelete = nil 
+             }
+-            Button("Cancel", role: .cancel) { itemToDelete = nil }
+-        } message: {
+-            Text("\(itemToDelete?.formattedSize ?? "") · This action cannot be undone.")
+         }
+         .sheet(item: $previewingFile) { file in
+             FilePreviewSheet(item: file)
+@@ -244,10 +248,12 @@ struct FileBrowserView: View {
+                 }
+             }
+         }
+-        .alert("Done", isPresented: $showSuccess) {
+-            Button("OK", role: .cancel) {}
+-        } message: {
+-            Text(successMessage)
++        .compatAlert(AppLocalized("Done"), isPresented: $showSuccess,
++            message: successMessage) {
++
++            CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++
++            }
+         }
+         .modifier(SortSyncModifier(
+             sortKeyRaw: sortKeyRaw,
+@@ -488,8 +494,8 @@ private struct MarkdownFilePreview: View {
+             }
+         }
+         .toolbar {
++            ToolbarItemGroup(placement: .compatTopBarLeading) {
+             if case .loaded = loadState {
+-                ToolbarItem(placement: .topBarLeading) {
+                     // Single toggle button, NOT a segmented Picker.
+                     //
+                     // A `.segmented` Picker asks for the width of all its
+@@ -786,17 +792,16 @@ private struct FileBrowserRow: View {
+                         }
+                     }
+                 }
+-                Button(role: .destructive) {
++                CompatRoleButton(.destructive) {
+                     itemToDelete = item
+                 } label: {
+                     Label("Delete", systemImage: "trash")
+                 }
+             }
+             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                Button(role: .destructive) {
++
++                CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                     itemToDelete = item
+-                } label: {
+-                    Label("Delete", systemImage: "trash")
+                 }
+             }
+             .sheet(isPresented: $showAddWebApp) {

@@ -1,0 +1,12 @@
+diff --git a/src/ios/Views/Settings/AppearanceSettingsView.swift b/src/ios/Views/Settings/AppearanceSettingsView.swift
+index 632ef69..206fdae 100644
+--- a/src/ios/Views/Settings/AppearanceSettingsView.swift
++++ b/src/ios/Views/Settings/AppearanceSettingsView.swift
+@@ -500,7 +500,6 @@ struct AppearanceSettingsView: View {
+                             if appLanguage == lang.id {
+                                 Image(systemName: "checkmark")
+                                     .foregroundStyle(.blue)
+-                                    .fontWeight(.semibold)
+                             }
+                         }
+                     }

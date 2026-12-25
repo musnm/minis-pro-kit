@@ -1,0 +1,22 @@
+diff --git a/src/ios/Providers/OpenAI/OpenAIProvider.swift b/src/ios/Providers/OpenAI/OpenAIProvider.swift
+index 0461b0b..072b9e2 100644
+--- a/src/ios/Providers/OpenAI/OpenAIProvider.swift
++++ b/src/ios/Providers/OpenAI/OpenAIProvider.swift
+@@ -717,7 +717,7 @@ final class OpenAIProvider: LLMProvider {
+         // `makeStreamingSession()`. Invalidated on every exit path below so the
+         // connection is torn down rather than returned to a long-lived pool.
+         let session = makeStreamingSession()
+-        let byteStream: URLSession.AsyncBytes
++        let byteStream: Compat14AsyncBytes
+         let response: URLResponse
+         do {
+             (byteStream, response) = try await session.bytes(for: request)
+@@ -1070,7 +1070,7 @@ final class OpenAIProvider: LLMProvider {
+         // `makeStreamingSession()`. This is the agent loop's request path — the
+         // one the 22:11 stall happened on.
+         let session = makeStreamingSession()
+-        let byteStream: URLSession.AsyncBytes
++        let byteStream: Compat14AsyncBytes
+         let response: URLResponse
+         do {
+             (byteStream, response) = try await session.bytes(for: request)

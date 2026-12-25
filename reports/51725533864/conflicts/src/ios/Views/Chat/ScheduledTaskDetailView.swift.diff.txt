@@ -1,0 +1,21 @@
+diff --cc src/ios/Views/Chat/ScheduledTaskDetailView.swift
+index 8e39b80,94785e4..0000000
+--- a/src/ios/Views/Chat/ScheduledTaskDetailView.swift
++++ b/src/ios/Views/Chat/ScheduledTaskDetailView.swift
+@@@ -66,10 -508,7 +66,16 @@@ struct ScheduledTaskDetailView: View 
+              }
+          }
+          .background(Color(.systemGroupedBackground).ignoresSafeArea())
+++<<<<<<< HEAD
+ +        #if os(macOS)
+ +        .navigationTitle(Text("Scheduled task", comment: "Scheduled task detail page title"))
+ +        #endif
+ +        .overlay(alignment: .bottom) {
+++||||||| 6eda552
+++        .overlay(alignment: .bottom) {
+++=======
++         .overlay(Group {
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+              if let copiedToast {
+                  Text(copiedToast)
+                      .font(.footnote.weight(.semibold))

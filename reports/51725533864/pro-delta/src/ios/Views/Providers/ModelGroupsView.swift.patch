@@ -1,0 +1,129 @@
+diff --git a/src/ios/Views/Providers/ModelGroupsView.swift b/src/ios/Views/Providers/ModelGroupsView.swift
+index 6302b88..f5e5c67 100644
+--- a/src/ios/Views/Providers/ModelGroupsView.swift
++++ b/src/ios/Views/Providers/ModelGroupsView.swift
+@@ -22,7 +22,7 @@ struct ModelGroupsView: View {
+                     VStack(spacing: 8) {
+                         Image(systemName: "square.stack.3d.up")
+                             .font(.system(size: 32))
+-                            .foregroundStyle(.quaternary)
++                            .foregroundColor(Color(UIColor.quaternaryLabel))
+                         Text("No model groups")
+                             .font(.subheadline)
+                             .foregroundStyle(.secondary)
+@@ -54,17 +54,13 @@ struct ModelGroupsView: View {
+                         // Reordering is unaffected — `.onMove` stays, and UIKit
+                         // arbitrates horizontal vs vertical drags itself.
+                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                            Button(role: .destructive) {
++
++                            CompatSwipeAction(AppLocalized("Delete"), systemImage: "trash", role: .destructive) {
+                                 pendingDeleteGroup = group
+-                            } label: {
+-                                Label("Delete", systemImage: "trash")
+                             }
+-                            Button {
++                            CompatSwipeAction(AppLocalized("Edit"), systemImage: "pencil", tint: .blue) {
+                                 editingGroupId = group.id
+-                            } label: {
+-                                Label("Edit", systemImage: "pencil")
+                             }
+-                            .tint(.blue)
+                         }
+                     }
+                     .onMove(perform: moveGroups)
+@@ -170,7 +166,7 @@ struct ModelGroupsView: View {
+                 }
+             }
+         }
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if let msg = forceSyncToast {
+                 Text(msg)
+                     .font(.subheadline.weight(.medium))
+@@ -181,7 +177,7 @@ struct ModelGroupsView: View {
+                     .padding(.top, 8)
+                     .transition(.move(edge: .top).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .top)
+         .animation(.spring(response: 0.3), value: forceSyncToast)
+         // [T-provider-group-swipe-actions] Swipe-Edit reuses the row's own
+         // destination.
+@@ -202,22 +198,28 @@ struct ModelGroupsView: View {
+                 get: { pendingDeleteGroup != nil },
+                 set: { if !$0 { pendingDeleteGroup = nil } }
+             ),
+-            presenting: pendingDeleteGroup
+-        ) { group in
+-            Button("Delete", role: .destructive) {
++            presenting: pendingDeleteGroup,
++            message: { group in "Delete \"\(group.name)\"? Any default, voice, or vision selection pointing at this group will be cleared. The models themselves are not deleted." }) { group in
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 store.removeGroup(group.id)
+                 pendingDeleteGroup = nil
++
+             }
+-            Button("Cancel", role: .cancel) { pendingDeleteGroup = nil }
+-        } message: { group in
+-            Text("Delete \"\(group.name)\"? Any default, voice, or vision selection pointing at this group will be cleared. The models themselves are not deleted.")
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++                pendingDeleteGroup = nil 
++        }
+         }
+-        .alert("New Group", isPresented: $showCreateGroup) {
+-            TextField("Group name", text: $newGroupName)
+-            Button("Create") { createGroup() }
+-            Button("Cancel", role: .cancel) {}
+-        } message: {
+-            Text("Enter a name for the new model group.")
++        .compatAlert(AppLocalized("New Group"), isPresented: $showCreateGroup,
++            message: AppLocalized("Enter a name for the new model group.")) {
++
++            CompatAlertInput(AppLocalized("Group name"), text: $newGroupName)
++            CompatAlertAction(AppLocalized("Create")) {
++                createGroup() 
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
+         }
+     }
+ 
+@@ -322,15 +324,15 @@ private struct GroupRow: View {
+         switch modality {
+         case .videoOutput:
+             Image(systemName: "video.badge.plus")
+-                .font(.caption).foregroundStyle(.tint)
++                .font(.caption).foregroundColor(.accentColor)
+                 .accessibilityLabel(AppLocalized("Video generation"))
+         case .imageOutput:
+             Image(systemName: "photo.badge.plus")
+-                .font(.caption).foregroundStyle(.tint)
++                .font(.caption).foregroundColor(.accentColor)
+                 .accessibilityLabel(AppLocalized("Image generation"))
+         case .audioOutput:
+             Image(systemName: "speaker.wave.2")
+-                .font(.caption).foregroundStyle(.tint)
++                .font(.caption).foregroundColor(.accentColor)
+                 .accessibilityLabel(AppLocalized("Speech output"))
+         case .audioInput:
+             Image(systemName: "waveform.badge.mic")
+@@ -392,14 +394,14 @@ private struct GroupRow: View {
+                 if group.strategy == .fallback {
+                     Text("·")
+                         .font(.caption)
+-                        .foregroundStyle(.quaternary)
++                        .foregroundColor(Color(UIColor.quaternaryLabel))
+                     Text(group.fallbackStrategy == .always ? AppLocalized("Always") : AppLocalized("Default"))
+                         .font(.caption)
+                         .foregroundStyle(group.fallbackStrategy == .always ? .orange : .secondary)
+                 }
+                 Text("·")
+                     .font(.caption)
+-                    .foregroundStyle(.quaternary)
++                    .foregroundColor(Color(UIColor.quaternaryLabel))
+                 Text(AppLocalized("\(group.memberEntryIds.count) models"))
+                     .font(.caption)
+                     .foregroundStyle(.secondary)

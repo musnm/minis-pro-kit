@@ -1,0 +1,51 @@
+diff --git a/src/ios/Views/Rootfs/RootfsResetButton.swift b/src/ios/Views/Rootfs/RootfsResetButton.swift
+index fbc7a83..625a78c 100644
+--- a/src/ios/Views/Rootfs/RootfsResetButton.swift
++++ b/src/ios/Views/Rootfs/RootfsResetButton.swift
+@@ -39,21 +39,27 @@ struct RootfsResetButton: View {
+             }
+         }
+         .disabled(isProcessing)
+-        .alert("Reset Rootfs?", isPresented: $showResetAlert) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Reset", role: .destructive) {
++        .compatAlert(AppLocalized("Reset Rootfs?"), isPresented: $showResetAlert,
++            message: AppLocalized("This will delete the entire rootfs. All data will be lost. The app will need to restart.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
++            CompatAlertAction(AppLocalized("Reset"), role: .destructive) {
+                 performReset(keepBackup: false)
++
+             }
+-        } message: {
+-            Text("This will delete the entire rootfs. All data will be lost. The app will need to restart.")
+         }
+-        .alert("Reset with Backup?", isPresented: $showBackupAlert) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Reset & Backup", role: .destructive) {
++        .compatAlert(AppLocalized("Reset with Backup?"), isPresented: $showBackupAlert,
++            message: AppLocalized("This will backup /root directory before resetting. You can restore it later.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
++            }
++            CompatAlertAction(AppLocalized("Reset & Backup"), role: .destructive) {
+                 performReset(keepBackup: true)
++
+             }
+-        } message: {
+-            Text("This will backup /root directory before resetting. You can restore it later.")
+         }
+     }
+ 
+@@ -228,7 +234,7 @@ struct RootfsResetToolbarItem: ToolbarContent {
+         VStack(spacing: 20) {
+             Text("Rootfs Management")
+                 .font(.title)
+-                .fontWeight(.bold)
++                .bold()
+ 
+             RootfsResetButton(style: .prominent)
+         }

@@ -1,0 +1,111 @@
+diff --git a/src/ios/Views/MCP/MCPFormSheet.swift b/src/ios/Views/MCP/MCPFormSheet.swift
+index dc70f1a..7947daa 100644
+--- a/src/ios/Views/MCP/MCPFormSheet.swift
++++ b/src/ios/Views/MCP/MCPFormSheet.swift
+@@ -115,8 +115,8 @@ struct MCPFormSheet: View {
+                 }
+ 
+                 Section(AppLocalized("Note (shown to the agent)")) {
+-                    TextField(AppLocalized("Optional description"), text: $note, axis: .vertical)
+-                        .lineLimit(1...4)
++                    TextField(AppLocalized("Optional description"), text: $note)
++                        .lineLimit(4)
+                 }
+             }
+             .navigationTitle(Text(isEditing ? "Edit Server" : "Add Server"))
+@@ -154,15 +154,15 @@ struct MCPFormSheet: View {
+                         .font(.headline)
+                         .frame(maxWidth: .infinity)
+                 }
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 .controlSize(.large)
+                 .disabled(!canSave)
+                 .padding(.horizontal)
+                 .padding(.vertical, 12)
+-                .background(.bar)
++                .compatBackground(CompatMaterial.bar)
+             }
+             // Self-dismissing "Copied" capsule, mirroring FileBrowserView.
+-            .overlay(alignment: .bottom) {
++            .overlay(Group {
+                 if copiedToast {
+                     Label(AppLocalized("Copied"), systemImage: "checkmark.circle.fill")
+                         .font(.subheadline.weight(.medium))
+@@ -173,7 +173,7 @@ struct MCPFormSheet: View {
+                         .padding(.bottom, 32)
+                         .transition(.move(edge: .bottom).combined(with: .opacity))
+                 }
+-            }
++            }, alignment: .bottom)
+             .animation(.spring(response: 0.3), value: copiedToast)
+             .sheet(item: $shareURL) { url in
+                 MCPConfigShareSheet(url: url)
+@@ -272,7 +272,7 @@ struct MCPFormSheet: View {
+                     }
+                     Spacer()
+                     if isAuthorized {
+-                        Button(AppLocalized("Sign Out"), role: .destructive) {
++                        CompatRoleButton(.destructive, AppLocalized("Sign Out")) {
+                             MCPOAuthController.signOut(server: name.trimmingCharacters(in: .whitespaces))
+                             isAuthorized = false
+                         }
+@@ -288,7 +288,7 @@ struct MCPFormSheet: View {
+                         }
+                     }
+                     .disabled(isAuthorizing || !canSave || oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty)
+-                    .buttonStyle(.borderedProminent)
++                    .buttonStyle(Compat14BorderedProminentButtonStyle())
+                     .controlSize(.small)
+                 }
+                 if let oauthError {
+@@ -341,7 +341,7 @@ struct MCPFormSheet: View {
+                     }
+                 }
+                 .disabled(isAuthorizing)
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 .controlSize(.small)
+             }
+         } else {
+@@ -359,7 +359,7 @@ struct MCPFormSheet: View {
+                     }
+                 }
+                 .disabled(isAuthorizing || url.trimmingCharacters(in: .whitespaces).isEmpty)
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 .controlSize(.small)
+             }
+         }
+@@ -491,7 +491,7 @@ struct MCPFormSheet: View {
+     private func disabledReferenceWarning(in values: [String]) -> some View {
+         let names = MCPEnvReferences.names(in: values).filter { disabledEnvKeys.contains($0) }
+         if !names.isEmpty {
+-            Label(AppLocalized("\(names.map { "$$" + $0 }.joined(separator: ", ")) refers to a disabled environment variable and resolves to an empty value."),
++            Label(LKey("\(names.map { "$$" + $0 }.joined(separator: ", ")) refers to a disabled environment variable and resolves to an empty value."),
+                   systemImage: "exclamationmark.triangle.fill")
+                 .foregroundStyle(.orange)
+         }
+@@ -571,15 +571,17 @@ struct MCPFormSheet: View {
+             }
+         }
+         .confirmationDialog(
+-            Text("Delete this environment variable?"),
++            AppLocalized("Delete this environment variable?"),
+             isPresented: deleteConfirmBinding(for: pairs),
+-            titleVisibility: .visible
+-        ) {
+-            Button(AppLocalized("Delete"), role: .destructive) {
++            titleVisibility: .visible) {
++
++            CompatAlertAction(AppLocalized("Delete"), role: .destructive) {
+                 confirmDelete(in: pairs)
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
+                 pendingDeleteId = nil
++
+             }
+         }
+     }

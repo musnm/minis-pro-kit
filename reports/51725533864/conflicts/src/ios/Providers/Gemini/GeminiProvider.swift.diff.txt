@@ -1,0 +1,97 @@
+diff --cc src/ios/Providers/Gemini/GeminiProvider.swift
+index 99e3114,0a7a151..0000000
+--- a/src/ios/Providers/Gemini/GeminiProvider.swift
++++ b/src/ios/Providers/Gemini/GeminiProvider.swift
+@@@ -664,79 -656,12 +664,91 @@@ final class GeminiProvider: LLMProvide
+  
+      // MARK: - Helpers
+  
+++<<<<<<< HEAD
+ +    // MARK: - [OpenMinis#470] One retry with the other thinking format
+++||||||| 6eda552
+++    /// Check streaming response — reads the byte stream to extract error body on non-2xx status.
+++    private func checkStreamHTTPResponse(_ response: URLResponse, bytes: URLSession.AsyncBytes) async throws {
+++        guard let http = response as? HTTPURLResponse else { return }
+++        guard !(200..<300).contains(http.statusCode) else { return }
+++=======
++     /// Check streaming response — reads the byte stream to extract error body on non-2xx status.
++     private func checkStreamHTTPResponse(_ response: URLResponse, bytes: Compat14AsyncBytes) async throws {
++         guard let http = response as? HTTPURLResponse else { return }
++         guard !(200..<300).contains(http.statusCode) else { return }
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+ +
+ +    /// The thinking format a previous retry settled on for this instance and
+ +    /// model, if any. `networkTag` is "prov:<instanceId>" (LLMProviderFactory).
+ +    private var learnedThinkingFormat: GeminiThinkingFormat? {
+ +        GeminiThinkingFormatCache.shared.format(scope: networkTag, modelId: model.id)
+ +    }
+  
+ -        // Drain the stream to get the error body
+ +    /// `body` with its thinkingConfig rebuilt in the format a thinking-related
+ +    /// 400 asks for, or nil when the 400 is not about thinking. Remembers the
+ +    /// format so later requests from this process send it first.
+ +    private func thinkingRetryBody(_ body: [String: Any], status: Int, errorText: String) -> [String: Any]? {
+ +        guard var genConfig = body["generationConfig"] as? [String: Any],
+ +              let sent = genConfig["thinkingConfig"] as? [String: Any],
+ +              let format = GeminiThinkingFamily.retryFormat(status: status, errorText: errorText, sentConfig: sent)
+ +        else { return nil }
+ +        let level = GeminiThinkingFamily.level(fromSent: sent)
+ +        let retried = GeminiThinkingFamily.config(modelId: model.id, level: level, preferred: format)
+ +        var newBody = body
+ +        if retried.isEmpty { genConfig.removeValue(forKey: "thinkingConfig") } else { genConfig["thinkingConfig"] = retried }
+ +        newBody["generationConfig"] = genConfig
+ +        GeminiThinkingFormatCache.shared.remember(format, scope: networkTag, modelId: model.id)
+ +        let from = sent["thinkingLevel"].map { "thinkingLevel=\($0)" } ?? sent["thinkingBudget"].map { "thinkingBudget=\($0)" } ?? "none"
+ +        let to = retried["thinkingLevel"].map { "thinkingLevel=\($0)" } ?? retried["thinkingBudget"].map { "thinkingBudget=\($0)" } ?? "none"
+ +        logger.warning("[GeminiThinkingRetry] model=\(model.id) HTTP \(status): \(from) -> \(to) (format=\(format.rawValue), retrying once, remembered for this process)")
+ +        return newBody
+ +    }
+ +
+ +    /// Non-streaming request; a thinking-format 400 is retried once.
+ +    private func fetchData(path: String, body: [String: Any]) async throws -> Data {
+ +        var body = body
+ +        var retried = false
+ +        while true {
+ +            let request = try await buildRequest(path: path, body: body)
+ +            #if DEBUG
+ +            logFullRequest(request)
+ +            #endif
+ +            let (data, response) = try await geminiStreamingSession(tag: networkTag).data(for: request)
+ +            if !retried, let http = response as? HTTPURLResponse, http.statusCode == 400,
+ +               let next = thinkingRetryBody(body, status: 400, errorText: String(data: data, encoding: .utf8) ?? "") {
+ +                body = next
+ +                retried = true
+ +                continue
+ +            }
+ +            try checkHTTPResponse(response, data: data)
+ +            return data
+ +        }
+ +    }
+ +
+ +    /// Streaming request; a thinking-format 400 is retried once. The status
+ +    /// arrives before any event, so nothing has reached the caller yet.
+ +    private func openStream(path: String, body: [String: Any]) async throws -> URLSession.AsyncBytes {
+ +        var body = body
+ +        var retried = false
+ +        while true {
+ +            let request = try await buildRequest(path: path, body: body)
+ +            #if DEBUG
+ +            logFullRequest(request)
+ +            #endif
+ +            let (bytes, response) = try await geminiStreamingSession(tag: networkTag).bytes(for: request)
+ +            guard let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) else { return bytes }
+ +            let errorBody = try await drainErrorBody(bytes)
+ +            if !retried, http.statusCode == 400,
+ +               let next = thinkingRetryBody(body, status: 400, errorText: errorBody) {
+ +                body = next
+ +                retried = true
+ +                continue
+ +            }
+ +            try throwStreamHTTPError(status: http.statusCode, body: errorBody)
+ +        }
+ +    }
+ +
+ +    private func drainErrorBody(_ bytes: URLSession.AsyncBytes) async throws -> String {
+          var bodyData = Data()
+          for try await byte in bytes.lines {
+              bodyData.append(contentsOf: byte.utf8)

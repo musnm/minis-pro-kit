@@ -1,0 +1,41 @@
+diff --git a/src/ios/Agent/Session/SoulStore.swift b/src/ios/Agent/Session/SoulStore.swift
+index acaa414..2dc3494 100644
+--- a/src/ios/Agent/Session/SoulStore.swift
++++ b/src/ios/Agent/Session/SoulStore.swift
+@@ -915,6 +915,20 @@ enum SoulStore {
+     @MainActor
+     static var cachedMetadata: SoulMetadata = .default
+ 
++    /// Display form of a soul name.
++    ///
++    /// "Minis" is the historical default written by older builds into an
++    /// existing SOUL.md. Present it as "Minis" WITHOUT rewriting the file,
++    /// and never touch a name the user actually chose — only the exact legacy
++    /// default is substituted.
++    nonisolated static func displayName(for raw: String) -> String {
++        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
++        if trimmed.isEmpty || trimmed.caseInsensitiveCompare("Minis") == .orderedSame {
++            return "Minis"
++        }
++        return trimmed
++    }
++
+     /// Re-read SOUL.md into `cachedMetadata` and post a notification so
+     /// observers (chat bubble header, prompt builder, etc.) can refresh.
+     @MainActor
+@@ -1172,13 +1186,11 @@ enum SystemPromptBuilder {
+ /// any place that previously hard-coded "Minis" as a label.
+ @MainActor
+ struct AssistantSoulName: View {
+-    @State private var name: String = SoulStore.cachedMetadata.name.isEmpty
+-        ? "Minis" : SoulStore.cachedMetadata.name
++    @State private var name: String = SoulStore.displayName(for: SoulStore.cachedMetadata.name)
+     var body: some View {
+         Text(name)
+             .onReceive(NotificationCenter.default.publisher(for: .soulMdChanged)) { _ in
+-                let n = SoulStore.cachedMetadata.name
+-                name = n.isEmpty ? "Minis" : n
++                name = SoulStore.displayName(for: SoulStore.cachedMetadata.name)
+             }
+     }
+ }

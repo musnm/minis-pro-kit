@@ -1,0 +1,62 @@
+diff --cc src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+index 1786df1,0c7e2b8..0000000
+--- a/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+@@@ -643,20 -651,15 +722,26 @@@ extension AIChatViewModel 
+                      "[ToolExec] STARTING shell_execute id=\(tu.id.prefix(20)) sid=\(sessionId?.prefix(8) ?? "nil") timeout=\(timeout)s command=\"\(command.prefix(500))\""
+                  )
+                  #endif
+++<<<<<<< HEAD
+ +                // [FEAT-261108-03] The chat that ran the command owns its
+ +                // minis-open URLs: the parent for a delegate child (its shell
+ +                // runs under fsSessionId), so a URL opens where the user reads
+ +                // that run - never over another chat.
+ +                let urlOwner = fsSessionId ?? sessionId
+ +                result = try await executeCommand(command, timeout: timeout) { [weak self] line in
+++||||||| 6eda552
+++                result = try await executeCommand(command, timeout: timeout) { [weak self] line in
+++=======
++                 result = try await executeCommand(command, timeout: timeout, lineCallback: { [weak self] line in
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                      guard let self else { return }
+ -                    let (cleanedLine, capturedURLs) = MinisURLMarker.extract(from: line)
+ -                    if !capturedURLs.isEmpty {
+ +                    let (cleanedLine, captures) = MinisURLMarker.extractCaptures(from: line)
+ +                    if !captures.isEmpty {
+                          Task { @MainActor in
+ -                            for raw in capturedURLs {
+ -                                if let u = URL(string: raw),
+ +                            for capture in captures {
+ +                                if let u = URL(string: capture.url),
+                                     MinisOpenURLBroker.isSupportedScheme(u.scheme) {
+ -                                    MinisOpenURLBroker.shared.offer(u)
+ +                                    MinisOpenURLBroker.shared.offer(u, ownerSessionId: urlOwner, float: capture.float)
+                                  }
+                              }
+                          }
+@@@ -1068,9 -1051,15 +1170,25 @@@
+                  let fileSize: Int? = resolvedURL.flatMap {
+                      (try? FileManager.default.attributesOfItem(atPath: $0.path)[.size]) as? Int
+                  }
+++<<<<<<< HEAD
+ +                toolOutput = networkImageError ?? Self.readImageFailureText(pathArg: pathArg,
+ +                                                                           resolved: resolvedURL != nil,
+ +                                                                           fileSize: fileSize)
+++||||||| 6eda552
+++                toolOutput = Self.readImageFailureText(pathArg: pathArg,
+++                                                      resolved: resolvedURL != nil,
+++                                                      fileSize: fileSize)
+++=======
++                 // [T-device-shell] In device mode a generic sentence is not
++                 // enough: name the real cause (denied dir / missing file / not
++                 // an image) and the way forward, instead of retrying blindly.
++                 // The device policy only speaks when the runtime environment is
++                 // a device one; the 1.15 diagnostic stays the app-mode answer.
++                 toolOutput = DeviceFilePolicy.imageReadFailureMessage(path: pathArg)
++                     ?? Self.readImageFailureText(pathArg: pathArg,
++                                                       resolved: resolvedURL != nil,
++                                                       fileSize: fileSize)
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                  toolSuccess = false
+                  // The live card and the detail sheet render the block's
+                  // `content`, which still held the "Reading image <path>…"

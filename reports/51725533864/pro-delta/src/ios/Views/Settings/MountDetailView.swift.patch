@@ -1,0 +1,97 @@
+diff --git a/src/ios/Views/Settings/MountDetailView.swift b/src/ios/Views/Settings/MountDetailView.swift
+index cb32892..bce33a1 100644
+--- a/src/ios/Views/Settings/MountDetailView.swift
++++ b/src/ios/Views/Settings/MountDetailView.swift
+@@ -151,25 +151,28 @@ struct MountDetailView: View {
+         }
+         .alert(
+             AppLocalized("Unmount this folder?"),
+-            isPresented: $showingUnmountConfirm
+-        ) {
+-            Button(AppLocalized("Unmount"), role: .destructive) {
++            isPresented: $showingUnmountConfirm,
++            message: AppLocalized("The source folder in Files will not be deleted. You can re-mount it later.")) {
++
++            CompatAlertAction(AppLocalized("Unmount"), role: .destructive) {
+                 unmountExternal()
++
++            }
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+             }
+-            Button(AppLocalized("Cancel"), role: .cancel) {}
+-        } message: {
+-            Text("The source folder in Files will not be deleted. You can re-mount it later.")
+         }
+         .alert(
+             AppLocalized("Error"),
+             isPresented: Binding(
+                 get: { errorText != nil },
+                 set: { if !$0 { errorText = nil } }
+-            )
+-        ) {
+-            Button(AppLocalized("OK"), role: .cancel) { errorText = nil }
+-        } message: {
+-            Text(errorText ?? "")
++            ),
++            message: errorText ?? "") {
++
++            CompatAlertAction(AppLocalized("OK"), role: .cancel) {
++                errorText = nil 
++            }
+         }
+     }
+ 
+@@ -276,10 +279,9 @@ struct MountDetailView: View {
+                     Text("Browse Files")
+                 } icon: {
+                     Image(systemName: "folder.fill")
+-                        .font(.system(size: 9))
+-                        .foregroundStyle(.white)
+-                        .frame(width: 21, height: 21)
+-                        .background(.blue, in: Circle())
++                        .font(.system(size: 16))
++                        .foregroundColor(.primary)
++                        .frame(width: 25, height: 25)
+                 }
+             }
+         }
+@@ -287,17 +289,16 @@ struct MountDetailView: View {
+ 
+     private var unmountSection: some View {
+         Section {
+-            Button(role: .destructive) {
++            CompatRoleButton(.destructive) {
+                 showingUnmountConfirm = true
+             } label: {
+                 Label {
+                     Text("Unmount")
+                 } icon: {
+                     Image(systemName: "xmark.circle.fill")
+-                        .font(.system(size: 9))
+-                        .foregroundStyle(.white)
+-                        .frame(width: 21, height: 21)
+-                        .background(.red, in: Circle())
++                        .font(.system(size: 16))
++                        .foregroundColor(.primary)
++                        .frame(width: 25, height: 25)
+                 }
+             }
+         }
+@@ -329,14 +330,14 @@ struct MountDetailView: View {
+             }
+         }
+         onDismiss()
+-        dismissEnvironment()
++        presentationModeEnvironment.wrappedValue.dismiss()
+     }
+ 
+     private func unmountExternal() {
+         guard let id = context.externalMountId else { return }
+         MountedFoldersManager.shared.remove(id: id)
+         onDismiss()
+-        dismissEnvironment()
++        presentationModeEnvironment.wrappedValue.dismiss()
+     }
+ 
+     private func signalFileProviderRoot() {

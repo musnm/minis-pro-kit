@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift b/src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift
+index 0879937..c577c3e 100644
+--- a/src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift
++++ b/src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift
+@@ -118,7 +118,7 @@ private struct StatRow: View {
+             Spacer()
+             Text(value)
+                 .foregroundStyle(.secondary)
+-                .monospacedDigit()
++
+         }
+     }
+ }

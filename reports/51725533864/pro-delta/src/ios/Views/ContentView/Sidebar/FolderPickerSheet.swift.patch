@@ -1,0 +1,35 @@
+diff --git a/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift b/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+index 9deef3f..a75a328 100644
+--- a/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
++++ b/src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+@@ -78,7 +78,10 @@ struct FolderPickerSheet: View {
+ 
+     @State private var newFolderName = ""
+     @State private var newFolderDesc = ""
+-    @FocusState private var nameFieldFocused: Bool
++    // [T-ios14-memberwise] Default value keeps the synthesized memberwise
++    // initializer internal; without it the whole init is private and callers
++    // outside this file cannot construct the sheet.
++    @State private var nameFieldFocused: Bool = false
+     @Environment(\.dismiss) private var dismiss
+     @State private var suggesting = false
+     @State private var suggestedMerge: (folderId: String, folderName: String)?
+@@ -100,8 +103,8 @@ struct FolderPickerSheet: View {
+                     // One-sentence auto-grouping context (≤100 chars). Typed
+                     // here or prefilled by AI Suggest; never shown in the
+                     // list, editable later from Rename Group.
+-                    TextField("Description (optional, guides auto-grouping)", text: $newFolderDesc, axis: .vertical)
+-                        .lineLimit(1...2)
++                    TextField(AppLocalized("Description (optional, guides auto-grouping)"), text: $newFolderDesc)
++                        .lineLimit(2)
+                         .font(.subheadline)
+                         .onChange(of: newFolderDesc) { v in
+                             if v.count > 100 { newFolderDesc = String(v.prefix(100)) }
+@@ -134,7 +137,6 @@ struct FolderPickerSheet: View {
+                         Spacer()
+                         Button("Create", action: createIfNamed)
+                             .buttonStyle(.borderless)
+-                            .fontWeight(.semibold)
+                             .disabled(trimmedName.isEmpty || duplicateFolder != nil)
+                     }
+                     // [T-folder-duplicate-name] Name already taken. Says so, and

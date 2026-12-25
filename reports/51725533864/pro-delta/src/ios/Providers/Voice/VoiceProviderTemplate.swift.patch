@@ -1,0 +1,14 @@
+diff --git a/src/ios/Providers/Voice/VoiceProviderTemplate.swift b/src/ios/Providers/Voice/VoiceProviderTemplate.swift
+index ce55f67..81f3afa 100644
+--- a/src/ios/Providers/Voice/VoiceProviderTemplate.swift
++++ b/src/ios/Providers/Voice/VoiceProviderTemplate.swift
+@@ -247,7 +247,8 @@ struct VoiceProviderTemplate: Identifiable {
+                          provider: "xunfei", modalityOverride: .audioOutput),
+             ],
+             symbol: "mic",
+-            tint: .indigo,
++            // `Color.indigo` is iOS 15; systemIndigo is the same swatch.
++            tint: Color(UIColor.systemIndigo),
+             note: AppLocalized("iFlytek needs App ID and API Secret — enter them as \"appId;apiKey;apiSecret\" in the API Key field.", comment: "Voice provider credential note")
+         ),
+         VoiceProviderTemplate(

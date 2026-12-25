@@ -1,0 +1,84 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift b/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+index ceeb493..756f627 100644
+--- a/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
++++ b/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+@@ -115,6 +115,10 @@ struct NavTitleKey: Equatable {
+     /// gate too. Without this field the chat body unblurred on unlock while
+     /// the navbar title stayed frozen at blur 8 (user report 2026-07-24).
+     let titleLocked: Bool
++    /// [T-device-shell] The runtime-environment capsule under the title
++    /// (有根 · 巨魔 / App 环境). Constant for the process, but part of the key so
++    /// the gate can never show a title rendered before detection existed.
++    let environmentTag: String
+ }
+ 
+ /// [T-ios-navbar-toolbar-host] Combined display key for the WHOLE toolbar:
+@@ -218,8 +222,10 @@ struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
+             .allowsHitTesting(false)
+             .toolbar {
+                 ToolbarItem(placement: .principal) { title() }
++                ToolbarItemGroup(placement: .compatTopBarTrailing) {
+                 if showsTrailing {
+-                    ToolbarItem(placement: .topBarTrailing) { trailing() }
++                        trailing()
++                    }
+                 }
+             }
+     }
+@@ -328,7 +334,7 @@ private struct ChatTrailingMenu: View, Equatable {
+             }
+             .disabled(messagesEmpty)
+ 
+-            Button(role: .destructive) { onClearChat() } label: {
++            CompatRoleButton(.destructive) { onClearChat() } label: {
+                 Label(AppLocalized("Clear Chat"), systemImage: "trash")
+             }
+             .disabled(messagesEmpty)
+@@ -620,6 +626,7 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
+     /// icon-sized footprint and the system wraps it in the same round glass
+     /// as a plain toolbar icon (a representable otherwise accepts the full
+     /// proposed width -> stretched capsule, the 2026-07-17 regression).
++    @available(iOS 16.0, *)
+     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
+         uiView.intrinsicContentSize
+     }
+@@ -728,7 +735,7 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
+                         coordinator.parent.setScreenSaverNow(!key.screenSaverNowEnabled)
+                     },
+                 ])
+-            if keepAwakeOn { keepAwakeMenu.subtitle = AppLocalized("On") }
++            if #available(iOS 15.0, *), keepAwakeOn { keepAwakeMenu.subtitle = AppLocalized("On") }
+             sessionGroup.append(keepAwakeMenu)
+         }
+         groups.append(UIMenu(options: .displayInline, children: sessionGroup))
+@@ -768,11 +775,21 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
+                 }
+             }
+             // [T-fast-mode-menu-name] Same entry name as the SwiftUI menu.
+-            let speedMenu = UIMenu(title: AppLocalized("Fast Mode"),
++            // [ios14] `UIMenu.Options.singleSelection` and `UIMenu.subtitle`
++            // are iOS 15; below them the submenu keeps the default options and
++            // carries no subtitle.
++            let speedMenu: UIMenu
++            if #available(iOS 15.0, *) {
++                speedMenu = UIMenu(title: AppLocalized("Fast Mode"),
+                                    image: UIImage(systemName: SpeedTier.entrySymbol),
+                                    options: .singleSelection,
+                                    children: tiers)
+             speedMenu.subtitle = key.speedTier.title
++            } else {
++                speedMenu = UIMenu(title: AppLocalized("Fast Mode"),
++                                   image: UIImage(systemName: SpeedTier.entrySymbol),
++                                   children: tiers)
++            }
+             modelControlGroup.append(speedMenu)
+         }
+         if !modelControlGroup.isEmpty {
+@@ -932,6 +949,7 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
+         return view
+     }
+ 
++    @available(iOS 16.0, *)
+     func sizeThatFits(_ proposal: ProposedViewSize, uiView: AnchorView, context: Context) -> CGSize? {
+         .zero
+     }

@@ -1,0 +1,32 @@
+diff --git a/src/ios/Views/Settings/MemoryManagementView.swift b/src/ios/Views/Settings/MemoryManagementView.swift
+index 5cfbede..e76a21f 100644
+--- a/src/ios/Views/Settings/MemoryManagementView.swift
++++ b/src/ios/Views/Settings/MemoryManagementView.swift
+@@ -64,8 +64,8 @@ struct MemoryManagementView: View {
+             // `if #available` inside a ToolbarContentBuilder needs
+             // buildLimitedAvailability, which the Xcode 27.1 SDK marks iOS
+             // 17.5+, so it no longer compiles for the 16.0 target.
++            ToolbarItemGroup(placement: .compatTopBarTrailing) {
+             if showsForceSync {
+-                ToolbarItem(placement: .topBarTrailing) {
+                     Menu {
+                         Button {
+                             if #available(iOS 17.0, *) {
+@@ -81,7 +81,7 @@ struct MemoryManagementView: View {
+                 }
+             }
+         }
+-        .overlay(alignment: .top) {
++        .overlay(Group {
+             if let msg = forceSyncToast {
+                 Text(msg)
+                     .font(.subheadline.weight(.medium))
+@@ -92,7 +92,7 @@ struct MemoryManagementView: View {
+                     .padding(.top, 8)
+                     .transition(.move(edge: .top).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .top)
+         .animation(.spring(response: 0.3), value: forceSyncToast)
+         .onAppear { loadFiles() }
+         // Refresh when an inbound iCloud merge / memory_write tool / another

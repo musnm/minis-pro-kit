@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/ContentView/ContentView+EmptyState.swift b/src/ios/Views/ContentView/ContentView+EmptyState.swift
+index 52f79d3..ca5e5de 100644
+--- a/src/ios/Views/ContentView/ContentView+EmptyState.swift
++++ b/src/ios/Views/ContentView/ContentView+EmptyState.swift
+@@ -39,7 +39,7 @@ extension ContentView {
+             // App icon / hero
+             Image(systemName: "sparkles")
+                 .font(.system(size: 56))
+-                .foregroundStyle(.tint)
++                .foregroundColor(.accentColor)
+                 .padding(.bottom, 4)
+ 
+             VStack(spacing: 8) {

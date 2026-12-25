@@ -1,0 +1,13 @@
+diff --git a/src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift b/src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift
+index e0105ca..28a39ca 100644
+--- a/src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift
+@@ -134,7 +134,7 @@ struct SessionContextMenu: View, Equatable {
+         } label: {
+             Label("Report Content", systemImage: "exclamationmark.bubble")
+         }
+-        Button(role: .destructive) {
++        CompatRoleButton(.destructive) {
+             actions.send(.delete(key.sid))
+         } label: {
+             Label("Delete", systemImage: "trash")

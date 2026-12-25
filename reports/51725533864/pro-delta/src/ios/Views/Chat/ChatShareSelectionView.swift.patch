@@ -1,0 +1,114 @@
+diff --git a/src/ios/Views/Chat/ChatShareSelectionView.swift b/src/ios/Views/Chat/ChatShareSelectionView.swift
+index f5d8c7d..62d4b8d 100644
+--- a/src/ios/Views/Chat/ChatShareSelectionView.swift
++++ b/src/ios/Views/Chat/ChatShareSelectionView.swift
+@@ -130,8 +130,8 @@ struct ChatShareSelectionView: View {
+                     Color.clear.onAppear { frames.viewportHeight = g.size.height }
+                         .onChange(of: g.size.height) { frames.viewportHeight = $0 }
+                 })
+-                .overlay(alignment: .leading) { dragStrip(proxy) }
+-                .overlay(alignment: .top) { floatingActions }
++                .overlay(dragStrip(proxy), alignment: .leading)
++                .overlay(floatingActions, alignment: .top)
+                 .onAppear {
+                     foldTools = request.startsFolded && request.foldedCells != nil
+                     selection = request.initialSelection
+@@ -165,11 +165,11 @@ struct ChatShareSelectionView: View {
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 6)
+                 }
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(Compat14BorderedProminentButtonStyle())
+                 .disabled(selection.isEmpty)
+                 .padding(.horizontal, 16)
+                 .padding(.vertical, 10)
+-                .background(.bar)
++                .compatBackground(CompatMaterial.bar)
+             }
+             .sheet(isPresented: $showOptions) {
+                 ChatSharePreviewSheet(
+@@ -192,18 +192,17 @@ struct ChatShareSelectionView: View {
+             // (not a column, so the row keeps the chat's layout); unselected rows
+             // show nothing extra.
+             .background(isOn ? Color.accentColor.opacity(0.18) : Color.clear)
+-            .overlay(alignment: .leading) {
++            .overlay(Group {
+                 if isOn {
+                     // Small, tucked into the 16pt side margin and centred on the row's
+                     // height, so it marks the row without covering the reply's text.
+                     Image(systemName: "checkmark.circle.fill")
+                         .font(.system(size: 13))
+-                        .symbolRenderingMode(.palette)
+-                        .foregroundStyle(.white, Color.accentColor)
++                        .foregroundColor(.white)
+                         .padding(.leading, 1)
+                         .allowsHitTesting(false)
+                 }
+-            }
++            }, alignment: .leading)
+             .contentShape(Rectangle())
+             .onTapGesture { toggle(cell.id) }
+             .contextMenu {
+@@ -534,7 +533,7 @@ private struct ChatSharePreviewSheet: View {
+         }
+         .padding(.top, 8)
+         .padding(.bottom, 4)
+-        .background(.bar)
++        .compatBackground(CompatMaterial.bar)
+     }
+ 
+     private func controlItem(icon: String, label: String, active: Bool, disabled: Bool = false,
+@@ -581,14 +580,14 @@ private struct ChatSharePreviewSheet: View {
+                                 .foregroundStyle(.secondary)
+                         }
+                         .padding(20)
+-                        .background(RoundedRectangle(cornerRadius: 14).fill(.regularMaterial))
++                        .background(CompatMaterial.regular.clipShape(RoundedRectangle(cornerRadius: 14)))
+                     } else if let errorText, rendered[key] == nil {
+                         Text(errorText).foregroundStyle(.red).padding()
+                     }
+                 }
+                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+-                .background(Color(uiColor: .secondarySystemBackground))
+-                .overlay(alignment: .top) {
++                .background(Color(compat14UIColor: .secondarySystemBackground))
++                .overlay(Group {
+                     ChatShareFormatSwitch(
+                         format: format,
+                         imageUnavailable: imageUnavailable,
+@@ -598,7 +597,7 @@ private struct ChatSharePreviewSheet: View {
+                                             systemImage: "info.circle.fill")
+                         })
+                     .padding(.top, 10)
+-                }
++                }, alignment: .top)
+                 Divider()
+                 controlBar
+             }
+@@ -613,7 +612,7 @@ private struct ChatSharePreviewSheet: View {
+                     // anything is rendered: removing it under a presented share sheet traps
+                     // in SwiftUI when the sheet re-anchors.
+                     if let target = ChatShareLinkTarget.resolve(current: rendered[key]?.url, last: lastShareURL) {
+-                        ShareLink(item: target.url) { Image(systemName: "square.and.arrow.up") }
++                        CompatShareLink(item: target.url) { Image(systemName: "square.and.arrow.up") }
+                             .disabled(!target.enabled)
+                     }
+                 }
+@@ -849,7 +848,7 @@ private struct ChatShareFloatingButtonSurface: ViewModifier {
+         } else {
+             content
+                 .buttonStyle(.plain)
+-                .background(.ultraThinMaterial, in: Capsule())
++                .compatBackground(CompatMaterial.ultraThin, in: Capsule())
+                 .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+                 .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.10), radius: 6, y: 2)
+         }
+@@ -904,7 +903,7 @@ private struct ChatShareFormatSwitch: View {
+                 .background {
+                     if isOn {
+                         Capsule()
+-                            .fill(Color(uiColor: .systemBackground).opacity(0.9))
++                            .fill(Color(compat14UIColor: .systemBackground).opacity(0.9))
+                             .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
+                             .matchedGeometryEffect(id: "pill", in: pill)
+                     }

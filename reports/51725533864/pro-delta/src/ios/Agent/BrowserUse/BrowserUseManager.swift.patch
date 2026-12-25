@@ -1,0 +1,320 @@
+diff --git a/src/ios/Agent/BrowserUse/BrowserUseManager.swift b/src/ios/Agent/BrowserUse/BrowserUseManager.swift
+index 5a3e876..05fc9b6 100644
+--- a/src/ios/Agent/BrowserUse/BrowserUseManager.swift
++++ b/src/ios/Agent/BrowserUse/BrowserUseManager.swift
+@@ -91,8 +91,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
+     /// Destination host URLs of in-flight downloads keyed by download identity.
+     private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+ 
+-    /// Keeps in-flight WKDownload objects alive (delegate is weak on WKDownload).
+-    private var inflightDownloads: [ObjectIdentifier: WKDownload] = [:]
++    /// Keeps in-flight downloads alive (the delegate is weak on WKDownload).
++    /// The value is `AnyObject` because `WKDownload` itself is iOS 14.5+; on
++    /// 14.0–14.4 the entries are `URLSessionDownloadTask`s.
++    private var inflightDownloads: [ObjectIdentifier: AnyObject] = [:]
+ 
+     private static let navigationTimeout: TimeInterval = 30
+ 
+@@ -495,7 +497,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+         });
+         return 'ok';
+         """
+-        _ = try? await webView.callAsyncJavaScript(setupJS, arguments: [:], contentWorld: .page)
++        _ = try? await webView.compatCallAsyncJavaScript(setupJS)
+ 
+         // Poll until stable: read cumulative mutation count each interval,
+         // compute delta (new mutations since last poll). When delta is
+@@ -513,8 +515,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             if elapsed >= timeout { break }
+ 
+             let countResult = try? await webView.callAsyncJavaScript(
+-                "return window.__postActionDom ? window.__postActionDom.mutations : 0;",
+-                arguments: [:], contentWorld: .page
++                "return window.__postActionDom ? window.__postActionDom.mutations : 0;"
+             )
+             let total: Int
+             if let n = countResult as? Int { total = n }
+@@ -552,7 +553,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             titleNow: document.title
+         });
+         """
+-        guard let jsonStr = try? await webView.callAsyncJavaScript(readJS, arguments: [:], contentWorld: .page) as? String,
++        guard let jsonStr = try? await webView.compatCallAsyncJavaScript(readJS) as? String,
+               let jsonData = jsonStr.data(using: .utf8),
+               let info = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
+             return ""
+@@ -677,7 +678,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             box.cont = cont
+             let evalTask = Task { @MainActor in
+                 do {
+-                    let value = try await self.webView.callAsyncJavaScript(js, arguments: [:], contentWorld: .page)
++                    let value = try await self.webView.compatCallAsyncJavaScript(js)
+                     box.finish(.success(value))
+                 } catch {
+                     box.finish(.failure(error))
+@@ -1131,7 +1132,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+         let px = amount ?? 500
+         let js = BrowserUseJS.scroll(direction: dir, amount: px, selector: selector)
+         do {
+-            let raw = try await webView.callAsyncJavaScript(js, arguments: [:], contentWorld: .page)
++            let raw = try await webView.compatCallAsyncJavaScript(js)
+             if let str = raw as? String,
+                let data = str.data(using: .utf8),
+                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+@@ -1154,7 +1155,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+         let count = min(scrollCount ?? 10, 20)
+         let js = BrowserUseJS.scrollAndCollect(direction: dir, amount: px, scrollCount: count, selector: selector, itemSelector: itemSelector)
+         do {
+-            let raw = try await webView.callAsyncJavaScript(js, arguments: [:], contentWorld: .page)
++            let raw = try await webView.compatCallAsyncJavaScript(js)
+             if let str = raw as? String,
+                let data = str.data(using: .utf8),
+                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+@@ -1536,7 +1537,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+         window.__domStableCounter = 0;
+         return 'ok';
+         """
+-        _ = try await webView.callAsyncJavaScript(setupJS, arguments: [:], contentWorld: .page)
++        _ = try await webView.compatCallAsyncJavaScript(setupJS)
+ 
+         let startTime = CFAbsoluteTimeGetCurrent()
+         var previousCount = Int.max
+@@ -1550,8 +1551,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             if elapsed >= timeoutSec {
+                 // Cleanup observer
+                 _ = try? await webView.callAsyncJavaScript(
+-                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';",
+-                    arguments: [:], contentWorld: .page
++                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';"
+                 )
+                 let totalChanges = samples.map(\.count).reduce(0, +)
+                 return BrowserActionResult(
+@@ -1564,7 +1564,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             let readJS = "var c = window.__domStableCounter || 0; window.__domStableCounter = 0; return c;"
+             let count: Int
+             do {
+-                let result = try await webView.callAsyncJavaScript(readJS, arguments: [:], contentWorld: .page)
++                let result = try await webView.compatCallAsyncJavaScript(readJS)
+                 if let n = result as? Int {
+                     count = n
+                 } else if let n = result as? Double {
+@@ -1592,8 +1592,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             if stableRuns >= stableThreshold && count == 0 {
+                 // Fully quiet: no mutations for 3 consecutive intervals
+                 _ = try? await webView.callAsyncJavaScript(
+-                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';",
+-                    arguments: [:], contentWorld: .page
++                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';"
+                 )
+                 let totalChanges = samples.map(\.count).reduce(0, +)
+                 return BrowserActionResult(
+@@ -1605,8 +1604,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+             if stableRuns >= stableThreshold {
+                 // Gradient stable: mutations are non-increasing for 3+ intervals
+                 _ = try? await webView.callAsyncJavaScript(
+-                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';",
+-                    arguments: [:], contentWorld: .page
++                    "if (window.__domStableObserver) { window.__domStableObserver.disconnect(); window.__domStableObserver = null; } return 'ok';"
+                 )
+                 let totalChanges = samples.map(\.count).reduce(0, +)
+                 return BrowserActionResult(
+@@ -1754,7 +1752,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
+ 
+         let rawResult: Any?
+         do {
+-            rawResult = try await webView.callAsyncJavaScript(js, arguments: [:], contentWorld: .page)
++            rawResult = try await webView.compatCallAsyncJavaScript(js)
+         } catch {
+             return .error("JavaScript fetch failed: \(error.localizedDescription)")
+         }
+@@ -2404,9 +2402,14 @@ extension BrowserUseManager: WKNavigationDelegate {
+ 
+         // <a download> anchors (including blob: URLs) mark the action as a
+         // download — route it through WKDownload instead of navigating.
++        // `shouldPerformDownload` and `WKNavigationActionPolicy.download` are
++        // iOS 14.5; on 14.0–14.4 the action navigates and the response delegate
++        // below re-fetches it with URLSession when WebKit cannot render it.
++        if #available(iOS 14.5, *) {
+         if navigationAction.shouldPerformDownload {
+             decisionHandler(.download, preferences)
+             return
++            }
+         }
+ 
+         // Block all non-web URL schemes (e.g. itms-apps://, tel://, mailto://).
+@@ -2454,19 +2457,40 @@ extension BrowserUseManager: WKNavigationDelegate {
+     ) {
+         // Server-driven downloads: Content-Disposition: attachment, or a MIME
+         // type WebKit can't render inline (zip, octet-stream, …).
+-        if let http = navigationResponse.response as? HTTPURLResponse,
+-           let disposition = http.value(forHTTPHeaderField: "Content-Disposition")?.lowercased(),
+-           disposition.contains("attachment") {
+-            decisionHandler(.download)
+-            return
++        let isAttachment: Bool = {
++            guard let http = navigationResponse.response as? HTTPURLResponse,
++                  let disposition = http.value(forHTTPHeaderField: "Content-Disposition")?.lowercased() else {
++                return false
+         }
+-        if !navigationResponse.canShowMIMEType {
++            return disposition.contains("attachment")
++        }()
++
++        if #available(iOS 14.5, *) {
++            if isAttachment || !navigationResponse.canShowMIMEType {
+             decisionHandler(.download)
+             return
+         }
+         decisionHandler(.allow)
++        } else {
++            // 14.0–14.4: `WKNavigationResponsePolicy.download` does not exist, so
++            // the navigation is cancelled and the same URL is re-fetched with
++            // URLSession into the session workspace (`startLegacyDownload`),
++            // keeping the download UX identical.
++            if isAttachment || !navigationResponse.canShowMIMEType {
++                decisionHandler(.cancel)
++                if let url = navigationResponse.response.url {
++                    let suggested = navigationResponse.response.suggestedFilename
++                    Task { @MainActor in
++                        self.startLegacyDownload(url: url, suggestedFilename: suggested)
++                    }
++                }
++                return
++            }
++            decisionHandler(.allow)
++        }
+     }
+ 
++    @available(iOS 14.5, *)
+     nonisolated func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+         // Delegate callbacks arrive on the main thread per the WebKit contract.
+         // Set download.delegate synchronously — decideDestinationUsing fires
+@@ -2474,12 +2498,14 @@ extension BrowserUseManager: WKNavigationDelegate {
+         MainActor.assumeIsolated { self.attachDownload(download) }
+     }
+ 
++    @available(iOS 14.5, *)
+     nonisolated func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+         MainActor.assumeIsolated { self.attachDownload(download) }
+     }
+ 
+     /// Adopt a WKDownload: become its delegate, keep it alive, and unblock any
+     /// pending navigate() continuation (the "navigation" turned into a download).
++    @available(iOS 14.5, *)
+     private func attachDownload(_ download: WKDownload) {
+         download.delegate = self
+         inflightDownloads[ObjectIdentifier(download)] = download
+@@ -2525,6 +2551,7 @@ extension BrowserUseManager: WKNavigationDelegate {
+ 
+ // MARK: - WKDownloadDelegate
+ 
++@available(iOS 14.5, *)
+ extension BrowserUseManager: WKDownloadDelegate {
+     nonisolated func download(
+         _ download: WKDownload,
+@@ -2624,6 +2651,7 @@ extension BrowserUseManager: WKDownloadDelegate {
+     /// the same download finds nothing to double-report, then removes the
+     /// partial file. WKDownload does not call delegate methods after
+     /// cancel(_:), so this is the only cleanup path. [T-browser-download-ux]
++    @available(iOS 14.5, *)
+     private func cancelDownload(_ download: WKDownload) {
+         let key = ObjectIdentifier(download)
+         inflightDownloads.removeValue(forKey: key)
+@@ -2637,6 +2665,97 @@ extension BrowserUseManager: WKDownloadDelegate {
+     }
+ }
+ 
++// MARK: - URLSession download fallback (iOS 14.0–14.4)
++
++extension BrowserUseManager {
++    /// iOS 14.0–14.4 has no `WKNavigationResponsePolicy.download` and no
++    /// `WKDownload`, so a response WebKit cannot render is cancelled in
++    /// `decidePolicyFor navigationResponse` and re-fetched here. Destination,
++    /// uniqueness, progress plumbing and chat notices are byte-for-byte the
++    /// same rules as the WKDownload delegate path above.
++    fileprivate func startLegacyDownload(url: URL, suggestedFilename: String?) {
++        guard let sid = sessionIdProvider?(), !sid.isEmpty else {
++            logger.warning("Download rejected — no session id to resolve a destination")
++            isLoading = false
++            return
++        }
++        let dir = AIChatViewModel.minisWorkspacePersistentDir(for: sid)
++        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
++
++        var name = (suggestedFilename?.isEmpty == false ? suggestedFilename! : url.lastPathComponent)
++        if name.isEmpty { name = "download" }
++        let base = (name as NSString).deletingPathExtension
++        let ext = (name as NSString).pathExtension
++        var dest = dir.appendingPathComponent(name)
++        var counter = 1
++        while FileManager.default.fileExists(atPath: dest.path) {
++            name = ext.isEmpty ? "\(base)-\(counter)" : "\(base)-\(counter).\(ext)"
++            dest = dir.appendingPathComponent(name)
++            counter += 1
++        }
++        let finalDest = dest
++        let finalName = name
++
++        // `WKNavigationResponsePolicy.download` would have kept the navigation
++        // "loading"; the response was cancelled instead.
++        isLoading = false
++
++        let progress = Progress(totalUnitCount: 1)
++        let box = Compat14TaskBox<URLSessionDownloadTask>()
++        let entryId = BrowserDownloadCenter.shared.began(
++            sessionId: sid, filename: finalName, progress: progress,
++            onCancel: { box.value?.cancel() }
++        )
++        let task = URLSession.shared.downloadTask(with: url) { tmpURL, _, error in
++            Task { @MainActor [weak self] in
++                guard let self else { return }
++                let reportFailure: (String) -> Void = { reason in
++                    BrowserDownloadCenter.shared.failed(id: entryId, reason: reason)
++                    logger.error("Download failed: \(finalName) — \(reason)")
++                    if #available(iOS 14.5, *) {
++                        self.notifySessionChat(
++                            sid: sid,
++                            text: "Download failed: \(finalName.middleTruncated()) — \(reason)",
++                            icon: "xmark.circle"
++                        )
++                    }
++                }
++                if let error = error {
++                    if let destURL = tmpURL { try? FileManager.default.removeItem(at: destURL) }
++                    reportFailure(error.localizedDescription)
++                    return
++                }
++                guard let tmpURL = tmpURL else {
++                    reportFailure("no data received")
++                    return
++                }
++                do {
++                    try? FileManager.default.removeItem(at: finalDest)
++                    try FileManager.default.moveItem(at: tmpURL, to: finalDest)
++                } catch {
++                    try? FileManager.default.removeItem(at: tmpURL)
++                    reportFailure(error.localizedDescription)
++                    return
++                }
++                progress.completedUnitCount = 1
++                let size = (try? FileManager.default.attributesOfItem(atPath: finalDest.path)[.size] as? Int64) ?? 0
++                let sizeText = ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
++                BrowserDownloadCenter.shared.finished(id: entryId, sizeText: sizeText)
++                logger.info("✅ Download finished: \(finalName) (\(sizeText))")
++                if #available(iOS 14.5, *) {
++                    self.notifySessionChat(
++                        sid: sid,
++                        text: "Downloaded \(finalName.middleTruncated()) (\(sizeText))",
++                        icon: "checkmark.circle"
++                    )
++                }
++            }
++        }
++        box.value = task
++        task.resume()
++    }
++}
++
+ // MARK: - Intercepted JS dialogs (agent browser)
+ 
+ extension BrowserUseManager {

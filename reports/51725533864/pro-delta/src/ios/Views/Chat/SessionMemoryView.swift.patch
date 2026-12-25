@@ -1,0 +1,80 @@
+diff --git a/src/ios/Views/Chat/SessionMemoryView.swift b/src/ios/Views/Chat/SessionMemoryView.swift
+index a292e3c..e4cf39b 100644
+--- a/src/ios/Views/Chat/SessionMemoryView.swift
++++ b/src/ios/Views/Chat/SessionMemoryView.swift
+@@ -274,8 +274,8 @@ private struct MemoryContentView: View {
+         .navigationTitle(title)
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar {
++            ToolbarItemGroup(placement: .compatTopBarTrailing) {
+             if fileURL != nil {
+-                ToolbarItem(placement: .topBarTrailing) {
+                     if isEditing {
+                         Button("Save") {
+                             save()
+@@ -291,17 +291,17 @@ private struct MemoryContentView: View {
+                 }
+             }
+         }
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             if saved {
+                 Text("Saved")
+                     .font(.caption)
+                     .padding(.horizontal, 12)
+                     .padding(.vertical, 6)
+-                    .background(.ultraThinMaterial, in: Capsule())
++                    .compatBackground(CompatMaterial.ultraThin, in: Capsule())
+                     .padding(.bottom, 8)
+                     .transition(.move(edge: .bottom).combined(with: .opacity))
+             }
+-        }
++        }, alignment: .bottom)
+     }
+ 
+     private func save() {
+@@ -395,31 +395,36 @@ private struct MemoryWriteDetailView: View {
+                 }
+             }
+         }
+-        .overlay(alignment: .bottom) {
++        .overlay(Group {
+             if saved {
+                 Text("Saved")
+                     .font(.caption)
+                     .padding(.horizontal, 12)
+                     .padding(.vertical, 6)
+-                    .background(.ultraThinMaterial, in: Capsule())
++                    .compatBackground(CompatMaterial.ultraThin, in: Capsule())
+                     .padding(.bottom, 8)
+                     .transition(.move(edge: .bottom).combined(with: .opacity))
+             }
++        }, alignment: .bottom)
++        .compatAlert(AppLocalized("Revoke Memory"), isPresented: $showRevokeAlert,
++            message: AppLocalized("Remove this memory entry from the daily log? This cannot be undone.")) {
++
++            CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++
+         }
+-        .alert("Revoke Memory", isPresented: $showRevokeAlert) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Revoke", role: .destructive) {
++            CompatAlertAction(AppLocalized("Revoke"), role: .destructive) {
+                 revokeResult = revokeEntry()
+                 showResultAlert = true
++
+             }
+-        } message: {
+-            Text("Remove this memory entry from the daily log? This cannot be undone.")
+         }
+         .alert(revokeResult ?? "", isPresented: $showResultAlert) {
+-            Button("OK") {
++
++            CompatAlertAction(AppLocalized("OK")) {
+                 if revokeResult?.hasPrefix("Removed") == true {
+                     dismiss()
+                 }
++
+             }
+         }
+     }

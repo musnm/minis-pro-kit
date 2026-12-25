@@ -1,0 +1,130 @@
+diff --git a/src/ios/Views/Providers/QuotaDetailSheet.swift b/src/ios/Views/Providers/QuotaDetailSheet.swift
+index 9de14c6..ee30fa0 100644
+--- a/src/ios/Views/Providers/QuotaDetailSheet.swift
++++ b/src/ios/Views/Providers/QuotaDetailSheet.swift
+@@ -76,7 +76,7 @@ struct QuotaDetailSheet: View {
+             .sheet(item: $consoleURL) { url in
+                 MinisLinkPreviewView(url: url, browserPool: nil)
+             }
+-            .navigationTitle(ProviderConfigStore.shared.instance(for: instanceId)?.label ?? String(localized: "Quota"))
++            .navigationTitle(ProviderConfigStore.shared.instance(for: instanceId)?.label ?? AppLocalized( "Quota"))
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
+                 ToolbarItem(placement: .cancellationAction) {
+@@ -107,30 +107,30 @@ struct QuotaDetailSheet: View {
+         Section {
+             if let instance = ProviderConfigStore.shared.instance(for: instanceId),
+                let detection = quota.relayDetection(for: instance), detection.found {
+-                LabeledContent(String(localized: "Relay type")) {
++                CompatLabeledContent(AppLocalized( "Relay type")) {
+                     VStack(alignment: .trailing, spacing: 1) {
+                         Text(detection.text)
+-                        Text(String(format: String(localized: "detected %@"), ProviderQuotaSection.relative(detection.at)))
++                        Text(String(format: AppLocalized( "detected %@"), ProviderQuotaSection.relative(detection.at)))
+                             .font(.caption2)
+                             .foregroundStyle(.secondary)
+                     }
+                 }
+             }
+             if let refreshed = subject?.lastRefresh?.succeededAt {
+-                LabeledContent(String(localized: "Last checked")) {
++                CompatLabeledContent(AppLocalized( "Last checked")) {
+                     Text(Self.stamp(refreshed))
+                 }
+             }
+             let sharing = quota.sharingInstanceIds(for: instanceId)
+                 .compactMap { ProviderConfigStore.shared.instance(for: $0)?.label }
+             if !sharing.isEmpty {
+-                Text(String(format: String(localized: "Same account as “%@” — the same balance, don't add them up"),
++                Text(String(format: AppLocalized( "Same account as “%@” — the same balance, don't add them up"),
+                             sharing.joined(separator: "”, “")))
+                     .font(.footnote)
+                     .foregroundStyle(.secondary)
+             }
+             if let err = subject?.lastRefresh?.error {
+-                Text(String(format: String(localized: "Last refresh failed: %@"), ProviderQuotaSection.message(for: err)))
++                Text(String(format: AppLocalized( "Last refresh failed: %@"), ProviderQuotaSection.message(for: err)))
+                     .font(.footnote)
+                     .foregroundStyle(.orange)
+             }
+@@ -154,11 +154,11 @@ struct QuotaDetailSheet: View {
+         let scopes = quota.bindings.filter { $0.poolKey == pool.id }
+         Section {
+             QuotaPoolRow(pool: pool, status: status, detailed: true)
+-            LabeledContent(String(localized: "Source")) {
++            CompatLabeledContent(AppLocalized( "Source")) {
+                 Text(Self.sourceText(pool.provenance))
+                     .multilineTextAlignment(.trailing)
+             }
+-            LabeledContent(String(localized: "Updated")) {
++            CompatLabeledContent(AppLocalized( "Updated")) {
+                 Text(Self.stamp(pool.observedAt))
+             }
+             ForEach(Array(scopes.enumerated()), id: \.offset) { _, binding in
+@@ -189,10 +189,10 @@ struct QuotaDetailSheet: View {
+         let result = await quota.refresh(instanceId: instanceId, forced: true, reason: "detailSheet")
+         switch result {
+         case .blocked(.serverCooldown(let until)):
+-            blockedMessage = String(format: String(localized: "The provider asked to wait until %@."),
++            blockedMessage = String(format: AppLocalized( "The provider asked to wait until %@."),
+                                     until.formatted(date: .omitted, time: .shortened))
+         case .blocked(.forcedDebounce):
+-            blockedMessage = String(localized: "Just refreshed — try again in a few seconds.")
++            blockedMessage = AppLocalized( "Just refreshed — try again in a few seconds.")
+         default:
+             blockedMessage = nil
+         }
+@@ -210,20 +210,20 @@ struct QuotaDetailSheet: View {
+ 
+     static func confidenceText(_ c: QuotaConfidence) -> String {
+         switch c {
+-        case .documented: return String(localized: "Documented")
+-        case .observedClient: return String(localized: "Observed, undocumented")
+-        case .unverified: return String(localized: "Unverified")
+-        case .thirdParty: return String(localized: "Reported by a relay")
+-        case .userDeclared: return String(localized: "Set by you")
++        case .documented: return AppLocalized( "Documented")
++        case .observedClient: return AppLocalized( "Observed, undocumented")
++        case .unverified: return AppLocalized( "Unverified")
++        case .thirdParty: return AppLocalized( "Reported by a relay")
++        case .userDeclared: return AppLocalized( "Set by you")
+         }
+     }
+ 
+     static func scopeText(_ t: QuotaPoolBinding.Target) -> String {
+         switch t {
+-        case .subject: return String(localized: "Shared by all models on this account")
+-        case .model(let key): return String(format: String(localized: "Model: %@"), key)
+-        case .modelFamily(let pattern): return String(format: String(localized: "Models matching %@"), pattern)
+-        case .product(let name): return String(format: String(localized: "Product: %@"), name)
++        case .subject: return AppLocalized( "Shared by all models on this account")
++        case .model(let key): return String(format: AppLocalized( "Model: %@"), key)
++        case .modelFamily(let pattern): return String(format: AppLocalized( "Models matching %@"), pattern)
++        case .product(let name): return String(format: AppLocalized( "Product: %@"), name)
+         }
+     }
+ 
+@@ -233,17 +233,17 @@ struct QuotaDetailSheet: View {
+         switch t {
+         case .subject: return BackupActionIcon(systemName: "person.2.fill", tint: .blue)
+         case .model, .modelFamily: return BackupActionIcon(systemName: "cpu.fill", tint: .purple)
+-        case .product: return BackupActionIcon(systemName: "shippingbox.fill", tint: .indigo)
++        case .product: return BackupActionIcon(systemName: "shippingbox.fill", tint: Color(UIColor.systemIndigo))
+         }
+     }
+ 
+     static func kindName(_ k: QuotaPool.Kind) -> String {
+         switch k {
+-        case .prepaidBalance: return String(localized: "Prepaid balance")
+-        case .spendCap: return String(localized: "Spend limit")
+-        case .allowance: return String(localized: "Allowance")
+-        case .usageWindow: return String(localized: "Usage limit")
+-        case .rateLimit: return String(localized: "Rate limit")
++        case .prepaidBalance: return AppLocalized( "Prepaid balance")
++        case .spendCap: return AppLocalized( "Spend limit")
++        case .allowance: return AppLocalized( "Allowance")
++        case .usageWindow: return AppLocalized( "Usage limit")
++        case .rateLimit: return AppLocalized( "Rate limit")
+         }
+     }
+ }

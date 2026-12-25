@@ -1,0 +1,13 @@
+diff --git a/src/ios/Providers/Voice/VoiceProviderResolver.swift b/src/ios/Providers/Voice/VoiceProviderResolver.swift
+index f6ad01c..17d897c 100644
+--- a/src/ios/Providers/Voice/VoiceProviderResolver.swift
++++ b/src/ios/Providers/Voice/VoiceProviderResolver.swift
+@@ -248,7 +248,7 @@ final class SpeechCapsulePlacement: ObservableObject {
+     func setRectDebounced(_ key: String, _ rect: CGRect?) {
+         debounceTasks[key]?.cancel()
+         debounceTasks[key] = Task { @MainActor [weak self] in
+-            try? await Task.sleep(for: .milliseconds(200))
++            try? await Task.compat14Sleep(milliseconds: 200)
+             guard !Task.isCancelled else { return }
+             self?.setRect(key, rect)
+         }

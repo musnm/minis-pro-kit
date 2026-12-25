@@ -1,0 +1,31 @@
+diff --git a/src/ios/Views/ContentView/Sidebar/SessionListRows.swift b/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+index de29b70..1401283 100644
+--- a/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+@@ -70,7 +70,7 @@ struct SessionStackRow: View {
+         .buttonStyle(SessionRowPressStyle())
+         // Entry D: long-press then move drags the session id; the system
+         // arbitrates against .contextMenu on the same press.
+-        .draggable(session.id)
++        .compatDraggableText(session.id)
+         .overlay {
+             if isRegeneratingTitle {
+                 ZStack {
+@@ -128,7 +128,7 @@ struct SessionSplitRow: View {
+             matchSnippet: matchSnippet
+         )
+         .equatable()
+-        .draggable(session.id)
++        .compatDraggableText(session.id)
+         .overlay {
+             if isRegeneratingTitle {
+                 ZStack {
+@@ -158,7 +158,7 @@ struct SessionSplitRow: View {
+                     // Flush selection band inside the group; the last member's
+                     // band takes the container's bottom radii.
+                     if isHighlighted {
+-                        UnevenRoundedRectangle(
++                        UnevenRoundedShape(
+                             topLeadingRadius: 0,
+                             bottomLeadingRadius: isLastInFolder ? 16 : 0,
+                             bottomTrailingRadius: isLastInFolder ? 16 : 0,

@@ -1,0 +1,48 @@
+diff --cc src/ios/Views/Settings/BackupSettingsView.swift
+index 77b3635,bf10ce7..0000000
+--- a/src/ios/Views/Settings/BackupSettingsView.swift
++++ b/src/ios/Views/Settings/BackupSettingsView.swift
+@@@ -387,19 -376,9 +377,19 @@@ struct BackupSettingsView: View 
+  
+              historySection
+  
+ -            if let result {
+ +            // [FIX-261020-01] Not while the run is still going. `result` and
+ +            // `shareURL` are set as soon as the local package exists, BEFORE
+ +            // the upload to the destinations starts, and `deliveryResults`
+ +            // only fills in once every upload has finished - so for the whole
+ +            // upload this section said "Backup Ready" and offered Share / Save
+ +            // to Files under a red Stop Backup and "Uploading to Server 41%".
+ +            // `isRunning` is the same state that drives Stop Backup; it clears
+ +            // when the run (export AND delivery) has ended. A run with no
+ +            // destination ends right after the export, so its buttons still
+ +            // appear at once.
+ +            if let result, !runController.isRunning {
+                  Section {
+-                     LabeledContent("Size", value: byteText(result.totalBytes))
++                     CompatLabeledContent("Size", value: byteText(result.totalBytes))
+                      if result.skippedFiles > 0 {
+                          // §3.4: a size-capped export has gaps, and the user is
+                          // told here rather than discovering it at restore time.
+@@@ -743,11 -722,10 +733,20 @@@
+      private var deviceNameSection: some View {
+          Section {
+              HStack(spacing: 12) {
+++<<<<<<< HEAD
+ +                Image(systemName: DeviceInfo.isNativeMac ? "desktopcomputer" : "iphone")
+ +                    .font(.system(size: 13, weight: .semibold))
+ +                    .foregroundStyle(.white)
+++||||||| 6eda552
+++                Image(systemName: "iphone")
+++                    .font(.system(size: 13, weight: .semibold))
+++                    .foregroundStyle(.white)
+++=======
++                 Image(systemName: "iphone")
++                     .font(.system(size: 16, weight: .semibold))
++                     .foregroundColor(.primary)
+++>>>>>>> 2cb12ccc53e4c41c5018ac8597edec89d02a3f09
+                      .frame(width: 28, height: 28)
+-                     .background(Color.blue, in: Circle())
+                  // The placeholder is the automatic name, so an untouched field
+                  // shows the user what will be used rather than sitting blank.
+                  TextField(DeviceIdentity.automaticName, text: $deviceNameDraft)

@@ -1,0 +1,26 @@
+diff --git a/src/ios/Views/ContentView/ContentView+SessionList.swift b/src/ios/Views/ContentView/ContentView+SessionList.swift
+index f89c8d3..ccdfaef 100644
+--- a/src/ios/Views/ContentView/ContentView+SessionList.swift
++++ b/src/ios/Views/ContentView/ContentView+SessionList.swift
+@@ -286,7 +286,7 @@ extension ContentView {
+         #endif
+         .opacity(didInitialLoad ? 1 : 0)
+         .overlay { if didInitialLoad, filteredSessions.isEmpty, !isSearching { emptyState } }
+-        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
++        .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
+         .safeAreaInset(edge: .bottom) {
+             if isSelecting { selectionToolbar }
+             else if !hidesFABForOnboarding(listIsEmpty: filteredSessions.isEmpty) { fabRow }
+@@ -375,10 +375,10 @@ extension ContentView {
+         // [T-macos27-liquid-glass-navbar] See MacOS27GlassWorkaround. Applied to
+         // the Mac sidebar List only; the iPhone compact list (the other branch
+         // of sessionList) is unaffected and does not get it.
+-        .modifier(MacOS27OpaqueNavigationBar(background: Material.bar))
++        .macos27OpaqueNavigationBar()
+         .opacity(didInitialLoad ? 1 : 0)
+         .overlay { if didInitialLoad, displaySessions.isEmpty, !isSearching { emptyState } }
+-        .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
++        .overlay(folderMiniBarOverlay(scrollProxy), alignment: .top)
+         .safeAreaInset(edge: .bottom) {
+             if isSelecting { selectionToolbar }
+             else if !hidesFABForOnboarding(listIsEmpty: displaySessions.isEmpty) { fabRow }
