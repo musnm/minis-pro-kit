@@ -2,6 +2,7 @@
 """Small executable checks for relay logic and connected web-module wiring."""
 from pathlib import Path
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,7 +21,7 @@ assert '.sheet(item: $editing)' in relay_view and 'showingAdd' not in relay_view
 assert 'let ids = offsets.map { store.accounts[$0].id }' in relay_view
 assert 'ModKitRelayTrust.normalizedPin(for: account)' in relay_view
 assert 'params.acceptLocalOnly = options.loopbackOnly' in proxy_server
-assert 'func importCA(_ result: Result<URL, Error>)' in proxy_view
+assert re.search(r'func importCA\(_ result: Result<URL,\s*Error>\)', proxy_view)
 assert 'options.interceptionEnabled = false' in proxy_view
 with tempfile.TemporaryDirectory(prefix='clean116-web-',dir=os.environ.get('RUNNER_TEMP')) as tmp:
     tmp=Path(tmp);main=tmp/'Check.swift'
