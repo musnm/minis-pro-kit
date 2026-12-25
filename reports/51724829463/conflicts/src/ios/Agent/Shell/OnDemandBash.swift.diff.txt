@@ -1,0 +1,16 @@
+diff --cc src/ios/Agent/Shell/OnDemandBash.swift
+index 6a26a98,576be68..0000000
+--- a/src/ios/Agent/Shell/OnDemandBash.swift
++++ b/src/ios/Agent/Shell/OnDemandBash.swift
+@@@ -140,7 -140,7 +140,11 @@@ actor OnDemandBash 
+          req.httpMethod = "HEAD"
+          req.timeoutInterval = 5
+          do {
+++<<<<<<< HEAD
+ +            let (_, resp) = try await NetworkSessionFactory.plain().data(for: req)
+++=======
++             let (_, resp) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              if let http = resp as? HTTPURLResponse { return (200..<500).contains(http.statusCode) }
+              return true
+          } catch {

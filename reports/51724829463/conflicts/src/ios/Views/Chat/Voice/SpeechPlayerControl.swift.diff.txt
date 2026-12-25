@@ -1,0 +1,109 @@
+diff --cc src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+index 8705dff,ea6e714..0000000
+--- a/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
++++ b/src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+@@@ -396,8 -369,8 +396,13 @@@ struct SpeechPlayerControl: View 
+      /// the visible window and the capsule floats mid-content.
+      private static func windowBounds() -> CGRect {
+          UIApplication.shared.connectedScenes
+++<<<<<<< HEAD
+ +            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+ +            .first?.bounds ?? SceneMetrics.bounds
+++=======
++             .compactMap { ($0 as? UIWindowScene)?.compat14KeyWindow }
++             .first?.bounds ?? UIScreen.main.bounds
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+      }
+  
+      /// Restore the saved dragged offset. IDEMPOTENT and safe to call on every
+@@@ -528,12 -491,10 +533,12 @@@
+              if state.speechSpeed > 1.0 {
+                  Text(Self.speedLabel(state.speechSpeed))
+                      .font(.system(size: 9, weight: .bold))
+-                     .foregroundStyle(.white)
++                     .foregroundColor(.white)
+                      .padding(.horizontal, 4).padding(.vertical, 1)
+                      .background(Capsule().fill(Color.accentColor))
+ +                    .fixedSize()
+                      .offset(x: 6, y: 4)
+ +                    .allowsHitTesting(false)
+              }
+          }
+          .contentShape(Circle())
+@@@ -571,27 -527,21 +576,44 @@@
+  
+      private var volumeRow: some View {
+          HStack(spacing: 8) {
+++<<<<<<< HEAD
+ +            // Mute lives here now that the speaker button below opens this row.
+ +            Button {
+ +                state.isMuted.toggle(); bumpIdle()
+ +            } label: {
+ +                Image(systemName: state.isMuted || state.readAloudVolume <= 0 ? "speaker.slash.fill" : "speaker.wave.1.fill")
+ +                    .font(.system(size: 12, weight: .semibold))
+ +                    .foregroundStyle(.secondary)
+ +                    .frame(width: 20, height: 24)
+ +                    .contentShape(Rectangle())
+ +            }
+ +            .buttonStyle(.plain)
+ +            .accessibilityLabel(Text(state.isMuted ? "Unmute" : "Mute"))
+ +            Slider(value: Binding(
+ +                get: { Double(state.readAloudVolume) },
+ +                set: { state.readAloudVolume = Float($0); bumpIdle() }
+ +            ), in: 0...Double(ReadAloudVolume.maxValue), step: 0.05)
+ +            .controlSize(.small)
+++=======
++             Image(systemName: state.readAloudVolume <= 0 ? "speaker.fill" : "speaker.wave.1.fill")
++                 .font(.system(size: 12, weight: .semibold))
++                 .foregroundColor(.secondary)
++                 .frame(width: 16)
++                 .accessibilityHidden(true)
++             Slider(value: Binding(
++                 get: { Double(state.readAloudVolume) },
++                 set: { state.readAloudVolume = Float($0); bumpIdle() }
++             ), in: 0...1, step: 0.05)
++             .compatControlSize(.small)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              .accessibilityLabel(Text("Read-aloud volume"))
+              .accessibilityValue(Text(verbatim: "\(ReadAloudVolume.percent(state.readAloudVolume))%"))
+              Text(verbatim: "\(ReadAloudVolume.percent(state.readAloudVolume))%")
+                  .font(.caption2.weight(.semibold).monospacedDigit())
+++<<<<<<< HEAD
+++=======
++                 .foregroundColor(.secondary)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  .lineLimit(1)
+                  // Large Dynamic Type shrinks the digits instead of truncating
+                  // them inside the fixed-width row.
+@@@ -603,9 -551,8 +625,14 @@@
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+++<<<<<<< HEAD
+ +        // As wide as the controls capsule under it.
+ +        .frame(width: controlsWidth > 0 ? controlsWidth : Self.volumeRowWidth)
+ +        .background(Capsule().fill(.ultraThinMaterial))
+++=======
++         .frame(width: Self.volumeRowWidth)
++         .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+          .accessibilityElement(children: .contain)
+      }
+@@@ -675,15 -618,8 +702,15 @@@
+          .padding(.horizontal, 14)
+          .padding(.vertical, 9)
+          // No shadow — a faint border instead, matching the scroll-to-bottom pill.
+-         .background(Capsule().fill(.ultraThinMaterial))
++         .background(CompatMaterial.ultraThin.clipShape(Capsule()))
+          .overlay(Capsule().stroke(Color.gray.opacity(0.25), lineWidth: 0.5))
+ +        // Measured for the volume row above, which is made exactly as wide
+ +        // (the model's name changes this width).
+ +        .background(GeometryReader { proxy in
+ +            Color.clear
+ +                .onAppear { controlsWidth = proxy.size.width }
+ +                .onChange(of: proxy.size.width) { controlsWidth = $0 }
+ +        })
+          // Drag to reposition. Highest priority so the outer tap-to-dismiss layer
+          // doesn't steal it.
+          .highPriorityGesture(dragGesture)

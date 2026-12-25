@@ -1,0 +1,61 @@
+diff --cc src/ios/Views/Chat/WebPreviewSheet.swift
+index 3f4eaa9,9c88bb9..0000000
+--- a/src/ios/Views/Chat/WebPreviewSheet.swift
++++ b/src/ios/Views/Chat/WebPreviewSheet.swift
+@@@ -461,16 -314,9 +465,16 @@@ struct WebPreviewMoreMenu: View 
+                  Button {
+                      onCollapse()
+                  } label: {
+-                     Label(AppLocalized("Exit Fullscreen"), systemImage: "arrow.down.right.and.arrow.up.left")
++                     Label(LKey("Exit Fullscreen"), systemImage: "arrow.down.right.and.arrow.up.left")
+                  }
+              }
+ +            if let onFloat {
+ +                Button {
+ +                    onFloat()
+ +                } label: {
+ +                    Label(AppLocalized("Floating Window"), systemImage: "pip.enter")
+ +                }
+ +            }
+              if let onAddToHomeScreen {
+                  Button {
+                      onAddToHomeScreen()
+@@@ -1005,19 -766,9 +1009,19 @@@ struct MinisSafariView: View 
+                  Button {
+                      exitFullscreen(returnToSheet: true)
+                  } label: {
+-                     Label(AppLocalized("Exit Fullscreen"), systemImage: "arrow.down.right.and.arrow.up.left")
++                     Label(LKey("Exit Fullscreen"), systemImage: "arrow.down.right.and.arrow.up.left")
+                  }
+              }
+ +            // [FEAT-261108-03] Full screen -> floating window, same web view.
+ +            if FloatingWindowStore.shared.canFloatInActiveChat {
+ +                Button {
+ +                    let content = FloatingWebContent(holder: holder, url: shareURL, isLocalFile: isLocalFile)
+ +                    content.opensFullScreen = true   // [G11] reopens in full screen
+ +                    if FloatingWindowStore.shared.openInActiveChat(content, after: 0.45) { dismiss() }
+ +                } label: {
+ +                    Label(AppLocalized("Floating Window"), systemImage: "pip.enter")
+ +                }
+ +            }
+              Button {
+                  reload()
+              } label: {
+@@@ -1148,11 -888,11 +1152,15 @@@ struct MinisLinkPreviewView: View 
+                  .ignoresSafeArea(.keyboard)
+                  .navigationTitle(holder.pageTitle.isEmpty ? (url.host ?? url.absoluteString) : holder.pageTitle)
+                  .navigationBarTitleDisplayMode(.inline)
+-                 .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+-                 .toolbarBackground(.visible, for: .navigationBar)
++                 .compatToolbarMaterialBackground(CompatMaterial.ultraThin, for: .navigationBar)
++                 .compatToolbarBackground(.visible, for: .navigationBar)
+                  .toolbar {
+                      ToolbarItem(placement: .cancellationAction) {
+++<<<<<<< HEAD
+ +                        Button { pull.disarm(); dismiss() } label: {
+++=======
++                         Button { presentationMode.wrappedValue.dismiss() } label: {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                              Image(systemName: "xmark")
+                          }
+                      }

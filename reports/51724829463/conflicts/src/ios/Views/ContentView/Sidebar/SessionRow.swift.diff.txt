@@ -1,0 +1,98 @@
+diff --cc src/ios/Views/ContentView/Sidebar/SessionRow.swift
+index 6989b91,bf22968..0000000
+--- a/src/ios/Views/ContentView/Sidebar/SessionRow.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionRow.swift
+@@@ -414,25 -226,16 +414,35 @@@ struct SessionRow: View, Equatable 
+                  .frame(width: 44, height: 44)
+                  .background(iconBackgroundColor.opacity(isHighlighted ? 0.35 : 0.18))
+                  .clipShape(Circle())
+++<<<<<<< HEAD
+ +                .overlay {
+ +                    // [UI-261109-badge-opaque] The ring's stroke runs right
+ +                    // under the unread dot and the corner badge; drawn
+ +                    // through them the bright arc made the dot look
+ +                    // translucent. The ring is cut away under each badge
+ +                    // (plus a 1.5pt gap), whatever the row's background.
+ +                    Group {
+ +                        if isSuspended {
+ +                            SuspendedRing(color: .yellow)
+ +                                .frame(width: 42, height: 42)
+ +                        } else if isActive {
+ +                            SpinningRing(color: iconBackgroundColor)
+ +                                .frame(width: 42, height: 42)
+ +                        }
+++=======
++                 .compatOverlay {
++                     if isSuspended {
++                         SuspendedRing(color: .yellow)
++                             .frame(width: 42, height: 42)
++                     } else if isActive {
++                         SpinningRing(color: iconBackgroundColor)
++                             .frame(width: 42, height: 42)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                      }
+ +                    .frame(width: 44, height: 44)
+ +                    .mask(BadgeCutout(unreadDot: showsUnreadDot, cornerBadge: showsCornerBadge))
+                  }
+-                 .overlay(alignment: .bottomTrailing) {
++                 .overlay(Group {
+                      // Lock badge takes precedence over source / remote
+                      // badges: the locked state is the most important
+                      // affordance for the user when scanning the list.
+@@@ -473,19 -263,9 +483,23 @@@
+                          Circle()
+                              .fill(Color.red)
+                              .frame(width: 8, height: 8)
+ +                            .compositingGroup()
+                              .offset(x: -1, y: 1)
+ +                            // [FEAT-261024-04] The dot scales in when a chat
+ +                            // turns unread and out when it is read. Inside
+ +                            // the cell only: no List update.
+ +                            // [UI-261109-badge-opaque] Scale only: never
+ +                            // half-transparent over a running ring (Reduce
+ +                            // Motion keeps its fade).
+ +                            .transition(reduceMotion ? .opacity : .scale)
+                      }
+++<<<<<<< HEAD
+ +                }
+ +                .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.7),
+ +                           value: showsUnreadDot)
+++=======
++                 }, alignment: .topTrailing)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  
+              // Title + subtitle. For locked sessions both lines are blurred
+              // so neither the conversation topic nor the last message reads
+@@@ -552,9 -321,7 +566,13 @@@
+                  // Date
+                  Text(relativeDate(session.updatedAt))
+                      .font(.system(size: fontSettings.scaledApp(13)))
+++<<<<<<< HEAD
+ +                    .foregroundStyle(Color(UIColor.tertiaryLabel))
+ +                    // [FIX-261026-07] The title and tag give way first.
+ +                    .fixedSize()
+++=======
++                     .foregroundColor(Color(UIColor.tertiaryLabel))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  if isVisuallyLocked {
+                      Image(systemName: "lock.fill")
+                          .font(.system(size: 10))
+@@@ -562,14 -329,7 +580,18 @@@
+                  } else if session.isPinned {
+                      Image(systemName: "pin.fill")
+                          .font(.system(size: 10))
+++<<<<<<< HEAD
+ +                        .foregroundStyle(Color(UIColor.tertiaryLabel))
+ +                } else if session.isAutoFiled {
+ +                    // [FEAT-261104-01] Put in its group by auto-grouping; the
+ +                    // row menu says so and offers Remove from Group.
+ +                    Image(systemName: "bolt.fill")
+ +                        .font(.system(size: 10))
+ +                        .foregroundStyle(Color(UIColor.tertiaryLabel))
+ +                        .accessibilityLabel(Text("Added by Auto-Grouping"))
+++=======
++                         .foregroundColor(Color(UIColor.tertiaryLabel))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+              }
+          }

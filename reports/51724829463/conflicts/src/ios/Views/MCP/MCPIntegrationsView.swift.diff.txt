@@ -1,0 +1,31 @@
+diff --cc src/ios/Views/MCP/MCPIntegrationsView.swift
+index 85b5831,496f520..0000000
+--- a/src/ios/Views/MCP/MCPIntegrationsView.swift
++++ b/src/ios/Views/MCP/MCPIntegrationsView.swift
+@@@ -122,19 -116,12 +120,23 @@@ struct MCPIntegrationsView: View 
+          VStack(spacing: 12) {
+              Image(systemName: "puzzlepiece.extension")
+                  .font(.system(size: 44))
+-                 .foregroundStyle(.secondary)
+-             Text("No MCP Servers")
++                 .foregroundColor(.secondary)
++             Text(AppLocalized("No MCP Servers"))
+                  .font(.headline)
+++<<<<<<< HEAD
+ +            Group {
+ +                // The Mac's + is clicked, not tapped.
+ +                #if os(macOS)
+ +                Text("Add an MCP server to give the agent extra tools. Click + to add one manually or import a JSON config.")
+ +                #else
+ +                Text("Add an MCP server to give the agent extra tools. Tap + to add one manually or import a JSON config.")
+ +                #endif
+ +            }
+++=======
++             Text(AppLocalized("Add an MCP server to give the agent extra tools. Tap + to add one manually or import a JSON config."))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  .font(.subheadline)
+-                 .foregroundStyle(.secondary)
++                 .foregroundColor(.secondary)
+                  .multilineTextAlignment(.center)
+          }
+          .frame(maxWidth: .infinity)

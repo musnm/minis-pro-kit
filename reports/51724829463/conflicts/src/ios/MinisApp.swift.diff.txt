@@ -1,0 +1,78 @@
+diff --cc src/ios/MinisApp.swift
+index 1e2bba0,cb0a0ca..0000000
+--- a/src/ios/MinisApp.swift
++++ b/src/ios/MinisApp.swift
+@@@ -169,14 -178,11 +169,22 @@@ struct MinisApp: App 
+          // inline on the first sessionContextMenu builder during scroll and
+          // hang a frame. (T-ios-biometric-probe-scroll-hang)
+          BiometricAuth.prewarm()
+++<<<<<<< HEAD
+ +        // [T-send-keyboard-stale-hardware] Follow the keyboard's frame from
+ +        // launch: whether the software keyboard is on screen decides if a
+ +        // send puts it away, and that has to be known before the first send.
+ +        Task { @MainActor in SoftKeyboardTracker.shared.start() }
+ +        // [T-sched-persist] Re-arm the scheduled jobs of the previous process
+ +        // (and catch up a run missed while the app was not running). In init,
+ +        // not onAppear, so a background launch restores them too.
+ +        Task { @MainActor in ScheduledJobStore.shared.restoreAtLaunch() }
+++=======
++         // [T-ios26-settings-hang] Same treatment for the jailbreak/TrollStore
++         // probe: it walks the filesystem and queries code-signing, and the
++         // settings sheet reads it from a body. Warm it on a background queue
++         // so opening Settings never pays for it on the main thread.
++         DeviceEnvironmentInfo.prewarm()
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          // Clean up Live Activities left over from a previous app session (e.g. app was killed)
+          AgentLiveActivityManager.shared.cleanupStaleActivities(source: "MinisApp.init")
+          // Start screen-awake controller — it will observe running tasks
+@@@ -288,12 -300,7 +296,16 @@@
+                      get: { sessionLockStore.appIsLocked ? nil : openRouter.pendingPackage },
+                      set: { openRouter.pendingPackage = $0 }
+                  )) { pending in
+++<<<<<<< HEAD
+ +                    if pending.isHandoff {
+ +                        // Handoff is Debug-only: refused, not restored (see the view).
+ +                        HandoffPackageUnsupportedView(packageURL: pending.url) { openRouter.pendingPackage = nil }
+ +                            .settingsLayoutDirection()
+ +                    } else {
+ +                    NavigationStack {
+++=======
++                     CompatNavigationStack {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                          // Opens on the RESTORE tab with the package already
+                          // loaded. Someone who just tapped a .minisbak is mid
+                          // device-migration — landing them on the backup form
+@@@ -317,17 -320,21 +329,21 @@@
+                      appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil
+                  )
+                  .environment(\.locale, appLanguage.isEmpty ? .current : Locale(identifier: appLanguage))
+++<<<<<<< HEAD
+ +                // [T-fa-locale] Text only, no mirroring - see forcesLeftToRightLayout.
+ +                .transformEnvironment(\.layoutDirection) { dir in
+ +                    if Bundle.forcesLeftToRightLayout { dir = .leftToRight }
+ +                }
+ +                .dynamicTypeSize(fontSettings.appBaseScale.dynamicTypeSize)
+++=======
++                 .compat14DynamicTypeSize(fontSettings.appBaseScale.dynamicTypeSize)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  .onOpenURL { url in
+                      shareLog.info("[Share] onOpenURL: \(url.absoluteString)")
+ -                    guard !SessionLockStore.shared.appIsLocked else {
+ -                        shareLog.info("[Share] onOpenURL deferred — app is locked")
+ -                        pendingURLWhileLocked = url
+ -                        return
+ -                    }
+ -                    if BackupOpenRouter.handle(url) {
+ -                        // .minisbak → restore flow, not the attachment pipeline.
+ -                    } else if ExternalFileImporter.canIngest(url) {
+ -                        ExternalFileImporter.ingest(url, into: shareCoordinator)
+ -                        return
+ -                    }
+ -                    DeepLinkRouter.handle(url: url, shareCoordinator: shareCoordinator)
+ +                    // [T-deeplink-dedupe-lock] One entry with the scene
+ +                    // delegate's path: it drops the second copy of an open and
+ +                    // holds URLs while the app is locked.
+ +                    IncomingURLRouter.shared.receive(url, from: .swiftUI)
+                  }
+                  // Fullscreen immersive WebView for HTML web-app shortcuts.
+                  // Driven by `.openWebAppDeepLink` (posted by DeepLinkRouter

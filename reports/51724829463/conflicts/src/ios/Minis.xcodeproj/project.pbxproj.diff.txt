@@ -1,0 +1,153 @@
+diff --cc src/ios/Minis.xcodeproj/project.pbxproj
+index 3535a6a,e4c3976..0000000
+--- a/src/ios/Minis.xcodeproj/project.pbxproj
++++ b/src/ios/Minis.xcodeproj/project.pbxproj
+@@@ -4556,15 -4101,16 +4627,23 @@@
+  				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+  				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+  				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+++<<<<<<< HEAD
+ +				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ +				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
+ +				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
+++=======
++ 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				LD_RUNPATH_SEARCH_PATHS = (
+  					"$(inherited)",
+  					"@executable_path/Frameworks",
+  				);
+ -				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+ -				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
+ -				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
+  				LIBRARY_SEARCH_PATHS = "$(ISH_LIBS_DIR)";
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				OTHER_LDFLAGS = (
+  					"-lish_emu",
+  					"-lish",
+@@@ -4615,24 -4172,35 +4706,46 @@@
+  				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+  				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+  				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+++<<<<<<< HEAD
+ +				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ +				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
+ +				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
+++=======
++ 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				LD_RUNPATH_SEARCH_PATHS = (
+  					"$(inherited)",
+  					"@executable_path/Frameworks",
+  				);
+ -				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+ -				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
+ -				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
+  				LIBRARY_SEARCH_PATHS = "$(ISH_LIBS_DIR)";
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				OTHER_LDFLAGS = (
+  					"-lish_emu",
+  					"-lish",
+  					"-lfakefs",
+  					"-force_load",
+  					"$(ISH_LIBS_DIR)/libish_aot.a",
+++<<<<<<< HEAD
+ +					"-Wl,-stack_size,0x1000000",
+++=======
++ 					"-weak_framework",
++ 					"ActivityKit",
++ 					"-weak_framework",
++ 					"AppIntents",
++ 					"-weak_framework",
++ 					"WeatherKit",
++ 					"-weak_framework",
++ 					"AlarmKit",
++ 					"-weak_framework",
++ 					"Security",
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				);
+  				OTHER_SWIFT_FLAGS = "";
++ 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "IOS14_NO_VAD $(inherited)";
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SWIFT_EMIT_LOC_STRINGS = YES;
+@@@ -4659,7 -4227,7 +4772,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.ShareExtension;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;
+@@@ -4686,7 -4254,7 +4803,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.ShareExtension;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;
+@@@ -4713,7 -4281,7 +4834,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.FileProvider;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;
+@@@ -4740,7 -4308,7 +4865,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.FileProvider;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;
+@@@ -4767,7 -4335,7 +4896,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.AgentWidget;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;
+@@@ -4794,7 -4362,7 +4927,11 @@@
+  					"@executable_path/Frameworks",
+  					"@executable_path/../../Frameworks",
+  				);
+++<<<<<<< HEAD
+ +				MARKETING_VERSION = 1.16;
+++=======
++ 				MARKETING_VERSION = 1.6.0;
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  				PRODUCT_BUNDLE_IDENTIFIER = com.openminis.app.AgentWidget;
+  				PRODUCT_NAME = "$(TARGET_NAME)";
+  				SKIP_INSTALL = YES;

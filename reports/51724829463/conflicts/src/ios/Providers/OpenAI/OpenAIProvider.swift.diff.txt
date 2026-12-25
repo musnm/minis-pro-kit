@@ -1,0 +1,100 @@
+diff --cc src/ios/Providers/OpenAI/OpenAIProvider.swift
+index d35f99a,cd5383a..0000000
+--- a/src/ios/Providers/OpenAI/OpenAIProvider.swift
++++ b/src/ios/Providers/OpenAI/OpenAIProvider.swift
+@@@ -649,7 -649,7 +649,11 @@@ final class OpenAIProvider: LLMProvide
+              stream: false
+          )
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain(tag: networkTag).data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+  
+          guard (200..<300).contains(statusCode) else {
+@@@ -714,8 -714,17 +718,22 @@@
+          )
+  
+          // [T-ios-stream-connection-reuse] Own session for this stream; see
+++<<<<<<< HEAD
+ +        // `makeStreamingSession()`. Invalidated on every exit path below.
+ +        let (session, byteStream, response, trace) = try await openStream(request)
+++=======
++         // `makeStreamingSession()`. Invalidated on every exit path below so the
++         // connection is torn down rather than returned to a long-lived pool.
++         let session = makeStreamingSession()
++         let byteStream: Compat14AsyncBytes
++         let response: URLResponse
++         do {
++             (byteStream, response) = try await session.compat14Bytes(for: request)
++         } catch {
++             session.finishTasksAndInvalidate()
++             throw error
++         }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+  
+          if !(200..<300).contains(statusCode) {
+@@@ -1094,10 -1067,17 +1112,24 @@@
+              request.timeoutInterval = longer
+          }
+          // [T-ios-stream-connection-reuse] Own session for this stream; see
+++<<<<<<< HEAD
+ +        // `makeStreamingSession()`. This is the agent loop's request path —
+ +        // the one the 22:11 stall (e42a32d37) happened on. Invalidated on
+ +        // every exit path below.
+ +        let (session, byteStream, response, trace) = try await openStream(request)
+++=======
++         // `makeStreamingSession()`. This is the agent loop's request path — the
++         // one the 22:11 stall happened on.
++         let session = makeStreamingSession()
++         let byteStream: Compat14AsyncBytes
++         let response: URLResponse
++         do {
++             (byteStream, response) = try await session.compat14Bytes(for: request)
++         } catch {
++             session.finishTasksAndInvalidate()
++             throw error
++         }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+          // [T-quota-codex-subscription] Passive usage: the Codex backend reports the
+          // subscription's windows on every reply, errors (429) included.
+@@@ -1771,7 -1744,7 +1803,11 @@@
+          }
+          #endif
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await sharedSession(tag: networkTag).data(for: request)
+++=======
++         let (data, response) = try await streamingSession.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let http = response as? HTTPURLResponse
+          return RawPassthroughResult(
+              data: data,
+@@@ -1890,7 -1863,7 +1926,11 @@@
+              // even when the coordinator/CLI budget was 300s. The longer
+              // request timeout on streamingSession lets the generation
+              // finish.
+++<<<<<<< HEAD
+ +            let (data, response) = try await sharedSession(tag: networkTag).data(for: request)
+++=======
++             let (data, response) = try await streamingSession.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+  
+              #if DEBUG
+@@@ -2090,7 -2063,7 +2130,11 @@@
+          // [T-image-gen-timeout] streamingSession (10-min request timeout)
+          // — /images/edits is as slow as /images/generations; the 60s
+          // default on URLSession.shared aborts long edits with -1001.
+++<<<<<<< HEAD
+ +        let (data, response) = try await sharedSession(tag: networkTag).data(for: request)
+++=======
++         let (data, response) = try await streamingSession.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+  
+          #if DEBUG

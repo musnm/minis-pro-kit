@@ -1,0 +1,216 @@
+diff --cc src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+index 5cfc55e,548b7c6..0000000
+--- a/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
++++ b/src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+@@@ -86,28 -78,28 +86,43 @@@ extension ContentView 
+                  // resolves the display string per system language.
+                  Text(LocalizedStringKey(group.label))
+                      .font(.subheadline.weight(.semibold))
+-                     .foregroundStyle(Color(UIColor.secondaryLabel))
++                     .foregroundColor(Color(UIColor.secondaryLabel))
+              }
+              .textCase(nil)
+ +            // [FIX-261103-07] The whole header row is the drop target (and
+ +            // its highlight), not just the label's few points of width.
+ +            .frame(maxWidth: .infinity, alignment: .leading)
+              .background(
+                  RoundedRectangle(cornerRadius: 8, style: .continuous)
+ -                    .fill(dropTargetFolderId == "" ? Color.accentColor.opacity(0.18) : Color.clear)
+ +                    .fill(dropTargetFolderId == Self.dateHeaderDropKey(group.label) ? Color.accentColor.opacity(0.18) : Color.clear)
+              )
+              // Dropping on a date-bucket header moves the sessions OUT of any
+              // folder — the drag gesture works both directions, otherwise
+              // moving out would still require a trip through the menu.
+++<<<<<<< HEAD
+ +            // [FIX-261103-07] A UIKit drop zone inside the header, like the
+ +            // folder card's: SwiftUI's .dropDestination here never fired.
+ +            // [FIX-261103-10] Its area (the whole row, plus the router's
+ +            // tolerance) is decided by FolderDropRouter, highlight included.
+ +            .background {
+ +                // Bleeds into the header's own insets: the whole header row
+ +                // is the target, not just the text line.
+ +                FolderDropZone(role: .dateHeader(key: Self.dateHeaderDropKey(group.label)))
+ +                    .padding(FolderDropZone.headerBleed)
+++=======
++             .compatDropDestinationOfText { sessionIds, _ in
++                 Task { @MainActor in
++                     await ChatStore.shared.setFolder(nil, forSessions: sessionIds)
++                     refreshSessionList()
++                 }
++                 return true
++             } isTargeted: { over in
++                 if over {
++                     dropTargetFolderId = ""
++                 } else if dropTargetFolderId == "" {
++                     dropTargetFolderId = nil
++                 }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              }
+          }
+      }
+@@@ -168,60 -166,40 +183,84 @@@
+          // alone; the accessibility action keeps the card activatable for
+          // AX clients and the debug tap harness.
+          HStack(spacing: 8) {
+++<<<<<<< HEAD
+ +                // [UI-261023-02] Any member running: an arc runs round the
+ +                // tile's border. [UI-261023-05] Folded only - an open group
+ +                // shows its running rows' own spinners - and in the newest
+ +                // running member's avatar colour. The corners keep
+ +                // SessionRow's badges: bottom-trailing for paused,
+ +                // top-trailing red dot for unread - the symbols the user
+ +                // already knows from session rows, in the positions they know
+ +                // them. All of these are collapsed-only: expanded members carry
+ +                // their own indicators, and a header copy would leave the user
+ +                // guessing which row it refers to.
+ +                FolderComposedIcon(glyphs: group.glyphs,
+ +                                   isLoading: group.isCollapsed && group.anyActive,
+ +                                   loadingTint: group.activeTint)
+ +                    .overlay(alignment: .bottomTrailing) {
+ +                        // [PAR-261022-01] Both badges sit on the tile's corner,
+ +                        // ringed in the card's colour, clear of the member
+ +                        // cells (inside, they read as a fifth member).
+ +                        if group.isCollapsed && group.anyAwaitingAnswer {
+ +                            // [FEAT-261026-20] Same rule as the rows: a
+ +                            // question waiting for an answer wins over ⏸.
+++=======
++                 FolderComposedIcon(glyphs: group.glyphs)
++                     // Same overlay corners as SessionRow: spinner ring for
++                     // running, bottom-trailing badge for paused, top-trailing
++                     // red dot for unread — the symbols the user already knows
++                     // from session rows, in the positions they know them.
++                     // Collapsed-only: expanded members carry their own
++                     // indicators, and a header copy would leave the user
++                     // guessing which row it refers to.
++                     .compatOverlay {
++                         if group.isCollapsed && group.anyActive {
++                             SpinningRing(color: group.glyphs.first?.color ?? .gray)
++                                 .frame(width: 42, height: 42)
++                         }
++                     }
++                     .overlay(Group {
++                         if group.isCollapsed && group.anyPaused {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+ +                            ZStack {
+ +                                FolderCardRing()
+ +                                    .frame(width: 14, height: 14)
+ +                                Image(systemName: UserAskPendingIndex.glyph)
+ +                                    .font(.system(size: 9, weight: .bold))
+ +                                    .foregroundStyle(.white)
+ +                                    .frame(width: 12, height: 12)
+ +                                    .background(Color.accentColor, in: Circle())
+ +                            }
+ +                            .offset(x: 6, y: 6)
+ +                            .accessibilityLabel(AppLocalized("Waiting for your answer…"))
+ +                        } else if group.isCollapsed && group.anyPaused {
+                              ZStack {
+ -                                Circle().fill(Color(UIColor.systemBackground))
+ -                                    .frame(width: 16, height: 16)
+ +                                FolderCardRing()
+ +                                    .frame(width: 14, height: 14)
+                                  Image(systemName: "exclamationmark.circle.fill")
+++<<<<<<< HEAD
+ +                                    .font(.system(size: 12))
+ +                                    .foregroundStyle(.orange)
+++=======
++                                     .font(.system(size: 13))
++                                     .foregroundColor(.orange)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                              }
+ -                            .offset(x: 2, y: 2)
+ +                            .offset(x: 6, y: 6)
+                          }
+-                     }
+-                     .overlay(alignment: .topTrailing) {
++                     }, alignment: .bottomTrailing)
++                     .overlay(Group {
+                          if group.isCollapsed && group.anyUnread {
+                              Circle()
+                                  .fill(Color.red)
+                                  .frame(width: 8, height: 8)
+ -                                .offset(x: -1, y: 1)
+ +                                .padding(1.5)
+ +                                .background(FolderCardRing())
+ +                                // [UI-261023-09] 2pt further left and down
+ +                                // than PAR-261022-01's corner (4.5, -4.5).
+ +                                .offset(x: 2.5, y: -2.5)
+                          }
+-                     }
++                     }, alignment: .topTrailing)
+  
+                  VStack(alignment: .leading, spacing: 4) {
+                      // Folder names are user data — verbatim Text, never a
+@@@ -273,15 -247,16 +312,26 @@@
+                          if group.isFolderPinned {
+                              Image(systemName: "pin.fill")
+                                  .font(.system(size: 10))
+-                                 .foregroundStyle(Color(UIColor.tertiaryLabel))
++                                 .foregroundColor(Color(UIColor.tertiaryLabel))
+                          }
+++<<<<<<< HEAD
+ +                        // [T-search-folder-collapse] Result folders fold too
+ +                        // (for the current search only), so the chevron shows
+ +                        // in both modes.
+ +                        Image(systemName: "chevron.down")
+ +                            .font(.system(size: 11, weight: .semibold))
+ +                            .foregroundStyle(Color(UIColor.tertiaryLabel))
+ +                            .rotationEffect(.degrees(group.isCollapsed ? -90 : 0))
+++=======
++                         // [T-search-folder-expand] No fold chevron in a result
++                         // set: folders stay open there, so it would do nothing.
++                         if !searchResultsActive {
++                             Image(systemName: "chevron.down")
++                                 .font(.system(size: 11, weight: .semibold))
++                                 .foregroundColor(Color(UIColor.tertiaryLabel))
++                                 .rotationEffect(.degrees(group.isCollapsed ? -90 : 0))
++                         }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                      }
+                  }
+              }
+@@@ -363,6 -323,20 +413,23 @@@
+          // ScrollViewReader anchor for the mini-bar's "back to header" jump.
+          .id("folderHeader-\(group.folderId ?? "")")
+          .listRowInsets(EdgeInsets())
+++<<<<<<< HEAD
+++=======
++         .compatDropDestinationOfText { sessionIds, _ in
++             guard let fid = group.folderId else { return false }
++             Task { @MainActor in
++                 await ChatStore.shared.setFolder(fid, forSessions: sessionIds)
++                 refreshSessionList()
++             }
++             return true
++         } isTargeted: { over in
++             if over {
++                 dropTargetFolderId = group.folderId
++             } else if dropTargetFolderId == group.folderId {
++                 dropTargetFolderId = nil
++             }
++         }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          .contextMenu {
+              if let fid = group.folderId, let folder = folders.first(where: { $0.id == fid }) {
+                  Button {
+@@@ -389,16 -363,13 +456,20 @@@
+                      renameFolderDesc = folder.desc ?? ""
+                      folderToRename = folder
+                  } label: {
+++<<<<<<< HEAD
+ +                    Label("Edit Group", systemImage: "square.and.pencil")
+++=======
++                     Label(LKey("Rename Group"), systemImage: "square.and.pencil")
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+                  Button {
+                      newChatInFolder(fid)
+                  } label: {
+-                     Label("New Chat in Group", systemImage: "plus.bubble")
++                     Label(LKey("New Chat in Group"), systemImage: "plus.bubble")
+                  }
+ +                // [FIX-261104-32] No auto-grouping switch in this menu: the
+ +                // group's own switch is in the new-group form and in Edit
+ +                // Group ([FIX-261108-01]). The bolt on the group card stays.
+                  Divider()
+                  // Dissolve is deliberately NOT destructive-tinted: it touches
+                  // no user data (sessions move back to the main list). Tinting

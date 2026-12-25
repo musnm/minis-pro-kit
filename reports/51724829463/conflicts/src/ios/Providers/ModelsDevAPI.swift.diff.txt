@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/ModelsDevAPI.swift
+index 14a2645,9401bf7..0000000
+--- a/src/ios/Providers/ModelsDevAPI.swift
++++ b/src/ios/Providers/ModelsDevAPI.swift
+@@@ -761,7 -705,7 +761,11 @@@ enum ModelsDevAPI 
+              guard let url = URL(string: sourceURL) else { return }
+              var request = URLRequest(url: url)
+              request.timeoutInterval = 15
+++<<<<<<< HEAD
+ +            let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++             let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                  logger.error("models.dev HTTP error: \((response as? HTTPURLResponse)?.statusCode ?? -1)")
+                  return

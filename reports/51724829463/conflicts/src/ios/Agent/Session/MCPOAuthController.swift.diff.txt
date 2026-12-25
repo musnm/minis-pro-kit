@@ -1,0 +1,53 @@
+diff --cc src/ios/Agent/Session/MCPOAuthController.swift
+index acd0d21,5d041c5..0000000
+--- a/src/ios/Agent/Session/MCPOAuthController.swift
++++ b/src/ios/Agent/Session/MCPOAuthController.swift
+@@@ -498,23 -462,11 +498,27 @@@ final class MCPOAuthController: NSObjec
+          req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+          req.httpBody = form.map { "\($0.key)=\(Self.formEncode($0.value))" }
+              .joined(separator: "&").data(using: .utf8)
+++<<<<<<< HEAD
+ +        let (data, resp) = try await NetworkSessionFactory.plain(tag: NetworkScope.mcp.tag).data(for: req)
+++=======
++         let (data, resp) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          guard let http = resp as? HTTPURLResponse, http.statusCode < 400 else {
+ -            let body = String(data: data, encoding: .utf8)?.prefix(200) ?? ""
+ -            logger.error("[Authorize] '\(server)' token exchange HTTP \((resp as? HTTPURLResponse)?.statusCode ?? -1)")
+ -            throw OAuthError.exchangeFailed(AppLocalized("Token exchange failed: \(String(body))"))
+ +            let status = (resp as? HTTPURLResponse)?.statusCode ?? -1
+ +            // [T-mcp-oauth-signin] The error code decides what happens next,
+ +            // so it is read instead of being shown as a raw body.
+ +            switch MCPOAuthSignInLogic.tokenFailure(body: data, status: status) {
+ +            case .clientRejected:
+ +                logger.error("[Authorize] '\(server)' token exchange HTTP \(status): the client was rejected")
+ +                throw OAuthError.clientRejected
+ +            case .grantRejected:
+ +                logger.error("[Authorize] '\(server)' token exchange HTTP \(status): invalid_grant - tokens cleared")
+ +                Self.signOut(server: server)
+ +                throw OAuthError.grantRejected
+ +            case .other(let detail):
+ +                logger.error("[Authorize] '\(server)' token exchange HTTP \(status)")
+ +                throw OAuthError.exchangeFailed(AppLocalized("Token exchange failed: \(detail)"))
+ +            }
+          }
+          guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                let access = obj["access_token"] as? String else {
+@@@ -910,13 -614,7 +914,17 @@@ extension MCPOAuthController: SFSafariV
+  extension MCPOAuthController: ASWebAuthenticationPresentationContextProviding {
+      nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+          MainActor.assumeIsolated {
+++<<<<<<< HEAD
+ +            #if os(iOS)
+ +            UIApplication.shared.connectedScenes
+ +                .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+ +                .first ?? ASPresentationAnchor()
+ +            #else
+ +            NSApplication.shared.keyWindow ?? ASPresentationAnchor()
+ +            #endif
+++=======
++             Compat14AppWindow.key ?? ASPresentationAnchor()
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          }
+      }
+  }

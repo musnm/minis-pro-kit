@@ -1,0 +1,55 @@
+diff --cc src/ios/Views/Chat/ToolLiveSheet.swift
+index 19213e8,cf0836e..0000000
+--- a/src/ios/Views/Chat/ToolLiveSheet.swift
++++ b/src/ios/Views/Chat/ToolLiveSheet.swift
+@@@ -864,28 -835,15 +871,32 @@@ extension FloatingToolBar 
+                  // preview off. Mounted here, not inside ToolPreviewThumbnail,
+                  // because that view renders itself again for a sub agent's
+                  // inner tool and the menus would nest.
+-                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 8))
++                 .compatContextMenuPreviewShape(RoundedRectangle(cornerRadius: 8))
+                  .contextMenu {
+++<<<<<<< HEAD
+ +                    // [UI-261025-08] Move to the other side - the same switch
+ +                    // as the drag. Worded and drawn by the physical side it
+ +                    // lands on (the label is computed from the layout
+ +                    // direction; the arrow glyph mirrors with it).
+ +                    let toRight = !trailing != rightToLeft
+ +                    Button {
+ +                        Self.setToolPreviewTrailing(!trailing)
+ +                    } label: {
+ +                        Label(toRight ? AppLocalized("Move Preview to Right") : AppLocalized("Move Preview to Left"),
+ +                              systemImage: trailing ? "arrow.left.to.line" : "arrow.right.to.line")
+ +                    }
+ +                    Button(role: .destructive) {
+++=======
++                     CompatRoleButton(.destructive) {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                          Self.closeToolPreview()
+                      } label: {
+-                         Label(AppLocalized("Close Preview Window"), systemImage: "eye.slash")
++                         Label(LKey("Close Preview Window"), systemImage: "eye.slash")
+                      }
+                  }
+ -                .offset(x: 10)
+ +                // 10 pt in from its side, plus the drag towards the other one.
+ +                .offset(x: sideSign * (Self.thumbnailSideInset + previewDragOffset))
+ +                .highPriorityGesture(previewSideDrag(trailing: trailing, rightToLeft: rightToLeft))
+              }
+          }
+          .animation(.easeInOut(duration: 0.15), value: idx)
+@@@ -971,12 -877,9 +982,12 @@@ private struct CopyableURLCapsule: Vie
+      @State private var showCopied = false
+  
+      var body: some View {
+ -        Text(showCopied ? "Copied!" : url)
+ +        // [T-copied-bang-ios] Both branches are Strings, so neither goes through
+ +        // SwiftUI's key lookup: the label is localized explicitly (the catalog's
+ +        // existing "Copied" key) and the URL is shown verbatim.
+ +        Text(showCopied ? AppLocalized("Copied") : url)
+              .font(.system(size: 12, weight: showCopied ? .semibold : .regular))
+-             .foregroundStyle(showCopied ? Color.white : Color(white: 0.35))
++             .foregroundColor(showCopied ? Color.white : Color(white: 0.35))
+              .lineLimit(1)
+              .truncationMode(.middle)
+              .padding(.horizontal, 10)

@@ -1,0 +1,237 @@
+diff --cc src/ios/Views/ContentView/ContentView+FAB.swift
+index ee60a73,bdb8c7a..0000000
+--- a/src/ios/Views/ContentView/ContentView+FAB.swift
++++ b/src/ios/Views/ContentView/ContentView+FAB.swift
+@@@ -348,101 -232,135 +348,232 @@@ extension ContentView 
+          fabRowContent
+      }
+  
+ +    /// [UI-261024-01] Space between the two buttons of the group, and
+ +    /// between the expanded search bar and the new-chat button.
+ +    private static let fabGroupSpacing: CGFloat = 12
+ +    /// How far (points, including the fling) the group has to be dragged
+ +    /// towards the other edge to move there.
+ +    private static let fabGroupSwitchDistance: CGFloat = 140
+ +
+ +    /// [UI-261025-09] The floating buttons along the bottom of the list
+ +    /// column (not in iPhone Duo's vertical bar, which uses bottom-bar items -
+ +    /// FIX-261027-01): new chat
+ +    /// in one bottom corner - the trailing one by default, the leading one if
+ +    /// the user dragged it there (`fabOnLeft`, "on the leading edge") - and
+ +    /// search in the other, as the floating buttons on iPhone were before
+ +    /// UI-261024-01 stacked them. While searching, the search bar fills the
+ +    /// row beside new chat. Both stay inside the column: aligned to its
+ +    /// leading / trailing edge and padded by the system margin, inside the
+ +    /// safe area, so they mirror in right-to-left and never cross the
+ +    /// boundary line.
+ +    /// - Dragging new chat towards the other edge moves it there and search
+ +    ///   to this one (`fabGroupDrag`); only new chat follows the finger.
+ +    /// - The List's bottom inset (this row lives in its `safeAreaInset`) is
+ +    ///   the row's height, so the last rows scroll clear of it, and the inset
+ +    ///   follows the keyboard.
+ +    /// - On a half-folded iPhone Duo the row moves a little off the hinge
+ +    ///   (`avoidingFold`).
+ +    ///
+ +    /// Every closure captures Bindings or the `fabActions` channel only, never
+ +    /// `self` - see `fabCircleSurface` ([T-ios-crash-objectdestroy-fab-uaf]).
+      @ViewBuilder
+      private var fabRowContent: some View {
+++<<<<<<< HEAD
+ +        let showsSearch = !sessions.isEmpty
+ +        let newChat = newChatFAB
+ +            .offset(x: fabDragOffset)
+ +            .simultaneousGesture(fabGroupDrag)
+ +        HStack(spacing: Self.fabGroupSpacing) {
+ +            if fabOnLeft { newChat }
+ +            if showsSearch && showSearchBar {
+ +                searchBar
+ +                    .transition(.asymmetric(
+ +                        insertion: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity),
+ +                        removal: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity)
+ +                    ))
+ +            } else {
+ +                if showsSearch && fabOnLeft { Spacer(minLength: 0) }
+ +                if showsSearch {
+ +                    searchFAB
+ +                        .transition(.scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
+ +                }
+ +                if !(showsSearch && fabOnLeft) { Spacer(minLength: 0) }
+++=======
++         ZStack {
++             // New chat FAB (draggable)
++             DraggableFAB(
++                 fabOnLeft: $fabOnLeft,
++                 dragOffset: $fabDragOffset,
++                 didDrag: $fabDidDrag
++             ) { [fabActions] in
++                 // [T-ios-crash-objectdestroy-fab-uaf] Capture ONLY the channel,
++                 // never self. The drag guard moved to the receiver, which reads
++                 // the live @State rather than a captured copy.
++                 fabActions.send(.newChat)
++             } label: {
++                 Self.fabCircleSurface(
++                     tint: Self.newChatGlassTint,
++                     fallbackFill: Self.newChatBrandColor,
++                     fallbackShadowOpacity: 0.2
++                 ) {
++                     Image(systemName: {
++                         if #available(iOS 17.0, *) { return "bubble.left.and.text.bubble.right" }
++                         return "plus.message.fill"
++                     }())
++                         .font(.system(size: 22, weight: .semibold))
++                         .foregroundColor(Self.newChatIconColor)
++                 }
++                     .contextMenu {
++                         let groups = Array(ProviderConfigStore.shared.config.modelGroups.prefix(10))
++                         if !groups.isEmpty {
++                             Section(header: Text(LKey("New Chat with Group"))) {
++                                 ForEach(groups) { group in
++                                     Button { [fabActions] in
++                                         fabActions.send(.newChatInGroup(group.id))
++                                     } label: {
++                                         Label(group.name, systemImage: "square.stack.3d.up")
++                                     }
++                                 }
++                             }
++                         }
++                     }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              }
+ +            if !fabOnLeft { newChat }
+ +        }
+ +        .frame(maxWidth: .infinity)
+ +        .padding(.horizontal)
+ +        .avoidingFold()
+ +        // [T-tts-capsule-home-fab] The read-aloud capsule rests in a bottom
+ +        // corner too. Inside a chat the input bar and scroll buttons are
+ +        // registered obstacles and lift it clear; on the home list nothing
+ +        // was, so every return to the list dropped the capsule onto a FAB.
+ +        // The whole row is the obstacle.
+ +        .capsuleProtectedFrame("homeFAB")
+ +        .padding(.bottom)
+ +    }
+  
+++<<<<<<< HEAD
+ +    /// The new-chat button: tap opens a new chat, long press offers the
+ +    /// model groups.
+ +    private var newChatFAB: some View {
+ +        Self.fabCircleSurface(
+ +            tint: Self.newChatGlassTint,
+ +            fallbackFill: Self.newChatBrandColor,
+ +            fallbackShadowOpacity: 0.2
+ +        ) {
+ +            Image(systemName: {
+ +                if #available(iOS 17.0, *) { return "bubble.left.and.text.bubble.right" }
+ +                return "plus.message.fill"
+ +            }())
+ +                .font(.system(size: 22, weight: .semibold))
+ +                .foregroundStyle(Self.newChatIconColor)
+ +        }
+ +        .frame(width: 56, height: 56)
+ +        .contextMenu {
+ +            let groups = Array(ProviderConfigStore.shared.config.modelGroups.prefix(10))
+ +            // ForEach stores its content closure: hand it the channel, not
+ +            // `self` (a reference to `fabActions` inside it would capture the
+ +            // whole ContentView).
+ +            let actions = fabActions
+ +            if !groups.isEmpty {
+ +                Section(AppLocalized("New Chat with Group")) {
+ +                    ForEach(groups) { group in
+ +                        Button { [actions] in
+ +                            actions.send(.newChatInGroup(group.id))
+ +                        } label: {
+ +                            Label(group.name, systemImage: "square.stack.3d.up")
+ +                        }
+ +                    }
+++=======
++             // Search FAB or inline search bar (hidden when no sessions)
++             if !sessions.isEmpty {
++                 if showSearchBar {
++                     // Inline search bar — fills space between edges, leaving room for New Chat
++                     GeometryReader { geo in
++                         let fabSize: CGFloat = 56
++                         let edgePad: CGFloat = 16
++                         let gap: CGFloat = 10
++                         let barX: CGFloat = fabOnLeft
++                             ? edgePad + fabSize + gap
++                             : edgePad
++                         let barWidth: CGFloat = geo.size.width - edgePad * 2 - fabSize - gap
++ 
++                         HStack(spacing: 8) {
++                             Image(systemName: "magnifyingglass")
++                                 .font(.system(size: 15, weight: .medium))
++                                 .foregroundColor(.secondary)
++                             TextField(AppLocalized("Search chats..."), text: $searchText)
++                                 .textFieldStyle(.plain)
++                                 .autocorrectionDisabled()
++                                 .compat14Focused($searchFocused)
++                                 .onChange(of: searchText) { _ in scheduleSearch() }
++                             searchClearButton
++                         }
++                         // [T-ios-search-bar-glass-hit-hole] Trailing padding is
++                         // trimmed to 8 so the X button's 32pt-wide target sits
++                         // closer to the capsule edge instead of behind 18pt of
++                         // dead space (the button keeps its own internal
++                         // padding, so the glyph barely moves). Leading stays 18
++                         // — that side holds the magnifier and needs the inset.
++                         .padding(.leading, 18)
++                         .padding(.trailing, 8)
++                         .frame(width: barWidth, height: fabSize)
++                         .modifier(SearchBarSurface())
++                         // [T-ios-search-bar-glass-hit-hole] `glassEffect(in:)`
++                         // RENDERS a capsule but contributes no hit region of
++                         // its own, and this row sits in a `safeAreaInset` over
++                         // the session List — an inset does not swallow touches
++                         // where it has nothing hit-testable. So every point of
++                         // the bar not covered by a real control (icon,
++                         // TextField, X button) passed the touch straight
++                         // through to the cell scrolling underneath and opened
++                         // whatever session or folder was there.
++                         //
++                         // Declaring the capsule's shape restores the hit region
++                         // to match what is drawn. NOTE this is necessary but
++                         // not sufficient on its own: verified on device that
++                         // the capsule still cannot fully consume taps (the
++                         // a11y tree exposes no element for it, only its
++                         // children), so the durable part of this fix is the
++                         // enlarged, explicitly-shaped X target in
++                         // `searchClearButton` — that is what the user actually
++                         // aims at, and it now hits at all four corners.
++                         .contentShape(Capsule())
++                         .modifier(FABGlassMorphID(namespace: fabGlassNamespace))
++                         .position(x: barX + barWidth / 2, y: fabSize / 2)
++                     }
++                     .transition(.asymmetric(
++                         insertion: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity),
++                         removal: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity)
++                     ))
++                     .onAppear { searchFocused = true }
++                 } else {
++                     // Search FAB (draggable, inverted side)
++                     DraggableFAB(
++                         fabOnLeft: $fabOnLeft,
++                         dragOffset: $searchDragOffset,
++                         didDrag: $searchDidDrag,
++                         inverted: true
++                     ) { [fabActions] in
++                         fabActions.send(.openSearch)
++                     } label: {
++                         Self.fabCircleSurface(
++                             tint: nil,
++                             fallbackFill: Color(UIColor.secondarySystemBackground),
++                             fallbackShadowOpacity: 0.15
++                         ) {
++                             Image(systemName: "magnifyingglass")
++                                 .font(.system(size: 22, weight: .semibold))
++                                 .foregroundColor(Color(UIColor.label))
++                         }
++                             .modifier(FABGlassMorphID(namespace: fabGlassNamespace))
++                     }
++                     .transition(.asymmetric(
++                         insertion: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity),
++                         removal: .scale(scale: 0.85, anchor: fabOnLeft ? .leading : .trailing).combined(with: .opacity)
++                     ))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+              }
+          }

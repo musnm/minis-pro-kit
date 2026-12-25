@@ -1,0 +1,28 @@
+diff --cc src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift
+index 636d032,511e533..0000000
+--- a/src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift
++++ b/src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift
+@@@ -116,7 -116,7 +116,11 @@@ final class KimiOAuthManager: Observabl
+          // live endpoint 2026-07-23.)
+          request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+          request.httpBody = Self.formEncode(["client_id": clientID])
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+              let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+              let bodyErr = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error_description"] as? String
+@@@ -255,7 -246,7 +259,11 @@@
+          request.httpMethod = "POST"
+          request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+          request.httpBody = Self.formEncode(params)
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let httpOK = (200..<300).contains((response as? HTTPURLResponse)?.statusCode ?? -1)
+          let json = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+          return (json, httpOK)

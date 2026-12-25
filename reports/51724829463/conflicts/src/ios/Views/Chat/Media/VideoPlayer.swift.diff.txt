@@ -1,0 +1,31 @@
+diff --cc src/ios/Views/Chat/Media/VideoPlayer.swift
+index 4afbc98,4dda242..0000000
+--- a/src/ios/Views/Chat/Media/VideoPlayer.swift
++++ b/src/ios/Views/Chat/Media/VideoPlayer.swift
+@@@ -220,20 -217,10 +220,25 @@@ struct MinisVideoFullscreenPlayer: Vie
+                              dragOffset = ty > 0 ? ty : ty * 0.3
+                          }
+                          .onEnded { value in
+ -                            if dragOffset > dismissThreshold * 0.5 {
+ +                            // [FEAT-261108-03] A long pull floats the video
+ +                            // (FloatingPullRules); otherwise as before.
+ +                            switch FloatingPullRules.outcome(pulled: dragOffset,
+ +                                                             dismissThreshold: dismissThreshold * 0.5,
+ +                                                             containerHeight: UIScreen.main.bounds.height,
+ +                                                             floatAllowed: canFloatByPull) {
+ +                            case .float:
+ +                                floatVideo()
+ +                                // Could not float after all: spring back.
+ +                                if !handedOff { withAnimation(.spring(response: 0.3)) { dragOffset = 0 } }
+ +                            case .dismiss:
+                                  player?.pause()
+++<<<<<<< HEAD
+ +                                dismiss()
+ +                            case .stay:
+++=======
++                                 presentationMode.wrappedValue.dismiss()
++                             } else {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                                  withAnimation(.spring(response: 0.3)) {
+                                      dragOffset = 0
+                                  }

@@ -1,0 +1,52 @@
+diff --cc src/ios/Providers/Antigravity/AntigravityProvider.swift
+index 6453f25,e932390..0000000
+--- a/src/ios/Providers/Antigravity/AntigravityProvider.swift
++++ b/src/ios/Providers/Antigravity/AntigravityProvider.swift
+@@@ -43,7 -40,7 +43,11 @@@ final class AntigravityProvider: LLMPro
+          logFullRequest(request)
+          #endif
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain(tag: networkTag).data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          try checkHTTPResponse(response, data: data)
+  
+          let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+@@@ -72,7 -69,7 +76,11 @@@
+          logFullRequest(request)
+          #endif
+  
+++<<<<<<< HEAD
+ +        let (bytes, response) = try await NetworkSessionFactory.plain(tag: networkTag).bytes(for: request)
+++=======
++         let (bytes, response) = try await URLSession.shared.compat14Bytes(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          try await checkStreamHTTPResponse(response, bytes: bytes)
+  
+          return AsyncThrowingStream { continuation in
+@@@ -158,7 -144,7 +166,11 @@@
+          logFullRequest(request)
+          #endif
+  
+++<<<<<<< HEAD
+ +        let (bytes, response) = try await NetworkSessionFactory.plain(tag: networkTag).bytes(for: request)
+++=======
++         let (bytes, response) = try await URLSession.shared.compat14Bytes(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          try await checkStreamHTTPResponse(response, bytes: bytes)
+  
+          return AsyncThrowingStream { continuation in
+@@@ -232,7 -207,7 +244,11 @@@
+          logFullRequest(request)
+          #endif
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain(tag: networkTag).data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          try checkHTTPResponse(response, data: data)
+  
+          let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]

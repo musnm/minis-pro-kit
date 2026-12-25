@@ -1,0 +1,234 @@
+diff --cc src/ios/Views/Settings/AppearanceSettingsView.swift
+index 82429de,c816c38..0000000
+--- a/src/ios/Views/Settings/AppearanceSettingsView.swift
++++ b/src/ios/Views/Settings/AppearanceSettingsView.swift
+@@@ -501,124 -409,58 +501,158 @@@ struct AppearanceSettingsView: View 
+                  Text("Scale fonts for chat input, message content, and general app text. Changes apply immediately.")
+              }
+  
+ -            if UIApplication.shared.supportsAlternateIcons {
+ -                Section {
+ -                    ForEach(iconOptions) { option in
+ -                        Button {
+ -                            guard appIconMode != option.id else { return }
+ -                            appIconMode = option.id
+ -                            UIApplication.shared.setAlternateIconName(option.iconName) { error in
+ -                                if let error = error {
+ -                                    print("[AppIcon] Failed to set icon: \(error.localizedDescription)")
+ -                                }
+ -                            }
+ +            // [UI-261108-03] App icon and language are long lists, so each has
+ +            // its own page; this page shows the current choice.
+ +            Section {
+ +                #if os(iOS)
+ +                if UIApplication.shared.supportsAlternateIcons {
+ +                    NavigationLink {
+ +                        AppIconPickerView()
+ +                    } label: {
+ +                        LabeledContent {
+ +                            Text(LocalizedStringKey(currentIcon.title))
+                          } label: {
+++<<<<<<< HEAD
+ +                            Text("App Icon")
+++=======
++                             HStack(spacing: 14) {
++                                 if let img = UIImage(named: option.imageName) {
++                                     Image(uiImage: img)
++                                         .resizable()
++                                         .aspectRatio(contentMode: .fill)
++                                         .frame(width: 60, height: 60)
++                                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
++                                         .overlay(
++                                             RoundedRectangle(cornerRadius: 14, style: .continuous)
++                                                 .stroke(Color.primary.opacity(0.15), lineWidth: 0.5)
++                                         )
++                                 }
++                                 VStack(alignment: .leading, spacing: 2) {
++                                     // `option.title` / `option.subtitle` are fixed English
++                                     // keys ("Automatic", "Light", "Always light", etc.).
++                                     // Wrap in LocalizedStringKey so the catalog lookup kicks
++                                     // in — Text(String) would render them verbatim.
++                                     Text(LocalizedStringKey(option.title))
++                                         .foregroundColor(.primary)
++                                     Text(LocalizedStringKey(option.subtitle))
++                                         .font(.caption)
++                                         .foregroundColor(.secondary)
++                                 }
++                                 Spacer()
++                                 if appIconMode == option.id {
++                                     Image(systemName: "checkmark.circle.fill")
++                                         .foregroundColor(.blue)
++                                         .font(.title3)
++                                 }
++                             }
++                             .padding(.vertical, 4)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+ +                        }
+ +                    }
+ +                }
+ +                #endif
+ +                NavigationLink {
+ +                    LanguagePickerView()
+ +                } label: {
+ +                    LabeledContent {
+ +                        // The System row's name is localized; the others are native names.
+ +                        currentLanguage.id.isEmpty ? Text("System") : Text(verbatim: currentLanguage.name)
+ +                    } label: {
+ +                        Text("Language")
+ +                    }
+ +                }
+ +            }
+ +
+ +
+ +        }
+ +        .navigationTitle("Appearance")
+ +        .navigationBarTitleDisplayMode(.inline)
+ +        #if os(iOS)
+ +        .background(InteractivePopGestureDisabler())
+ +        #endif
+ +    }
+ +
+ +}
+ +
+ +#if os(iOS)
+ +private let appIconOptions: [AppIconOption] = [
+ +    AppIconOption(id: 0, title: "Automatic", subtitle: "Follows system", iconName: nil, imageName: "AlternateIcons/AppIcon-Light"),
+ +    AppIconOption(id: 1, title: "Light", subtitle: "Always light", iconName: "AppIcon-Light", imageName: "AlternateIcons/AppIcon-Light"),
+ +    AppIconOption(id: 2, title: "Dark", subtitle: "Always dark", iconName: "AppIcon-Dark", imageName: "AlternateIcons/AppIcon-Dark"),
+ +    AppIconOption(id: 3, title: "Light (Legacy)", subtitle: "Classic light icon", iconName: "AppIcon-LegacyLight", imageName: "AlternateIcons/AppIcon-LegacyLight"),
+ +    AppIconOption(id: 4, title: "Dark (Legacy)", subtitle: "Classic dark icon", iconName: "AppIcon-LegacyDark", imageName: "AlternateIcons/AppIcon-LegacyDark"),
+ +]
+ +
+ +/// [UI-261108-03] Settings > Appearance > App Icon.
+ +private struct AppIconPickerView: View {
+ +    @AppStorage("appIconMode") private var appIconMode: Int = 0
+ +
+ +    var body: some View {
+ +        SettingsList {
+ +            Section {
+ +                ForEach(appIconOptions) { option in
+ +                    Button {
+ +                        guard appIconMode != option.id else { return }
+ +                        appIconMode = option.id
+ +                        UIApplication.shared.setAlternateIconName(option.iconName) { error in
+ +                            if let error = error {
+ +                                print("[AppIcon] Failed to set icon: \(error.localizedDescription)")
+ +                            }
+ +                        }
+ +                    } label: {
+ +                        HStack(spacing: 14) {
+ +                            if let img = UIImage(named: option.imageName) {
+ +                                Image(uiImage: img)
+ +                                    .resizable()
+ +                                    .aspectRatio(contentMode: .fill)
+ +                                    .frame(width: 60, height: 60)
+ +                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+ +                                    .overlay(
+ +                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+ +                                            .stroke(Color.primary.opacity(0.15), lineWidth: 0.5)
+ +                                    )
+ +                            }
+ +                            VStack(alignment: .leading, spacing: 2) {
+ +                                // `option.title` / `option.subtitle` are fixed English
+ +                                // keys ("Automatic", "Light", "Always light", etc.).
+ +                                // Wrap in LocalizedStringKey so the catalog lookup kicks
+ +                                // in — Text(String) would render them verbatim.
+ +                                Text(LocalizedStringKey(option.title))
+ +                                    .foregroundStyle(.primary)
+ +                                Text(LocalizedStringKey(option.subtitle))
+ +                                    .font(.caption)
+ +                                    .foregroundStyle(.secondary)
+ +                            }
+ +                            Spacer()
+ +                            if appIconMode == option.id {
+ +                                Image(systemName: "checkmark.circle.fill")
+ +                                    .foregroundStyle(.blue)
+ +                                    .font(.title3)
+ +                            }
+                          }
+ +                        .padding(.vertical, 4)
+                      }
+ -                } header: {
+ -                    Text("App Icon")
+ -                } footer: {
+ -                    Text("\"Automatic\" uses the system icon which adapts to Dark Mode on iOS 18+.")
+ +                    // The list tints a button's whole label; the rows are text, not links.
+ +                    .tint(.primary)
+                  }
+ +            } footer: {
+ +                Text("\"Automatic\" uses the system icon which adapts to Dark Mode on iOS 18+.")
+              }
+ +        }
+ +        .navigationTitle("App Icon")
+ +        .navigationBarTitleDisplayMode(.inline)
+ +    }
+ +}
+ +#endif
+  
+ +/// [UI-261108-03] Settings > Appearance > Language. Picking a language rebuilds
+ +/// the whole app, which then reopens Settings on the Appearance page.
+ +/// Internal (not private) so the Mac's `appearance/language` route can open it.
+ +struct LanguagePickerView: View {
+ +    @AppStorage("appLanguage") private var appLanguage: String = ""
+ +
+ +    var body: some View {
+ +        SettingsList {
+              Section {
+                  ForEach(supportedLanguages) { lang in
+                      Button {
+@@@ -657,33 -491,39 +691,37 @@@
+                              } else {
+                                  Image(systemName: "globe")
+                                      .font(.title3)
+-                                     .foregroundStyle(.secondary)
++                                     .foregroundColor(.secondary)
+                                      .frame(width: 28)
+                              }
+++<<<<<<< HEAD
+ +                            // "System" is the one name shown in the current language.
+ +                            (lang.id.isEmpty ? Text("System") : Text(verbatim: lang.name))
+ +                                .foregroundStyle(.primary)
+++=======
++                             Text(lang.name)
++                                 .foregroundColor(.primary)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                              Spacer()
+                              if appLanguage == lang.id {
+                                  Image(systemName: "checkmark")
+-                                     .foregroundStyle(.blue)
+-                                     .fontWeight(.semibold)
++                                     .foregroundColor(.blue)
+                              }
+                          }
+ +                        .contentShape(Rectangle())
+                      }
+ +                    .tint(.primary)
+ +                    .settingsRowButton()
+                  }
+ -            } header: {
+ -                Text("Language")
+              } footer: {
+                  Text("Override the display language for this app. \"System\" follows your device language.")
+ +                #if os(macOS)
+ +                Text("Minis uses the new language the next time it starts.")
+ +                #endif
+              }
+ -
+          }
+ -        .navigationTitle("Appearance")
+ +        .navigationTitle("Language")
+          .navigationBarTitleDisplayMode(.inline)
+ -        .background(InteractivePopGestureDisabler())
+ -    }
+ -
+ -    /// UserDefaults-backed binding (not @AppStorage: the key is read at
+ -    /// title-generation time in AIChatViewModel, so a plain defaults write is
+ -    /// the single source of truth).
+ -    private var autoGroupingBinding: Binding<Bool> {
+ -        Binding(
+ -            get: { UserDefaults.standard.bool(forKey: "autoGroupingEnabled") },
+ -            set: { UserDefaults.standard.set($0, forKey: "autoGroupingEnabled") }
+ -        )
+      }
+  }
+  

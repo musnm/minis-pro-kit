@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift
+index 22f532d,ea706c7..0000000
+--- a/src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift
++++ b/src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift
+@@@ -59,7 -54,7 +59,11 @@@ enum OpenRouterModelsAPI 
+          request.setValue("Minis App", forHTTPHeaderField: "X-Title")
+          logger.info("Fetching OpenRouter models \(path)")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let http = response as? HTTPURLResponse
+          let statusCode = http?.statusCode ?? -1
+  

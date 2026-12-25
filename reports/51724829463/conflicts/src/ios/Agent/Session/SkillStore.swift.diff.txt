@@ -1,0 +1,16 @@
+diff --cc src/ios/Agent/Session/SkillStore.swift
+index d359e1b,1f6bbd0..0000000
+--- a/src/ios/Agent/Session/SkillStore.swift
++++ b/src/ios/Agent/Session/SkillStore.swift
+@@@ -2157,7 -1974,7 +2157,11 @@@ Do not create extraneous files: README.
+              var request = URLRequest(url: url)
+              request.setValue("application/vnd.github.v3+json", forHTTPHeaderField: "Accept")
+              do {
+++<<<<<<< HEAD
+ +                let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++                 let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  guard let httpResp = response as? HTTPURLResponse else {
+                      lastReason = "GitHub contents API non-HTTP response for \(apiURL)"
+                      continue

@@ -1,0 +1,115 @@
+diff --cc src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+index 18b2106,acc4245..0000000
+--- a/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
++++ b/src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+@@@ -192,67 -137,51 +192,88 @@@ struct ChatSendButton: View 
+                  // and the label says which one the user is stopping.
+                  // [T-stop-mode-longpress] Tap stops; long-press picks between
+                  // stopping at once and confirming first.
+ -                stopModeMenu(primaryAction: {
+ -                    // [T-scheduled-stop-confirm] Stop now also cancels this
+ -                    // conversation's scheduled tasks (see AIChatViewModel.cancel),
+ -                    // which is a bigger, less reversible action than stopping a
+ -                    // reply — a loop the user set up hours ago disappears, so that
+ -                    // stronger warning wins over the plain one below.
+ -                    // [T-stop-confirm] Otherwise the plain "Stop this task?"
+ -                    // confirmation, unless Confirm Before Stopping is off.
+ -                    switch StopConfirmPolicy.onTap(hasLiveScheduled: hasLiveScheduled,
+ -                                                   confirmEnabled: confirmBeforeStopping) {
+ -                    case .confirmScheduled:
+ -                        showScheduledStopConfirm = true
+ -                    case .confirmStop:
+ -                        stopConfirmOpenedWhileProcessing = vm.isProcessing
+ -                        stopConfirmEndCount = processingEndCount
+ -                        showStopConfirm = true
+ -                    case .stopNow:
+ -                        // [T-subagent-stop-from-own-page] On a sub agent's page this
+ -                        // stops it the way its card does, not with a raw cancel().
+ -                        vm.stopByUser()
+ +                // [FEAT-261027-13] For a second after a send or queue the
+ +                // button takes no tap and no long-press: shown dimmed (the
+ +                // send went through, the button is not ready yet) at the same
+ +                // size, and redrawn by the timeline at the deadline. The tap
+ +                // also checks the clock itself, in case the dimmed frame was
+ +                // never drawn.
+ +                TimelineView(.explicit(StopTapGuard.refreshDates(now: Date(), until: vm.stopTapLockedUntil))) { _ in
+ +                    let stopLocked = StopTapGuard.isLocked(now: Date(), until: vm.stopTapLockedUntil)
+ +                    stopModeMenu(primaryAction: {
+ +                        guard !StopTapGuard.isLocked(now: Date(), until: vm.stopTapLockedUntil) else {
+ +                            minisLogger.info("[StopTapGuard] stop tapped within \(StopTapGuard.window)s of a send; ignored")
+ +                            return
+ +                        }
+ +                        // [T-stop-scope] With sub agents or scheduled tasks besides
+ +                        // the turn, "stop" can mean two things, so ask which —
+ +                        // whatever the setting (the scheduled-task warning it
+ +                        // replaces was never optional either). Not on a sub
+ +                        // agent's own page: its Stop always stops that agent.
+ +                        // [T-stop-confirm] Otherwise the plain "Stop this task?"
+ +                        // confirmation, unless Confirm Before Stopping is off.
+ +                        switch StopConfirmPolicy.onTap(hasBackgroundWork: !vm.isHelper && (hasRunningSubAgent || hasLiveScheduled),
+ +                                                       confirmEnabled: confirmBeforeStopping) {
+ +                        case .chooseScope:
+ +                            openScopeChoice()
+ +                        case .confirmStop:
+ +                            stopConfirmOpenedWhileProcessing = vm.isProcessing
+ +                            stopConfirmEndCount = processingEndCount
+ +                            showStopConfirm = true
+ +                        case .stopNow:
+ +                            // [T-subagent-stop-from-own-page] On a sub agent's page this
+ +                            // stops it the way its card does, not with a raw cancel().
+ +                            vm.stopByUser()
+ +                        }
+ +                    }) {
+ +                        Image(systemName: "stop.circle.fill")
+ +                            .font(.system(size: 34))
+ +                            .foregroundStyle(.red)
+ +                            .opacity(stopLocked ? 0.4 : 1)
+                      }
+++<<<<<<< HEAD
+ +                    .disabled(stopLocked)
+ +                    .animation(.easeOut(duration: 0.15), value: stopLocked)
+++=======
++                 }) {
++                     Image(systemName: "stop.circle.fill")
++                         .font(.system(size: 34))
++                         .foregroundColor(.red)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+                  // Hosted here rather than on the chat root: this button owns the
+                  // decision, and the existing "Task Running" alert up there belongs
+                  // to a different action (New Chat from the "…" menu), so the two
+                  // can never contend — they are driven by separate flags and
+                  // separate user gestures.
+++<<<<<<< HEAD
+ +                // [T-stop-scope] An action sheet, not an alert: three choices
+ +                // and a multi-line message (a popover anchored here on iPad).
+ +                // "Stop Current Turn Only" only while there is a turn to stop.
+ +                .confirmationDialog(AppLocalized("Stop what?"), isPresented: $showScopeChoice, titleVisibility: .visible) {
+ +                    if scopeOpenedWhileProcessing {
+ +                        Button(AppLocalized("Stop Current Turn Only")) { chooseScope(turnOnly: true) }
+ +                    }
+ +                    Button(AppLocalized("Stop Everything"), role: .destructive) { chooseScope(turnOnly: false) }
+ +                    Button(AppLocalized("Cancel"), role: .cancel) {}
+ +                } message: {
+ +                    Text(scopeMessage)
+++=======
++                 .compatAlert(AppLocalized("Scheduled Tasks Planned"), isPresented: $showScheduledStopConfirm,
++                     message: AppLocalized("This conversation has scheduled tasks planned. Stopping will also cancel them.")) {
++ 
++                     CompatAlertAction(AppLocalized("Stop All"), role: .destructive) {
++                         vm.stopByUser() 
++                     }
++                     CompatAlertAction(AppLocalized("Cancel"), role: .cancel) {
++ 
++                     }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+-                 .alert(AppLocalized("Stop this task?"), isPresented: $showStopConfirm) {
+-                     Button(AppLocalized("Stop"), role: .destructive) {
++                 .compatAlert(AppLocalized("Stop this task?"), isPresented: $showStopConfirm,
++                     message: AppLocalized("The current reply and any running tools will be stopped.")) {
++ 
++                     CompatAlertAction(AppLocalized("Stop"), role: .destructive) {
+                          // The turn may have ended while the dialog was up; never
+                          // let this tap stop whatever runs next.
+                          guard StopConfirmPolicy.confirmStillApplies(openedWhileProcessing: stopConfirmOpenedWhileProcessing,

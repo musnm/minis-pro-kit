@@ -1,0 +1,144 @@
+diff --cc src/ios/Views/Chat/AssistantBlockView.swift
+index cf06bd8,79da54e..0000000
+--- a/src/ios/Views/Chat/AssistantBlockView.swift
++++ b/src/ios/Views/Chat/AssistantBlockView.swift
+@@@ -23,12 -32,29 +32,30 @@@ struct AssistantBlockView: View 
+      @Binding var highlightedBlockId: UUID?
+      @Binding var detailBlock: AssistantBlock?
+      private var isHighlighted: Bool { highlightedBlockId == block.id }
++     /// [T-tool-group-collapse] Expanded state of the folded run this block
++     /// owns (only meaningful on the first block of a run).
++     @State private var isToolRunExpanded = false
+  
+      var body: some View {
++         Group {
++             // [T-tool-group-collapse] With the feature on, the FIRST block of a
++             // run of consecutive tool calls renders the whole run (summary row +
++             // optional detail rows); every other block in the run renders
++             // nothing, so the run occupies one row instead of N.
++             if ToolGroupCollapse.isEnabled, let run = toolRun, run.blocks.count > 1 {
++                 if run.isFirst { toolRunRow(run) }
++             } else {
++                 blockBody
++             }
++         }
++     }
++ 
++     @ViewBuilder
++     private var blockBody: some View {
+          switch block.kind {
+          case .text:
+ -            if !block.content.isEmpty {
+ +            // [FIX-261107-17] Not drawn when it would show nothing ("[]()").
+ +            if !AssistantTextVisibility.rendersNothing(block.content) {
+                  textBlockView
+                      .padding(.vertical, 2)
+                      .background(
+@@@ -436,10 -570,19 +579,26 @@@ struct ToolCapsuleView: View 
+                  if let dur = durationText {
+                      Text(dur)
+                          .font(.system(size: 11, weight: .regular, design: .monospaced))
+++<<<<<<< HEAD
+ +                        .foregroundStyle(ChatColors.tertiaryText)
+ +                        // [FIX-261026-08] A capped capsule cuts its title,
+ +                        // never the duration.
+ +                        .fixedSize()
+++=======
++                         .foregroundColor(ChatColors.tertiaryText)
++                 }
++ 
++                 // [T-shell-progress] Compact live progress in the pill.
++                 //
++                 // The full bar lives in the detail sheet; here one short token
++                 // is enough to answer "is it moving?". Deliberately NOT drawn
++                 // from `content`: a progress bar must not enter the transcript.
++                 if let p = block.progress, isActive {
++                     Text(Self.compactProgress(p))
++                         .font(.system(size: 11, weight: .regular, design: .monospaced))
++                         .foregroundColor(p.isStalled ? Color.orange : ChatColors.tertiaryText)
++                         .lineLimit(1)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+  
+                  // Stop button for running commands
+@@@ -478,11 -621,21 +637,29 @@@
+                  Capsule()
+                      .stroke(ChatColors.toolBorder, lineWidth: 0.5)
+              )
+++<<<<<<< HEAD
+ +            // [FIX-261026-03] Measurable as the list's last line, for the
+ +            // tool preview tuck.
+ +            .background(TailLineMarker())
+ +            // [FIX-261026-08] Ends short of a trailing preview thumbnail.
+ +            .toolCapsuleWidthCap()
+++=======
++             // [T-shell-progress] Thin determinate bar along the capsule's
++             // bottom edge. Only when a fraction is known; an indeterminate
++             // shimmer would fight the existing active-state ShimmerOverlay.
++             .overlay(Group {
++                 if let p = block.progress, isActive, let f = p.fraction {
++                     GeometryReader { geo in
++                         Capsule()
++                             .fill(Color.accentColor.opacity(0.75))
++                             .frame(width: max(2, geo.size.width * CGFloat(f)), height: 2)
++                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
++                     }
++                     .clipShape(Capsule())
++                     .allowsHitTesting(false)
++                 }
++             }, alignment: .bottom)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              .contentShape(Capsule())
+              .onTapGesture {
+                  detailBlock = block
+@@@ -1043,28 -1232,11 +1236,36 @@@ struct ThinkingBlockView: View 
+                      ScrollView {
+                          VStack(alignment: .leading, spacing: 0) {
+                              if isTruncated {
+++<<<<<<< HEAD
+ +                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+ +                                    Text("Showing last \(displayContent.count / 1000)K of \(total / 1000)K characters", comment: "Thinking window truncation hint")
+ +                                        .font(.system(size: 11))
+ +                                        .foregroundStyle(.secondary)
+ +                                    // [FEAT-261019-11 GH#467] Full text in a sheet,
+ +                                    // only once streaming ended: `isStreaming` is
+ +                                    // false for a finished block (and for one a
+ +                                    // later block already followed), so the entry
+ +                                    // never appears, and cannot be tapped, while
+ +                                    // this block is still growing.
+ +                                    if !isStreaming {
+ +                                        Button {
+ +                                            ThinkingFullSheet.present(text: block.content)
+ +                                        } label: {
+ +                                            Text("Show full thinking")
+ +                                                .font(.system(size: 11, weight: .medium))
+ +                                        }
+ +                                        .buttonStyle(.borderless)
+ +                                    }
+ +                                }
+ +                                .padding(.horizontal, 12)
+ +                                .padding(.bottom, 4)
+++=======
++                                 Text("Showing last \(displayContent.count / 1000)K of \(total / 1000)K characters", comment: "Thinking window truncation hint")
++                                     .font(.system(size: 11))
++                                     .foregroundColor(.secondary)
++                                     .padding(.horizontal, 12)
++                                     .padding(.bottom, 4)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                              }
+                              // [T-thinking-stream-jank] textSelection(.enabled)
+                              // makes SwiftUI Text substantially more expensive
+@@@ -1329,10 -1501,11 +1530,10 @@@ struct TypingIndicator: View 
+              }
+          }
+          .onReceive(NotificationCenter.default.publisher(for: .soulMdChanged)) { _ in
+ -            let n = SoulStore.cachedMetadata.name.trimmingCharacters(in: .whitespacesAndNewlines)
+ -            soulName = n.isEmpty ? "Minis" : n
+ +            soulName = SoulDiag.nameForUI("TypingIndicator.onReceive", trimmed: true)
+          }
+          .font(.system(size: 15, weight: .medium))
+-         .foregroundStyle(ChatColors.tertiaryText)
++         .foregroundColor(ChatColors.tertiaryText)
+          .padding(.top, 0)
+          .onAppear {
+              for i in 0..<3 {

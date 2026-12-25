@@ -1,0 +1,135 @@
+diff --cc src/ios/Agent/BrowserUse/BrowserHistory.swift
+index 6855e95,4ba1948..0000000
+--- a/src/ios/Agent/BrowserUse/BrowserHistory.swift
++++ b/src/ios/Agent/BrowserUse/BrowserHistory.swift
+@@@ -112,3 -112,127 +112,130 @@@ final class BrowserHistoryStore: Observ
+          entries.removeAll { $0.timestamp < cutoff }
+      }
+  }
+++<<<<<<< HEAD
+++=======
++ 
++ // MARK: - History View
++ 
++ struct BrowserHistoryView: View {
++     @ObservedObject var historyStore: BrowserHistoryStore
++     var onSelect: (String) -> Void
++     @Environment(\.presentationMode) private var presentationMode
++     @State private var showClearConfirm = false
++ 
++     var body: some View {
++         CompatNavigationStack {
++             Group {
++                 if historyStore.entries.isEmpty {
++                     emptyState
++                 } else {
++                     historyList
++                 }
++             }
++             .navigationTitle(LKey("History"))
++             .navigationBarTitleDisplayMode(.inline)
++             .toolbar {
++                 ToolbarItem(placement: .compatTopBarLeading) {
++                     if !historyStore.entries.isEmpty {
++                         // `Button(role:)` is iOS 15; the confirm dialog still
++                         // guards the action, so only the red tint is lost.
++                         Button(AppLocalized("Clear")) {
++                             showClearConfirm = true
++                         }
++                     }
++                 }
++                 ToolbarItem(placement: .compatTopBarTrailing) {
++                     Button(AppLocalized("Done")) { presentationMode.wrappedValue.dismiss() }
++                 }
++             }
++             .compatConfirmationDialog(AppLocalized("Clear Browsing History?"), isPresented: $showClearConfirm, titleVisibility: .visible,
++                 message: AppLocalized("This will remove all browsing history from the past 7 days.")) {
++ 
++                 CompatAlertAction(AppLocalized("Clear All History"), role: .destructive) {
++                     historyStore.clearAll()
++ 
++                 }
++             }
++         }
++     }
++ 
++     private var emptyState: some View {
++         VStack(spacing: 12) {
++             Image(systemName: "clock.arrow.circlepath")
++                 .font(.system(size: 40))
++                 .foregroundColor(Color(UIColor.tertiaryLabel))
++             Text(AppLocalized("No History"))
++                 .font(.headline)
++                 .foregroundColor(.secondary)
++             Text(AppLocalized("Pages you visit will appear here for 7 days."))
++                 .font(.subheadline)
++                 .foregroundColor(Color(UIColor.tertiaryLabel))
++                 .multilineTextAlignment(.center)
++         }
++         .padding()
++     }
++ 
++     private var historyList: some View {
++         List {
++             ForEach(historyStore.groupedByDay, id: \.date) { group in
++                 Section {
++                     ForEach(group.entries) { entry in
++                         Button {
++                             onSelect(entry.url)
++                             presentationMode.wrappedValue.dismiss()
++                         } label: {
++                             historyRow(entry)
++                         }
++                     }
++                 } header: {
++                     Text(dayLabel(group.date))
++                 }
++             }
++         }
++         .listStyle(.insetGrouped)
++     }
++ 
++     private func historyRow(_ entry: BrowserHistoryEntry) -> some View {
++         HStack(spacing: 10) {
++             Image(systemName: "globe")
++                 .font(.system(size: 14))
++                 .foregroundColor(.secondary)
++                 .frame(width: 24)
++ 
++             VStack(alignment: .leading, spacing: 2) {
++                 Text(entry.title.isEmpty ? entry.domain : entry.title)
++                     .font(.system(size: 14, weight: .medium))
++                     .foregroundColor(Color(UIColor.label))
++                     .lineLimit(1)
++ 
++                 Text(entry.url)
++                     .font(.system(size: 11, design: .monospaced))
++                     .foregroundColor(.secondary)
++                     .lineLimit(1)
++             }
++ 
++             Spacer()
++ 
++             Text(timeLabel(entry.timestamp))
++                 .font(.system(size: 11))
++                 .foregroundColor(Color(UIColor.tertiaryLabel))
++         }
++         .contentShape(Rectangle())
++     }
++ 
++     private func dayLabel(_ date: Date) -> String {
++         let calendar = Calendar.current
++         if calendar.isDateInToday(date) { return "Today" }
++         if calendar.isDateInYesterday(date) { return "Yesterday" }
++         let formatter = DateFormatter()
++         formatter.dateFormat = "EEEE, MMM d"
++         return formatter.string(from: date)
++     }
++ 
++     private func timeLabel(_ date: Date) -> String {
++         let formatter = DateFormatter()
++         formatter.dateFormat = "HH:mm"
++         return formatter.string(from: date)
++     }
++ }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace

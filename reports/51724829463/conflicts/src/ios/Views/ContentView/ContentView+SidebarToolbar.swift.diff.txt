@@ -1,0 +1,150 @@
+diff --cc src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+index 30c7686,10d6b79..0000000
+--- a/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
++++ b/src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+@@@ -296,6 -275,19 +296,22 @@@ extension ContentView 
+                      // under the buttons. One line, shrink a little, then ellipse.
+                      .lineLimit(1)
+                      .minimumScaleFactor(0.85)
+++<<<<<<< HEAD
+++=======
++                     .overlay(Group {
++                         if canOpenSync {
++                             Button {
++                                 activeToolSheet = .syncMigrationDetail
++                             } label: {
++                                 titleSyncIndicator(for: migrationSubtitle)
++                                     .contentShape(Rectangle())
++                                     .padding(4)
++                             }
++                             .buttonStyle(.plain)
++                             .offset(x: -27)
++                         }
++                     }, alignment: .leading)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  // [T-ios-migration-timer-toolbar-uaf-crash] The migration-subtitle
+                  // refresh driver used to live HERE, on this `titleLabel` Text inside
+                  // the churny toolbar principal item. That item rebuilds whenever
+@@@ -310,67 -302,62 +326,77 @@@
+  
+                  // [T-ios-ipad-sidebar-title-offcentre] Claim the width the bar
+                  // will give us and centre inside it, instead of letting the
+ -                // item collapse to the title's intrinsic size.
+ +                // item collapse to the title's intrinsic size. On iPad mini
+ +                // portrait (split layout, 340pt sidebar column carrying ~150pt
+ +                // of buttons) UIKit otherwise pins the shrunken item toward the
+ +                // leading side.
+                  //
+ -                // Why this is needed on iPad mini portrait specifically: at
+ -                // 744pt the window clears `compactThreshold` (700), so the app
+ -                // uses `splitLayout`. A NavigationSplitView lays each column's
+ -                // bar out independently, so the principal item is centred
+ -                // within the SIDEBAR column — 340pt at its minimum — not the
+ -                // window. That column also carries the gear (leading) plus the
+ -                // alarm and terminal-menu buttons (trailing), roughly 150pt of
+ -                // chrome once margins are counted. UIKit resolves the squeeze
+ -                // by yielding the centre and pinning the shrunken principal
+ -                // item toward the leading side, which is the "title pushed to
+ -                // the left" the report describes.
+ -                //
+ -                // `maxWidth: .infinity` makes the item take the space the bar
+ -                // offers rather than only its text width, so `.center` then has
+ -                // something to centre within; the title sits mid-column and the
+ -                // sync dot keeps riding it as a zero-layout overlay. On wider
+ -                // columns (iPad landscape, larger iPads) this is a no-op — the
+ -                // item was already getting its full width there.
+ -                Group {
+ -                    if canOpenSync {
+ -                        Button {
+ -                            activeToolSheet = .syncMigrationDetail
+ -                        } label: {
+ +                // [FEAT-261020-10] Centring within that width was still not
+ +                // centring on the screen: the width is the gap between one
+ +                // leading button (gear) and two trailing ones (alarm, terminal
+ +                // menu), so its centre - and the name and pills with it - sat
+ +                // left of the bar's centre line. NavBarCenteredTitle claims the
+ +                // same width and then shifts the content onto the bar's centre,
+ +                // capped so a long name never slides under a button.
+ +                // [FEAT-261020-03] Tailscale / proxy pills under the name;
+ +                // the view renders nothing when neither is in use.
+ +                NavBarCenteredTitle {
+ +                    VStack(spacing: 1) {
+ +                        if canOpenSync {
+ +                            Button {
+ +                                activeToolSheet = .syncMigrationDetail
+ +                            } label: {
+ +                                HStack(spacing: 6) {
+ +                                    titleSyncIndicator(for: migrationSubtitle)
+ +                                    titleLabel
+ +                                }
+ +                                .contentShape(Rectangle())
+ +                            }
+ +                            .buttonStyle(.plain)
+ +                        } else {
+                              titleLabel
+                          }
+ -                        .buttonStyle(.plain)
+ -                    } else {
+ -                        titleLabel
+ +                        NetworkStatusBadges()
+                      }
+                  }
+ -                .frame(maxWidth: .infinity, alignment: .center)
+              }
+          }
+-         ToolbarItem(placement: .topBarLeading) {
++         ToolbarItem(placement: .compatTopBarLeading) {
+              if isSelecting {
+-                 Button("Cancel") {
++                 Button(AppLocalized("Cancel")) {
+                      isSelecting = false
+                      selectedIds.removeAll()
+                  }
+              } else {
+                  Button {
+-                     activeToolSheet = .settings
++                     // [T-ios26-settings-hang] Present on the next runloop turn.
++                     // Assigning here runs in the toolbar action, and SwiftUI then
++                     // builds the whole settings sheet inside the same layout pass
++                     // (watchdog trace: _UIHostingView.layoutSubviews →
++                     // preferencesDidChange → SheetBridge.present). One runloop
++                     // hop keeps that work out of the scene-update deadline.
++                     DispatchQueue.main.async { activeToolSheet = .settings }
+                  } label: {
+ -                    Image(systemName: "gear")
+ +                    // [UI-261024-01] Title + symbol: the bar shows the symbol,
+ +                    // the system overflow menu and VoiceOver the title.
+ +                    Label {
+ +                        Text("Settings")
+ +                    } icon: {
+ +                        Image(systemName: "gear")
+ +                            // [FIX-261024-07] A mounted folder needs re-selecting.
+ +                            .overlay(alignment: .topTrailing) {
+ +                                MountReauthorizationDot().offset(x: 3, y: -3)
+ +                            }
+ +                    }
+                  }
+              }
+          }
+++<<<<<<< HEAD
+ +        .minisVisibilityPriority(.high)
+ +        ToolbarItem(placement: .topBarTrailing) {
+++=======
++         ToolbarItem(placement: .compatTopBarTrailing) {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              if isSelecting {
+                  Button(selectedIds.count == sessions.count ? "Deselect All" : "Select All") {
+                      if selectedIds.count == sessions.count {
+@@@ -387,8 -375,7 +413,12 @@@
+                  }
+              }
+          }
+++<<<<<<< HEAD
+ +        .minisVisibilityPriority(.low)
+ +        ToolbarItem(placement: .topBarTrailing) {
+++=======
++         ToolbarItem(placement: .compatTopBarTrailing) {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              if !isSelecting {
+                  Menu {
+                      Button {

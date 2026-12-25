@@ -1,0 +1,30 @@
+diff --cc src/ios/Providers/OpenAI/OpenAIModelsAPI.swift
+index 46720e5,19b92d7..0000000
+--- a/src/ios/Providers/OpenAI/OpenAIModelsAPI.swift
++++ b/src/ios/Providers/OpenAI/OpenAIModelsAPI.swift
+@@@ -236,7 -229,7 +236,11 @@@ enum OpenAIModelsAPI 
+          request.setValue("application/json", forHTTPHeaderField: "Accept")
+          if let accountId { request.setValue(accountId, forHTTPHeaderField: "Chatgpt-Account-Id") }
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+          guard (200..<300).contains(status) else {
+              let body = String(data: data, encoding: .utf8) ?? ""
+@@@ -350,8 -343,8 +354,13 @@@
+          }
+      }
+  
+++<<<<<<< HEAD
+ +    private static func performFetch(_ request: URLRequest, filterOpenAIOnly: Bool = true) async throws -> FetchedModelList {
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++     private static func performFetch(_ request: URLRequest, filterOpenAIOnly: Bool = true) async throws -> [LLMModel] {
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let http = response as? HTTPURLResponse
+          let statusCode = http?.statusCode ?? -1
+  

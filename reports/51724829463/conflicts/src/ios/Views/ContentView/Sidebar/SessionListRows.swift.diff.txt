@@ -1,0 +1,87 @@
+diff --cc src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+index e60fb3c,a0a2d7d..0000000
+--- a/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
++++ b/src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+@@@ -78,12 -67,11 +78,12 @@@ struct SessionStackRow: View 
+              // SessionRow's cheap custom ==.
+              .equatable()
+          }
+ -        .buttonStyle(SessionRowPressStyle())
+ +        .buttonStyle(SessionRowPressStyle(inFolder: inFolder, isLastInFolder: isLastInFolder))
+ +        .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
+          // Entry D: long-press then move drags the session id; the system
+          // arbitrates against .contextMenu on the same press.
+-         .draggable(session.id)
+-         .overlay {
++         .compatDraggableText(session.id)
++         .compatOverlay {
+              if isRegeneratingTitle {
+                  ZStack {
+                      Color(.systemBackground).opacity(0.7)
+@@@ -149,15 -125,11 +149,20 @@@ struct SessionSplitRow: View 
+              isActive: isActive,
+              isSuspended: isSuspended,
+              highlightQuery: highlightQuery,
+ -            matchSnippet: matchSnippet
+ +            matchSnippet: matchSnippet,
+ +            topInset: SessionRowInsets.top(inFolder: inFolder),
+ +            bottomInset: SessionRowInsets.bottom(inFolder: inFolder, isLast: isLastInFolder),
+ +            unreadSource: unreadSource
+          )
+          .equatable()
+++<<<<<<< HEAD
+ +        .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
+ +        .draggable(session.id)
+ +        .overlay {
+++=======
++         .compatDraggableText(session.id)
++         .compatOverlay {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              if isRegeneratingTitle {
+                  ZStack {
+                      Color(.systemBackground).opacity(0.7)
+@@@ -178,20 -148,32 +183,42 @@@
+                  .equatable()
+              }
+          }
+ -        .tag(session.id)
+ +        .tag(rowTag ?? session.id)
+          .listRowInsets(EdgeInsets())
+-         .listRowSeparator(.hidden)
++         .compatListRowSeparator(.hidden)
+          .listRowBackground(
+              ZStack {
+                  if inFolder {
+                      FolderMemberRowBackground(isLast: isLastInFolder)
+++<<<<<<< HEAD
+ +                        .overlay { if isDropTarget { FolderMemberRowDropTint(isLast: isLastInFolder) } }
+ +                }
+ +                // Flush selection band inside the group; the last member's
+ +                // band takes the container's bottom radii.
+ +                if isHighlighted {
+ +                    SessionRowFill(inFolder: inFolder, isLastInFolder: isLastInFolder,
+ +                                   color: Self.highlightFill)
+++=======
++                     // Flush selection band inside the group; the last member's
++                     // band takes the container's bottom radii.
++                     if isHighlighted {
++                         UnevenRoundedShape(
++                             topLeadingRadius: 0,
++                             bottomLeadingRadius: isLastInFolder ? 16 : 0,
++                             bottomTrailingRadius: isLastInFolder ? 16 : 0,
++                             topTrailingRadius: 0,
++                             style: .continuous
++                         )
++                         .fill(Self.highlightFill)
++                         .padding(.horizontal, 6)
++                         .padding(.bottom, isLastInFolder ? 4 : 0)
++                     }
++                 } else {
++                     RoundedRectangle(cornerRadius: 10, style: .continuous)
++                         .fill(isHighlighted ? Self.highlightFill : Color.clear)
++                         .padding(.horizontal, 6)
++                         .padding(.vertical, 2)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+              }
+          )

@@ -1,0 +1,18 @@
+diff --cc src/ios/Providers/Anthropic/AnthropicModelsAPI.swift
+index 4e054f0,d9e0af6..0000000
+--- a/src/ios/Providers/Anthropic/AnthropicModelsAPI.swift
++++ b/src/ios/Providers/Anthropic/AnthropicModelsAPI.swift
+@@@ -103,8 -101,8 +103,13 @@@ enum AnthropicModelsAPI 
+          return components.string
+      }
+  
+++<<<<<<< HEAD
+ +    private static func performFetch(_ request: URLRequest) async throws -> FetchedModelList {
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++     private static func performFetch(_ request: URLRequest) async throws -> [LLMModel] {
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+          guard (200..<300).contains(statusCode) else {

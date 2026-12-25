@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/Copilot/CopilotModelsAPI.swift
+index e3fd643,0aab242..0000000
+--- a/src/ios/Providers/Copilot/CopilotModelsAPI.swift
++++ b/src/ios/Providers/Copilot/CopilotModelsAPI.swift
+@@@ -90,7 -90,7 +90,11 @@@ enum CopilotModelsAPI 
+          for (k, v) in CopilotConstants.baseHeaders { req.setValue(v, forHTTPHeaderField: k) }
+          req.timeoutInterval = 30
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: req)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: req)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+          guard (200...299).contains(code) else {
+              throw LLMError.providerError(message: "Copilot /models returned HTTP \(code)")

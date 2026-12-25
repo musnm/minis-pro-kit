@@ -1,0 +1,474 @@
+diff --cc src/ios/Views/Providers/AddProviderView.swift
+index 7e6074e,cb1861a..0000000
+--- a/src/ios/Views/Providers/AddProviderView.swift
++++ b/src/ios/Views/Providers/AddProviderView.swift
+@@@ -154,18 -135,8 +154,18 @@@ struct AIDataSharingConsentView: View 
+  
+  /// Flow to add a new provider instance: pick type → credential → enter key/OAuth → done.
+  struct AddProviderView: View {
+ +    /// [FIX-261108-09] A sheet on the Mac draws only the system placements
+ +    /// (cancellation / confirmation): Back and Cancel at the iOS bar's leading
+ +    /// corner (`.navigation` there) never appeared, so a step could only be
+ +    /// left with Esc, which closed the whole sheet. Esc now goes Back.
+ +    #if os(macOS)
+ +    static let leadingBarPlacement: ToolbarItemPlacement = .cancellationAction
+ +    #else
+ +    static let leadingBarPlacement: ToolbarItemPlacement = .topBarLeading
+ +    #endif
+ +
+      @ObservedObject private var store = ProviderConfigStore.shared
+-     @Environment(\.dismiss) private var dismiss
++     @Environment(\.presentationMode) private var presentationMode
+  
+      @State private var selectedType: ProviderType?
+      @State private var selectedCredential: ProviderCredential?
+@@@ -320,11 -287,11 +320,15 @@@
+          .navigationTitle(navigationTitle)
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+++<<<<<<< HEAD
+ +            ToolbarItem(placement: Self.leadingBarPlacement) {
+++=======
++             ToolbarItem(placement: .compatTopBarLeading) {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  if selectedType != nil {
+-                     Button("Back") { goBack() }
++                     Button(AppLocalized("Back")) { goBack() }
+                  } else {
+-                     Button("Cancel") { requestExit() }
++                     Button(AppLocalized("Cancel")) { requestExit() }
+                  }
+              }
+              // [T-add-provider-unsaved-exit-confirm] Explicit close affordance
+@@@ -372,8 -343,7 +380,12 @@@
+                      cleanupAndDismiss()
+                  }
+              )
+++<<<<<<< HEAD
+ +            .interactiveDismissDisabled()
+ +            .macSheetFrame()
+++=======
++             .compat14InteractiveDismissDisabled()
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          }
+          .sheet(isPresented: $showKimiLogin) {
+              // [T-kimi-oauth] RFC 8628 device-code login. On success, mark the
+@@@ -583,215 -553,49 +597,258 @@@
+          }
+      }
+  
+ -    /// Voice-specialised vendor templates. Tapping one preseeds the standard
+ -    /// add-provider flow (underlying type + base URL) and jumps to the key step.
+ +    /// [FEAT-261104-08] Vendor templates, one row per vendor. Tapping a row
+ +    /// prefills the provider type, base URL and "/v1" switch and opens the
+ +    /// configure step, where the vendor's region / plan / protocol (and chat or
+ +    /// voice) can be changed.
+ +    ///
+ +    /// [FEAT-261104-09] Two sections only - Cloud Providers and Local Servers -
+ +    /// in a fixed order (the data's order, most used first), whatever the UI
+ +    /// language. A vendor's China and International sites are not separate
+ +    /// rows; their keys do not work across sites, so the configure step's
+ +    /// region picker stays. Voice-only vendors sit in Cloud too.
+ +    @ViewBuilder
+++<<<<<<< HEAD
+ +    private var templateSections: some View {
+ +        ForEach(ProviderTemplate.Group.allCases, id: \.self) { group in
+ +            let rows = ProviderTemplate.all.filter { $0.group == group }
+ +            if !rows.isEmpty {
+ +                Section {
+ +                    ForEach(rows) { template in
+ +                        let kind: ProviderTemplate.Kind = template.kinds.contains(.chat) ? .chat : .voice
+ +                        templateRow(template, kind: kind, subtitle: templateSubtitle(template))
+ +                    }
+ +                } header: {
+ +                    Text(templateGroupTitle(group))
+ +                } footer: {
+ +                    if group == .cloud {
+ +                        Text("The provider type and base URL are prefilled; region, plan and protocol can be changed on the next screen.")
+ +                    }
+ +                }
+ +            }
+ +        }
+ +    }
+ +
+ +    private func templateGroupTitle(_ group: ProviderTemplate.Group) -> String {
+ +        switch group {
+ +        case .cloud: return AppLocalized("Cloud Providers", comment: "Provider template section")
+ +        case .local: return AppLocalized("Local Servers", comment: "Provider template section")
+ +        }
+ +    }
+ +
+ +    /// What the row offers beyond the name: regions, plans, protocols.
+ +    private func templateSubtitle(_ t: ProviderTemplate) -> String {
+ +        if t.noKey { return AppLocalized("No API key needed", comment: "Provider template subtitle") }
+ +        // A voice-only vendor: its capability ("Speech synthesis (TTS)", ...).
+ +        if !t.kinds.contains(.chat) { return t.voiceTemplate?.capability ?? "" }
+ +        let chat = t.endpoints.filter { $0.kind == .chat }
+ +        var parts: [String] = []
+ +        let regions = ProviderTemplate.Region.allCases.filter { r in chat.contains { $0.region == r } }
+ +        if regions.count > 1 { parts.append(regions.map(ProviderTemplate.regionTitle).joined(separator: " / ")) }
+ +        let plans = ProviderTemplate.Plan.allCases.filter { p in chat.contains { $0.plan == p } }
+ +        if plans.count > 1 {
+ +            parts.append(plans.map { p in ProviderTemplate.planTitle(p, label: chat.first { $0.plan == p }?.planLabel) }
+ +                .joined(separator: " / "))
+ +        }
+ +        let types = [ProviderType.openAI, .anthropic].filter { t in chat.contains { $0.providerType == t } }
+ +        parts.append(types.map { $0 == .anthropic ? "Anthropic" : "OpenAI" }.joined(separator: " / "))
+ +        if t.kinds.contains(.voice) { parts.append(AppLocalized("Voice")) }
+ +        return parts.joined(separator: " · ")
+ +    }
+ +
+ +    private func templateRow(_ template: ProviderTemplate, kind: ProviderTemplate.Kind, subtitle: String) -> some View {
+ +        Button {
+ +            applyTemplate(template, kind: kind)
+ +        } label: {
+ +            HStack(spacing: 12) {
+ +                templateIcon(template, kind: kind)
+ +                    .frame(width: 32, height: 32)
+ +                    .background(template.tint.color.opacity(0.12))
+ +                    .clipShape(RoundedRectangle(cornerRadius: 8))
+ +
+ +                VStack(alignment: .leading, spacing: 2) {
+ +                    Text(template.displayName)
+ +                        .font(.body.weight(.medium))
+ +                        .foregroundStyle(Color(UIColor.label))
+ +                    Text(subtitle)
+ +                        .font(.caption)
+ +                        .foregroundStyle(.secondary)
+ +                }
+ +
+ +                Spacer()
+ +
+ +                Image(systemName: "chevron.right")
+ +                    .font(.caption)
+ +                    .foregroundStyle(.tertiary)
+ +            }
+ +        }
+ +    }
+ +
+ +    /// Voice rows keep their symbol; chat rows show the vendor's initials
+ +    /// (no vendor logos ship with the app).
+ +    @ViewBuilder
+ +    private func templateIcon(_ template: ProviderTemplate, kind: ProviderTemplate.Kind) -> some View {
+ +        if let mono = template.monogram, kind == .chat {
+ +            Text(mono)
+ +                .font(.system(size: mono.count > 1 ? 13 : 16, weight: .bold, design: .rounded))
+ +                .foregroundStyle(template.tint.color)
+ +        } else {
+ +            Image(systemName: template.symbol ?? "server.rack")
+ +                .font(.body)
+ +                .foregroundStyle(template.tint.color)
+ +        }
+ +    }
+ +
+ +    /// Picks the default region of a vendor with two sites (not the list order).
+ +    static var prefersChinese: Bool {
+ +        (AppBundle.current.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "").hasPrefix("zh")
+ +    }
+ +
+ +    private var activeTemplate: ProviderTemplate? {
+ +        activeTemplateId.flatMap { id in ProviderTemplate.all.first { $0.id == id } }
+ +    }
+ +
+ +    /// Preseed the flow from a template: pick the endpoint the template
+ +    /// prefers for `kind`, prefill type / base URL / "/v1" / label, and advance
+ +    /// straight to the configure step (as the voice templates always did).
+ +    private func applyTemplate(_ template: ProviderTemplate, kind: ProviderTemplate.Kind) {
+ +        guard let selection = template.settle(nil, kind: kind, preferChina: Self.prefersChinese) else { return }
+ +        activeTemplateId = template.id
+ +        templateSelection = selection
+ +        applyTemplateEndpoint(template, selection)
+ +        selectedCredential = .apiKey
+ +        // [T-ios-voice-provider-title] This is the one place that knows which
+ +        // vendor was tapped — the provider type is only the protocol it
+ +        // speaks. Hand the name to the configure step rather than letting it
+ +        // guess from the type.
+ +        configuringVendorName = template.displayName
+ +    }
+ +
+ +    /// Writes the chosen endpoint into the ordinary form fields. Called again
+ +    /// whenever a picker in the template section changes; the label follows
+ +    /// only while the user has not edited it.
+ +    private func applyTemplateEndpoint(_ template: ProviderTemplate, _ selection: ProviderTemplate.Selection) {
+ +        guard let endpoint = template.endpoint(for: selection) else { return }
+ +        selectedType = endpoint.providerType
+ +        customBaseURLInput = endpoint.baseURL
+ +        appendV1SuffixInput = endpoint.appendV1
+ +        useResponsesAPI = false
+ +        // Voice endpoints keep the voice-template form: no "/v1" switch and no
+ +        // API format picker.
+ +        enteredViaVoiceTemplate = endpoint.kind == .voice
+ +        if !labelEdited {
+ +            let label = template.instanceLabel(for: endpoint)
+ +            if label != labelInput {
+ +                isSeedingLabel = true
+ +                labelInput = label
+ +            }
+ +        }
+ +    }
+ +
+ +    /// One picker changed: keep the other choices where the vendor still
+ +    /// offers them, and re-apply.
+ +    private func updateTemplateSelection(_ change: (inout ProviderTemplate.Selection) -> Void) {
+ +        guard let template = activeTemplate, var wanted = templateSelection else { return }
+ +        change(&wanted)
+ +        guard let settled = template.settle(wanted, kind: wanted.kind, preferChina: Self.prefersChinese) else { return }
+ +        templateSelection = settled
+ +        applyTemplateEndpoint(template, settled)
+ +    }
+ +
+ +    /// The configure step's choices for a template, each shown only when the
+ +    /// vendor offers more than one.
+      @ViewBuilder
+ +    private var templateEndpointSection: some View {
+ +        if let template = activeTemplate, let sel = templateSelection {
+ +            let kinds = template.kinds
+ +            let regions = template.regions(for: sel.kind)
+ +            let plans = template.plans(for: sel.kind, region: sel.region)
+ +            let types = template.protocols(for: sel.kind, region: sel.region, plan: sel.plan)
+ +            let endpoint = template.endpoint(for: sel)
+ +            if kinds.count > 1 || regions.count > 1 || plans.count > 1 || types.count > 1
+ +                || template.note != nil || endpoint?.note != nil {
+ +                Section {
+ +                    if kinds.count > 1 {
+ +                        Picker(AppLocalized("Use", comment: "Provider template picker"), selection: Binding(
+ +                            get: { sel.kind },
+ +                            set: { k in updateTemplateSelection { $0.kind = k } })) {
+ +                            ForEach(kinds, id: \.self) { Text(ProviderTemplate.kindTitle($0)).tag($0) }
+ +                        }
+ +                    }
+ +                    if regions.count > 1 {
+ +                        Picker(AppLocalized("Region", comment: "Provider template picker"), selection: Binding(
+ +                            get: { sel.region ?? regions[0] },
+ +                            set: { r in updateTemplateSelection { $0.region = r } })) {
+ +                            ForEach(regions, id: \.self) { Text(ProviderTemplate.regionTitle($0)).tag($0) }
+ +                        }
+ +                    }
+ +                    if plans.count > 1 {
+ +                        Picker(AppLocalized("Plan", comment: "Provider template picker"), selection: Binding(
+ +                            get: { sel.plan },
+ +                            set: { p in updateTemplateSelection { $0.plan = p } })) {
+ +                            ForEach(plans, id: \.self) { p in
+ +                                Text(ProviderTemplate.planTitle(p, label: template.endpoints.first {
+ +                                    $0.kind == sel.kind && $0.region == sel.region && $0.plan == p }?.planLabel)).tag(p)
+ +                            }
+ +                        }
+ +                    }
+ +                    if types.count > 1 {
+ +                        Picker(AppLocalized("Protocol", comment: "Provider template picker"), selection: Binding(
+ +                            get: { sel.providerType },
+ +                            set: { t in updateTemplateSelection { $0.providerType = t } })) {
+ +                            ForEach(types, id: \.self) { Text(ProviderTemplate.protocolTitle($0)).tag($0) }
+ +                        }
+ +                    }
+ +                } header: {
+ +                    Text(template.displayName)
+ +                } footer: {
+ +                    VStack(alignment: .leading, spacing: 4) {
+ +                        if let note = endpoint?.note ?? (sel.kind == .chat ? template.note : nil) {
+ +                            Text(note)
+ +                        }
+ +                    }
+++=======
++     private var voiceProviderSection: some View {
++         let templates = VoiceProviderTemplate.all
++         let notes = templates.compactMap { $0.note }
++         Section {
++             ForEach(templates) { template in
++                 Button {
++                     applyVoiceTemplate(template)
++                 } label: {
++                     HStack(spacing: 12) {
++                         Image(systemName: template.symbol)
++                             .font(.body)
++                             .foregroundColor(template.tint)
++                             .frame(width: 32, height: 32)
++                             .background(template.tint.opacity(0.12))
++                             .clipShape(RoundedRectangle(cornerRadius: 8))
++ 
++                         VStack(alignment: .leading, spacing: 2) {
++                             Text(template.name)
++                                 .font(.body.weight(.medium))
++                                 .foregroundColor(Color(UIColor.label))
++                             Text(template.capability)
++                                 .font(.caption)
++                                 .foregroundColor(.secondary)
++                         }
++ 
++                         Spacer()
++ 
++                         Image(systemName: "chevron.right")
++                             .font(.caption)
++                             .foregroundColor(Color(UIColor.tertiaryLabel))
++                     }
++                 }
++             }
++         } header: {
++             Text(AppLocalized("Voice Chat Providers"))
++         } footer: {
++             VStack(alignment: .leading, spacing: 4) {
++                 Text(AppLocalized("Speech-to-text and text-to-speech vendors. The provider type and base URL are prefilled — just add your API key."))
++                 ForEach(notes, id: \.self) { note in
++                     Text(note)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+              }
+          }
+@@@ -855,10 -667,8 +912,15 @@@
+  
+      private var configureSection: some View {
+          Group {
+++<<<<<<< HEAD
+ +            templateEndpointSection
+ +
+ +            Section("Label") {
+ +                TextField("Provider label", text: $labelInput)
+++=======
++             Section(header: Text(LKey("Label"))) {
++                 TextField(AppLocalized("Provider label"), text: $labelInput)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                      // [T-provider-label-keyboard] Declare the keyboard EXPLICITLY.
+                      // A TextField that sets no keyboardType does not get a
+                      // guaranteed default — UIKit reuses the type from the input
+@@@ -941,18 -746,45 +1003,58 @@@
+  
+      private var apiKeySection: some View {
+          Group {
+ +            if !templateNeedsNoKey {
+              Section {
+                      HStack {
+++<<<<<<< HEAD
+ +                        // [issue #441] One field for both states: secure while
+ +                        // it is being edited with the eye closed, plain once the
+ +                        // eye is open. It used to be a SecureField here and a
+ +                        // masked TextField on the edit screen, so each screen got
+ +                        // one of the two requirements wrong; see
+ +                        // `ProviderSecretEntryPolicy`.
+ +                        ProviderSecretField(placeholder: keyPlaceholder,
+ +                                            text: $apiKeyInput,
+ +                                            revealed: showApiKeyPlaintext)
+++=======
++                         if showApiKeyPlaintext {
++                             TextField(keyPlaceholder, text: $apiKeyInput)
++                                 .font(.system(.body, design: .monospaced))
++                                 // [T-provider-label-keyboard] Same opt-out as the
++                                 // SecureField below — the plaintext branch is the
++                                 // SAME field, so leaving it undeclared would let
++                                 // AutoFill re-attach the moment the user taps the
++                                 // eye toggle.
++                                 .textContentType(.oneTimeCode)
++                                 .compat14TextInputAutocapitalization(.never)
++                                 .autocorrectionDisabled()
++                         } else {
++                             SecureField(keyPlaceholder, text: $apiKeyInput)
++                                 // [T-provider-label-keyboard] Opt the credential
++                                 // field OUT of AutoFill's password association.
++                                 //
++                                 // An undeclared SecureField carries `.password`
++                                 // semantics, which makes iOS treat the enclosing
++                                 // form as a login form and go looking for the
++                                 // matching USERNAME field. It picks the nearest
++                                 // preceding text field — here that is "Label" —
++                                 // and hangs the "密码 / Password" AutoFill bar on
++                                 // it, which is what the user sees and reports as
++                                 // "the Label field opens a password keyboard".
++                                 //
++                                 // The earlier attempt at this fixed the wrong end:
++                                 // `.textContentType(.none)` on the Label field does
++                                 // NOT opt out of being chosen as the username half
++                                 // of a pair — the association is driven by the
++                                 // password field, so the declaration has to go
++                                 // here. `.oneTimeCode` is the reliable "this is a
++                                 // credential, but not a saveable account password"
++                                 // marker: it suppresses the strong-password /
++                                 // save-to-Keychain flow and the username pairing,
++                                 // while SecureField keeps doing the masking.
++                                 .textContentType(.oneTimeCode)
++                         }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                          Button {
+                              showApiKeyPlaintext.toggle()
+                          } label: {
+@@@ -962,26 -794,10 +1064,30 @@@
+                          .buttonStyle(.plain)
+                      }
+                  } header: {
+-                     Text("API Key")
++                     Text(AppLocalized("API Key"))
+                  } footer: {
+++<<<<<<< HEAD
+ +                    VStack(alignment: .leading, spacing: 4) {
+ +                        Text("Your key is stored securely in the iOS Keychain and never leaves the device.")
+ +                        // [FEAT-261105-16] How to get a key for this vendor, in one line.
+ +                        if let guide = activeTemplate?.keyGuide {
+ +                            Text(guide.text)
+ +                        }
+ +                        // [FEAT-261104-08] Where the chosen template's keys are made;
+ +                        // follows the chosen site / plan.
+ +                        if let url = templateKeyApplyURL {
+ +                            Link(destination: url) {
+ +                                Label(AppLocalized("Get an API Key", comment: "Provider template key link"),
+ +                                      systemImage: "arrow.up.right.square")
+ +                            }
+ +                            .font(.caption)
+ +                        }
+ +                    }
+++=======
++                     Text(AppLocalized("Your key is stored securely in the iOS Keychain and never leaves the device."))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  }
+ +            }
+  
+              if selectedType != .antigravity {
+                  customBaseURLSection
+@@@ -1095,18 -911,19 +1201,34 @@@
+          if selectedType != .antigravity && selectedType != .githubCopilot && !pendingOAuthDone {
+              Section {
+                  TextField(defaultBaseURL, text: $customBaseURLInput)
+++<<<<<<< HEAD
+ +                    .monospacedInput(customBaseURLInput)
+ +                    .foregroundStyle(.secondary)
+ +                    .textInputAutocapitalization(.never)
+ +                    .autocorrectionDisabled()
+ +                    .keyboardType(.URL)
+ +
+ +                // [issue #441] Same field as the API key: in the same form as
+ +                // the Label, so a standing SecureField here would hang the
+ +                // password AutoFill bar on it. No eye toggle, so never revealed.
+ +                ProviderSecretField(placeholder: AppLocalized("Bearer Token"),
+ +                                    text: $manualOAuthTokenInput,
+ +                                    revealed: false)
+++=======
++                     .font(.system(.body, design: .monospaced))
++                     .foregroundColor(.secondary)
++                     .compat14TextInputAutocapitalization(.never)
++                     .autocorrectionDisabled()
++                     .keyboardType(.URL)
++ 
++                 SecureField(AppLocalized("Bearer Token"), text: $manualOAuthTokenInput)
++                     .font(.system(.body, design: .monospaced))
++                     // [T-provider-label-keyboard] Same AutoFill opt-out as the
++                     // API Key field — this SecureField is in the same form as
++                     // the Label field and would otherwise trigger the identical
++                     // username/password pairing.
++                     .textContentType(.oneTimeCode)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+  
+                  Button {
+                      saveManualOAuthInstance()
+@@@ -1147,9 -964,9 +1269,15 @@@
+      private var customBaseURLSection: some View {
+          Section {
+              TextField(defaultBaseURL, text: $customBaseURLInput)
+++<<<<<<< HEAD
+ +                .monospacedInput(customBaseURLInput)
+ +                .foregroundStyle(.secondary)
+ +                .textInputAutocapitalization(.never)
+++=======
++                 .font(.system(.body, design: .monospaced))
++                 .foregroundColor(.secondary)
++                 .compat14TextInputAutocapitalization(.never)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                  .autocorrectionDisabled()
+                  .keyboardType(.URL)
+  

@@ -1,0 +1,124 @@
+diff --cc src/ios/Views/Settings/BackupRestoreView.swift
+index 478b266,d344c69..0000000
+--- a/src/ios/Views/Settings/BackupRestoreView.swift
++++ b/src/ios/Views/Settings/BackupRestoreView.swift
+@@@ -122,14 -118,15 +122,26 @@@ struct BackupRestoreView: View 
+          // floated as a speech bubble over the middle of the category list,
+          // pointing at an unrelated row. A centred alert is the right shape for
+          // a single yes/no about the whole operation.
+++<<<<<<< HEAD
+ +        .alert("Restore this backup?", isPresented: $showConfirm) {
+ +            Button("Restore") { Task { await runImport() } }
+ +            Button("Cancel", role: .cancel) {}
+ +        } message: {
+ +            // [T-b01-restore-merge] Providers, models, groups and API keys now
+ +            // take the backup's settings; other categories still keep the newer
+ +            // copy. Say both, and that local-only items stay.
+ +            Text("Items from the backup are merged into your existing data. Providers, models and model groups that also exist here, including a group with the same name, take the backup's settings, so an older backup can overwrite newer settings, including API keys. Nothing that exists only on this device is deleted.")
+++=======
++         .compatAlert("Restore this backup?", isPresented: $showConfirm,
++             message: AppLocalized("Items from the backup are merged into your existing data. Nothing is deleted, and anything you've changed more recently is kept.")) {
++ 
++             CompatAlertAction("Restore") {
++                 Task { await runImport() } 
++             }
++             CompatAlertAction("Cancel", role: .cancel) {
++ 
++             }
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          }
+          .onAppear {
+              remotes = RcloneRemoteStore.remotes
+@@@ -476,9 -464,9 +488,13 @@@
+                  }
+              }
+          } header: {
+-             Text("Restore")
++             Text(AppLocalized("Restore"))
+          } footer: {
+++<<<<<<< HEAD
+ +            Text("Merge: providers, models and model groups (matched by id, and groups also by name) and API keys take the backup's settings, so restoring an older backup can overwrite newer settings here. Other items are only replaced when the backup's copy is newer. Nothing that exists only on this device is deleted.")
+++=======
++             Text(AppLocalized("Merge: items are matched by id. Existing items are only replaced when the backup's copy is newer. Nothing is deleted."))
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          }
+      }
+  
+@@@ -548,21 -536,13 +564,25 @@@
+  
+      private func reportSection(_ r: BackupImporter.Report) -> some View {
+          Section {
+-             LabeledContent("Restored", value: "\(r.totalImported)")
+-             if r.totalUpdated > 0 { LabeledContent("Updated", value: "\(r.totalUpdated)") }
++             CompatLabeledContent("Restored", value: "\(r.totalImported)")
++             if r.totalUpdated > 0 { CompatLabeledContent("Updated", value: "\(r.totalUpdated)") }
+              // "Skipped" is the expected outcome for anything already present,
+              // so it is labelled as such rather than looking like a failure.
+++<<<<<<< HEAD
+ +            LabeledContent("Already up to date", value: "\(r.totalSkipped)")
+ +            // [FIX-261106-05] Told apart from "Already up to date": these were
+ +            // not restored, for a reason the user may want to act on.
+ +            if r.totalKeptNewerLocal > 0 {
+ +                LabeledContent("Kept, newer on this device", value: "\(r.totalKeptNewerLocal)")
+ +            }
+ +            if r.totalSkippedRunning > 0 {
+ +                LabeledContent("Skipped, chat was running", value: "\(r.totalSkippedRunning)")
+ +            }
+++=======
++             CompatLabeledContent("Already up to date", value: "\(r.totalSkipped)")
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+              if r.totalUnreadable > 0 {
+-                 LabeledContent("Unreadable", value: "\(r.totalUnreadable)")
++                 CompatLabeledContent("Unreadable", value: "\(r.totalUnreadable)")
+              }
+              let credsRestored = r.categories.reduce(0) { $0 + $1.credentialsRestored }
+              if credsRestored > 0 {
+@@@ -618,30 -592,15 +638,30 @@@
+              if !r.rolledBack.isEmpty {
+                  restoreNotice(Text("Rolled back: \(r.rolledBack.joined(separator: ", "))"))
+              }
+ +            // [FIX-261030-04] Lines of the package's file index that could not
+ +            // be read: what they describe was not restored.
+ +            if r.indexLinesRejected > 0 {
+ +                restoreNotice(Text("\(r.indexLinesRejected) line(s) of the backup's file list could not be read (\(BackupFileIndexEntry.summary(r.indexLineReasons)))"))
+ +            }
+          } header: {
+-             Text("Restore Complete")
++             Text(AppLocalized("Restore Complete"))
+          } footer: {
+              if let prov = r.categories.first(where: { $0.category == BackupCategory.providers.rawValue }) {
+ -                if prov.credentialsRestored > 0 {
+ +                switch RestoreProvidersFooter(prov) {
+ +                case .unreadable:
+ +                    // [T-b01-xplat-decode] The package's provider settings did
+ +                    // not decode, so no provider arrived; the key advice below
+ +                    // would send the user looking for providers that are not
+ +                    // there. The reason is in the log and the result's warnings.
+ +                    Text("The provider settings in this backup could not be read, so no providers were restored.")
+ +                case .credentialsRestored(let count):
+                      // Credentials now always travel with Providers, so this is
+                      // the normal outcome rather than a bonus.
+ -                    Text("API keys were restored for \(prov.credentialsRestored) provider(s) along with their settings. Existing keys on this device were kept. OAuth logins may still need to be renewed if their tokens have expired.")
+ -                } else if prov.credentialsKept > 0 {
+ +                    // [T-backup-credentials-footer-replaced] Since f8c71c13f a
+ +                    // restore REPLACES a key that differs; this footer still
+ +                    // said keys on this device were kept.
+ +                    Text("API keys were restored for \(count) provider(s) along with their settings. Where a key in the backup differed, it replaced the key on this device. OAuth logins may still need to be renewed if their tokens have expired.")
+ +                case .credentialsKept:
+                      // [T-backup-credentials-message-inverted] Nothing was
+                      // WRITTEN, but only because every key in the package is
+                      // already on this device — `credentialsRestored` counts
+@@@ -656,8 -615,8 +676,13 @@@
+                      // credentialed device, which is exactly backwards.
+                      // `credentialsKept` was already being computed for this and
+                      // simply never read by any view.
+++<<<<<<< HEAD
+ +                    Text("Your existing API keys were kept — the backup's keys matched credentials already on this device, so nothing needed to be overwritten.")
+ +                case .noCredentialsInBackup:
+++=======
++                     Text(AppLocalized("Your existing API keys were kept — the backup's keys matched credentials already on this device, so nothing needed to be overwritten."))
++                 } else {
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+                      // Reachable for OLDER packages: exports used to offer a
+                      // credential-free "share copy", and those must keep
+                      // restoring. Says why nothing arrived instead of implying

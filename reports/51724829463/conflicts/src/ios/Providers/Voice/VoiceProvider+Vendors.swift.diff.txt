@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+index 8f30eb7,94dea27..0000000
+--- a/src/ios/Providers/Voice/VoiceProvider+Vendors.swift
++++ b/src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+@@@ -1352,7 -1098,7 +1352,11 @@@ final class OpenRouterVoiceProvider: Vo
+          ]
+          urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
+  
+++<<<<<<< HEAD
+ +        let (bytes, response) = try await NetworkSessionFactory.plain(tag: networkTag).bytes(for: urlRequest)
+++=======
++         let (bytes, response) = try await URLSession.shared.compat14Bytes(for: urlRequest)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          guard let http = response as? HTTPURLResponse else {
+              throw VoiceProviderError.parseError("Non-HTTP response")
+          }

@@ -1,0 +1,316 @@
+Auto-merging src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Background/BackgroundKeepAliveManager.swift
+Auto-merging src/ios/Agent/BrowserUse/BrowserHistory.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/BrowserUse/BrowserHistory.swift
+Auto-merging src/ios/Agent/BrowserUse/BrowserManagementView.swift
+Auto-merging src/ios/Agent/BrowserUse/BrowserSheetView.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/BrowserUse/BrowserSheetView.swift
+Auto-merging src/ios/Agent/BrowserUse/BrowserUseManager.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+FileTools.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+FileTools.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+Offloading.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+Persistence.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+ProgrammaticPrompt.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift
+Auto-merging src/ios/Agent/Chat/AIChatViewModel.swift
+Auto-merging src/ios/Agent/Chat/ChatModels.swift
+Auto-merging src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+Auto-merging src/ios/Agent/Intents/AskMinisIntent.swift
+Auto-merging src/ios/Agent/Intents/FollowUpSessionIntent.swift
+Auto-merging src/ios/Agent/Intents/QuickTaskIntent.swift
+Auto-merging src/ios/Agent/Intents/RetryRunIntent.swift
+Auto-merging src/ios/Agent/Intents/SendPromptIntent.swift
+Auto-merging src/ios/Agent/Jobs/HelperRunner.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Jobs/HelperRunner.swift
+Auto-merging src/ios/Agent/Jobs/ScheduledJobRunner.swift
+Auto-merging src/ios/Agent/Markdown/SwiftMathRenderer.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantHeaderV3.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Bindings.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Snapshot.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+ToolFolding.swift
+Auto-merging src/ios/Agent/MessageList/CollectionViewMessageListV3/Search/ChatSearchHighlights.swift
+Auto-merging src/ios/Agent/Session/MCPOAuthController.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Session/MCPOAuthController.swift
+Auto-merging src/ios/Agent/Session/MCPOAuthDiscovery.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Session/MCPOAuthDiscovery.swift
+Auto-merging src/ios/Agent/Session/MCPStore.swift
+Auto-merging src/ios/Agent/Session/SessionForkManager.swift
+Auto-merging src/ios/Agent/Session/SkillStore.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Session/SkillStore.swift
+Auto-merging src/ios/Agent/Session/SoulStore.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Session/SoulStore.swift
+Auto-merging src/ios/Agent/Shell/OnDemandBash.swift
+CONFLICT (content): Merge conflict in src/ios/Agent/Shell/OnDemandBash.swift
+Auto-merging src/ios/Agent/Speech/SpeechRecognitionManager.swift
+Auto-merging src/ios/AgentWidget/AgentLiveActivityWidget.swift
+CONFLICT (content): Merge conflict in src/ios/AgentWidget/AgentLiveActivityWidget.swift
+Auto-merging src/ios/Debug/DebugJSONRPC.swift
+Auto-merging src/ios/Info.plist
+Auto-merging src/ios/Localizable.xcstrings
+CONFLICT (content): Merge conflict in src/ios/Localizable.xcstrings
+Auto-merging src/ios/Minis.xcodeproj/project.pbxproj
+CONFLICT (content): Merge conflict in src/ios/Minis.xcodeproj/project.pbxproj
+Auto-merging src/ios/MinisApp.swift
+CONFLICT (content): Merge conflict in src/ios/MinisApp.swift
+Auto-merging src/ios/MinisTests/Standalone/AlwaysOnModeTests.swift
+Auto-merging src/ios/MinisTests/Standalone/ChatShareModelTests.swift
+Auto-merging src/ios/MinisTests/Standalone/ScheduledBannerTests.swift
+Auto-merging src/ios/MinisTests/Standalone/ScheduledRunNowTests.swift
+Auto-merging src/ios/NativeOffloads/PlayerOffloadBridge.swift
+Auto-merging src/ios/NativeOffloads/SessionsOffloadBridge.swift
+Auto-merging src/ios/Providers/AgentProvider.swift
+Auto-merging src/ios/Providers/Anthropic/AnthropicAgentProvider.swift
+Auto-merging src/ios/Providers/Anthropic/AnthropicModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Anthropic/AnthropicModelsAPI.swift
+Auto-merging src/ios/Providers/Anthropic/AnthropicProvider.swift
+Auto-merging src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift
+Auto-merging src/ios/Providers/Anthropic/OAuthHTTPClient.swift
+Auto-merging src/ios/Providers/Antigravity/AntigravityModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Antigravity/AntigravityModelsAPI.swift
+Auto-merging src/ios/Providers/Antigravity/AntigravityProvider.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Antigravity/AntigravityProvider.swift
+Auto-merging src/ios/Providers/Antigravity/OAuth/AntigravityOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Antigravity/OAuth/AntigravityOAuthManager.swift
+Auto-merging src/ios/Providers/Copilot/CopilotModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Copilot/CopilotModelsAPI.swift
+Auto-merging src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Copilot/OAuth/CopilotOAuthManager.swift
+Auto-merging src/ios/Providers/Gemini/GeminiModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Gemini/GeminiModelsAPI.swift
+Auto-merging src/ios/Providers/Gemini/GeminiProvider.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Gemini/GeminiProvider.swift
+Auto-merging src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift
+Auto-merging src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Kimi/OAuth/KimiOAuthManager.swift
+Auto-merging src/ios/Providers/LLMTypes.swift
+Auto-merging src/ios/Providers/ModelsDevAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/ModelsDevAPI.swift
+Auto-merging src/ios/Providers/OpenAI/OAuth/CodexOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/OpenAI/OAuth/CodexOAuthManager.swift
+Auto-merging src/ios/Providers/OpenAI/OpenAIAgentProvider.swift
+Auto-merging src/ios/Providers/OpenAI/OpenAIModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/OpenAI/OpenAIModelsAPI.swift
+Auto-merging src/ios/Providers/OpenAI/OpenAIProvider.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/OpenAI/OpenAIProvider.swift
+Auto-merging src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/OpenRouter/OAuth/OpenRouterOAuthManager.swift
+Auto-merging src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift
+Auto-merging src/ios/Providers/Quota/QuotaAdapters.swift
+Auto-merging src/ios/Providers/Voice/VoiceActivityDetector.swift
+Auto-merging src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Voice/VoiceProvider+Vendors.swift
+Auto-merging src/ios/Providers/Voice/VoiceProvider.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Voice/VoiceProvider.swift
+Auto-merging src/ios/Providers/Voice/VoiceProviderResolver.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Voice/VoiceProviderResolver.swift
+Auto-merging src/ios/Providers/Voice/VoiceProviderTemplate.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/Voice/VoiceProviderTemplate.swift
+Auto-merging src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift
+CONFLICT (content): Merge conflict in src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift
+Auto-merging src/ios/Shared/AppLogger.swift
+Auto-merging src/ios/Shared/AudioTogglePlaybackIntent.swift
+Auto-merging src/ios/Shared/Config/ConfigRegistry+Builtins.swift
+Auto-merging src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+Auto-merging src/ios/Shared/DeepLinkCoordinator.swift
+Auto-merging src/ios/Shared/DeepLinkRouter.swift
+Auto-merging src/ios/Shared/EnvVarStore.swift
+Auto-merging src/ios/Shared/FontSettings.swift
+Auto-merging src/ios/Shared/ShareCoordinator.swift
+CONFLICT (content): Merge conflict in src/ios/Shared/ShareCoordinator.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+LinkAndDrop.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift
+Auto-merging src/ios/Views/Chat/AIChatView/AIChatView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/AIChatView/AIChatView.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/AIChatView/Composer/ChatSendButton.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Composer/ComposerSurface.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Composer/MicButton.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Overlays/EmptyChatDirectoryTimeline.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Overlays/SessionLoadingCard.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Overlays/SessionLockGateOverlay.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Sheets/MoveToSessionSheet.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Sheets/SpeechLanguagePickerSheet.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+Auto-merging src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift
+Auto-merging src/ios/Views/Chat/AgentCallbackCellView.swift
+Auto-merging src/ios/Views/Chat/AlwaysOnOverlay.swift
+Auto-merging src/ios/Views/Chat/AssistantBlockView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/AssistantBlockView.swift
+Auto-merging src/ios/Views/Chat/ChatExportRenderer.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/ChatExportRenderer.swift
+Auto-merging src/ios/Views/Chat/ChatInputBar.swift
+Auto-merging src/ios/Views/Chat/ChatMessageViews.swift
+Auto-merging src/ios/Views/Chat/ChatShareSelectionView.swift
+Auto-merging src/ios/Views/Chat/HelperBlockView.swift
+Auto-merging src/ios/Views/Chat/HelperSheet.swift
+Auto-merging src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift
+Auto-merging src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift
+Auto-merging src/ios/Views/Chat/Media/AudioPlayback.swift
+Auto-merging src/ios/Views/Chat/Media/AudioPreview.swift
+Auto-merging src/ios/Views/Chat/Media/ImagePreview.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/Media/ImagePreview.swift
+Auto-merging src/ios/Views/Chat/Media/MessageImageGallery.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/Media/MessageImageGallery.swift
+Auto-merging src/ios/Views/Chat/Media/VideoPlayer.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/Media/VideoPlayer.swift
+Auto-merging src/ios/Views/Chat/MinisMediaViews.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/MinisMediaViews.swift
+Auto-merging src/ios/Views/Chat/OffloadPermissionDialog.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/OffloadPermissionDialog.swift
+Auto-merging src/ios/Views/Chat/PaginatedMarkdownView.swift
+Auto-merging src/ios/Views/Chat/ScheduledTaskDetailView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/ScheduledTaskDetailView.swift
+Auto-merging src/ios/Views/Chat/SessionMemoryView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/SessionMemoryView.swift
+Auto-merging src/ios/Views/Chat/SessionOverrideListParts.swift
+Auto-merging src/ios/Views/Chat/SessionSkillsView.swift
+Auto-merging src/ios/Views/Chat/ToolLiveSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/ToolLiveSheet.swift
+Auto-merging src/ios/Views/Chat/UsageStatsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/UsageStatsView.swift
+Auto-merging src/ios/Views/Chat/UserAskCardView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/UserAskCardView.swift
+Auto-merging src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/Voice/InlineVoiceInputView.swift
+Auto-merging src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/Voice/SpeechPlayerControl.swift
+Auto-merging src/ios/Views/Chat/Voice/VoiceInputPanel.swift
+Auto-merging src/ios/Views/Chat/WebPreviewSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Chat/WebPreviewSheet.swift
+Auto-merging src/ios/Views/ContentView/ContentView+FAB.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+FAB.swift
+Auto-merging src/ios/Views/ContentView/ContentView+Layout.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+Layout.swift
+Auto-merging src/ios/Views/ContentView/ContentView+Navigation.swift
+Auto-merging src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+SectionHeaders.swift
+Auto-merging src/ios/Views/ContentView/ContentView+SessionActions.swift
+Auto-merging src/ios/Views/ContentView/ContentView+SessionList.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+SessionList.swift
+Auto-merging src/ios/Views/ContentView/ContentView+SidebarGrouping.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+SidebarGrouping.swift
+Auto-merging src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView+SidebarToolbar.swift
+Auto-merging src/ios/Views/ContentView/ContentView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/ContentView.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/Sidebar/FolderAlertsModifier.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/SessionContextMenu.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/Sidebar/SessionListRows.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/SessionRow.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/Sidebar/SessionRow.swift
+Auto-merging src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift
+CONFLICT (content): Merge conflict in src/ios/Views/ContentView/Sidebar/SidebarSurfaces.swift
+Auto-merging src/ios/Views/MCP/MCPFormSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/MCP/MCPFormSheet.swift
+Auto-merging src/ios/Views/MCP/MCPIntegrationsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/MCP/MCPIntegrationsView.swift
+Auto-merging src/ios/Views/MCP/MCPJSONImportSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/MCP/MCPJSONImportSheet.swift
+Auto-merging src/ios/Views/Providers/AddProviderView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Providers/AddProviderView.swift
+Auto-merging src/ios/Views/Providers/CopilotDeviceLoginSheet.swift
+Auto-merging src/ios/Views/Providers/KimiDeviceLoginSheet.swift
+Auto-merging src/ios/Views/Providers/ModelGroupDetailView.swift
+Auto-merging src/ios/Views/Providers/ModelQuickTestSheet.swift
+Auto-merging src/ios/Views/Providers/OnboardingModelSelectionView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Providers/OnboardingModelSelectionView.swift
+Auto-merging src/ios/Views/Providers/ProviderInstanceDetailView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Providers/ProviderInstanceDetailView.swift
+Auto-merging src/ios/Views/Providers/ProviderInstancesView.swift
+Auto-merging src/ios/Views/Providers/SessionModelPicker.swift
+Auto-merging src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift
+Auto-merging src/ios/Views/Providers/UnifiedModelPicker.swift
+Auto-merging src/ios/Views/Rootfs/AOJITSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Rootfs/AOJITSettingsView.swift
+Auto-merging src/ios/Views/Rootfs/FileBrowserView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Rootfs/FileBrowserView.swift
+Auto-merging src/ios/Views/Rootfs/ISHTerminalView.swift
+Auto-merging src/ios/Views/Rootfs/MirrorSpeedTestView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Rootfs/MirrorSpeedTestView.swift
+Auto-merging src/ios/Views/Rootfs/RootfsManagementView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Rootfs/RootfsManagementView.swift
+Auto-merging src/ios/Views/Settings/AppearanceSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/AppearanceSettingsView.swift
+Auto-merging src/ios/Views/Settings/BackupAndRestoreView.swift
+Auto-merging src/ios/Views/Settings/BackupDestinationDetailView.swift
+Auto-merging src/ios/Views/Settings/BackupDestinationPicker.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/BackupDestinationPicker.swift
+Auto-merging src/ios/Views/Settings/BackupHistoryDetailView.swift
+Auto-merging src/ios/Views/Settings/BackupRestoreView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/BackupRestoreView.swift
+Auto-merging src/ios/Views/Settings/BackupSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/BackupSettingsView.swift
+Auto-merging src/ios/Views/Settings/CloudSyncSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/CloudSyncSettingsView.swift
+Auto-merging src/ios/Views/Settings/CrashDiagnosticsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/CrashDiagnosticsView.swift
+Auto-merging src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift
+Auto-merging src/ios/Views/Settings/EnvironmentVariablesView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/EnvironmentVariablesView.swift
+Auto-merging src/ios/Views/Settings/FaceIDProtectionSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/FaceIDProtectionSettingsView.swift
+Auto-merging src/ios/Views/Settings/HelperSettingsView.swift
+Auto-merging src/ios/Views/Settings/LogManagementView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/LogManagementView.swift
+Auto-merging src/ios/Views/Settings/MemoryManagementView.swift
+Auto-merging src/ios/Views/Settings/MountedFoldersSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/MountedFoldersSettingsView.swift
+Auto-merging src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/OffloadPermissionSettingsView.swift
+Auto-merging src/ios/Views/Settings/RcloneAddServerView.swift
+Auto-merging src/ios/Views/Settings/SettingsSheet.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/SettingsSheet.swift
+Auto-merging src/ios/Views/Settings/SoulSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/SoulSettingsView.swift
+Auto-merging src/ios/Views/Settings/StorageManagementView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/StorageManagementView.swift
+Auto-merging src/ios/Views/Settings/ToolsSettingsView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Settings/ToolsSettingsView.swift
+Auto-merging src/ios/Views/Skills/SkillsManagementView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Skills/SkillsManagementView.swift
+Auto-merging src/ios/Views/Sync/CloudSyncSettingsV2View.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Sync/CloudSyncSettingsV2View.swift
+Auto-merging src/ios/Views/Sync/SyncMigrationDetailView.swift
+CONFLICT (content): Merge conflict in src/ios/Views/Sync/SyncMigrationDetailView.swift
+Auto-merging src/ios/iSH/ISHKernel.h
+Auto-merging src/ios/iSH/ISHKernel.m
+CONFLICT (content): Merge conflict in src/ios/iSH/ISHKernel.m
+Auto-merging src/ios/iSH/ISHShellExecutor.h
+Auto-merging src/ios/iSH/ISHShellExecutor.m
+CONFLICT (content): Merge conflict in src/ios/iSH/ISHShellExecutor.m
+Automatic merge failed; fix conflicts and then commit the result.

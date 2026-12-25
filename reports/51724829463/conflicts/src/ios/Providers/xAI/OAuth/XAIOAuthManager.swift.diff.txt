@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift
+index fcf3e2b,ebf869c..0000000
+--- a/src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift
++++ b/src/ios/Providers/xAI/OAuth/XAIOAuthManager.swift
+@@@ -348,7 -332,7 +348,11 @@@ final class XAIOAuthManager: NSObject, 
+  
+          logger.info("\(context) POST \(endpoint)")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+          let responseBody = String(data: data, encoding: .utf8) ?? "<binary>"
+          logger.info("\(context) Response status: \(statusCode)")

@@ -1,0 +1,16 @@
+diff --cc src/ios/Providers/Antigravity/AntigravityModelsAPI.swift
+index 135ff1f,35a8790..0000000
+--- a/src/ios/Providers/Antigravity/AntigravityModelsAPI.swift
++++ b/src/ios/Providers/Antigravity/AntigravityModelsAPI.swift
+@@@ -57,7 -55,7 +57,11 @@@ enum AntigravityModelsAPI 
+  
+          logger.info("POST \(urlString)")
+  
+++<<<<<<< HEAD
+ +        let (data, response) = try await NetworkSessionFactory.plain().data(for: request)
+++=======
++         let (data, response) = try await URLSession.shared.compat14Data(for: request)
+++>>>>>>> a93dc83c87f73fd9ea2900a32d22e901f6305ace
+          let http = response as? HTTPURLResponse
+          let statusCode = http?.statusCode ?? -1
+          let responseBody = String(data: data, encoding: .utf8) ?? "<binary>"
