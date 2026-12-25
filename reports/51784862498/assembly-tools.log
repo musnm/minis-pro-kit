@@ -1,0 +1,10 @@
+x86_64
+Collecting meson
+  Downloading meson-1.13.1-py3-none-any.whl.metadata (1.7 kB)
+Downloading meson-1.13.1-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 4.8 MB/s  0:00:00
+Installing collected packages: meson
+Successfully installed meson-1.13.1
+1.13.1
+1.13.2
+3.0.6
