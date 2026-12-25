@@ -1,0 +1,79 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift b/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+index a4a01e4..e787da3 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+@@ -44,6 +44,10 @@ extension AIChatViewModel {
+         provider initialProvider: any AgentProvider,
+         messages: [AgentMessage],
+         systemPrompt: String?,
++        // [T-sysprompt-split] The static half of `systemPrompt`, when the caller
++        // has one, so the provider can cache the two halves separately. This
++        // ladder re-sends on the same prompt, so it only has to hand it on.
++        systemPromptStable: String? = nil,
+         tools: [AgentToolDefinition],
+         maxTokens: Int,
+         chatMessage: ChatMessage?,
+@@ -124,6 +128,11 @@ extension AIChatViewModel {
+                     logger.error("🔀ROUTE auto-retry: entry=\(checkedEntryId ?? "nil") \(String(describing: hit.problem)) instance=\(hit.identity.instanceId) — not sending")
+                     throw LLMError.providerError(message: ProviderAvailabilityRules.message(hit.problem, identity: hit.identity))
+                 }
++                // [T-sysprompt-split] Hand the split to the provider right
++                // before the request: the provider object may have been rebuilt
++                // during the countdown (model switch), so this cannot be done
++                // once at entry.
++                currentProvider.applySystemPromptStablePrefix(systemPromptStable)
+                 let stream = try await currentProvider.streamAgentMessage(
+                     messages: messages,
+                     systemPrompt: systemPrompt,
+@@ -192,6 +201,10 @@ extension AIChatViewModel {
+         messages: [AgentMessage],
+         baseSystemPrompt: String,
+         systemPrompt initialSystemPrompt: String?,
++        // [T-sysprompt-split] Static half of the prompt (see
++        // AgentProvider.applySystemPromptStablePrefix). Defaulted so the
++        // non-loop callers keep their single-block behaviour.
++        systemPromptStable: String? = nil,
+         tools: [AgentToolDefinition],
+         model: LLMModel,
+         lastContextTokens: Int = 0,
+@@ -297,6 +310,12 @@ extension AIChatViewModel {
+                 if let eid = currentEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+                     thinkLvl = min(thinkLvl, entry.effectiveMaxThinkingLevel)
+                 }
++                // [T-sysprompt-split] Right before the request, for the same
++                // reason as the retry ladder: `currentProvider` can be a member
++                // built two lines up, and `currentSystemPrompt` may have been
++                // re-assembled for its model. The provider cuts the dynamic
++                // half out of whatever string it is actually given.
++                currentProvider.applySystemPromptStablePrefix(systemPromptStable)
+                 let stream = try await currentProvider.streamAgentMessage(
+                     messages: messages,
+                     systemPrompt: currentSystemPrompt,
+@@ -463,6 +482,10 @@ extension AIChatViewModel {
+                         provider: currentProvider,
+                         messages: messages,
+                         systemPrompt: currentSystemPrompt,
++                        // [T-sysprompt-split] Carry the split through the nested
++                        // ladder, or this path would quietly fall back to one
++                        // block for the rest of the turn.
++                        systemPromptStable: systemPromptStable,
+                         tools: tools,
+                         maxTokens: dynamicMaxTokens(provider: currentProvider, model: retryModel, lastContextTokens: lastContextTokens),
+                         chatMessage: chatMessage,
+@@ -551,6 +574,8 @@ extension AIChatViewModel {
+         messages: [AgentMessage],
+         baseSystemPrompt: String,
+         systemPrompt: String?,
++        // [T-sysprompt-split] Forwarded to streamWithGroupFallback.
++        systemPromptStable: String? = nil,
+         tools: [AgentToolDefinition],
+         model: LLMModel,
+         lastContextTokens: Int,
+@@ -568,6 +593,7 @@ extension AIChatViewModel {
+                 messages: messages,
+                 baseSystemPrompt: baseSystemPrompt,
+                 systemPrompt: systemPrompt,
++                systemPromptStable: systemPromptStable,
+                 tools: tools,
+                 model: model,
+                 lastContextTokens: lastContextTokens,

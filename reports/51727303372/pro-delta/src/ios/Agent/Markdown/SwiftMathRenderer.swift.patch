@@ -1,0 +1,15 @@
+diff --git a/src/ios/Agent/Markdown/SwiftMathRenderer.swift b/src/ios/Agent/Markdown/SwiftMathRenderer.swift
+index 066156c..44ed2dc 100644
+--- a/src/ios/Agent/Markdown/SwiftMathRenderer.swift
++++ b/src/ios/Agent/Markdown/SwiftMathRenderer.swift
+@@ -34,9 +34,7 @@ enum SwiftMathRenderer {
+     /// self-correcting because the style is part of the cache key.
+     static var interfaceStyle: UIUserInterfaceStyle {
+         guard Thread.isMainThread else { return UITraitCollection.current.userInterfaceStyle }
+-        let window = UIApplication.shared.connectedScenes
+-            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+-            .first
++        let window = Compat14AppWindow.key
+         guard let window else { return UITraitCollection.current.userInterfaceStyle }
+         if window.overrideUserInterfaceStyle != .unspecified {
+             return window.overrideUserInterfaceStyle

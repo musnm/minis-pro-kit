@@ -1,0 +1,56 @@
+diff --git a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Search/ChatSearchHighlights.swift b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Search/ChatSearchHighlights.swift
+index 6598731..5d262cf 100644
+--- a/src/ios/Agent/MessageList/CollectionViewMessageListV3/Search/ChatSearchHighlights.swift
++++ b/src/ios/Agent/MessageList/CollectionViewMessageListV3/Search/ChatSearchHighlights.swift
+@@ -203,35 +203,39 @@ struct SearchHighlightText: View {
+ 
+         var body: some View {
+             if let state = token.state {
+-                Text(SearchHighlightText.attributed(text, searchOffset: searchOffset, state: state, dimmed: dimmed))
++                SearchHighlightText.attributed(text, searchOffset: searchOffset, state: state, dimmed: dimmed)
+             } else {
+                 Text(text)
+             }
+         }
+     }
+ 
+-    /// `text` with its first `state.drawLimit` occurrences backed in yellow
+-    /// and the current one in orange. Built piecewise, so its cost is linear
+-    /// in the text however many highlights it carries.
++    /// `text` with its first `state.drawLimit` occurrences tinted — the current
++    /// one stronger than the others.
++    ///
++    /// [ios14] `AttributedString` and per-run `backgroundColor` are iOS 15, so
++    /// this returns a concatenated `Text` instead: hits keep the two highlight
++    /// tints on the glyphs and add `.bold()` to stand in for the missing
++    /// background wash. Cost stays linear in the number of hits, as before.
+     static func attributed(_ text: String, searchOffset: Int, state: ChatSearchUnitHighlight,
+-                           dimmed: Bool) -> AttributedString {
++                           dimmed: Bool) -> Text {
+         let start = text.index(text.startIndex, offsetBy: min(max(searchOffset, 0), text.count))
+         let searchable = text[start...]
+         let ranges = ChatSearchMatcher.ranges(of: state.query, in: String(searchable), limit: state.drawLimit)
+-        guard !ranges.isEmpty else { return AttributedString(text) }
++        guard !ranges.isEmpty else { return Text(verbatim: text) }
+         let searchableString = String(searchable)
+-        var out = AttributedString(String(text[..<start]))
++        var out = Text(verbatim: String(text[..<start]))
+         var cursor = searchableString.startIndex
+         let match = Color(ChatSearchHighlightStyle.matchColor(dimmed: dimmed))
+         let current = Color(ChatSearchHighlightStyle.currentColor(dimmed: dimmed))
+         for (ordinal, r) in ranges.enumerated() {
+-            out += AttributedString(String(searchableString[cursor..<r.lowerBound]))
+-            var hit = AttributedString(String(searchableString[r]))
+-            hit.backgroundColor = ordinal == state.current ? current : match
+-            out += hit
++            out = out + Text(verbatim: String(searchableString[cursor..<r.lowerBound]))
++            out = out + Text(verbatim: String(searchableString[r]))
++                .foregroundColor(ordinal == state.current ? current : match)
++                .bold()
+             cursor = r.upperBound
+         }
+-        out += AttributedString(String(searchableString[cursor...]))
++        out = out + Text(verbatim: String(searchableString[cursor...]))
+         return out
+     }
+ }
