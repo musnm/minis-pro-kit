@@ -11,7 +11,9 @@ include.mkdir(parents=True, exist_ok=True)
 #define MINIS_HOST_ARCHIVE_H
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <sys/types.h>
+#include <unistd.h>
 #include <time.h>
 typedef int64_t la_int64_t;
 typedef ssize_t la_ssize_t;
