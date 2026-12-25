@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c40bbeafe45a3ed057a8930d1b8614f214a07c4a
+          ref: 421bf3d7bc4638427f06fa6aab5ae7725df12d95
           path: kit
       - uses: actions/checkout@v4
         with:
