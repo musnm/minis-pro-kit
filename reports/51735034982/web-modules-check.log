@@ -1,0 +1,2 @@
+PASS: relay client typechecks; URL/pin validation and account-isolated policies
+PASS: relay settings presentation, browser document-start hook and script syntax
