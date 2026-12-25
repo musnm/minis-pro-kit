@@ -63,14 +63,32 @@ replace_once(
     "            vertical = false // verticalBarEdge is unavailable in this SDK.",
     "vertical-bar probe",
 )
-# The registration API itself is present, but its iOS 27.1 trait collection
-# symbol is not. An empty trait list keeps the existing callback shape and
-# compiles on the archive SDK without changing the surrounding toolbar tree.
-replace_once(
-    p,
-    "UITraitCollection.systemTraitsAffectingVerticalBarEdge",
-    "[]",
-    "vertical-bar trait list",
-)
+# The registration API is present, but its iOS 27.1 trait type is not in the
+# Xcode 26 SDK. Remove the complete availability block: replacing only the
+# unavailable type with [] leaves an uninferable generic argument.
+text = p.read_text()
+marker = "view.registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge)"
+position = text.find(marker)
+if position < 0:
+    raise SystemExit("vertical-bar trait registration anchor not found")
+block_start = text.rfind("if #available(iOS 27.1, *) {", 0, position)
+if block_start < 0:
+    raise SystemExit("vertical-bar trait availability block not found")
+line_start = text.rfind("\n", 0, block_start) + 1
+open_brace = text.find("{", block_start)
+depth = 0
+close_brace = None
+for index in range(open_brace, len(text)):
+    if text[index] == "{":
+        depth += 1
+    elif text[index] == "}":
+        depth -= 1
+        if depth == 0:
+            close_brace = index
+            break
+if close_brace is None:
+    raise SystemExit("unterminated vertical-bar trait availability block")
+text = text[:line_start] + "            // iOS 27.1 vertical-bar trait registration is unavailable in this SDK.\n" + text[close_brace + 1:]
+p.write_text(text)
 
 print("PASS: replaced Xcode-26-incompatible reserved-region, toolbar-priority and vertical-bar API references")
