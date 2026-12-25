@@ -1,0 +1,48 @@
+diff --git a/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift b/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+index 3086184..21b5739 100644
+--- a/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
++++ b/src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift
+@@ -80,7 +80,9 @@ struct ConfigConfirmSheet: View {
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
+                 ToolbarItem(placement: .topBarLeading) {
+-                    Button("Cancel", role: .cancel) {
++                    // `Button(role:)` is iOS 15; the cancel action is the
++                    // same, only the system's destructive styling is gone.
++                    Button(AppLocalized("Cancel")) {
+                         gate.userReject()
+                     }
+                 }
+@@ -89,12 +91,12 @@ struct ConfigConfirmSheet: View {
+                         confirmSheetLogger.info("tap primary pending=\(change.id) items=\(workingItems.count) approved=\(approvedCount)")
+                         gate.userApprove(items: workingItems)
+                     }
+-                    .bold()
++                    
+                     .disabled(workingItems.isEmpty)
+                 }
+             }
+         }
+-        .presentationDetents([.fraction(0.75)])
++        .compatDetents([.fraction(0.75)])
+         .interactiveDismissDisabled()    // force explicit Apply / Cancel
+     }
+ 
+@@ -123,7 +125,7 @@ struct ConfigConfirmSheet: View {
+ struct ConfigReadableDivider: View {
+     var body: some View {
+         Rectangle()
+-            .fill(Color(uiColor: .separator))
++            .fill(Color(UIColor.separator))
+             .frame(height: 1 / UIScreen.main.scale)
+             .padding(.vertical, 2)
+             .accessibilityHidden(true)
+@@ -170,7 +172,7 @@ private struct ConfigConfirmRow: View {
+                         .foregroundStyle(item.risk == .destructive ? .red
+                                          : item.risk == .sensitive ? .orange
+                                          : .primary)
+-                        .fontWeight(.medium)
++                        
+                 }
+             }
+             .font(.system(.footnote, design: .monospaced))
