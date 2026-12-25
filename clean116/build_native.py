@@ -23,10 +23,33 @@ s=s.replace(needle,'    ISH_JIT_EMIT="false"\n    if [ "${ISH_JIT:-0}" = "1" ]; 
 run(['python3','modkit/build/prepare_ish_ci.py','--upstream',app],env=env)
 for path in (app/'deps').rglob('*'):
  if path.is_file() and (path.suffix=='.sh' or path.name in ('configure','config.guess','config.sub','depcomp','install-sh','missing','ltmain.sh','compile')):path.chmod(path.stat().st_mode|0o111)
+
+# fakefsify is a host-side macOS executable. Do not let the iOS cross-build
+# compiler, SDKROOT, LLVM/LLD PATH, or target pkg-config settings leak into
+# Meson's native build; that produces the misleading "library System not found"
+# failure seen when the same environment is reused for every dependency.
+host_env=env.copy()
+for key in ('CC','CXX','CPP','OBJC','OBJCXX','LD','AR','AS','NM','RANLIB','STRIP',
+            'SDKROOT','DEVELOPER_DIR','CFLAGS','CXXFLAGS','CPPFLAGS','LDFLAGS',
+            'OBJCFLAGS','OBJCXXFLAGS','ARCHFLAGS','MACOSX_DEPLOYMENT_TARGET',
+            'IPHONEOS_DEPLOYMENT_TARGET','TVOS_DEPLOYMENT_TARGET',
+            'WATCHOS_DEPLOYMENT_TARGET','XROS_DEPLOYMENT_TARGET',
+            'PKG_CONFIG_LIBDIR','PKG_CONFIG_SYSROOT_DIR','CMAKE_OSX_SYSROOT',
+            'CMAKE_OSX_ARCHITECTURES','MESON_CROSS_FILE','MESON_NATIVE_FILE'):
+ host_env.pop(key,None)
+host_bins=[str(venv/'bin')]
+for candidate in ('/opt/homebrew/bin','/opt/homebrew/sbin','/usr/local/bin','/usr/bin','/bin','/usr/sbin','/sbin'):
+ if candidate not in host_bins:host_bins.append(candidate)
+host_env['PATH']=':'.join(host_bins)
+host_env['CC']=subprocess.check_output(['xcrun','--sdk','macosx','--find','clang'],text=True).strip()
+host_env['CXX']=subprocess.check_output(['xcrun','--sdk','macosx','--find','clang++'],text=True).strip()
+host_env['SDKROOT']=subprocess.check_output(['xcrun','--sdk','macosx','--show-sdk-path'],text=True).strip()
+host_env['PKG_CONFIG_PATH']=archive+'/lib/pkgconfig'
+
 steps=[('lame',['./deps/build_lame.sh']),('ffmpeg',['./deps/build_ffmpeg.sh']),('ish',['./deps/build_ish.sh','release']),('rootfs',['./deps/prepare_alpine_rootfs.sh']),('rclone',['./deps/build_rclone_ios.sh'])]
 for name,cmd in steps:
  with (report/(name+'.log')).open('wb') as log:
-  process=subprocess.Popen(cmd,cwd=app,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+  process=subprocess.Popen(cmd,cwd=app,env=host_env if name=='rootfs' else env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
   for line in process.stdout:log.write(line);log.flush();sys.stdout.buffer.write(line);sys.stdout.buffer.flush()
   rc=process.wait()
  if rc:raise SystemExit(f'{name} failed: {rc}')
