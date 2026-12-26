@@ -1,0 +1,2 @@
+PASS: removed both launch storage force unwraps and guarded the separate App Group migration
+Existing group paths and all signing entitlements are unchanged; device crash cause still requires its crash report.

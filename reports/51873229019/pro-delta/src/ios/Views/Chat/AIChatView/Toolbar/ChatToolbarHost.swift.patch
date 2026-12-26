@@ -1,0 +1,15 @@
+diff --git a/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift b/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+index ceeb493..b81abe5 100644
+--- a/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
++++ b/src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift
+@@ -115,6 +115,10 @@ struct NavTitleKey: Equatable {
+     /// gate too. Without this field the chat body unblurred on unlock while
+     /// the navbar title stayed frozen at blur 8 (user report 2026-07-24).
+     let titleLocked: Bool
++    /// [T-device-shell] The runtime-environment capsule under the title
++    /// (有根 · 巨魔 / App 环境). Constant for the process, but part of the key so
++    /// the gate can never show a title rendered before detection existed.
++    let environmentTag: String
+ }
+ 
+ /// [T-ios-navbar-toolbar-host] Combined display key for the WHOLE toolbar:
