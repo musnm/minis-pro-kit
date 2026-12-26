@@ -1,0 +1,98 @@
+{
+  "signatures": [
+    {
+      "bundle": "AgentWidgetExtension.appex",
+      "entitlements": {
+        "application-identifier": "TROLLTROLL.com.openminis.app.AgentWidget",
+        "com.apple.developer.team-identifier": "TROLLTROLL",
+        "com.apple.security.application-groups": [
+          "group.com.openminis.app"
+        ],
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "TROLLTROLL.com.openminis.app.AgentWidget"
+        ]
+      }
+    },
+    {
+      "bundle": "MinisFileProvider.appex",
+      "entitlements": {
+        "application-identifier": "TROLLTROLL.com.openminis.app.FileProvider",
+        "com.apple.developer.team-identifier": "TROLLTROLL",
+        "com.apple.security.application-groups": [
+          "group.com.openminis.app"
+        ],
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "TROLLTROLL.com.openminis.app.FileProvider"
+        ]
+      }
+    },
+    {
+      "bundle": "MinisShare.appex",
+      "entitlements": {
+        "application-identifier": "TROLLTROLL.com.openminis.app.ShareExtension",
+        "com.apple.developer.team-identifier": "TROLLTROLL",
+        "com.apple.security.application-groups": [
+          "group.com.openminis.app"
+        ],
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "TROLLTROLL.com.openminis.app.ShareExtension"
+        ]
+      }
+    },
+    {
+      "bundle": "Minis.app",
+      "entitlements": {
+        "application-identifier": "TROLLTROLL.com.openminis.app",
+        "aps-environment": "development",
+        "com.apple.developer.healthkit": true,
+        "com.apple.developer.healthkit.access": [
+          "health-records"
+        ],
+        "com.apple.developer.homekit": true,
+        "com.apple.developer.icloud-container-identifiers": [
+          "iCloud.com.openminis.app"
+        ],
+        "com.apple.developer.icloud-services": [
+          "CloudKit"
+        ],
+        "com.apple.developer.kernel.extended-virtual-addressing": true,
+        "com.apple.developer.kernel.increased-memory-limit": true,
+        "com.apple.developer.nfc.readersession.formats": [
+          "TAG",
+          "PACE"
+        ],
+        "com.apple.developer.team-identifier": "TROLLTROLL",
+        "com.apple.developer.ubiquity-container-identifiers": [
+          "iCloud.com.openminis.app"
+        ],
+        "com.apple.developer.weatherkit": true,
+        "com.apple.private.MobileContainerManager.allowed": true,
+        "com.apple.private.persona-mgmt": true,
+        "com.apple.private.security.container-manager": true,
+        "com.apple.private.security.no-sandbox": true,
+        "com.apple.private.security.storage-exempt.heritable": true,
+        "com.apple.private.security.storage.AppBundles": true,
+        "com.apple.private.security.storage.AppDataContainers": true,
+        "com.apple.security.application-groups": [
+          "group.com.openminis.app"
+        ],
+        "com.apple.security.cs.allow-jit": true,
+        "com.apple.security.cs.allow-unsigned-executable-memory": true,
+        "com.apple.security.cs.disable-library-validation": true,
+        "com.apple.security.exception.files.absolute-path.read-write": [
+          "/"
+        ],
+        "dynamic-codesigning": true,
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "TROLLTROLL.com.openminis.app"
+        ],
+        "platform-application": true
+      }
+    }
+  ],
+  "device_jit_validation": "not-run"
+}
