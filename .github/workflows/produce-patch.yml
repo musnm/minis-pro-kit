@@ -1,155 +1,107 @@
-name: Publish verified OpenMinis 1.16 archive
+name: Repair OpenMinis 1.16 launch entitlements
 
-# One-off publication of the successful archive; never rebuild or re-sign it.
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
-  publish:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: openminis-1.16-ts-51855776987
+  repair:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 421bf3d7bc4638427f06fa6aab5ae7725df12d95
           path: kit
-      - uses: actions/checkout@v4
-        with:
-          repository: OpenMinis/OpenMinis
-          ref: 91901db77349579890c2449d607a19e93caf5274
-          path: app
-          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: OpenMinis-1.16-TrollStore-device-validation-pending
-          run-id: '51855776987'
+          run-id: '51873548624'
           github-token: ${{ github.token }}
-          path: release
+          path: previous
       - uses: actions/download-artifact@v4
         with:
           name: clean116-ported-source
-          run-id: '51855475485'
+          run-id: '51873229019'
           github-token: ${{ github.token }}
           path: source-payload
-      - name: Verify archive provenance and its existing checksum
+      - name: Verify the exact reported archive and retain its entitlement record
         run: |
           set -euo pipefail
-          test "$(gh api repos/$GH_REPO/actions/runs/51855776987 --jq .conclusion)" = success
+          mkdir -p out source reports
           python3 - <<'PY'
-          import hashlib, json
           from pathlib import Path
-          root=Path('release')
+          import hashlib, json
+          root=Path('previous')
           ipa=root/'OpenMinis-1.16-TrollStore.ipa'
           expected=(root/'SHA256SUMS').read_text().split()[0]
           with ipa.open('rb') as stream: actual=hashlib.file_digest(stream,'sha256').hexdigest()
-          assert actual==expected, 'IPA checksum differs from the successful archive'
-          data=json.loads((root/'assembly-provenance.json').read_text())
-          assert data['inputs']['official']=='91901db77349579890c2449d607a19e93caf5274'
-          assert data['runs']['source']['id']==51855475485
-          assert data['runs']['native']['id']==51744966885
-          assert data['device_validation']=='not-run'
-          (root/'SHA256SUMS').write_text(actual+'  '+ipa.name+'\n')
-          print('PASS: original IPA checksum and pinned successful build provenance')
+          assert actual==expected, 'input IPA checksum mismatch'
+          provenance=json.loads((root/'assembly-provenance.json').read_text())
+          assert provenance['runs']['source']['id']==51873229019
+          assert provenance['inputs']['official']=='91901db77349579890c2449d607a19e93caf5274'
+          Path('reports/input.json').write_text(json.dumps({'archive_run':51873548624,'ipa_sha256':actual,'provenance':provenance},indent=2)+'\n')
           PY
-          cp kit/reports/51855776987/signatures.json release/
-          cp kit/reports/51855475485/modkit-integration.json release/
-      - name: Bundle matching application source and pinned build recipes
-        run: |
-          set -euo pipefail
-          git -C app submodule update --init --recursive --depth 1 -- deps/ish
-          test "$(git -C app/deps/ish rev-parse HEAD)" = 8a61cd5d3a6e226d6a56cfd556123b8658225f69
-          git -C app/deps/ish apply "$GITHUB_WORKSPACE/kit/ish-jit.patch"
-          tar -xzf source-payload/ported-source.tar.gz -C app
+          ditto -x -k previous/OpenMinis-1.16-TrollStore.ipa out
+          tar -xzf source-payload/ported-source.tar.gz -C source
           python3 - <<'PY'
           from pathlib import Path
-          import plistlib
-          ios=Path('app/src/ios')
-          resources=ios/'iSH/Terminal/ProFeatures/Resources'
-          resources.mkdir(exist_ok=True)
-          (resources/'husk-jit.js').write_bytes((ios/'Resources/husk-jit.js').read_bytes())
-          path=ios/'Info.plist'; info=plistlib.loads(path.read_bytes())
-          schemes=info.setdefault('LSApplicationQueriesSchemes',[])
-          for scheme in ('stikjit','apple-magnifier','stikdebug'):
-              if scheme not in schemes: schemes.append(scheme)
-          path.write_bytes(plistlib.dumps(info))
+          import json, plistlib, subprocess
+          records={}
+          app=Path('out/Payload/Minis.app')
+          for bundle in [app, *sorted(app.glob('PlugIns/*.appex'))]:
+              ent=plistlib.loads(subprocess.check_output(['codesign','-d','--entitlements',':-',str(bundle)],stderr=subprocess.DEVNULL))
+              records[bundle.name]=ent
+          assert records['Minis.app'].get('dynamic-codesigning') is True, 'reported signing defect absent'
+          Path('reports/before.json').write_text(json.dumps(records,indent=2)+'\n')
           PY
-          mkdir -p app/build-recipes
-          cp -R kit/clean116 app/build-recipes/
-          cp kit/ish-jit.patch app/build-recipes/
-          cp kit/.github/workflows/build-openminis-116-ipa.yml kit/.github/workflows/clean116-native.yml kit/.github/workflows/clean116-archive.yml app/build-recipes/
-          cp release/assembly-provenance.json app/build-recipes/
-          cat > app/BUILD-REPRODUCTION.md <<'EOF'
-          # OpenMinis 1.16 modified source — 2026-12-25
-
-          This is the official OpenMinis 1.16 source plus the merged iOS source
-          used by archive 51855776987, including its resource/plist assembly.
-          It is a community-modified build, not an official upstream release.
-          Original licenses/notices remain. The application is GPL-3.0; bundled
-          third-party components retain their respective licenses.
-
-          Build recipes are included in build-recipes/. They pin:
-          - OpenMinis/OpenMinis@91901db77349579890c2449d607a19e93caf5274
-          - OpenMinis/ish-arm64@8a61cd5d3a6e226d6a56cfd556123b8658225f69
-          - 3173270152/minis-ci-build@3266dc7d4694096aff518da1ef3d5dbb91a99408
-          - musnm/minis-mod-kit@ed1f10e5807918f3492157519a2ba228b8768e8b
-
-          The iSH submodule source is included with ish-jit.patch applied.
-          Native dependency source URLs/versions are in deps/build_*.sh.
-          ModKit build hooks and guest-tool package assembly are available at:
-          https://github.com/musnm/minis-mod-kit/tree/ed1f10e5807918f3492157519a2ba228b8768e8b/build
-          The complete port/signing/build scripts are available at:
-          https://github.com/musnm/minis-pro-kit/tree/c40bbeafe45a3ed057a8930d1b8614f214a07c4a
-          Run the source, native, then archive workflows in that order. The
-          successful archive used Xcode 26.6 / iPhoneOS 26.5 SDK. Dependencies
-          and Alpine guest packages are fetched/compiled by those recipes;
-          compiled dependencies are not part of this source archive.
-
-          Artifact construction, ad-hoc signatures and entitlements passed.
-          No installation or real-device JIT/provider/UI validation is claimed.
-          Full ModKit integration is NOT complete; see modkit-integration.json
-          in the release. HTTPS interception is not implemented.
-          EOF
-          tar --exclude=.git --exclude=.build -czf release/OpenMinis-1.16-source.tar.gz -C app .
-          (cd release && sha256sum OpenMinis-1.16-source.tar.gz >> SHA256SUMS)
-      - name: Publish prerelease with explicit runtime limitations
+      - name: Apply launch-safe signatures and verify the exact entitlement delta
         run: |
           set -euo pipefail
-          cat > release-notes.md <<'EOF'
-          ## OpenMinis 1.16 — community TrollStore build
-
-          **Build succeeded; device validation pending. This is not completion of the full ModKit request.**
-
-          Baseline: official OpenMinis 1.16 at `91901db77349579890c2449d607a19e93caf5274`.
-          Product identity remains Minis; this is a community-modified build, not an official upstream release.
-
-          ### Verified
-          - Source assembly and official provider/home/localization source assertions.
-          - 814 production Swift files parsed; full Release `xcodebuild archive` succeeded.
-          - Main application and all three extensions signed; embedded entitlement checks passed.
-          - The IPA is the unmodified output of successful archive [51855776987](https://github.com/musnm/minis-pro-kit/actions/runs/51855776987), not a repacked older build.
-          - Original artifact checksum verified before publication. See `SHA256SUMS`, `signatures.json`, and `assembly-provenance.json`.
-
-          ### Not verified / incomplete
-          - Installation, actual iSH JIT execution, environment detection, adding/cancelling/reopening providers, and runtime UI/localization have not been device-tested.
-          - Settings observation/presentation scheduling fixes are included; they do not prove that the provider freeze is resolved.
-          - ModKit 01/02/04/12/13/14 are not integrated. Module 06 is partial: no HTTPS decryption; forwarding/rules/CONNECT are runtime-unverified.
-          - Xcode 26 SDK fallbacks omit unavailable iOS 27 fold/toolbar APIs; identical iOS 27 behavior is not claimed.
-          - No application decryption, signature-validation bypass, trust-cache modification, or kernel exploit implementation is included.
-
-          ### Downloads and source
-          - `OpenMinis-1.16-TrollStore.ipa`: signed package; **not App Store signed**, device validation pending.
-          - `OpenMinis-1.16-source.tar.gz`: matching modified application source, iSH source/patch, licenses and pinned build recipes.
-          - [Port/build source](https://github.com/musnm/minis-pro-kit/tree/c40bbeafe45a3ed057a8930d1b8614f214a07c4a).
-
-          Back up existing Minis data before replacing an installation: this package retains `com.openminis.app` and its official app group.
-          EOF
-          gh release create "$RELEASE_TAG" --target c40bbeafe45a3ed057a8930d1b8614f214a07c4a --draft --prerelease --title 'OpenMinis 1.16 TrollStore — device validation pending' --notes-file release-notes.md
-          gh release upload "$RELEASE_TAG" release/OpenMinis-1.16-TrollStore.ipa release/OpenMinis-1.16-source.tar.gz release/SHA256SUMS release/assembly-provenance.json release/signatures.json release/modkit-integration.json
-          gh release edit "$RELEASE_TAG" --draft=false
-          gh release view "$RELEASE_TAG" --json url,assets
+          python3 kit/clean116/sign_app.py --app out/Payload/Minis.app --source source --report reports/signatures.json
+          codesign --verify --deep --strict out/Payload/Minis.app
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, plistlib, subprocess
+          banned={'com.apple.private.cs.debugger','dynamic-codesigning','com.apple.private.skip-library-validation'}
+          before=json.loads(Path('reports/before.json').read_text())
+          report=json.loads(Path('reports/signatures.json').read_text())
+          assert report['banned_entitlements_absent'] is True
+          assert len(report['signatures'])==4
+          for row in report['signatures']:
+              expected={k:v for k,v in before[row['bundle']].items() if k not in banned}
+              assert row['entitlements']==expected, (row['bundle'],'unrelated entitlement changed')
+          ent=report['signatures'][-1]['entitlements']
+          assert ent['get-task-allow'] is True
+          assert ent['com.apple.security.cs.allow-jit'] is True
+          assert 'group.com.openminis.app' in ent['com.apple.security.application-groups']
+          source=Path('source/src/ios/Minis-TrollStore.entitlements')
+          old=plistlib.loads(source.read_bytes())
+          source.write_bytes(plistlib.dumps({k:v for k,v in old.items() if k not in banned}))
+          print('PASS: only iOS-banned entitlements removed; all other main/extension entitlements preserved; deep signature verification passed')
+          PY
+      - name: Package corrected archive and matching entitlement source
+        run: |
+          set -euo pipefail
+          (cd out && zip -qry OpenMinis-1.16-TrollStore-launchfix.ipa Payload)
+          shasum -a 256 out/OpenMinis-1.16-TrollStore-launchfix.ipa > out/SHA256SUMS
+          cp reports/signatures.json out/
+          cp reports/input.json out/
+          tar -czf out/launchfix-entitlement-source.tar.gz -C source src/ios/Minis-TrollStore.entitlements -C "$GITHUB_WORKSPACE/kit" clean116/sign_app.py
+          (cd out && shasum -a 256 launchfix-entitlement-source.tar.gz >> SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-TrollStore-launchfix
+          path: |
+            out/*.ipa
+            out/SHA256SUMS
+            out/*.json
+            out/launchfix-entitlement-source.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launchfix-signature-report-${{ github.run_id }}
+          path: reports
+          retention-days: 14
