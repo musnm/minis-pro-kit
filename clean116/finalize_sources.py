@@ -2,6 +2,7 @@
 """Register feature sources on the official project and enforce preserved UI."""
 from pathlib import Path
 import json
+import plistlib
 import re
 import shutil
 import subprocess
@@ -9,7 +10,9 @@ import sys
 
 app, donor, report = map(Path, sys.argv[1:4])
 official = '91901db77349579890c2449d607a19e93caf5274'
+
 ios = app / 'src/ios'
+
 dest = ios / 'iSH/Terminal/ProFeatures'
 dest.mkdir(parents=True, exist_ok=True)
 
@@ -112,6 +115,17 @@ a = s.index('            // [T-device-shell] Clamp a stored device/hybrid choice
 b = s.index('\n        }', a)
 s = s[:a] + s[b:]
 p.write_text(s)
+# iOS 15+ on A12+ rejects these entitlements at process launch, including
+# TrollStore installs. Retain the existing debugger activation route rather
+# than requesting a capability the system prohibits.
+# https://github.com/opa334/TrollStore#banned-entitlements
+p = ios / 'Minis-TrollStore.entitlements'
+ent = plistlib.loads(p.read_bytes())
+for key in ('com.apple.private.cs.debugger', 'dynamic-codesigning',
+            'com.apple.private.skip-library-validation'):
+    ent.pop(key, None)
+p.write_bytes(plistlib.dumps(ent))
+
 # Restore identity and document the exact production delta.
 (report / 'compatibility-only-paths-not-ported.json').write_text(json.dumps(restored, indent=2) + '\n')
 for rel in ('Views/Providers/AddProviderView.swift', 'Views/Providers/ProviderInstancesView.swift', 'Views/ContentView/ContentView.swift', 'Views/ContentView/ContentView+EmptyState.swift', 'Shared/AppLocalization.swift'):
