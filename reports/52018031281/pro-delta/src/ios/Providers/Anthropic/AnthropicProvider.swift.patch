@@ -1,0 +1,66 @@
+diff --git a/src/ios/Providers/Anthropic/AnthropicProvider.swift b/src/ios/Providers/Anthropic/AnthropicProvider.swift
+index 269ecaf..7d37a8e 100644
+--- a/src/ios/Providers/Anthropic/AnthropicProvider.swift
++++ b/src/ios/Providers/Anthropic/AnthropicProvider.swift
+@@ -258,6 +258,12 @@ final class AnthropicProvider: LLMProvider {
+     /// Build the effective system prompt.
+     /// For Claude Code OAuth, uses array format with the required prefix as a separate text block.
+     /// This ensures Anthropic's server-side check sees the exact Claude Code prompt as the first block.
++    ///
++    /// [T-sysprompt-split] Kept verbatim (and self-contained) on purpose: several
++    /// text-extraction harnesses under MinisTests slice this exact declaration
++    /// out of the source and compile it against a stub class, so it must not
++    /// start calling helpers that only exist here. New call sites that have the
++    /// two halves should use `resolveSystemPrompt(stable:dynamic:)` below.
+     func resolveSystemPrompt(_ userPrompt: String?) -> MessageParameter.System? {
+         if isClaudeCode {
+             // OAuth (Claude Code): two blocks — base system prompt + user system prompt with cache
+@@ -277,6 +283,48 @@ final class AnthropicProvider: LLMProvider {
+         return .list([block])
+     }
+ 
++    /// [T-sysprompt-split] Build the effective system prompt from its two halves,
++    /// each with its own cache breakpoint.
++    ///
++    /// `stable` is the part that only changes when the user changes something
++    /// (role, tool manual, CLI reference, SOUL.md); `dynamic` is the per-session
++    /// block (date, device languages, model count, sub-agent roster, skill
++    /// fragment, MCP list, memory snapshot) that the agent loop freezes for the
++    /// conversation. Two breakpoints turn the old all-or-nothing prefix into
++    /// two: a memory write or a skill being used now re-writes only the small
++    /// dynamic block, and the 34 KB static block stays a cache READ — and a new
++    /// session with a different dynamic block still reads the static one.
++    ///
++    /// Block order is load-bearing for Claude Code OAuth: `claudeCodeSystemPrompt`
++    /// must stay FIRST and must stay `cacheControl: nil` (the OAuth validator
++    /// hashes the first block). Cacheable blocks follow it; adding them does not
++    /// change what that check sees.
++    ///
++    /// - Parameters:
++    ///   - stable: the static half, or nil when the caller has no split.
++    ///   - dynamic: the dynamic half; when `stable` is nil this is the whole
++    ///     prompt and ships as one block, exactly as before the split.
++    func resolveSystemPrompt(stable: String?, dynamic: String?) -> MessageParameter.System? {
++        var blocks: [MessageParameter.Cache] = []
++        if isClaudeCode {
++            blocks.append(MessageParameter.Cache(text: Self.claudeCodeSystemPrompt, cacheControl: nil))
++        }
++        if let stable, !stable.isEmpty {
++            blocks.append(MessageParameter.Cache(text: stable,
++                cacheControl: .init(type: .ephemeral)))
++            if let dynamic, !dynamic.isEmpty {
++                blocks.append(MessageParameter.Cache(text: dynamic,
++                    cacheControl: .init(type: .ephemeral)))
++            }
++        } else if let dynamic, !dynamic.isEmpty {
++            // No split available (keep-alive, one-shot call): one cacheable
++            // block, which is what this provider has always sent.
++            blocks.append(MessageParameter.Cache(text: dynamic,
++                cacheControl: .init(type: .ephemeral)))
++        }
++        return blocks.isEmpty ? nil : .list(blocks)
++    }
++
+     func sendMessage(
+         messages: [LLMMessage],
+         systemPrompt: String?,

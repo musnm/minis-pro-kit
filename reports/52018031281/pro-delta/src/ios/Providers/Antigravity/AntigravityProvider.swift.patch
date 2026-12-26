@@ -1,0 +1,13 @@
+diff --git a/src/ios/Providers/Antigravity/AntigravityProvider.swift b/src/ios/Providers/Antigravity/AntigravityProvider.swift
+index dee1233..6e8e47b 100644
+--- a/src/ios/Providers/Antigravity/AntigravityProvider.swift
++++ b/src/ios/Providers/Antigravity/AntigravityProvider.swift
+@@ -479,7 +479,7 @@ final class AntigravityProvider: LLMProvider {
+ 
+     // MARK: - Error Handling
+ 
+-    private func checkStreamHTTPResponse(_ response: URLResponse, bytes: URLSession.AsyncBytes) async throws {
++    private func checkStreamHTTPResponse(_ response: URLResponse, bytes: Compat14AsyncBytes) async throws {
+         guard let http = response as? HTTPURLResponse else { return }
+         guard !(200..<300).contains(http.statusCode) else { return }
+ 

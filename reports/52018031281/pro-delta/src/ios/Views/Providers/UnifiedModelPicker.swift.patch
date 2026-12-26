@@ -1,0 +1,48 @@
+diff --git a/src/ios/Views/Providers/UnifiedModelPicker.swift b/src/ios/Views/Providers/UnifiedModelPicker.swift
+index 67bbc22..8bad071 100644
+--- a/src/ios/Views/Providers/UnifiedModelPicker.swift
++++ b/src/ios/Views/Providers/UnifiedModelPicker.swift
+@@ -784,6 +784,20 @@ struct UnifiedModelPicker: View {
+             .fixedSize()
+     }
+ 
++    /// [T-opt-decouple] "This model runs the optimisation logic" marker on the
++    /// current row. Same symbol as the Settings › Agent Tools row
++    /// (`ToolsSettingsView`), so the two places read as one feature. Resolved
++    /// through the per-model → global chain: a model explicitly set to
++    /// "App Default" (or one outside DeepSeek/Claude that inherits a global
++    /// "App Default") shows no badge.
++    private var optimizationBadge: some View {
++        Image(systemName: "bolt.badge.automatic")
++            .font(.system(size: 11, weight: .medium))
++            .foregroundColor(.accentColor)
++            .fixedSize()
++            .accessibilityLabel(Text("Optimization Logic enabled"))
++    }
++
+     /// Compact per-row Quick Test button — opens the SAME ModelQuickTestSheet used
+     /// by the provider model list, for a consistent experience everywhere (the
+     /// sheet auto-plays audio results, so a voice test speaks on its own). Reused
+@@ -1476,6 +1490,12 @@ struct UnifiedModelPicker: View {
+                            config.currentEntryId?() == entry.id {
+                             activeBadge
+                         }
++                        // [T-opt-decouple] The CURRENT model row: either the
++                        // direct selection or the entry a group resolves to.
++                        if isSelected, !isMulti,
++                           ModelOptimizationSettings.isOptimized(forModel: entry.model.id) {
++                            optimizationBadge
++                        }
+                     }
+                     // [T-model-row-premature-wrap] The id line has the same trap as
+                     // the group rows' name line: in one HStack the fixed-width tags
+@@ -1518,6 +1538,9 @@ struct UnifiedModelPicker: View {
+             if isMulti {
+                 toggleSelection(entry.id)
+             } else {
++                // Remember which model the request path should resolve the
++                // per-model optimisation key against.
++                ModelOptimizationSettings.activeModelID = entry.model.id
+                 config.onSelect?(entry)
+                 dismissIfNeeded()
+             }

@@ -1,0 +1,31 @@
+diff --git a/src/ios/Providers/OpenAI/OpenAIAgentProvider.swift b/src/ios/Providers/OpenAI/OpenAIAgentProvider.swift
+index e3e3dc6..4504b80 100644
+--- a/src/ios/Providers/OpenAI/OpenAIAgentProvider.swift
++++ b/src/ios/Providers/OpenAI/OpenAIAgentProvider.swift
+@@ -1471,7 +1471,7 @@ final class OpenAIAgentProvider: AgentProvider {
+             if !toolUses.isEmpty {
+                 var toolCalls: [[String: Any]] = []
+                 for (id, name, input) in toolUses {
+-                    let argsJSON = (try? JSONSerialization.data(withJSONObject: input)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
++                    let argsJSON = (try? JSONSerialization.data(withJSONObject: input, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+                     toolCalls.append([
+                         "id": Self.capChatId(id),
+                         "type": "function",
+@@ -1906,7 +1906,7 @@ final class OpenAIAgentProvider: AgentProvider {
+         if !toolUses.isEmpty {
+             var toolCalls: [[String: Any]] = []
+             for (id, name, input) in toolUses {
+-                let argsJSON = (try? JSONSerialization.data(withJSONObject: input)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
++                let argsJSON = (try? JSONSerialization.data(withJSONObject: input, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+                 toolCalls.append([
+                     "id": Self.capChatId(id),
+                     "type": "function",
+@@ -2104,7 +2104,7 @@ final class OpenAIAgentProvider: AgentProvider {
+                     result.append(["role": role, "content": text])
+ 
+                 case .toolUse(let id, let name, let input, _):
+-                    let argsStr = (try? JSONSerialization.data(withJSONObject: input)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
++                    let argsStr = (try? JSONSerialization.data(withJSONObject: input, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+                     let (callId, fcId) = Self.splitResponsesAPIIds(id)
+                     let safeCallId = Self.capResponsesId(callId)
+                     var entry: [String: Any] = [

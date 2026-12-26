@@ -1,0 +1,16 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+ProviderFactory.swift b/src/ios/Agent/Chat/AIChatViewModel+ProviderFactory.swift
+index fb7010e..c5971d0 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+ProviderFactory.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+ProviderFactory.swift
+@@ -151,6 +151,11 @@ extension AIChatViewModel {
+         guard let instance = store.instance(for: entry.providerInstanceId),
+               instance.providerType == .anthropic else { return nil }
+         RequestBodyPatcher.setExtendedCacheTTL(self.enhancedCacheEnabled)
++        // [T-opt-freeze] The warmup request re-sends the same prefix, so it has
++        // to patch the body with the same (frozen) optimisation mode.
++        RequestBodyPatcher.setSessionOptimized(
++            ModelOptimizationSettings.isOptimized(for: sessionId)
++        )
+         return AnthropicAgentProvider(provider: LLMProviderFactory.makeAnthropicProvider(instance: instance, model: entry.model))
+     }
+ 

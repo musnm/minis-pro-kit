@@ -1,0 +1,168 @@
+diff --git a/src/ios/Agent/Chat/ChatModels.swift b/src/ios/Agent/Chat/ChatModels.swift
+index 7fa2377..fb9e2c3 100644
+--- a/src/ios/Agent/Chat/ChatModels.swift
++++ b/src/ios/Agent/Chat/ChatModels.swift
+@@ -572,6 +572,12 @@ final class AssistantBlock: Identifiable, ObservableObject {
+     }
+     /// Status for tool blocks (nil for text blocks).
+     @Published var toolStatus: ToolBlockStatus?
++    /// Live progress for a running shell command (nil when nothing to show).
++    ///
++    /// Kept OUT of `content` on purpose: content is persisted, replayed to the
++    /// model and capped at 30k chars, while this updates up to 12 times a
++    /// second. See ToolProgress.swift.
++    @Published var progress: ToolProgressState?
+     /// Local file path for an image (e.g. browser screenshot).
+     @Published var imageFilePath: String?
+     /// URL associated with browser tool calls (for display in preview).
+@@ -782,3 +788,150 @@ struct InputAttachment: Identifiable {
+     }
+ }
+ 
++import Foundation
++
++/// Live progress for a running shell command.
++///
++/// WHY THIS IS NOT PART OF `content`:
++/// `AssistantBlock.content` is persisted, replayed to the model, and capped at
++/// 30k characters during streaming. A progress bar updates several times a
++/// second; putting it in `content` would (a) burn tokens on every redraw,
++/// (b) make the transcript depend on network speed, and (c) poison the prompt
++/// cache with a string that changes constantly. This is pure UI state.
++struct ToolProgressState: Equatable {
++    var phase: String?
++    var fraction: Double?
++    var completedBytes: Int64?
++    var totalBytes: Int64?
++    var rateBytesPerSec: Double?
++    var elapsed: TimeInterval = 0
++    var lastLine: String?
++    var startedAt: Date = Date()
++    /// No output for a while. The command is not necessarily stuck — `apk`
++    /// downloads silently — so the UI says "no output yet", never "hung".
++    var isStalled: Bool = false
++    var updatedAt: Date = Date()
++
++    var etaSeconds: Double? {
++        guard let f = fraction, f > 0.01, f < 1, elapsed > 0.5 else { return nil }
++        let remaining = elapsed * (1 - f) / f
++        return remaining.isFinite && remaining < 86_400 ? remaining : nil
++    }
++}
++
++/// Turns the text a tool writes on its progress line into `ToolProgressState`.
++///
++/// Deliberately heuristic and allocation-light: it runs on the main queue up
++/// to 12 times a second, and must never throw or block. Unknown formats are
++/// fine — `lastLine` still updates, and the heartbeat keeps the UI alive.
++enum ToolProgressParser {
++    private static let percentRE = try! NSRegularExpression(pattern: #"(\d{1,3}(?:\.\d+)?)\s*%"#)
++    private static let sizeRE = try! NSRegularExpression(
++        pattern: #"(\d+(?:\.\d+)?)\s*([kKMGT]?i?B)\b"#, options: [.caseInsensitive])
++    private static let rateRE = try! NSRegularExpression(
++        pattern: #"(\d+(?:\.\d+)?)\s*([kKMGT]?i?B)\s*/\s*s"#, options: [.caseInsensitive])
++    private static let apkCountRE = try! NSRegularExpression(pattern: #"\((\d+)/(\d+)\)"#)
++    private static let gitCountRE = try! NSRegularExpression(pattern: #"(\d+)\s*/\s*(\d+)"#)
++
++    static func apply(_ text: String, to state: inout ToolProgressState) {
++        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
++        guard !line.isEmpty else { return }
++        state.lastLine = String(line.prefix(200))
++        state.updatedAt = Date()
++        state.isStalled = false
++
++        let ns = line as NSString
++        let range = NSRange(location: 0, length: ns.length)
++
++        if let phase = phaseName(in: line) { state.phase = phase }
++
++        // Percentage. Prefer the LAST match: progress lines often contain a
++        // rate like "45 MB/s" before the actual "62%".
++        var pct: Double?
++        for m in percentRE.matches(in: line, range: range).reversed() {
++            if let v = Double(ns.substring(with: m.range(at: 1))), v >= 0, v <= 100 {
++                pct = v / 100.0
++                break
++            }
++        }
++
++        // apk style "(3/12)" is an item counter, not a byte fraction.
++        if let m = apkCountRE.firstMatch(in: line, range: range),
++           let done = Double(ns.substring(with: m.range(at: 1))),
++           let total = Double(ns.substring(with: m.range(at: 2))), total > 0 {
++            pct = done / total
++            state.completedBytes = Int64(done)
++            state.totalBytes = Int64(total)
++        }
++
++        // git "Receiving objects: 45% (123/456)"
++        if line.lowercased().contains("receiving objects") || line.lowercased().contains("resolving deltas") {
++            if let m = gitCountRE.firstMatch(in: line, range: range),
++               let done = Double(ns.substring(with: m.range(at: 1))),
++               let total = Double(ns.substring(with: m.range(at: 2))), total > 0 {
++                pct = done / total
++            }
++        }
++
++        if let pct { state.fraction = min(max(pct, 0), 1) }
++
++        // Byte counts: "1.2 MB / 3.7 MB" or "3.7M".
++        let sizes = sizeRE.matches(in: line, range: range).compactMap { m -> Int64? in
++            guard let v = Double(ns.substring(with: m.range(at: 1))) else { return nil }
++            return Int64(v * multiplier(ns.substring(with: m.range(at: 2))))
++        }
++        if sizes.count >= 2 {
++            // "done / total"
++            state.completedBytes = sizes[0]
++            state.totalBytes = sizes[1]
++        } else if sizes.count == 1, state.totalBytes == nil {
++            state.totalBytes = sizes[0]
++        }
++
++        if let m = rateRE.firstMatch(in: line, range: range),
++           let v = Double(ns.substring(with: m.range(at: 1))) {
++            state.rateBytesPerSec = v * multiplier(ns.substring(with: m.range(at: 2)))
++        }
++    }
++
++    private static func phaseName(in line: String) -> String? {
++        let l = line.lowercased()
++        if l.contains("installing") || l.contains("upgrading") { return "安装" }
++        if l.contains("downloading") || l.contains("receiving objects") { return "下载" }
++        if l.contains("resolving deltas") { return "处理增量" }
++        if l.contains("fetching") { return "获取" }
++        if l.contains("building") || l.contains("compiling") { return "编译" }
++        if l.contains("extracting") || l.contains("unpacking") { return "解压" }
++        if l.contains("frame=") { return "转码" }
++        return nil
++    }
++
++    private static func multiplier(_ unit: String) -> Double {
++        switch unit.lowercased().replacingOccurrences(of: "ib", with: "b") {
++        case "kb": return 1_000
++        case "mb": return 1_000_000
++        case "gb": return 1_000_000_000
++        case "tb": return 1_000_000_000_000
++        default: return 1
++        }
++    }
++}
++
++extension ToolProgressState {
++    /// One-line summary appended to the tool result for the model. Kept short:
++    /// the full output is already there; this only answers "did it move".
++    var modelSummary: String? {
++        var bits: [String] = []
++        if let phase { bits.append(phase) }
++        if let fraction { bits.append("\(Int(fraction * 100))%") }
++        if let total = totalBytes, total > 0 {
++            bits.append(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))
++        }
++        if let rate = rateBytesPerSec, rate > 0 {
++            bits.append(ByteCountFormatter.string(fromByteCount: Int64(rate), countStyle: .file) + "/s")
++        }
++        if elapsed > 1 { bits.append(String(format: "%.1fs", elapsed)) }
++        guard !bits.isEmpty else { return nil }
++        return "[progress] " + bits.joined(separator: " · ")
++    }
++}

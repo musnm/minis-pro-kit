@@ -1,0 +1,23 @@
+diff --git a/src/ios/Agent/Intents/OpenSessionIntent.swift b/src/ios/Agent/Intents/OpenSessionIntent.swift
+index b12a1f9..1b368ee 100644
+--- a/src/ios/Agent/Intents/OpenSessionIntent.swift
++++ b/src/ios/Agent/Intents/OpenSessionIntent.swift
+@@ -1,7 +1,13 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// Opens a specific chat session in the Minis app.
++@available(iOS 16.0, *)
+ struct OpenSessionIntent: AppIntent {
+     static var title: LocalizedStringResource = "Open Session"
+     static var description = IntentDescription("Opens a Minis chat session in the app.")
+@@ -24,3 +30,4 @@ struct OpenSessionIntent: AppIntent {
+ extension Notification.Name {
+     static let openSessionFromIntent = Notification.Name("openSessionFromIntent")
+ }
++#endif

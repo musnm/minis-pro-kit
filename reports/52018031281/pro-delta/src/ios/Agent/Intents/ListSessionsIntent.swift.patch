@@ -1,0 +1,23 @@
+diff --git a/src/ios/Agent/Intents/ListSessionsIntent.swift b/src/ios/Agent/Intents/ListSessionsIntent.swift
+index 4d51e83..dd95173 100644
+--- a/src/ios/Agent/Intents/ListSessionsIntent.swift
++++ b/src/ios/Agent/Intents/ListSessionsIntent.swift
+@@ -1,7 +1,13 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// Lists all chat sessions — useful for automation scripts that need a session ID.
++@available(iOS 16.0, *)
+ struct ListSessionsIntent: AppIntent {
+     static var title: LocalizedStringResource = "List Sessions"
+     static var description = IntentDescription("Lists all Minis chat sessions with their titles and IDs.")
+@@ -26,3 +32,4 @@ struct ListSessionsIntent: AppIntent {
+         return .result(value: lines.joined(separator: "\n"))
+     }
+ }
++#endif

@@ -1,0 +1,20 @@
+diff --git a/src/ios/Shared/FontSettings.swift b/src/ios/Shared/FontSettings.swift
+index a97a4cd..81b25dd 100644
+--- a/src/ios/Shared/FontSettings.swift
++++ b/src/ios/Shared/FontSettings.swift
+@@ -42,9 +42,12 @@ enum FontScaleLevel: Int, CaseIterable, Identifiable, Comparable {
+         }
+     }
+ 
+-    /// Maps to SwiftUI `DynamicTypeSize` so semantic fonts (`.body`, `.caption`, etc.)
+-    /// scale automatically when this level is applied via `.dynamicTypeSize()`.
+-    var dynamicTypeSize: DynamicTypeSize {
++    /// Maps to the iOS 14 `Compat14DynamicTypeSize` twin of SwiftUI's
++    /// `DynamicTypeSize` (iOS 15) so semantic fonts (`.body`, `.caption`, ...)
++    /// scale automatically when this level is applied via
++    /// `.compat14DynamicTypeSize()` (an `.environment(\.sizeCategory, ...)`
++    /// write on 14).
++    var dynamicTypeSize: Compat14DynamicTypeSize {
+         switch self {
+         case .xSmall:     return .small
+         case .small:      return .medium

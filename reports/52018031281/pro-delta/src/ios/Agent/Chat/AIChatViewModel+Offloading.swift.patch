@@ -1,0 +1,23 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+Offloading.swift b/src/ios/Agent/Chat/AIChatViewModel+Offloading.swift
+index 1378a0c..11eacdb 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+Offloading.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Offloading.swift
+@@ -290,9 +290,15 @@ extension AIChatViewModel {
+         }
+         guard totalImages > keep else { return }
+ 
+-        // Evict the oldest `totalImages - keep` images so the most recent
+-        // `keep` remain as real bytes.
+-        let evictCount = totalImages - keep
++        // [T-cache-image-hysteresis] Evict in one batch down to the trim
++        // target, not one image at a time (see kImageContextTrimTarget).
++        // `keep` remains the trip-wire; `trimTarget` is where we land.
++        // Optimized: land on the batched target (10). App Default: land on
++        // `keep`, i.e. the old one-image-at-a-time behaviour.
++        let trimTarget = ModelOptimizationSettings.isOptimized(for: sessionId)
++            ? min(Self.kImageContextTrimTarget, keep - 1)
++            : keep
++        let evictCount = totalImages - trimTarget
+         var evicted = 0
+         var snapshotsWritten = 0
+ 

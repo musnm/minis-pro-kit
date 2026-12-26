@@ -1,0 +1,14 @@
+diff --git a/src/ios/Shared/DeepLinkCoordinator.swift b/src/ios/Shared/DeepLinkCoordinator.swift
+index d022830..bed2622 100644
+--- a/src/ios/Shared/DeepLinkCoordinator.swift
++++ b/src/ios/Shared/DeepLinkCoordinator.swift
+@@ -19,6 +19,9 @@ enum SettingsDeepLinkTarget: Equatable {
+     case soul
+     // [T-tools-master-switch] minis://settings/tools
+     case tools
++    /// [T-opt-decouple] `minis://settings/model-optimization` — the global
++    /// model-optimisation switch plus the per-model overrides.
++    case modelOptimization
+     case memory
+     case storage
+     case mountedFolders

@@ -1,0 +1,15 @@
+diff --git a/src/ios/Agent/Session/SessionLockStore.swift b/src/ios/Agent/Session/SessionLockStore.swift
+index dc5d134..7f1fda0 100644
+--- a/src/ios/Agent/Session/SessionLockStore.swift
++++ b/src/ios/Agent/Session/SessionLockStore.swift
+@@ -42,7 +42,9 @@ enum SessionLockDefaultsKey {
+ /// Built-in idle-timeout choices surfaced in Settings.
+ struct SessionLockIdleOption: Identifiable, Equatable {
+     let seconds: Int
+-    let labelKey: LocalizedStringResource
++    /// Localized label. `LocalizedStringResource` is iOS 16; the app's
++    /// `AppLocalized` table is the 14-compatible equivalent.
++    let labelKey: String
+ 
+     var id: Int { seconds }
+ 

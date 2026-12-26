@@ -1,0 +1,78 @@
+diff --git a/src/ios/AgentWidget/AgentLiveActivityWidget.swift b/src/ios/AgentWidget/AgentLiveActivityWidget.swift
+index b202689..1801f2a 100644
+--- a/src/ios/AgentWidget/AgentLiveActivityWidget.swift
++++ b/src/ios/AgentWidget/AgentLiveActivityWidget.swift
+@@ -2,6 +2,15 @@ import ActivityKit
+ import SwiftUI
+ import WidgetKit
+ 
++/// The widget target does not compile SoulStore, so it keeps the same
++/// display rule locally: empty or the legacy default name shows "Minis".
++private func activityDisplayName(_ raw: String) -> String {
++    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
++    if trimmed.isEmpty || trimmed == "Minis" { return "Minis" }
++    return trimmed
++}
++
++
+ @available(iOSApplicationExtension 16.2, *)
+ struct AgentLiveActivityWidget: Widget {
+     var body: some WidgetConfiguration {
+@@ -16,7 +25,7 @@ struct AgentLiveActivityWidget: Widget {
+                     HStack(spacing: 3) {
+                         Image(systemName: "sparkles")
+                             .font(.caption2)
+-                        Text(context.state.soulName.isEmpty ? "Minis" : context.state.soulName)
++                        Text(activityDisplayName(context.state.soulName))
+                             .font(.caption.bold())
+                     }
+                     .padding(.horizontal, 6)
+@@ -217,7 +226,7 @@ struct AgentLockScreenView: View {
+                 HStack(spacing: 3) {
+                     Image(systemName: "sparkles")
+                         .font(.caption2)
+-                    Text(state.soulName.isEmpty ? "Minis" : state.soulName)
++                    Text(activityDisplayName(state.soulName))
+                         .font(.caption.bold())
+                 }
+                 .padding(.horizontal, 6)
+@@ -464,15 +473,33 @@ extension AgentActivityAttributes.ContentState {
+ /// "1 done" / "3 done" — English; "已完成 1" — Chinese.
+ @available(iOS 16.2, *)
+ private func doneSummary(_ count: Int) -> String {
+-    String(localized: "live_activity.status.done",
+-           defaultValue: "\(count) done",
+-           comment: "Lock Screen Live Activity badge: how many agent tasks finished. The number may be placed wherever the language needs it.")
++    // Lock Screen Live Activity badge: how many agent tasks finished.
++    // Kept as a plain string because this extension target does not compile
++    // AppLocalization.swift; the widget's own bundle carries the translation.
++    String.localizedStringWithFormat(AppLocalizedFallback.done, count)
+ }
+ 
+ /// "1 doing" / "2 doing" — English; "进行中 2" — Chinese.
+ @available(iOS 16.2, *)
+ private func doingSummary(_ count: Int) -> String {
+-    String(localized: "live_activity.status.doing",
+-           defaultValue: "\(count) doing",
+-           comment: "Lock Screen Live Activity badge: how many agent tasks are still running. The number may be placed wherever the language needs it.")
++    // Lock Screen Live Activity badge: how many agent tasks are still running.
++    String.localizedStringWithFormat(AppLocalizedFallback.doing, count)
++}
++
++
++// MARK: - Widget-local strings
++
++/// `AppLocalized` lives in `Shared/AppLocalization.swift`, which is not a member
++/// of the `AgentWidgetExtension` target. These two strings are the extension's
++/// only user-visible copy, so they are declared locally and looked up in the
++/// widget bundle (falling back to the English source string).
++private enum AppLocalizedFallback {
++    static var done: String {
++        NSLocalizedString("%lld done", tableName: nil, bundle: .main,
++                          value: "%lld done", comment: "Live Activity badge: tasks finished")
++    }
++    static var doing: String {
++        NSLocalizedString("%lld doing", tableName: nil, bundle: .main,
++                          value: "%lld doing", comment: "Live Activity badge: tasks running")
++    }
+ }

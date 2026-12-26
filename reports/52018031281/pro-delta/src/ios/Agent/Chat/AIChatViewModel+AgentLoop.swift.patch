@@ -1,0 +1,184 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift b/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
+index 21313cc..a091429 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
+@@ -166,6 +166,14 @@ extension AIChatViewModel {
+ 
+         // Set extended cache TTL globally for Anthropic request patching
+         RequestBodyPatcher.setExtendedCacheTTL(self.enhancedCacheEnabled)
++        // [T-opt-freeze] Publish THIS session's frozen optimisation mode for
++        // the body patches. They run inside URLProtocol (no session id in
++        // scope), and reading the Settings keys there would let a switch
++        // flipped mid-conversation change the wire format of a turn that
++        // already started. Same publish-then-patch shape as the TTL flag above.
++        RequestBodyPatcher.setSessionOptimized(
++            ModelOptimizationSettings.isOptimized(for: sessionId)
++        )
+ 
+         // [T-gemini-signature-restore] Signatures are applied inside
+         // `makeAgentProvider`, so every provider this loop builds (initial,
+@@ -215,6 +223,14 @@ extension AIChatViewModel {
+         // [T-subagent-termination] The closing request was sent in this run (once).
+         var helperClosingNudgeSent = false
+ 
++        // [T-sysprompt-split] The prompt is two halves. `stableSystemPrompt` is
++        // the settings-derived prefix; the dynamic half (date, device languages,
++        // model count, sub-agent roster, skill fragment, MCP list, memory
++        // snapshot) is frozen per session by `frozenDynamicPrompt`. The join,
++        // static half first, is what `userSystemPrompt` carries — that is the
++        // single string the flat providers (OpenAI / DeepSeek / Gemini /
++        // Antigravity / Responses) and ContextSizeMeter take, unchanged.
++        let systemPromptStable = stableSystemPrompt
+         var userSystemPrompt = baseSystemPrompt
+         // `var` for [T-ios-switch-model-next-request]: a mid-turn model switch
+         // replaces it so the next request carries the new model's limits.
+@@ -226,41 +242,26 @@ extension AIChatViewModel {
+             userSystemPrompt += "\n\n" + behaviorFragment
+         }
+ 
+-        // Inject enabled skill metadata into system prompt
+-        // [T-p1-delegate-task] A helper inherits the PARENT session's skill
+-        // and MCP enablement (the user configured those for the conversation
+-        // that spawned it; the child session has no overrides of its own).
+-        if let sid = helperConfig?.parentSessionId ?? sessionId,
+-           let skillFragment = SkillStore.shared.skillPromptFragment(for: sid) {
+-            userSystemPrompt += "\n\n" + skillFragment
+-        }
+-
+-        // [T-mcp-integration-ios] Inject Top-20 enabled MCP server metadata.
+-        if let sid = helperConfig?.parentSessionId ?? sessionId,
+-           let mcpFragment = MCPStore.shared.systemPromptSnippet(for: sid) {
+-            userSystemPrompt += "\n\n" + mcpFragment
+-        }
+-
+-        // [T-memory-toggle-gates-injection-and-tools-ios] Memory injection
+-        // (GLOBAL.md + recent daily logs) is gated by the per-session
+-        // memoryEnabled toggle. SOUL.md (identity / persona) is rendered
+-        // by SystemPromptBuilder.identitySection() above and is NOT
+-        // affected by this toggle.
+-        // [T-memory-enabled-new-session-bug DIAG] vm.memoryEnabled is the
+-        // value the injection actually keys off. Trace it against the
+-        // session so a repro shows whether loadSession seeded it from the
+-        // global default.
++        // [T-sysprompt-split] The enabled-skill fragment, the MCP server list and
++        // the memory snapshot used to be appended right here, on every round —
++        // and again in applyFallbackSwitch and in streamWithGroupFallback's
++        // rebuild. They are part of the frozen dynamic half now (see
++        // AIChatViewModel+SystemPrompt.swift, buildDynamicPrompt), so appending
++        // them again would duplicate the text, and — because SkillStore orders
++        // its fragment by updatedAt / useCount — would move the provider's
++        // cached prefix the moment the agent used a skill or wrote a memory.
++        // Fresh memory is a `memory_get` call, which the prompt asks for in its
++        // "Memory freshness" paragraph.
++        //
++        // [T-memory-enabled-new-session-bug DIAG] vm.memoryEnabled is the value
++        // the injection keys off. Trace it against the session so a repro shows
++        // whether loadSession seeded it from the global default. The freeze key
++        // carries the gate as well, so switching memory off mid-conversation
++        // rebuilds the dynamic half without the excerpts on the next request.
+         AppLogger(category: "MemDiag").info("[MemDiag] inject-decision sid=\(self.sessionId?.prefix(8) ?? "nil") vm.memoryEnabled=\(self.memoryEnabled)")
+-        if memoryEnabled {
+-            if let memoryFragment = Self.loadGlobalMemoryFragment() {
+-                userSystemPrompt += "\n\n" + memoryFragment
+-            }
+-            if let dailyFragment = Self.loadRecentDailyMemoryFragment() {
+-                userSystemPrompt += "\n\n" + dailyFragment
+-            }
+-        }
+         // Authoritative memory-status footer (overrides any earlier
+-        // baseSystemPrompt mentions when memory is disabled).
++        // baseSystemPrompt mentions when memory is disabled). Deliberately
++        // outside the freeze: one line, derived only from the per-session gate.
+         userSystemPrompt += memoryStatusFragment
+ 
+         let promptBuildMs = (CFAbsoluteTimeGetCurrent() - loopSetupStart) * 1000
+@@ -1026,6 +1027,7 @@ extension AIChatViewModel {
+                     messages: contextHistory,
+                     baseSystemPrompt: baseSystemPrompt,
+                     systemPrompt: userSystemPrompt,
++                    systemPromptStable: systemPromptStable,
+                     tools: tools,
+                     model: activeModel,
+                     lastContextTokens: dispatchInputTokens,
+@@ -1074,31 +1076,16 @@ extension AIChatViewModel {
+                 if let behaviorFragment = newEntry.model.agentBehaviorPromptFragment {
+                     userSystemPrompt += "\n\n" + behaviorFragment
+                 }
+-                // [T-ios-helper-fallback-parent-skills] Same key as the setup
+-                // path: a helper uses its PARENT's skill / MCP enablement.
+-                // Keying on the child id here made a sub-agent that fell back
+-                // lose the parent's skills and MCP servers mid-run.
+-                if let sid = helperConfig?.parentSessionId ?? sessionId,
+-                   let skillFragment = SkillStore.shared.skillPromptFragment(for: sid) {
+-                    userSystemPrompt += "\n\n" + skillFragment
+-                }
+-                // [T-mcp-integration-ios] Inject Top-20 enabled MCP metadata.
+-                if let sid = helperConfig?.parentSessionId ?? sessionId,
+-                   let mcpFragment = MCPStore.shared.systemPromptSnippet(for: sid) {
+-                    userSystemPrompt += "\n\n" + mcpFragment
+-                }
+-                // [T-memory-toggle-gates-injection-and-tools-ios] Mirror
+-                // the gate from the first injection site — fallback to a
+-                // new provider must respect the per-session memoryEnabled
+-                // toggle the same way the initial system prompt did.
+-                if memoryEnabled {
+-                    if let memoryFragment = Self.loadGlobalMemoryFragment() {
+-                        userSystemPrompt += "\n\n" + memoryFragment
+-                    }
+-                    if let dailyFragment = Self.loadRecentDailyMemoryFragment() {
+-                        userSystemPrompt += "\n\n" + dailyFragment
+-                    }
+-                }
++                // [T-sysprompt-split] Only the model-specific fragments move with
++                // the new member. Skills, MCP and memory are no longer appended
++                // here: they are part of the frozen dynamic half that
++                // `baseSystemPrompt` already carries, so re-injecting them would
++                // duplicate the text and (via the skill list's useCount order)
++                // move the prefix the cache is keyed on.
++                // [T-ios-helper-fallback-parent-skills] The parent-session key
++                // that used to be read here now lives in
++                // buildDynamicPrompt's `helperConfig?.parentSessionId ?? sessionId`,
++                // so a helper that falls back still sees its PARENT's skills.
+                 userSystemPrompt += memoryStatusFragment
+                 fallbackTrigger += 1
+                 if !fallbackReasons.isEmpty {
+@@ -1277,6 +1264,7 @@ extension AIChatViewModel {
+                             messages: reminderHistory,
+                             baseSystemPrompt: baseSystemPrompt,
+                             systemPrompt: userSystemPrompt,
++                            systemPromptStable: systemPromptStable,
+                             tools: tools,
+                             model: activeModel,
+                             lastContextTokens: dispatchInputTokens,
+@@ -1290,6 +1278,7 @@ extension AIChatViewModel {
+                             provider: provider,
+                             messages: reminderHistory,
+                             systemPrompt: userSystemPrompt,
++                            systemPromptStable: systemPromptStable,
+                             tools: tools,
+                             maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
+                             chatMessage: messages[msgIdx],
+@@ -1389,6 +1378,7 @@ extension AIChatViewModel {
+                         messages: applyRequestImageBudget(effectiveAgentHistory()),
+                         baseSystemPrompt: baseSystemPrompt,
+                         systemPrompt: userSystemPrompt,
++                        systemPromptStable: systemPromptStable,
+                         tools: tools,
+                         model: activeModel,
+                         lastContextTokens: dispatchInputTokens,
+@@ -1411,6 +1401,7 @@ extension AIChatViewModel {
+                             provider: provider,
+                             messages: applyRequestImageBudget(effectiveAgentHistory()),
+                             systemPrompt: userSystemPrompt,
++                            systemPromptStable: systemPromptStable,
+                             tools: tools,
+                             maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
+                             chatMessage: messages[msgIdx],
+@@ -1470,6 +1461,7 @@ extension AIChatViewModel {
+                             messages: applyRequestImageBudget(effectiveAgentHistory()),
+                             baseSystemPrompt: baseSystemPrompt,
+                             systemPrompt: userSystemPrompt,
++                            systemPromptStable: systemPromptStable,
+                             tools: tools,
+                             model: activeModel,
+                             lastContextTokens: dispatchInputTokens,

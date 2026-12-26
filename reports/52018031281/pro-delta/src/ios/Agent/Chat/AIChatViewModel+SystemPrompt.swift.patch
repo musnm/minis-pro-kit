@@ -1,0 +1,316 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift b/src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift
+index c52db07..5591a09 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift
+@@ -2,10 +2,16 @@
+ //  AIChatViewModel+SystemPrompt.swift
+ //  Minis - chat view model (Agent/Chat)
+ //
+-//  AIChatViewModel, system prompt: the base system prompt (time, memory
+-//  status, environment fragments) and ensureContextFixedTokens, which measures
+-//  its fixed token cost for the send-time capacity check. The cached time
+-//  string it reuses is stored in AIChatViewModel.swift.
++//  AIChatViewModel, system prompt. [T-sysprompt-split] The prompt is built in
++//  two halves: `stableSystemPrompt` (role, tool manual, CLI reference, SOUL.md —
++//  nothing that changes on its own) and `buildDynamicPrompt()` (date, device
++//  languages, model count, sub-agent roster, skill fragment, MCP list, memory
++//  snapshot). The dynamic half is frozen per session by `frozenDynamicPrompt`,
++//  so a tool run cannot invalidate the provider's cached prefix; `baseSystemPrompt`
++//  is the two halves joined for call sites that still want one string.
++//  Also holds ensureContextFixedTokens, which measures the whole prompt's fixed
++//  token cost for the send-time capacity check. The cached time string it reuses
++//  is stored in AIChatViewModel.swift.
+ //
+ //  Map of the AIChatViewModel files: AIChatViewModel.swift.
+ //
+@@ -24,7 +30,14 @@ extension AIChatViewModel {
+         let now = Date()
+         if now.timeIntervalSince(_cachedTimeDate) > 3600 {
+             let fmt = DateFormatter()
+-            fmt.dateFormat = "yyyy-MM-dd HH:00"
++            // [T-cache-static-prefix] Date only. An hour-grained timestamp in
++            // the system prompt invalidates the whole cached prefix every time
++            // it ticks over. The model can run `date` when it needs minutes.
++            // Gated by Settings › Agent Tools › Model Optimization so the old
++            // behaviour can be restored for an A/B comparison.
++            fmt.dateFormat = ModelOptimizationSettings.isOptimized(for: sessionId)
++                ? "yyyy-MM-dd"
++                : "yyyy-MM-dd HH:00"
+             fmt.timeZone = .current
+             _cachedTimeString = fmt.string(from: now)
+             _cachedTimeDate = now
+@@ -45,7 +58,23 @@ extension AIChatViewModel {
+                                                                   tools: makeAgentTools())
+     }
+ 
+-    var baseSystemPrompt: String {
++    // MARK: - Static half [T-sysprompt-split]
++
++    /// [T-sysprompt-split] The part of the system prompt that only changes when
++    /// the user changes something: role and tool manual, the CLI reference, the
++    /// minis:// conventions, the Apple-framework commands, SOUL.md.
++    ///
++    /// Nothing in here may depend on the clock, on the device's language list,
++    /// on how many models are configured, on the sub-agent roster, on the enabled
++    /// skill list or on memory contents. Those live in `buildDynamicPrompt()` and
++    /// are frozen per session (`frozenDynamicPrompt`). Keeping them out is what
++    /// lets a provider cache this block once and read it for the rest of the
++    /// conversation instead of paying a cache write on every round.
++    /// [T-tool-loading-mode] The prompt exactly as authored, CLI manuals
++    /// included. `stableSystemPrompt` below applies this session's
++    /// tool-loading mode to it; keep building text here so there is
++    /// exactly one copy of the manuals.
++    var rawBaseSystemPrompt: String {
+         // [T-soul-md] Layer 1 is rendered by SystemPromptBuilder, which
+         // owns the "You are <name>, a capable AI assistant running on an
+         // iOS device ..." identity sentence (parametric on SOUL.md's
+@@ -90,19 +119,18 @@ extension AIChatViewModel {
+             // a capability the prompt does not describe honestly gets misused).
+             + ((isHelper || !Self.toolEnabled(.agents)) ? "" :
+                "- subagent_task: Delegate a self-contained task to a sub agent that runs its own tool loop in an isolated hidden session, and inspect or stop the ones you started. Full contract in the tool schema. Two things it does not say: the `<agent_callback>` result and progress messages are written by the system, not typed by the user; and while a sub agent runs the user sees it in the tool bar and can watch or stop it.\n")
+-            // [T-sub-agents-v1] The roster the model chooses from, same gate as
+-            // the bullet above. Generated from the same list the tool schema's
+-            // enumValues use, so a name can never appear in one and not the other.
+-            + ((isHelper || !Self.toolEnabled(.agents)) ? "" : Self.subAgentRosterSection())
++            // [T-sub-agents-v1] [T-sysprompt-split] The roster itself is NOT
++            // here any more: it changes whenever the user adds or renames a sub
++            // agent, so it lives in buildDynamicPrompt() with the rest of the
++            // per-session text (same gate: isHelper or the agents switch off ⇒
++            // no roster, matching the bullet above).
+             + "- memory_write: Save a memory entry to today's daily log (YYYY-MM-DD.md). Use proactively to note user preferences, project patterns, and important context.\n"
+             + "- memory_get: Recall memories with keyword search. Check memory at the start of new topics to leverage past knowledge.\n"
+             // [T-user-ask-prompt-consolidated] The only user_ask text in the
+             // system prompt, and only when the tool is in this run (switch on,
+             // not a sub agent). Everything else travels with the tool itself.
+             + UserAskPromptText.systemPromptText(exposed: userAskExposed)
+-            + "\n"
+-            + "Current time (approximate): \(approximateTimeString) (\(TimeZone.current.identifier)). "
+-            + "Device languages: \((UserDefaults.standard.object(forKey: "AppleLanguages") as? [String] ?? Locale.preferredLanguages).joined(separator: ", ")).\n\n"
++            + "\n\n"
+             + "Shared directory /var/minis/ (bidirectional read/write between shell and app):\n"
+             + "  /var/minis/attachments/ — Media files (images, audio, video). Display inline with ![desc](minis://attachments/filename).\n"
+             + "  /var/minis/workspace/   — Working files (scripts, data, configs). Link with [name](minis://workspace/filename).\n"
+@@ -178,6 +206,7 @@ extension AIChatViewModel {
+             + "Tone and style:\n"
+             + "- Reply in the language that best matches the user's input. Only switch languages when the user explicitly asks.\n"
+             + "- Be concise. Prefer action over explanation — when the user asks for something that can be done via shell, do it directly.\n\n"
++            + ToolDocCatalog.manualBeginMarker
+             + "Native Apple framework commands (available to run via shell_execute):\n"
+             + "CLI tools at /usr/local/bin with the apple- prefix give you access to iOS frameworks (alarm, bluetooth, calendar, clipboard, device, healthkit, homekit, location, maps, media, nfc, nlp, notification, open, photos, player, reminders, speak, speech, vision, weather). "
+             + "All output JSON (--compact to minify, -q for data-only). Run any tool with --help for full usage. "
+@@ -198,7 +227,6 @@ extension AIChatViewModel {
+             + "minis-model-use: Invoke other LLM models pre-configured by the user. "
+             + "This is a single, tool-less request to one specific model. "
+             + (Self.toolEnabled(.agents) && !isHelper ? "For delegating a whole task that needs tools and multiple rounds, use the subagent_task tool instead. " : "")
+-            + "You have \(ProviderConfigStore.shared.resolvedAgentLoopEntries.count) model(s) available. "
+             + "Run `minis-model-use list` via shell_execute to see them (includes each model's modality capabilities like image_output, audio_output, etc.), "
+             + "`search <query>` to filter by name/provider. "
+             + "`run --model <id_or_name>` sends an OpenAI Chat Completions request; pass input via --input <json_file> or stdin, "
+@@ -228,6 +256,7 @@ extension AIChatViewModel {
+             + "Only use this for genuinely interactive sessions — for everything else, use shell_execute. "
+             + "Examples: [Open Terminal](minis://open_terminal), [Login to SSH](minis://open_terminal?init_command=ssh%20user%40host).\n\n"
+             + "minis-config: read or change Minis settings programmatically. Run `minis-config --help` to see subcommands and `minis-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers a confirmation sheet in-app and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Logs → Config Changes. If the call returns `permission_denied`, the user has disabled minis-config in Settings → Permissions; relay that message and don't retry. You CAN add a provider (`add providers` with providerType + label, optional customBaseURL/appendV1Suffix/imageEndpointMode) and write its API key — set `providers.<id>.apiKey` (or include `apiKey` in the add payload) with either a literal key or a `$$ENV_VAR` reference resolved from the user's environment variables. Secrets are write-only: `get` never echoes an API key, and reading `providers.<id>.apiKey` / `.oauthToken` still returns permission_denied. Do not try to read API keys/OAuth tokens, or to set OAuth tokens (minted by the in-app login), permission levels, or environment-variable values — those stay locked.\n\n"
++            + ToolDocCatalog.manualEndMarker
+             + "Environment variables:\n"
+             + "- Shell environment variables may contain sensitive API keys, tokens, or passwords. "
+             + "NEVER echo, print, cat, or otherwise output their values to stdout/stderr. "
+@@ -247,6 +276,10 @@ extension AIChatViewModel {
+             + "- GLOBAL.md (/var/minis/memory/GLOBAL.md) stores persistent preferences, settings, and general-purpose conventions. To read it, use file_read (NOT memory_get). To update it, use file_read first then file_edit. If GLOBAL.md does not exist yet, use file_write to create it directly.\n"
+             + "- IMPORTANT: Only write to GLOBAL.md when the user explicitly asks (e.g. 'remember this globally', 'save to global memory'). Before editing, deduplicate and clean up — avoid ambiguity, repetition, or daily-log-style entries. GLOBAL.md should contain only concise, reusable knowledge (preferences, settings, conventions), NOT session logs or transient context.\n"
+             + "- Use memory_get to recall past knowledge before starting tasks — check if there are relevant memories that can help.\n"
++            // [T-sysprompt-split-freeze] The frozen dynamic half carries a memory
++            // snapshot taken at session start; a memory written now is not in it.
++            // Without this line the model happily answers from the stale copy.
++            + "- The memory excerpts in this prompt are a snapshot from the start of the conversation. `memory_write` saves to today's daily log but does NOT update them — call `memory_get` when you need notes written since this session began.\n"
+             + "- Proactively save memories (via memory_write to daily log) when you discover user preferences or important patterns — don't wait to be asked.\n"
+             + "- When the user says 'remember this' or similar, use memory_write to persist to the daily log. Only write to GLOBAL.md if the user specifically asks for global/persistent storage.\n"
+             + "- What NOT to remember: passwords, API keys, tokens, secrets, or any sensitive credentials. Warn the user about the risk first; only proceed if they explicitly confirm.\n"
+@@ -257,6 +290,145 @@ extension AIChatViewModel {
+             + "(Waiting or polling WITHIN the current turn is different — that is what shell_execute `delay` chains are for, per the shell_execute notes above.)"
+     }
+ 
++    // MARK: - Dynamic half [T-sysprompt-split]
++
++    /// [T-sysprompt-split] Everything that may legitimately differ between
++    /// sessions: the date, the device's languages, how many models the user has
++    /// configured, the sub-agent roster, the enabled-skill fragment (ordered by
++    /// `updatedAt` / `useCount` in SkillStore), the MCP server list and the
++    /// memory snapshot (GLOBAL.md + the 3 most recent daily logs).
++    ///
++    /// Before the split all of this sat in the middle of one 34.6 KB string that
++    /// was re-concatenated on every round of the agent loop, so using a skill
++    /// (a `useCount` bump reorders the list), writing a memory (today's daily
++    /// log grows) or the clock ticking over moved the bytes the provider's
++    /// prefix cache is keyed on — a full re-write of tools + system per turn.
++    /// The loop now builds this half once per session and freezes it; see
++    /// `frozenDynamicPrompt` and `AIChatViewModel+AgentLoop.swift`.
++    ///
++    /// Exposed (not private) so the freeze can be inspected/reset in one place
++    /// and so tests can compare a fresh build against a frozen one.
++    func buildDynamicPrompt() -> String {
++        var parts: [String] = []
++
++        // Clock + device languages. Date only (see approximateTimeString): an
++        // hour-grained stamp would invalidate the prefix on the hour.
++        parts.append("Current date (approximate): \(approximateTimeString) (\(TimeZone.current.identifier)). "
++            + "Run `date` if you need the exact time. "
++            + "Device languages: \((UserDefaults.standard.object(forKey: "AppleLanguages") as? [String] ?? Locale.preferredLanguages).joined(separator: ", ")).")
++
++        // How many models the user has configured for the agent loop.
++        parts.append("You have \(ProviderConfigStore.shared.resolvedAgentLoopEntries.count) model(s) available.")
++
++        // [T-sub-agents-v1] The roster the model chooses from, same gate as the
++        // subagent_task bullet in the static half, and generated from the same
++        // list the tool schema's enumValues use.
++        if !isHelper, Self.toolEnabled(.agents) {
++            let roster = Self.subAgentRosterSection().trimmingCharacters(in: .whitespacesAndNewlines)
++            if !roster.isEmpty { parts.append(roster) }
++        }
++
++        // [T-p1-delegate-task] A helper inherits the PARENT session's skill and
++        // MCP enablement — the user configured those for the conversation that
++        // spawned it, and the child session has no overrides of its own.
++        let configSessionId = helperConfig?.parentSessionId ?? sessionId
++        if let configSessionId, let skills = SkillStore.shared.skillPromptFragment(for: configSessionId) {
++            parts.append(skills)
++        }
++        // [T-mcp-integration-ios] Top-20 enabled MCP server metadata.
++        if let configSessionId, let mcp = MCPStore.shared.systemPromptSnippet(for: configSessionId) {
++            parts.append(mcp)
++        }
++
++        // [T-memory-toggle-gates-injection-and-tools-ios] Memory injection
++        // (GLOBAL.md + recent daily logs) is gated by the per-session
++        // memoryEnabled toggle. SOUL.md (identity / persona) is rendered by
++        // SystemPromptBuilder.identitySection() in the static half and is NOT
++        // affected by this toggle.
++        if memoryEnabled {
++            if let global = Self.loadGlobalMemoryFragment() { parts.append(global) }
++            if let daily = Self.loadRecentDailyMemoryFragment() { parts.append(daily) }
++
++            // [T-sysprompt-split-freeze] Say out loud that the excerpts above are
++            // a snapshot. Freezing is invisible to the model otherwise: it would
++            // write a memory and then answer from the stale copy it can see, or
++            // conclude the write failed. Only emitted when memory is on — with it
++            // off there are no excerpts to be stale.
++            parts.append("Memory freshness: the memory excerpts in this prompt are a snapshot taken when this conversation started. "
++                + "`memory_write` does not update them, and neither GLOBAL.md nor the daily logs are re-read mid-conversation. "
++                + "When you need the latest notes — including anything written since this session began — call `memory_get`, "
++                + "or read /var/minis/memory/ with file_read (GLOBAL.md, YYYY-MM-DD.md).")
++        }
++
++        return parts
++            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
++            .filter { !$0.isEmpty }
++            .joined(separator: "\n\n")
++    }
++
++    /// The session the dynamic half is frozen for. A sub agent inherits its
++    /// parent's skills / MCP / memory, so it shares the parent's key — the same
++    /// key the injection sites used before the split.
++    ///
++    /// The memory gate is part of the key on purpose: turning memory OFF for a
++    /// conversation must drop the injected excerpts on the very next request,
++    /// not serve them from a block frozen while they were still allowed.
++    var systemPromptFreezeKey: String? {
++        guard let sid = helperConfig?.parentSessionId ?? sessionId else { return nil }
++        return sid + (memoryEnabled ? "|mem-on" : "|mem-off")
++    }
++
++    /// [T-sysprompt-split] The dynamic half for THIS session: built on first
++    /// access, then reused byte-for-byte until the session ends. This is the
++    /// freeze: `memory_write`, a skill being used, a sub-agent being added or
++    /// the clock rolling over no longer change the prompt mid-conversation, so
++    /// the provider's cached prefix survives the whole turn (and the next ones).
++    ///
++    /// No session id yet (draft chat before promotion)? Then there is nothing to
++    /// key on and no turn has been sent yet, so build fresh.
++    var frozenDynamicPrompt: String {
++        guard let key = systemPromptFreezeKey else { return buildDynamicPrompt() }
++        if let cached = FrozenDynamicPromptStore.shared.value(for: key) { return cached }
++        // [T-sysprompt-split] Switching memory OFF drops the ON entry as well, so
++        // switching it back on cannot resurrect a snapshot frozen before the gate
++        // closed — the next build reads the current files instead.
++        if !memoryEnabled, let sid = helperConfig?.parentSessionId ?? sessionId {
++            FrozenDynamicPromptStore.shared.reset(sid + "|mem-on")
++        }
++        let built = buildDynamicPrompt()
++        FrozenDynamicPromptStore.shared.store(built, for: key)
++        AppLogger(category: "SysPrompt").info("[SysPrompt] froze dynamic half key=\(key.prefix(12)) chars=\(built.count)")
++        return built
++    }
++
++    /// Drop this session's frozen dynamic half; the next access rebuilds it from
++    /// the current skills / roster / memory. Called when the conversation is
++    /// reset or deleted — deliberately NOT after a tool run, which is the whole
++    /// point of the freeze.
++    func resetFrozenDynamicPrompt() {
++        guard let key = systemPromptFreezeKey else { return }
++        FrozenDynamicPromptStore.shared.reset(key)
++    }
++
++    /// [T-sysprompt-split] The whole prompt as one string, static half first.
++    ///
++    /// Kept for the call sites that have not moved to the two-block form:
++    /// `ContextSizeMeter.estimateFixedTokens` (which must see the full prompt),
++    /// the cache keep-alive snapshot in `keepAliveSystemPrompt`, and every
++    /// provider that takes a single system string (OpenAI, Gemini, Antigravity,
++    /// Responses, and DeepSeek through either API shape). Because the dynamic
++    /// half is the frozen one, this string is identical for every round of the
++    /// same conversation.
++    var baseSystemPrompt: String {
++        stableSystemPrompt + "\n\n" + frozenDynamicPrompt
++    }
++
++    /// [T-sysprompt-split + T-tool-loading-mode] The static half with
++    /// this session's tool-loading mode applied.
++    var stableSystemPrompt: String {
++        toolLoadingAdjustedPrompt(rawBaseSystemPrompt)
++    }
++
+     /// [T-memory-toggle-gates-injection-and-tools-ios]
+     /// One-paragraph addendum that tells the model the current memory
+     /// gate state. Appended to baseSystemPrompt at every assemble site.
+@@ -283,3 +455,42 @@ extension AIChatViewModel {
+         }
+     }
+ }
++
++// MARK: - Frozen dynamic half store [T-sysprompt-split]
++
++/// [T-sysprompt-split] One dynamic prompt block per session, for the life of the
++/// process.
++///
++/// A `static var` cannot live in an extension, and putting it on the view model
++/// would tie the freeze to the view model's lifetime — switching away from a
++/// conversation and back reloads the view model, which would silently rebuild
++/// the block (and move the cached prefix) for a session that had not changed.
++///
++/// Bounded on purpose: the block is cheap to rebuild, so an unbounded dictionary
++/// keyed by session id would just leak a few KB per conversation for the whole
++/// app lifetime.
++@MainActor
++private final class FrozenDynamicPromptStore {
++    static let shared = FrozenDynamicPromptStore()
++
++    private static let limit = 32
++    private var values: [String: String] = [:]
++    /// Insertion order, for eviction (oldest first).
++    private var order: [String] = []
++
++    func value(for key: String) -> String? { values[key] }
++
++    func store(_ value: String, for key: String) {
++        if values.updateValue(value, forKey: key) == nil {
++            order.append(key)
++            while order.count > Self.limit {
++                values.removeValue(forKey: order.removeFirst())
++            }
++        }
++    }
++
++    func reset(_ key: String) {
++        values.removeValue(forKey: key)
++        order.removeAll { $0 == key }
++    }
++}

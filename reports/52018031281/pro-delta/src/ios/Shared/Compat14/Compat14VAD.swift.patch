@@ -1,0 +1,84 @@
+diff --git a/src/ios/Shared/Compat14/Compat14VAD.swift b/src/ios/Shared/Compat14/Compat14VAD.swift
+new file mode 100644
+index 0000000..a68f388
+--- /dev/null
++++ b/src/ios/Shared/Compat14/Compat14VAD.swift
+@@ -0,0 +1,78 @@
++//
++//  Compat14VAD.swift
++//  iOS 14 back-compat layer — voice activity detection
++//
++//  WHY THIS FILE EXISTS
++//  `RealTimeCutVADLibrary` declares `platforms: [.iOS(.v15)]` in its
++//  Package.swift, and — worse — its C++ half is a *prebuilt* binary target whose
++//  `RealTimeCutVADCXXLibrary.xcframework` has MinimumOSVersion 15.6. SwiftPM
++//  refuses to resolve the package for a 14.0 deployment target, and even if the
++//  platform declaration were patched, dyld on iOS 14 would refuse the embedded
++//  framework (minos 15.6).
++//
++//  So the 14 build compiles VAD out: `-D IOS14_NO_VAD` (set in
++//  SWIFT_ACTIVE_COMPILATION_CONDITIONS for the app target in
++//  Minis.xcodeproj/project.pbxproj) swaps the library for the stub below.
++//
++//  Behaviour when compiled out
++//  ---------------------------
++//  `VADWrapper.init?()` returns nil, which is exactly the failure the real
++//  library reports when its Silero model cannot load. `VoiceActivityDetector.start()`
++//  already handles that by throwing `VoiceProviderError.parseError("Failed to
++//  initialize VAD")`, and `VoiceInputPanel` surfaces it as a normal error — no
++//  crash, no silent hang, and the rest of the voice feature (playback, TTS) is
++//  untouched.
++//
++//  Restoring VAD on 14 requires rebuilding the xcframework with
++//  IPHONEOS_DEPLOYMENT_TARGET=14.0 and re-pointing the binaryTarget's checksum
++//  (see tools/ios14_vendor_spm.sh and docs/IOS14_COMPAT.md §SPM). Until then the
++//  define must stay.
++//
++
++#if IOS14_NO_VAD
++import Foundation
++
++/// Stand-in for the library's sample-rate enum (`SL`).
++enum SL {
++    case SAMPLERATE_48
++    case SAMPLERATE_24
++    case SAMPLERATE_16
++    case SAMPLERATE_8
++}
++
++/// Stand-in for the library's Silero model enum. Only `.v5` is ever named.
++enum Compat14SileroModel {
++    case v5
++}
++
++/// Stand-in for the library's delegate protocol. Empty on purpose: the real one
++/// only declares `voiceStarted()` / `voiceEnded(withWavData:)` /
++/// `voiceDidContinue(...)`, and `VoiceActivityDetector`'s conformance in
++/// VoiceActivityDetector.swift keeps those methods as plain members here.
++protocol VADDelegate: AnyObject {}
++
++/// Stand-in for `VADWrapper`.
++///
++/// `init?()` always fails so the existing "Failed to initialize VAD" path in
++/// `VoiceActivityDetector.start()` runs unchanged. The remaining methods exist
++/// only to keep that call site type-checking; they are unreachable.
++final class VADWrapper {
++    weak var delegate: VADDelegate?
++
++    init?() {
++        return nil
++    }
++
++    func setSileroModel(_ model: Compat14SileroModel) {}
++    func setSamplerate(_ rate: SL) {}
++    func setThresholdWithVadStartDetectionProbability(
++        _ startProbability: Float,
++        vadEndDetectionProbability: Float,
++        voiceStartVadTrueRatio: Float,
++        voiceEndVadFalseRatio: Float,
++        voiceStartFrameCount: Int32,
++        voiceEndFrameCount: Int32
++    ) {}
++    func processAudioData(withBuffer buffer: UnsafePointer<Float>?, count: UInt) {}
++}
++#endif

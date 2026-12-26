@@ -1,0 +1,36 @@
+diff --git a/src/ios/Shared/Config/ConfigRegistry+Builtins.swift b/src/ios/Shared/Config/ConfigRegistry+Builtins.swift
+index da80069..d34dd0e 100644
+--- a/src/ios/Shared/Config/ConfigRegistry+Builtins.swift
++++ b/src/ios/Shared/Config/ConfigRegistry+Builtins.swift
+@@ -1226,6 +1226,31 @@ extension ConfigRegistry {
+                     reason: "Master switch — toggle via Settings → Permissions only")
+             }
+         ))
++
++        // [T-permission-v2] Approval mode + per-category overrides are agent
++        // settings with a security consequence, so the agent must not be able
++        // to read or widen them: an agent that could write
++        // `agent.permission.override.shell = 0` would self-grant every future
++        // shell command, including in a later session. Registered as hidden
++        // placeholders so the bridge answers with a precise
++        // `permission_denied` instead of `unknown_path` (spec §5.7-1).
++        registerHiddenPermissionFields(into: r)
++    }
++
++    /// Hidden placeholders for every key the permission system stores.
++    @MainActor
++    private static func registerHiddenPermissionFields(into r: ConfigRegistry) {
++        let reason = "Permission settings can only be changed in Settings → Permissions."
++        var paths = ["agent.permission.mode"]
++        paths.append(contentsOf: PermissionCategory.allCases.map { $0.storageKey })
++        for path in paths {
++            r.register(HiddenField(
++                path: path,
++                displayName: path,
++                description: "Approval mode / per-category override. Not exposed to minis-config.",
++                reason: reason
++            ))
++        }
+     }
+ 
+     // MARK: Appearance & Display

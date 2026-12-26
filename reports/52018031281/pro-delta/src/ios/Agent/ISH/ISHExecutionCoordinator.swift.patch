@@ -1,0 +1,38 @@
+diff --git a/src/ios/Agent/ISH/ISHExecutionCoordinator.swift b/src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+index 2ff14c2..1c0043f 100644
+--- a/src/ios/Agent/ISH/ISHExecutionCoordinator.swift
++++ b/src/ios/Agent/ISH/ISHExecutionCoordinator.swift
+@@ -130,6 +130,7 @@ actor ISHExecutionCoordinator {
+         timeout: TimeInterval?,
+         ownerId: String? = nil,
+         lineCallback: @escaping (String) -> Void,
++        partialCallback: @escaping (String) -> Void,
+         pidCallback: @escaping (Int32) -> Void
+     ) async throws -> ISHCommandResult {
+         guard ISHKernel.shared.isBooted else {
+@@ -168,6 +169,7 @@ actor ISHExecutionCoordinator {
+             command: command,
+             timeout: timeout,
+             lineCallback: lineCallback,
++            partialCallback: partialCallback,
+             pidCallback: pidCallback
+         )
+     }
+@@ -322,6 +324,7 @@ actor ISHExecutionCoordinator {
+         command: String,
+         timeout: TimeInterval?,
+         lineCallback: @escaping (String) -> Void,
++        partialCallback: @escaping (String) -> Void,
+         pidCallback: @escaping (Int32) -> Void
+     ) async throws -> ISHCommandResult {
+         let effectiveTimeout = timeout ?? 300 // 5 minute default
+@@ -463,6 +466,9 @@ actor ISHExecutionCoordinator {
+                 lineCallback: { line, _ in
+                 recordPartial(line)
+                 lineCallback(line)
++            }, partialCallback: { partial, _ in
++                // `\r` progress segments: UI only, never part of the result.
++                partialCallback(partial)
+             }, completion: { [weak self] result in
+                 guard claimResume() else { return }
+                 timeoutWork?.cancel()

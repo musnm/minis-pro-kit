@@ -1,0 +1,11 @@
+Pinned ModKit hooks adapted to 1.16 send attachment/performance lifecycle
+/home/runner/work/minis-pro-kit/minis-pro-kit/modkit/build/complete_feature_hooks.py:6: SyntaxWarning: invalid escape sequence '\('
+  f=ios/'Agent/Chat/AIChatViewModel+Send.swift';s=f.read_text();old='        SendPerf.step("prepare", "attachments=\(pendingAttachments.count)")'
+Terminal execution wired after permission/delay checks; cwd and line limit applied
+Donor Persona screen and request defaults installed
+Merged entitlement declarations; install/signing mechanism must actually permit them
+Context unlimited gates, Capstone schema/dispatch and nonzero exit reporting wired
+Canonical host paths, list_apps, container and filename search installed
+Analysis probe now uses the asynchronous coordinator and boot API
+Local receipt, terminal, context, host actions and bundled analysis tools connected
+ModKit source hooks installed; not-integrated modules are explicitly reported

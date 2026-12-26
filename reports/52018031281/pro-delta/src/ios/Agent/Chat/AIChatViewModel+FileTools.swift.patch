@@ -1,0 +1,780 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+FileTools.swift b/src/ios/Agent/Chat/AIChatViewModel+FileTools.swift
+index 24c9c76..293894b 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+FileTools.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+FileTools.swift
+@@ -143,6 +143,44 @@ extension AIChatViewModel {
+     /// to get the actual host URL, avoiding races when mounts switch between concurrent sessions.
+     /// Falls back to resolveHostPath for non-/var/minis/ paths (e.g. /tmp, /root).
+     func resolvePathForDirectRead(_ linuxPath: String) async -> URL? {
++        await resolveLinuxPath(linuxPath, allowDevice: true)
++    }
++
++    /// [T-device-shell] Shared resolver.
++    ///
++    /// `allowDevice: true` (the default for every caller) asks the device policy
++    /// first when device mode is active:
++    ///   `.device`  — an absolute path outside /var/minis IS the real device
++    ///                path; a denied path returns nil (never a fakefs shadow).
++    ///   `.hybrid`  — the device file wins when it EXISTS, otherwise the app
++    ///                environment mapping is used, matching "device first, iSH
++    ///                fallback" for both commands and file tools.
++    /// `allowDevice: false` forces the app mapping; the /var/minis remap in
++    /// `resolveToolPath` and every hybrid fallback use it so the device branch
++    /// cannot run twice or override a deliberate fallback.
++    func resolveLinuxPath(_ linuxPath: String, allowDevice: Bool) async -> URL? {
++        if allowDevice,
++           AgentRunEnvironment.usesDeviceShell,
++           linuxPath.hasPrefix("/"),
++           !(linuxPath == Self.minisLinuxBaseDir || linuxPath.hasPrefix(Self.minisLinuxBaseDir + "/")) {
++            switch DeviceFilePolicy.readDecision(linuxPath) {
++            case .allow(let url):
++                if AgentRunEnvironment.isStrictlyDevice {
++                    logger.notice("📂[RESOLVE-device] \(linuxPath) → \(url.path) (device mode)")
++                    return url
++                }
++                if FileManager.default.fileExists(atPath: url.path) {
++                    logger.notice("📂[RESOLVE-device] \(linuxPath) → \(url.path) (hybrid, device file)")
++                    return url
++                }
++                logger.notice("📂[RESOLVE-device] \(linuxPath) missing on device — trying app environment")
++            case .deny(let reason):
++                logger.warning("📂[RESOLVE-device] denied \(linuxPath): \(reason)")
++                // Pure device mode must surface the refusal, not a fakefs copy
++                // of the same path. Hybrid may still read the app environment.
++                if AgentRunEnvironment.isStrictlyDevice { return nil }
++            }
++        }
+         if linuxPath.hasPrefix("/var/minis/") || linuxPath == "/var/minis" {
+             if let resolved = await ISHExecutionCoordinator.shared.hostURL(for: linuxPath) {
+                 let exists = FileManager.default.fileExists(atPath: resolved.path)
+@@ -183,6 +221,184 @@ extension AIChatViewModel {
+         return await resolvePathForDirectRead(pathOrURL)
+     }
+ 
++    // MARK: - [T-device-shell] Device-aware tool path resolution
++
++    /// Resolve a tool path for the CURRENT runtime environment.
++    ///
++    /// In device mode the app's own `/var/minis/<namespace>` tree does not exist
++    /// on the real filesystem, so those namespaces are translated to the app
++    /// container (workspace / offloads / attachments / browser are per-session,
++    /// shared / skills / memory are app-group). The translation is reported back
++    /// so the caller can put `[path-remap] …` on the first line of the result.
++    /// Everything else keeps the normal resolution: device paths pass straight
++    /// through (realpath-checked), /var/minis keeps its iSH mapping in app mode.
++    func resolveToolPath(_ linuxPath: String) async -> (url: URL?, remapNote: String?, fallbackNote: String?) {
++        let isAppNamespace = linuxPath == Self.minisLinuxBaseDir
++            || linuxPath.hasPrefix(Self.minisLinuxBaseDir + "/")
++
++        // 1. Device mode + an app namespace → the app container (remapped).
++        if AgentRunEnvironment.isStrictlyDevice, isAppNamespace {
++            if let mapped = await resolveAppNamespacePath(linuxPath) {
++                return (mapped, DeviceFilePolicy.remapNote(path: linuxPath, resolved: mapped), nil)
++            }
++        }
++
++        // 2. Device-first for real device paths.
++        if AgentRunEnvironment.usesDeviceShell, linuxPath.hasPrefix("/"), !isAppNamespace {
++            switch DeviceFilePolicy.readDecision(linuxPath) {
++            case .allow(let url):
++                if AgentRunEnvironment.isStrictlyDevice {
++                    return (url, nil, nil)
++                }
++                if FileManager.default.fileExists(atPath: url.path) {
++                    return (url, nil, nil)
++                }
++                let appURL = await resolveLinuxPath(linuxPath, allowDevice: false)
++                return (appURL, nil,
++                        "[fallback: app] \(linuxPath) does not exist on the device — read through the app environment instead.")
++            case .deny(let reason):
++                if AgentRunEnvironment.isStrictlyDevice {
++                    // The denial itself was already reported by
++                    // `DeviceFilePolicy.readDenialMessage`; nothing to resolve.
++                    return (nil, nil, nil)
++                }
++                let appURL = await resolveLinuxPath(linuxPath, allowDevice: false)
++                return (appURL, nil,
++                        "[fallback: app] the device refused \(linuxPath) (\(reason)) — read through the app environment instead.")
++            }
++        }
++
++        // 3. Default: app namespace in device mode (remap note) or app mode.
++        let resolved = await resolveLinuxPath(linuxPath, allowDevice: false)
++        return (resolved, DeviceFilePolicy.remapNote(path: linuxPath, resolved: resolved), nil)
++    }
++
++    /// Write-side twin of `resolveToolPath`: uses `writeDecision` (the narrower
++    /// allowlist) so a hybrid-mode write goes to the DEVICE when the target is
++    /// an allowed device path, instead of quietly landing in the fakefs.
++    ///
++    /// A denied device write target never falls back here: `writeDenialMessage`
++    /// has already refused the call, because "wrote it somewhere else and said
++    /// success" is exactly the false success this feature must not produce.
++    func resolveToolWritePath(_ linuxPath: String) async -> (url: URL?, remapNote: String?) {
++        let isAppNamespace = linuxPath == Self.minisLinuxBaseDir
++            || linuxPath.hasPrefix(Self.minisLinuxBaseDir + "/")
++        if AgentRunEnvironment.isStrictlyDevice, isAppNamespace {
++            if let mapped = await resolveAppNamespacePath(linuxPath) {
++                return (mapped, DeviceFilePolicy.remapNote(path: linuxPath, resolved: mapped))
++            }
++        }
++        if AgentRunEnvironment.usesDeviceShell, linuxPath.hasPrefix("/"), !isAppNamespace {
++            if case .allow(let url) = DeviceFilePolicy.writeDecision(linuxPath) {
++                return (url, nil)
++            }
++        }
++        let resolved = await resolveLinuxPath(linuxPath, allowDevice: false)
++        return (resolved, DeviceFilePolicy.remapNote(path: linuxPath, resolved: resolved))
++    }
++
++    /// `/var/minis/<namespace>/…` → real app-container URL. Prefers the live
++    /// mount table (the same directory when the kernel is booted) and falls back
++    /// to the per-session / app-group mapping the minis:// scheme already uses.
++    private func resolveAppNamespacePath(_ linuxPath: String) async -> URL? {
++        if let mounted = await ISHExecutionCoordinator.shared.hostURL(for: linuxPath),
++           FileManager.default.fileExists(atPath: mounted.path) {
++            return mounted
++        }
++        if let minisURL = linuxPathToMinisURL(linuxPath),
++           let mapped = resolveMinisURL(minisURL) {
++            return mapped
++        }
++        return nil
++    }
++
++    // MARK: - [T-device-shell] Directory listing
++
++    /// `file_read` on a directory lists it instead of failing on EISDIR:
++    /// name, type, size and POSIX permissions, which is what navigating the real
++    /// device filesystem needs. Works in every environment (a fakefs directory
++    /// lists too) — the device environment is just where it matters.
++    static func directoryListing(at url: URL, linuxPath: String) -> String {
++        let fm = FileManager.default
++        let names: [String]
++        do {
++            names = try fm.contentsOfDirectory(atPath: url.path)
++        } catch {
++            return "Error: cannot list \(linuxPath) (\(url.path)): \(error.localizedDescription). "
++                + "The sandbox may not expose this directory — try its parent, or run "
++                + "`ls -la \(linuxPath)` via shell_execute."
++        }
++
++        var rows: [(type: String, mode: String, size: String, name: String)] = []
++        for name in names.sorted() {
++            let child = url.appendingPathComponent(name)
++            let attributes: [FileAttributeKey: Any] =
++                (try? fm.attributesOfItem(atPath: child.path)) ?? [:]
++            let fileType = attributes[.type] as? FileAttributeType
++            let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue ?? 0
++
++            let typeChar: String
++            if fileType == .typeDirectory { typeChar = "d" }
++            else if fileType == .typeSymbolicLink { typeChar = "l" }
++            else if fileType == .typeCharacterSpecial { typeChar = "c" }
++            else if fileType == .typeBlockSpecial { typeChar = "b" }
++            else if fileType == .typeSocket { typeChar = "s" }
++            else { typeChar = "-" }
++
++            var displayName = name
++            if typeChar == "l",
++               let destination = try? fm.destinationOfSymbolicLink(atPath: child.path) {
++                displayName += " -> " + destination
++            }
++            let sizeBytes = (attributes[.size] as? NSNumber)?.int64Value ?? 0
++            let sizeText = typeChar == "d" ? "-" : humanSize(sizeBytes)
++            rows.append((typeChar, posixModeString(permissions, typeChar: typeChar),
++                         sizeText, displayName))
++        }
++
++        var lines: [String] = []
++        lines.append("[dir] \(linuxPath) (\(rows.count) entries)")
++        if url.path != linuxPath {
++            lines.append("resolved: \(url.path)")
++        }
++        lines.append("")
++        for row in rows {
++            let size = row.size.padding(toLength: 10, withPad: " ", startingAt: 0)
++            lines.append("\(row.type)  \(row.mode)  \(size)\(row.name)")
++        }
++        let directoryCount = rows.filter { $0.type == "d" }.count
++        lines.append("")
++        lines.append("[\(rows.count) entries · \(rows.count - directoryCount) files · \(directoryCount) dirs]")
++        return lines.joined(separator: "\n")
++    }
++
++    /// `drwxr-xr-x` style string from a POSIX permission bitmask.
++    static func posixModeString(_ permissions: Int, typeChar: String) -> String {
++        let bits: [(Int, String)] = [
++            (0o400, "r"), (0o200, "w"), (0o100, "x"),
++            (0o040, "r"), (0o020, "w"), (0o010, "x"),
++            (0o004, "r"), (0o002, "w"), (0o001, "x"),
++        ]
++        var out = typeChar
++        for (bit, character) in bits {
++            out += (permissions & bit) != 0 ? character : "-"
++        }
++        return out
++    }
++
++    /// 1.2 KB style size for listings.
++    static func humanSize(_ bytes: Int64) -> String {
++        let units = ["B", "KB", "MB", "GB", "TB"]
++        var value = Double(bytes)
++        var index = 0
++        while value >= 1024, index < units.count - 1 {
++            value /= 1024
++            index += 1
++        }
++        if index == 0 { return "\(bytes) B" }
++        return String(format: "%.1f %@", value, units[index])
++    }
++
+     /// Resolve a Linux path (e.g. /tmp/test.py) to the host URL under data/.
+     /// Returns nil for invalid paths.
+     func resolveHostPath(_ linuxPath: String) -> URL? {
+@@ -276,10 +492,43 @@ extension AIChatViewModel {
+             return FileToolResult(output: "Error: Missing required 'path' parameter", success: false)
+         }
+ 
+-        guard let hostURL = await resolvePathForDirectRead(path) else {
++        // [T-device-shell] Device-mode path policy (allowlist + sensitive deny).
++        // Reported here so the model gets the reason instead of "Invalid path".
++        if let denial = DeviceFilePolicy.readDenialMessage(for: path) {
++            return FileToolResult(output: denial, success: false)
++        }
++
++        // [T-device-shell] Device-aware resolution: real device paths pass
++        // through untouched, /var/minis namespaces are remapped to the app
++        // container in device mode (and reported as `[path-remap] …`).
++        let resolution = await resolveToolPath(path)
++        let resolutionURL = resolution.url
++        // A remap (device mode, /var/minis → app container) and a hybrid
++        // fallback are mutually exclusive; either one is announced on line 1.
++        let resolutionNote = resolution.remapNote ?? resolution.fallbackNote
++
++        guard let hostURL = resolutionURL else {
+             return FileToolResult(output: "Error: Invalid path: \(path)", success: false)
+         }
++        // `var`: a hybrid-mode read retry below appends its `[fallback: app]`
++        // line to the same first-line slot.
++        var remapNote = resolutionNote
++        // Prefix every result of this call with the `[path-remap]` /
++        // `[fallback: app]` line when the path was translated or fell back
++        // (requirement: first line of the tool_result).
++        func noted(_ text: String) -> String {
++            guard let remapNote else { return text }
++            return remapNote + "\n" + text
++        }
+ 
++        // [T-device-shell] A directory is now listable instead of failing on
++        // EISDIR. That is how the real device filesystem gets navigated.
++        var isDirectoryTarget: ObjCBool = false
++        if FileManager.default.fileExists(atPath: hostURL.path, isDirectory: &isDirectoryTarget),
++           isDirectoryTarget.boolValue {
++            return FileToolResult(output: noted(Self.directoryListing(at: hostURL, linuxPath: path)),
++                                  success: true)
++        }
+         let offset = max(1, (dict["offset"] as? Int) ?? 1)
+         let maxLines = dict["lines"] as? Int  // nil means no line limit
+         // T-FILEREAD-CAP: hard upper bound on returned content length.
+@@ -295,37 +544,61 @@ extension AIChatViewModel {
+         let direction = (dict["direction"] as? String)?.lowercased() ?? "head"
+ 
+         guard FileManager.default.fileExists(atPath: hostURL.path) else {
+-            return FileToolResult(output: "Error: No such file: \(path)", success: false)
++            let hint = AgentRunEnvironment.isStrictlyDevice
++                ? " (device mode — the path is the real filesystem; list the parent directory with file_read to see what exists)"
++                : ""
++            return FileToolResult(output: noted("Error: No such file: \(path)\(hint)"), success: false)
+         }
+ 
+         // [T-filetool-io-offmain] Read off the main thread with a timeout; an
+         // iCloud file is downloaded first and read under file coordination.
+         // A plain read() of a not-yet-downloaded iCloud file froze the main
+         // thread until the watchdog killed the app (see FileToolIO).
+-        let fileData: Data
++        // `var`, not `let`: the device-shell catch below re-reads the same path
++        // through the app environment when the device refuses the open (hybrid).
++        // Pre-initialised so Swift's definite-initialisation analysis sees a
++        // value on every path; the catch below may assign it conditionally.
++        var fileData = Data()
+         do {
+             fileData = try await FileToolIO.run("Reading \(path)", url: hostURL) { try FileToolIO.readData(hostURL, cancellation: $0) }
+         } catch let ioError as FileToolIO.IOError {
+             AppLogger(category: "FileTool").warning("[FileTool] read failed path=\(path): \(ioError)")
+             return FileToolResult(output: "Error reading \(path): \(ioError)", success: false)
+         } catch {
+-            return FileToolResult(output: "Error reading \(path): \(error.localizedDescription)", success: false)
++            // [T-device-shell] Hybrid: a stat() can succeed where the sandbox
++            // refuses open(). Retry once through the app environment and label
++            // the result, rather than surfacing a device error the user cannot
++            // act on. Pure device mode never retries.
++            var recoveredThroughApp = false
++            if AgentRunEnvironment.current == .hybrid {
++                let appURL = await resolveLinuxPath(path, allowDevice: false)
++                if let appURL, appURL.path != hostURL.path,
++                   let appData = try? Data(contentsOf: appURL) {
++                    fileData = appData
++                    recoveredThroughApp = true
++                    let fallbackLine = "[fallback: app] the device refused to open \(path) "
++                        + "(\(error.localizedDescription)) — read through the app environment instead."
++                    remapNote = remapNote.map { $0 + "\n" + fallbackLine } ?? fallbackLine
++                }
++            }
++            if !recoveredThroughApp {
++                return FileToolResult(output: noted("Error reading \(path): \(error.localizedDescription)"), success: false)
++            }
+         }
+ 
+         // Check for binary content (null bytes in first 512 bytes)
+-
+         let sampleSize = min(fileData.count, 512)
+         let sample = fileData.prefix(sampleSize)
+         if sample.contains(0) {
+             let hexPreview = fileData.prefix(64).map { String(format: "%02x", $0) }.joined(separator: " ")
+             return FileToolResult(
+-                output: "[\(path) | \(fileData.count) bytes | binary file]\nHex preview: \(hexPreview)",
++                output: noted("[\(path) | \(fileData.count) bytes | binary file]\nHex preview: \(hexPreview)"),
+                 success: true
+             )
+         }
+ 
+         guard let fullText = String(data: fileData, encoding: .utf8) else {
+-            return FileToolResult(output: "Error: \(path) is not valid UTF-8 text", success: false)
++            return FileToolResult(output: noted("Error: \(path) is not valid UTF-8 text"), success: false)
+         }
+ 
+         let allLines = fullText.components(separatedBy: "\n")
+@@ -413,10 +686,10 @@ extension AIChatViewModel {
+         header += "]"
+ 
+         var output = "\(header)\n\(content)"
+-        if let minisURL = linuxPathToMinisURL(path) {
++        if let minisURL = linuxPathToMinisURL(path), !AgentRunEnvironment.isStrictlyDevice {
+             output += "\nminis_url: \(minisURL)"
+         }
+-        return FileToolResult(output: output, success: true)
++        return FileToolResult(output: noted(output), success: true)
+     }
+ 
+     /// Execute a file_write tool call via direct FileManager + meta.db update.
+@@ -432,6 +705,13 @@ extension AIChatViewModel {
+         print("[FileWrite] ▶ START path=\(path) sessionId=\(self.sessionId ?? "<nil>") contentBytes=\(content.utf8.count)")
+         #endif
+ 
++        // [T-device-shell] Device-mode write protection: /System, /usr, /bin,
++        // /Library, /Applications and the sensitive databases are refused
++        // before any resolution happens, so nothing can be "creatable" there.
++        if let denial = DeviceFilePolicy.writeDenialMessage(for: path) {
++            return FileToolResult(output: denial, success: false)
++        }
++
+         // [T-offload-placeholder-write-guard issue #374] Refuse to write an
+         // offload placeholder as file content. Offloading rewrites a historical
+         // file_write's `content` to the stub, so a re-issued call carries the
+@@ -497,6 +777,9 @@ extension AIChatViewModel {
+         // doesn't exist yet — the parent directory will be `mkdir -p`'d below,
+         // and the file will be created at the real host path (bind-mounted
+         // into iSH and visible in iOS Files).
++        // [T-device-shell] `[path-remap] …` note produced by the device-aware
++        // resolver (nil unless this call translated a /var/minis path).
++        var remapNote: String? = nil
+         let hostURL: URL?
+         if path.hasPrefix("/var/minis/mounts/") {
+             let mountURL = await ISHExecutionCoordinator.shared.hostURL(for: path)
+@@ -516,9 +799,14 @@ extension AIChatViewModel {
+                 #endif
+             }
+         } else {
+-            hostURL = await resolvePathForDirectRead(path)
++            // [T-device-shell] Device-aware: a real device path in device mode
++            // (and in hybrid when it is inside the write allowlist), /var/minis
++            // remapped to the app container (note echoed below).
++            let resolution = await resolveToolWritePath(path)
++            remapNote = resolution.remapNote
++            hostURL = resolution.url
+             #if DEBUG
+-            print("[FileWrite] non-mounts path, resolvePathForDirectRead → \(hostURL?.path ?? "<nil>")")
++            print("[FileWrite] non-mounts path, resolveToolPath → \(hostURL?.path ?? "<nil>")")
+             #endif
+         }
+ 
+@@ -545,6 +833,29 @@ extension AIChatViewModel {
+         let appendMode = (dict["append"] as? Bool) ?? false
+         let createDirs = (dict["create_dirs"] as? Bool) ?? false
+ 
++        // [T-device-shell] Device mode does NOT create intermediate directories:
++        // the real filesystem is not the place for a tool to invent a tree, and
++        // a typo would otherwise leave half-populated paths behind. The parent
++        // must already exist; the refusal names both the fix and the safe roots.
++        // 1.15 moved the write (and its `mkdir -p`) into FileToolIO, so the rule
++        // is enforced here — before the write is attempted — and the createDirs
++        // flag is withheld from FileToolIO for device targets just below.
++        let isDeviceTarget = AgentRunEnvironment.isStrictlyDevice
++            && path.hasPrefix("/")
++            && !(path == "/var/minis" || path.hasPrefix("/var/minis/"))
++        if isDeviceTarget {
++            let fm = FileManager.default
++            var parentIsDirectory: ObjCBool = false
++            let parentPath = hostURL.deletingLastPathComponent().path
++            let parentExists = fm.fileExists(atPath: parentPath, isDirectory: &parentIsDirectory)
++            guard parentExists, parentIsDirectory.boolValue else {
++                return FileToolResult(
++                    output: "Error: parent directory \(parentPath) does not exist (or is not a directory) in device environment mode — file_write never creates directories there. Nothing was written. "
++                        + "Create it first (`mkdir -p \(parentPath)` via shell_execute), or write under /var/mobile/Documents, /var/mobile/Library/Minis, /tmp, or /var/minis (workspace/attachments/…).",
++                    success: false
++                )
++            }
++        }
+         guard let contentData = content.data(using: .utf8) else {
+             return FileToolResult(output: "Error: Content is not valid UTF-8", success: false)
+         }
+@@ -587,7 +898,7 @@ extension AIChatViewModel {
+         do {
+             try await FileToolIO.run("Writing \(path)", writes: true, url: hostURL) {
+                 try FileToolIO.writeData(contentData, to: hostURL, append: appendMode,
+-                                         createDirs: createDirs, cancellation: $0)
++                                         createDirs: createDirs && !isDeviceTarget, cancellation: $0)
+             }
+             #if DEBUG
+             print("[FileWrite] \(appendMode ? "APPENDED" : "WROTE") \(contentData.count) bytes to \(hostURL.path)")
+@@ -602,17 +913,25 @@ extension AIChatViewModel {
+             return FileToolResult(output: "Error writing \(path): \(error.localizedDescription)", success: false)
+         }
+ 
+-        // Ensure parent directories and file path exist in meta.db
++        // Ensure parent directories and file path exist in meta.db.
++        // [T-device-shell] Skipped in `.device` mode: the write landed on the
++        // real filesystem, and seeding meta.db with a device path would create a
++        // fakefs phantom entry pointing at a data/ file that does not exist.
++        if !AgentRunEnvironment.isStrictlyDevice {
+         if createDirs {
+             let parentLinux = (path as NSString).deletingLastPathComponent
+             ensureParentDirsInMetaDB(for: parentLinux)
+         }
+         ensureFakefsMetadata(for: path, isDirectory: false)
++        }
+ 
+         let bytesWritten = contentData.count
+         let action = appendMode ? "Appended" : "Wrote"
+         var result = "\(action) to \(path) (\(bytesWritten) bytes)"
+-        if let minisURL = linuxPathToMinisURL(path) {
++        if let remapNote {
++            result = remapNote + "\n" + result
++        }
++        if let minisURL = linuxPathToMinisURL(path), !AgentRunEnvironment.isStrictlyDevice {
+             result += "\nminis_url: \(minisURL)"
+         }
+         return FileToolResult(output: result, success: true)
+@@ -636,6 +955,11 @@ extension AIChatViewModel {
+             return offloadRefusal
+         }
+ 
++        // [T-device-shell] Same device-mode write protection as file_write.
++        if let denial = DeviceFilePolicy.writeDenialMessage(for: path) {
++            return FileToolResult(output: denial, success: false)
++        }
++
+         // Pre-reject edits to read-only mounts via Linux path first — immune
+         // to firmlink / case-sensitivity issues that can hide mount membership.
+         if MountedFolderCoordinator.isLinuxPathUnderReadOnlyMount(path) {
+@@ -645,10 +969,38 @@ extension AIChatViewModel {
+             )
+         }
+ 
+-        guard let hostURL = await resolvePathForDirectRead(path) else {
++        // [T-device-shell] Device-aware resolution (real device path, or the
++        // /var/minis → app-container remap reported as [path-remap]).
++        let editResolution = await resolveToolWritePath(path)
++        let editRemapNote = editResolution.remapNote
++        guard let hostURL = editResolution.url else {
+             return FileToolResult(output: "Error: Invalid path: \(path)", success: false)
+         }
+ 
++        // [T-device-shell] file_edit only touches regular UTF-8 text files.
++        // A directory or a binary file is refused with the reason and a next
++        // step, instead of failing later inside the string decoder.
++        var editIsDirectory: ObjCBool = false
++        if FileManager.default.fileExists(atPath: hostURL.path, isDirectory: &editIsDirectory),
++           editIsDirectory.boolValue {
++            return FileToolResult(
++                output: "Error: \(path) is a directory — file_edit only edits text files. "
++                    + "Use file_read to list it, then edit one of the files inside.",
++                success: false
++            )
++        }
++        if let probeHandle = try? FileHandle(forReadingFrom: hostURL) {
++            let probe = try? probeHandle.read(upToCount: 512)
++            try? probeHandle.close()
++            if let probe, probe.contains(0) {
++                return FileToolResult(
++                    output: "Error: \(path) looks like a binary file — file_edit only edits UTF-8 text. "
++                        + "Use file_read for a hex preview, or change the bytes with shell_execute.",
++                    success: false
++                )
++            }
++        }
++
+         // Defense-in-depth after host-URL resolution.
+         if MountedFolderCoordinator.isUnderReadOnlyMount(hostURL) {
+             return FileToolResult(
+@@ -693,17 +1045,258 @@ extension AIChatViewModel {
+             return FileToolResult(output: "Error editing \(path)", success: false)
+         }
+ 
++        // [T-device-shell] No fakefs bookkeeping for a real device path.
++        if !AgentRunEnvironment.isStrictlyDevice {
+         ensureFakefsMetadata(for: path, isDirectory: false)
++        }
+ 
+         let replacements = replacementCount == 1 ? "1 replacement" : "\(replacementCount) replacements"
+         var result = "Edited \(path) (\(replacements), \(bytes) bytes)"
+         if let note = fuzzyNote {
+             result += " — \(note)"
+         }
+-        if let minisURL = linuxPathToMinisURL(path) {
++        if let minisURL = linuxPathToMinisURL(path), !AgentRunEnvironment.isStrictlyDevice {
+             result += "\nminis_url: \(minisURL)"
+         }
++        if let editRemapNote {
++            result = editRemapNote + "\n" + result
++        }
+         return FileToolResult(output: result, success: true)
+     }
+ 
+ }
++
++// MARK: - [T-device-shell] Device filesystem policy
++
++/// Path policy for the device environment. Deliberately a *default-deny*
++/// allowlist on both sides: in device mode the filesystem is the real iOS
++/// volume, so "the model asked for it" is not a good enough reason to read
++/// the keychain or to write into /System.
++///
++/// Three layers, in this order:
++///   1. canonicalise (realpath) — a symlink cannot smuggle a path past the
++///      checks, and a not-yet-existing write target is canonicalised through
++///      its deepest existing ancestor;
++///   2. sensitive roots (keychain / accounts / sms / address book / photo DB /
++///      system databases) are refused for read AND write;
++///   3. the allowlist — read roots, and the narrower write roots, minus the
++///      read-only system trees below.
++///
++/// Everything is a no-op in `.app` mode: App Store builds and existing installs
++/// keep the iSH fakefs semantics they have always had.
++enum DeviceFilePolicy {
++
++    enum Decision {
++        case allow(URL)
++        case deny(String)
++    }
++
++    /// Directories the agent may READ in device mode.
++    static let readRoots = [
++        "/private/var/mobile", "/var/mobile",
++        "/private/var/containers", "/var/containers",
++        "/private/var/tmp", "/var/tmp", "/tmp", "/private/tmp",
++        "/private/var/log", "/var/log",
++        "/private/var/jb", "/var/jb",
++        "/private/etc", "/etc",
++        "/private/var/root", "/var/root",
++        "/usr", "/bin", "/sbin", "/Library", "/Applications", "/System",
++    ]
++
++    /// Directories the agent may WRITE in device mode. Deliberately tiny — the
++    /// spec for this feature lists user-visible Documents, the app's own
++    /// container and temp, and nothing else. Everything under /var/mobile that
++    /// is not one of these (Preferences, Caches, Media, other apps' containers)
++    /// is refused even though it is readable.
++    static let writeRoots = [
++        "/private/var/mobile/Documents", "/var/mobile/Documents",
++        "/private/var/mobile/Library/Minis", "/var/mobile/Library/Minis",
++        "/private/var/tmp", "/var/tmp", "/tmp", "/private/tmp",
++    ]
++
++    /// `writeRoots` plus THIS app's own container. NSHomeDirectory() is only
++    /// added when it is a real container: a platform-application build can run
++    /// with HOME=/var/mobile, and whitelisting that would whitelist everything.
++    static var writeRootsEffective: [String] {
++        var roots = writeRoots
++        let home = DeviceEnvironmentInfo.resolvedPath(NSHomeDirectory()) ?? NSHomeDirectory()
++        if home != "/", home != "/var/mobile", home != "/private/var/mobile",
++           !matches(home, roots) {
++            roots.append(home)
++        }
++        return roots
++    }
++
++    /// Human-readable list for refusal messages.
++    static var writeRootsDescription: String {
++        "/var/mobile/Documents, /var/mobile/Library/Minis, the app's own container, /tmp"
++    }
++
++    /// Read-only system trees. Also covered by `writeRoots` being narrow, but
++    /// listed explicitly so the refusal names the real reason.
++    static let writeDeniedRoots = [
++        "/System", "/usr", "/bin", "/sbin", "/Library", "/Applications",
++        "/private/preboot", "/private/var/jb", "/var/jb",
++        "/var/jb/usr", "/var/jb/bin", "/var/jb/sbin", "/var/jb/Library", "/var/jb/Applications",
++    ]
++
++    /// Refused for read AND write even when they sit inside an allowed root.
++    static let sensitiveRoots = [
++        "/private/var/Keychains", "/var/Keychains",
++        "/private/var/mobile/Library/Keychains", "/var/mobile/Library/Keychains",
++        "/private/var/db", "/var/db",
++        "/private/var/mobile/Library/Accounts", "/var/mobile/Library/Accounts",
++        "/private/var/mobile/Library/AddressBook", "/var/mobile/Library/AddressBook",
++        "/private/var/mobile/Library/SMS", "/var/mobile/Library/SMS",
++        "/private/var/mobile/Library/CallHistoryDB", "/var/mobile/Library/CallHistoryDB",
++        "/private/var/mobile/Media/PhotoData", "/var/mobile/Media/PhotoData",
++    ]
++
++    // MARK: Decisions
++
++    static func readDecision(_ path: String) -> Decision {
++        guard let canonical = canonicalPath(path) else {
++            return .deny("the path is not an absolute device path")
++        }
++        if matches(canonical, sensitiveRoots) {
++            return .deny("\(canonical) holds credentials or private user databases")
++        }
++        if !matches(canonical, readRoots) {
++            return .deny("\(canonical) is outside the device read allowlist")
++        }
++        return .allow(URL(fileURLWithPath: canonical))
++    }
++
++    static func writeDecision(_ path: String) -> Decision {
++        guard let canonical = canonicalPath(path) else {
++            return .deny("the path is not an absolute device path")
++        }
++        if matches(canonical, sensitiveRoots) {
++            return .deny("\(canonical) holds credentials or private user databases")
++        }
++        if matches(canonical, writeDeniedRoots) {
++            return .deny("\(canonical) is a read-only system location")
++        }
++        if !matches(canonical, writeRootsEffective) {
++            return .deny("\(canonical) is outside the device write allowlist "
++                + "(\(writeRootsDescription))")
++        }
++        return .allow(URL(fileURLWithPath: canonical))
++    }
++
++    // MARK: App-namespace remap + tool-specific failures
++
++    /// `/var/minis/...` does not exist on the real device, but the app's own
++    /// storage does. In device mode the file tools translate the seven
++    /// namespaces to their real container locations and say so, so the model
++    /// (and the transcript) can see that the path it asked for was rewritten.
++    static func remapNote(path: String, resolved: URL?) -> String? {
++        guard AgentRunEnvironment.isStrictlyDevice else { return nil }
++        guard path == "/var/minis" || path.hasPrefix("/var/minis/") else { return nil }
++        guard let resolved, resolved.path != path else { return nil }
++        return "[path-remap] \(path) → \(resolved.path)"
++    }
++
++    /// read_image gets its bytes through the same resolver, but its failure
++    /// branch is one generic sentence. This turns a device-mode miss into an
++    /// actionable message instead (denied directory / missing file / not an
++    /// image) so the model does not retry blindly or claim a false success.
++    static func imageReadFailureMessage(path: String) -> String? {
++        guard isDeviceCandidate(path, strict: true) else { return nil }
++        if case .deny(let reason) = readDecision(path) {
++            return "Error: read_image cannot read \(path) in device environment mode — \(reason). "
++                + "Copy it somewhere allowed (e.g. `cp \(path) /tmp/`) and read the copy, "
++                + "or switch Runtime Environment to App 环境."
++        }
++        let canonical = canonicalPath(path) ?? path
++        var isDirectory: ObjCBool = false
++        guard FileManager.default.fileExists(atPath: canonical, isDirectory: &isDirectory) else {
++            return "Error: read_image found no file at \(path) on the device "
++                + "(\(canonical) does not exist). Check the path with file_read, or list the "
++                + "directory first."
++        }
++        if isDirectory.boolValue {
++            return "Error: read_image was given a directory (\(canonical)). Use file_read to "
++                + "list it, then read one of the image files inside."
++        }
++        let attributes: [FileAttributeKey: Any] =
++            (try? FileManager.default.attributesOfItem(atPath: canonical)) ?? [:]
++        let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
++        return "Error: \(path) exists on the device (\(size) bytes) but could not be decoded as an "
++            + "image — it is not a supported format, or the read was denied by the sandbox. "
++            + "Try copying it into /var/minis/attachments with shell_execute and reading that copy."
++    }
++
++    /// Non-nil only when device mode is active and the path is refused — the
++    /// strings are returned to the model verbatim, with both the reason and a
++    /// degradation path (requirement: never a silent fallback).
++    static func readDenialMessage(for path: String) -> String? {
++        // Strict device mode only: hybrid may still read the same path through
++        // the app environment (and says so with `[fallback: app]`).
++        guard isDeviceCandidate(path, strict: true) else { return nil }
++        guard case .deny(let reason) = readDecision(path) else { return nil }
++        return "Error: \(path) cannot be read in device environment mode — \(reason). "
++            + "Nothing was returned. Options: switch Settings → Tools → Runtime Environment to "
++            + "App 环境 and read it inside iSH, or copy it somewhere allowed with "
++            + "shell_execute (e.g. `cp \(path) /tmp/`) and read the copy."
++    }
++
++    static func writeDenialMessage(for path: String) -> String? {
++        guard isDeviceCandidate(path) else { return nil }
++        guard case .deny(let reason) = writeDecision(path) else { return nil }
++        return "Error: \(path) cannot be written in device environment mode — \(reason). "
++            + "Nothing was changed on disk. Device writes are limited to "
++            + "\(writeRootsDescription); /var/minis (workspace, attachments, shared, …) "
++            + "stays writable through the app's own storage."
++    }
++
++    /// Device mode is only consulted for absolute paths outside /var/minis:
++    /// /var/minis keeps its own namespace semantics in every mode.
++    /// `strict: true` = pure `.device` mode only (hybrid is allowed to fall back
++    /// to the app environment, so it must not be refused here).
++    private static func isDeviceCandidate(_ path: String, strict: Bool = false) -> Bool {
++        guard strict ? AgentRunEnvironment.isStrictlyDevice : AgentRunEnvironment.usesDeviceShell else { return false }
++        guard path.hasPrefix("/") else { return false }
++        if path == "/var/minis" || path.hasPrefix("/var/minis/") { return false }
++        return true
++    }
++
++    // MARK: Canonicalisation
++
++    /// realpath for existing paths; for a not-yet-created write target, the
++    /// deepest existing ancestor is resolved and the remaining components are
++    /// re-appended. Returns nil for relative paths and for any path containing
++    /// "..", which is refused before realpath gets to normalise it away.
++    static func canonicalPath(_ path: String) -> String? {
++        guard path.hasPrefix("/"), !path.contains("\u{0}") else { return nil }
++        let components = path.split(separator: "/", omittingEmptySubsequences: true)
++        if components.contains("..") { return nil }
++
++        if let resolved = DeviceEnvironmentInfo.resolvedPath(path) { return resolved }
++
++        var tail: [String] = [(path as NSString).lastPathComponent]
++        var ancestor = (path as NSString).deletingLastPathComponent
++        var depth = 0
++        while !ancestor.isEmpty, ancestor != "/", depth < 32 {
++            if let resolvedAncestor = DeviceEnvironmentInfo.resolvedPath(ancestor) {
++                let joined = ([resolvedAncestor] + tail.reversed()).joined(separator: "/")
++                return joined.replacingOccurrences(of: "//", with: "/")
++            }
++            tail.append((ancestor as NSString).lastPathComponent)
++            ancestor = (ancestor as NSString).deletingLastPathComponent
++            depth += 1
++        }
++        return path
++    }
++
++    /// Component-wise prefix match, so "/var/mobile2" is not treated as being
++    /// under "/var/mobile".
++    static func matches(_ path: String, _ roots: [String]) -> Bool {
++        for root in roots {
++            if path == root { return true }
++            let prefix = root.hasSuffix("/") ? root : root + "/"
++            if path.hasPrefix(prefix) { return true }
++        }
++        return false
++    }
++}

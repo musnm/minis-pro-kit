@@ -1,0 +1,70 @@
+diff --git a/src/ios/MinisApp.swift b/src/ios/MinisApp.swift
+index 41cd9e9..1f3b44a 100644
+--- a/src/ios/MinisApp.swift
++++ b/src/ios/MinisApp.swift
+@@ -178,6 +178,11 @@ struct MinisApp: App {
+         // inline on the first sessionContextMenu builder during scroll and
+         // hang a frame. (T-ios-biometric-probe-scroll-hang)
+         BiometricAuth.prewarm()
++        // [T-ios26-settings-hang] Same treatment for the jailbreak/TrollStore
++        // probe: it walks the filesystem and queries code-signing, and the
++        // settings sheet reads it from a body. Warm it on a background queue
++        // so opening Settings never pays for it on the main thread.
++        DeviceEnvironmentInfo.prewarm()
+         // Clean up Live Activities left over from a previous app session (e.g. app was killed)
+         AgentLiveActivityManager.shared.cleanupStaleActivities(source: "MinisApp.init")
+         // Start screen-awake controller — it will observe running tasks
+@@ -225,9 +230,9 @@ struct MinisApp: App {
+         WindowGroup {
+             ZStack {
+                 ContentView()
+-                    .overlay(alignment: .top) {
++                    .overlay(Group {
+                         BackgroundInterruptionBanner()
+-                    }
++                    }, alignment: .top)
+                 AudioPiPCapsule()
+                 // Global read-replies capsule — a SINGLE app-root instance driven by
+                 // VoiceOutputState, so it persists across chat → home (no per-session
+@@ -749,11 +754,31 @@ struct MinisApp: App {
+ 
+     // MARK: - FileProvider
+ 
++    /// `NSFileProviderDomain(identifier:displayName:)` is iOS 16; the
++    /// `pathRelativeToDocumentStorage:` initialiser is the iOS 11 one and gives
++    /// the domain the same per-domain storage container.
+     private static let fileProviderDomain = NSFileProviderDomain(
+         identifier: NSFileProviderDomainIdentifier("com.openminis.app.files"),
+-        displayName: "Minis"
++        displayName: "Minis",
++        pathRelativeToDocumentStorage: "Minis"
+     )
+ 
++    /// `NSFileProviderManager.remove(_:mode:completionHandler:)` is iOS 16. On 14
++    /// only the plain removal exists, so there is no "preserved location" — the
++    /// caller's snapshot/restore logic already covers that.
++    private static func removeFileProviderDomain(
++        _ domain: NSFileProviderDomain,
++        completionHandler: @escaping (URL?, Error?) -> Void
++    ) {
++        if #available(iOS 16.0, *) {
++            NSFileProviderManager.remove(domain, mode: .removeAll, completionHandler: completionHandler)
++        } else {
++            NSFileProviderManager.remove(domain) { error in
++                completionHandler(nil, error)
++            }
++        }
++    }
++
+     /// Bumped when we need to force-rebuild the FileProvider domain on next launch
+     /// (e.g. after a bug where iOS Files ended up paused and only a full
+     /// remove+re-add of the domain can clear its internal state).
+@@ -920,7 +945,7 @@ struct MinisApp: App {
+                 }
+                 lifecycleLog.info("[FileProvider] force-reset snapshot OK files=\(snapshotResult.files) bytes=\(snapshotResult.bytes)")
+ 
+-                NSFileProviderManager.remove(fileProviderDomain, mode: .removeAll) { preservedLocation, removeErr in
++                Self.removeFileProviderDomain(fileProviderDomain) { preservedLocation, removeErr in
+                     if let removeErr {
+                         lifecycleLog.warning("[FileProvider] force-reset remove(.removeAll) failed: \(removeErr.localizedDescription) — leaving snapshot for next try")
+                         // Don't bump generation; snapshot stays for next launch.

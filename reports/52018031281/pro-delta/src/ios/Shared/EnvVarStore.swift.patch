@@ -1,0 +1,72 @@
+diff --git a/src/ios/Shared/EnvVarStore.swift b/src/ios/Shared/EnvVarStore.swift
+index eb77b36..01055b6 100644
+--- a/src/ios/Shared/EnvVarStore.swift
++++ b/src/ios/Shared/EnvVarStore.swift
+@@ -416,11 +416,14 @@ final class EnvVarStore: ObservableObject {
+ 
+     // MARK: - Validation
+ 
+-    /// Valid env var name: starts with a letter, contains only letters, digits, and underscores.
+-    static let keyRegex = /^[A-Za-z][A-Za-z0-9_]*$/
+-
++    /// Valid env var name: starts with a letter, contains only letters, digits,
++    /// and underscores. (`Regex` literals and `wholeMatch(of:)` are iOS 16, so
++    /// the same rule is spelled out over Characters.)
+     static func isValidKey(_ key: String) -> Bool {
+-        key.wholeMatch(of: keyRegex) != nil
++        guard let first = key.first, first.isASCII, first.isLetter else { return false }
++        return key.dropFirst().allSatisfy { ch in
++            ch.isASCII && (ch.isLetter || ch.isNumber || ch == "_")
++        }
+     }
+ 
+     // MARK: - Value Sanitization
+@@ -808,3 +811,48 @@ final class EnvVarStore: ObservableObject {
+         return dict
+     }
+ }
++
++// MARK: - Disabled variables  [T-envvar-disable]
++
++/// Keys the user has switched OFF.
++///
++/// Kept OUT of `EnvVarEntry` on purpose: that struct is Codable and rides both
++/// iCloud sync and backup archives, so a new field would need a migration on
++/// every already-synced record — for what is a purely local preference. The
++/// value stays in the keychain either way; "disabled" means "not injected",
++/// never "deleted", so switching it back on restores the variable exactly.
++enum EnvVarDisabled {
++    static let defaultsKey = "envvars.disabled.keys"
++
++    /// Every disabled key. Sorted so the raw stored array is stable.
++    static var keys: Set<String> {
++        Set(UserDefaults.standard.stringArray(forKey: defaultsKey) ?? [])
++    }
++
++    static func isDisabled(_ key: String) -> Bool {
++        keys.contains(key)
++    }
++
++    static func set(_ disabled: Bool, for key: String) {
++        var current = keys
++        if disabled { current.insert(key) } else { current.remove(key) }
++        UserDefaults.standard.set(current.sorted(), forKey: defaultsKey)
++    }
++}
++
++/// Observable wrapper so the Environment Variables page redraws when a switch
++/// flips. `EnvVarDisabled` itself stays a plain UserDefaults reader — the shell
++/// path must not depend on the main actor.
++@MainActor
++final class EnvVarDisabledStore: ObservableObject {
++    static let shared = EnvVarDisabledStore()
++
++    @Published private(set) var keys: Set<String> = EnvVarDisabled.keys
++
++    func isDisabled(_ key: String) -> Bool { keys.contains(key) }
++
++    func setDisabled(_ disabled: Bool, for key: String) {
++        EnvVarDisabled.set(disabled, for: key)
++        keys = EnvVarDisabled.keys
++    }
++}
