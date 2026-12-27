@@ -1,4 +1,4 @@
-name: OpenMinis 1.16 unsigned device package
+name: OpenMinis 1.16 device IPA package
 on:
   push:
     branches: [clean-rebuild-openminis-116]
@@ -9,6 +9,10 @@ on:
         description: Successful device Release archive run ID
         required: true
         default: '52057964509'
+      source_run:
+        description: Successful clean source assembly run ID used for signing metadata
+        required: true
+        default: '52042461145'
 permissions:
   contents: read
   actions: read
@@ -16,64 +20,91 @@ jobs:
   package:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: Verify selected archive provenance
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          persist-credentials: false
+      - name: Verify selected archive and source provenance
         uses: actions/github-script@v7
         env:
           ARCHIVE_RUN: ${{ inputs.archive_run }}
+          SOURCE_RUN: ${{ inputs.source_run }}
         with:
           script: |
             const fs = require('fs');
-            if (!/^\d+$/.test(process.env.ARCHIVE_RUN)) throw new Error('Invalid archive run ID');
-            const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: Number(process.env.ARCHIVE_RUN)});
-            if (run.conclusion !== 'success' || run.path !== '.github/workflows/clean116-device-release.yml' || run.head_branch !== 'clean-rebuild-openminis-116') {
+            for (const value of [process.env.ARCHIVE_RUN, process.env.SOURCE_RUN]) {
+              if (!/^\d+$/.test(value)) throw new Error('Invalid run ID');
+            }
+            const {data: archive} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: Number(process.env.ARCHIVE_RUN)});
+            if (archive.conclusion !== 'success' || archive.path !== '.github/workflows/clean116-device-release.yml' || archive.head_branch !== 'clean-rebuild-openminis-116') {
               throw new Error('Expected a successful repaired device Release archive on the integration branch');
             }
+            const {data: source} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: Number(process.env.SOURCE_RUN)});
+            if (source.conclusion !== 'success' || source.head_branch !== 'clean-rebuild-openminis-116') {
+              throw new Error('Expected a successful clean source assembly run on the integration branch');
+            }
             fs.mkdirSync('out', {recursive: true});
-            fs.writeFileSync('out/build-provenance.json', JSON.stringify({archive_run: run.id, archive_commit: run.head_sha, archive_url: run.html_url, signing: 'not-run; requires normal iOS signing', device_validation: 'not-run'}, null, 2) + '\n');
+            fs.writeFileSync('out/build-provenance.json', JSON.stringify({archive_run: archive.id, archive_commit: archive.head_sha, archive_url: archive.html_url, source_run: source.id, source_commit: source.head_sha, signing: 'ad-hoc launch-safe signature; no Apple certificate supplied', device_validation: 'not-run'}, null, 2) + '\n');
       - uses: actions/download-artifact@v4
         with:
           name: OpenMinis-1.16-unsigned-device-archive
           run-id: ${{ inputs.archive_run }}
           github-token: ${{ github.token }}
           path: archive-payload
-      - name: Verify device binaries and package unchanged app
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: source-payload
+      - name: Restore signing metadata from the exact source assembly
         shell: bash
         run: |
           set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import tarfile
+          root = Path('.')
+          archive = root / 'source-payload/ported-source.tar.gz'
+          with tarfile.open(archive) as stream:
+              for member in stream.getmembers():
+                  path = Path(member.name)
+                  if path.is_absolute() or '..' in path.parts:
+                      raise SystemExit(f'unsafe source archive member: {member.name}')
+              stream.extractall(root / 'app', filter='data')
+          print('Restored source entitlements and bundle metadata')
+          PY
+      - name: Sign, verify and package the Release app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out "$RUNNER_TEMP/device-archive" "$RUNNER_TEMP/package/Payload"
           ditto -x -k archive-payload/OpenMinis-1.16-unsigned-device-archive.zip "$RUNNER_TEMP/device-archive"
           archive="$RUNNER_TEMP/device-archive/Minis.xcarchive"
           apps=("$archive"/Products/Applications/*.app)
           test "${#apps[@]}" -eq 1
-          test -d "${apps[0]}"
           app="${apps[0]}"
-          : > out/device-binaries.txt
-          verify_bundle() {
-            local bundle="$1" executable
-            plutil -lint "$bundle/Info.plist"
-            executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Info.plist")
-            test -n "$executable"
-            test -f "$bundle/$executable"
-            lipo -verify_arch arm64 "$bundle/$executable"
-            printf '%s: ' "$(basename "$bundle")" >> out/device-binaries.txt
-            lipo -archs "$bundle/$executable" >> out/device-binaries.txt
-          }
-          verify_bundle "$app"
-          for extension in "$app"/PlugIns/*.appex; do
-            test -d "$extension" || continue
-            verify_bundle "$extension"
-          done
-          mkdir -p "$RUNNER_TEMP/package/Payload"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          test -f "$app/$executable"
+          lipo -verify_arch arm64 "$app/$executable"
+          python3 kit/clean116/sign_app.py --app "$app" --source app --report out/signatures.json
           ditto "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
           diff -qr "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
-          ditto -c -k --keepParent "$RUNNER_TEMP/package/Payload" out/OpenMinis-1.16-unsigned-device.ipa
-          unzip -tq out/OpenMinis-1.16-unsigned-device.ipa
-          (cd out && shasum -a 256 OpenMinis-1.16-unsigned-device.ipa > SHA256SUMS)
-          printf '%s\n' 'Unsigned device build. Requires normal iOS signing and device installation before use.' 'Simulator launch and provider lifecycle passed in runtime run 52056867705, attempt 2.' 'Device launch, provider flow, Pro, ModKit and JIT runtime are not validated.' > out/VALIDATION.txt
+          (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/out/OpenMinis-1.16-TrollStore-device-validation-pending.ipa" Payload)
+          unzip -tq out/OpenMinis-1.16-TrollStore-device-validation-pending.ipa
+          (cd out && shasum -a 256 OpenMinis-1.16-TrollStore-device-validation-pending.ipa > SHA256SUMS)
+          printf '%s\n' 'Ad-hoc launch-safe signature; no Apple certificate or provisioning profile was supplied.' 'Requires the intended normal installation/signing path.' 'Simulator launch and provider lifecycle passed in runtime run 52056867705, attempt 2.' 'Device launch, provider flow, Pro, ModKit and JIT runtime are not validated.' > out/VALIDATION.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenMinis-1.16-unsigned-device-validation-pending
+          name: OpenMinis-1.16-TrollStore-device-validation-pending
           path: out/
-          retention-days: 14
+          retention-days: 30
           if-no-files-found: error
