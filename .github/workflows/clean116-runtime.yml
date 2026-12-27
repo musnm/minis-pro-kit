@@ -22,7 +22,7 @@ env:
 jobs:
   runtime:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - name: Select available ARM simulator toolchain
@@ -101,8 +101,8 @@ jobs:
           python3 - <<'PY' 2>&1 | tee reports/simulator-boot.log
           import json, os, subprocess
           devices=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
-          candidates=[(runtime,device) for runtime,rows in devices.items() if '.iOS-' in runtime for device in rows if device.get('isAvailable') and device['name'].startswith('iPhone')]
-          if not candidates: raise SystemExit('No available iPhone Simulator runtime')
+          candidates=[(runtime,device) for runtime,rows in devices.items() if runtime == 'com.apple.CoreSimulator.SimRuntime.iOS-26-2' for device in rows if device.get('isAvailable') and device['name'].startswith('iPhone')]
+          if not candidates: raise SystemExit('No available iPhone Simulator for the selected Xcode iOS 26.2 SDK')
           runtime,template=candidates[0]
           types=json.loads(subprocess.check_output(['xcrun','simctl','list','devicetypes','-j']))['devicetypes']
           device_type=next(row['identifier'] for row in types if row['name']==template['name'])
