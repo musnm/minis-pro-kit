@@ -44,5 +44,39 @@ final class ProviderLaunchUITests: XCTestCase {
         app.buttons["Cancel"].tap()
         XCTAssertTrue(onboarding.waitForExistence(timeout: 10))
         XCTAssertEqual(app.state, .runningForeground)
+
+        // Persist a keyless local endpoint; no real credential or remote service.
+        onboarding.tap()
+        XCTAssertTrue(anthropic.waitForExistence(timeout: 10))
+        anthropic.tap()
+        let apiKey = app.buttons.containing(.staticText, identifier: "API Key").firstMatch
+        XCTAssertTrue(apiKey.waitForExistence(timeout: 5))
+        apiKey.tap()
+        let label = app.textFields["Provider label"]
+        XCTAssertTrue(label.waitForExistence(timeout: 5))
+        let baseURL = app.textFields["https://api.anthropic.com"]
+        for _ in 0..<5 {
+            if baseURL.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(baseURL.isHittable)
+        baseURL.tap()
+        baseURL.typeText("http://127.0.0.1:9\n")
+        let save = app.buttons["Add Provider"]
+        for _ in 0..<5 {
+            if save.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(save.isHittable)
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.navigationBars["Add Provider"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(onboarding.waitForExistence(timeout: 10))
+        XCTAssertFalse(onboarding.isEnabled, "Provider was not added")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(onboarding.waitForExistence(timeout: 30))
+        XCTAssertFalse(onboarding.isEnabled, "Saved provider was lost after relaunch")
+        XCTAssertEqual(app.state, .runningForeground)
     }
 }
