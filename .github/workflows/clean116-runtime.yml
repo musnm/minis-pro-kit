@@ -128,6 +128,43 @@ jobs:
             xcrun simctl delete "$SIMULATOR_UDID" || true
           fi
           find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name '*Minis*' -type f -exec cp {} reports/crashes/ \; 2>/dev/null || true
+          if [ -d reports/provider-launch.xcresult ]; then
+            if xcrun xcresulttool get --legacy --format json --path reports/provider-launch.xcresult > reports/provider-launch-result.json 2> reports/xcresulttool.log; then
+              python3 - <<'PY' > reports/xctest-failures.log
+          import json
+          from pathlib import Path
+          data=json.loads(Path('reports/provider-launch-result.json').read_text())
+          def plain(node):
+              if isinstance(node,dict):
+                  if '_value' in node: return plain(node['_value'])
+                  return {str(k):plain(v) for k,v in node.items()}
+              if isinstance(node,list): return [plain(v) for v in node]
+              return node
+          failures=[]
+          def walk(node):
+              if isinstance(node,dict):
+                  keys={str(k).lower().replace('_',''):k for k in node}
+                  markers={'failuredescription','failuremessage','testcasename','documentlocationincreatingworkspace','linenumber'}
+                  if 'message' in keys and any(k in keys for k in markers):
+                      failures.append({str(k):plain(v) for k,v in node.items() if str(k).lower() in {'message','failuredescription','failuremessage','testcasename','documentlocationincreatingworkspace','linenumber','filename','issuetype'}})
+                  for child in node.values(): walk(child)
+              elif isinstance(node,list):
+                  for child in node: walk(child)
+          walk(data)
+          if failures:
+              for index,item in enumerate(failures,1):
+                  print(f'XCTest failure {index}:')
+                  print(json.dumps(item,ensure_ascii=False,indent=2))
+          else:
+              print('No recognized failure summary objects found in xcresult JSON.')
+              print('Top-level keys:', ', '.join(map(str,data.keys())) if isinstance(data,dict) else type(data).__name__)
+              print(json.dumps(data,ensure_ascii=False,indent=2)[:20000])
+          PY
+            else
+              xcrun xcresulttool get test-results tests --path reports/provider-launch.xcresult --format json > reports/provider-launch-result.json 2> reports/xcresulttool-modern.log || true
+              cp reports/provider-launch-result.json reports/xctest-failures.log 2>/dev/null || true
+            fi
+          fi
       - name: Preserve readable runtime summary
         if: always()
         uses: actions/github-script@v7
