@@ -20,10 +20,19 @@ jobs:
           github-token: ${{ github.token }}
           path: runtime-report
       - name: Preserve actual failure context
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           dest=reports/52042786825
           mkdir -p "$dest"
+          python3 - <<'PY'
+          import os, urllib.request
+          from pathlib import Path
+          request = urllib.request.Request('https://api.github.com/repos/musnm/minis-pro-kit/actions/jobs/160915199015/logs', headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
+          text = urllib.request.urlopen(request, timeout=60).read().decode('utf-8-sig', errors='replace')
+          Path('reports/52042786825/job-log.tail.txt').write_text('\n'.join(text.splitlines()[-180:]) + '\n')
+          PY
           find runtime-report -maxdepth 3 -type f -printf '%P %s bytes\n' > "$dest/files.txt"
           find runtime-report -name '*.log' -type f | while read -r file; do
             name=$(basename "$file")
