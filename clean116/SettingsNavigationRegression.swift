@@ -10,25 +10,40 @@
         XCTAssertTrue(settings.waitForExistence(timeout: 30))
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        let rootList = app.collectionViews["settings.root"].firstMatch
+        XCTAssertTrue(rootList.waitForExistence(timeout: 5))
+        func visibleRow(_ row: XCUIElement) -> Bool {
+            guard row.exists, row.isHittable else { return false }
+            let frame = row.frame
+            let viewport = rootList.frame.intersection(app.frame)
+            let top = max(viewport.minY, app.navigationBars["Settings"].frame.maxY) + 12
+            let bottom = viewport.maxY - max(frame.height, 32)
+            return !frame.isEmpty && frame.minY >= top && frame.maxY <= bottom
+        }
         func open(_ name: String) throws {
             let row = app.buttons["settings.row." + name].firstMatch
-            for _ in 0..<10 {
-                if row.isHittable { break }
-                app.swipeUp()
-            }
-            if !row.isHittable {
-                for _ in 0..<10 {
-                    if row.isHittable { break }
-                    app.swipeDown()
+            // SwiftUI can report rows obscured by the navigation bar as hittable.
+            for attempt in 0..<20 {
+                if visibleRow(row) { break }
+                if row.exists && !row.frame.isEmpty {
+                    let top = app.navigationBars["Settings"].frame.maxY + 12
+                    if row.frame.minY < top { rootList.swipeDown() }
+                    else { rootList.swipeUp() }
+                } else if attempt < 10 {
+                    rootList.swipeUp()
+                } else {
+                    rootList.swipeDown()
                 }
             }
-            XCTAssertTrue(row.isHittable, "Missing row: \(name)\n\(app.debugDescription)")
+            XCTAssertTrue(visibleRow(row), "Missing visible row: \(name)\n\(app.debugDescription)")
             row.tap()
         }
-        func back() {
-            let button = app.navigationBars.buttons.firstMatch
+        func back(from title: String) {
+            let destinationBar = app.navigationBars[title]
+            let button = destinationBar.buttons.firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 5))
             button.tap()
+            XCTAssertTrue(destinationBar.waitForNonExistence(timeout: 5))
             XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
                           "Back failed: \(app.debugDescription)")
             XCTAssertTrue(app.buttons["Done"].isEnabled)
@@ -45,7 +60,7 @@
                 for (_, other) in destinations where other != title {
                     XCTAssertFalse(app.navigationBars[other].exists, "Another row activated: \(other)")
                 }
-                back()
+                back(from: title)
             }
         }
         try open("soul")
