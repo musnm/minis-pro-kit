@@ -51,6 +51,10 @@ jobs:
               subprocess.run(['xcrun','swiftc','-frontend','-parse',str(path)],check=True,timeout=30)
           print('PASS: all 27 root destinations retained, unique navigation routes, repeat patch, changed Swift syntax')
           PY
+      - name: Check host file grants and context limits on temporary data
+        run: |
+          set -euo pipefail
+          python3 kit/clean116/check_host_context.py app 2>&1 | tee reports/host-context-check.log
       - name: Publish check result in job summary
         if: always()
         run: |
