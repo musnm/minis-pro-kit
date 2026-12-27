@@ -29,6 +29,7 @@ with tarfile.open(archive) as stream:
             raise SystemExit('Unsafe source archive member: ' + member.name)
     stream.extractall(app, filter='data')
 run('python3', kit / 'clean116/launch_runtime_fixups.py', app)
+run('python3', kit / 'clean116/check_persona_defaults.py', app)
 
 # Ordinary Simulator execution; no device install or private host privileges.
 for path in ios.rglob('*.entitlements'):
@@ -38,6 +39,7 @@ for path in ios.rglob('*.entitlements'):
     path.write_bytes(plistlib.dumps({'com.apple.security.application-groups': groups} if groups else {}))
 schemes = ios / 'Minis.xcodeproj/xcshareddata/xcschemes'
 scheme = ET.parse(schemes / 'Minis.xcscheme')
+
 testables = scheme.getroot().find('TestAction/Testables')
 for entry in list(testables):
     reference = entry.find('BuildableReference')
@@ -45,11 +47,16 @@ for entry in list(testables):
         testables.remove(entry)
 scheme.getroot().find('TestAction').set('buildConfiguration', 'Release')
 scheme.write(schemes / 'MinisLaunchCheck.xcscheme', encoding='UTF-8', xml_declaration=True)
+
 tests = ios / 'MinisUITests'
 if tests.exists():
     shutil.rmtree(tests)
 tests.mkdir()
 shutil.copyfile(kit / 'clean116/ProviderLaunchUITests.swift', tests / 'ProviderLaunchUITests.swift')
+test_file = tests / 'ProviderLaunchUITests.swift'
+test_source = test_file.read_text()
+assert test_source.endswith('}' + chr(10))
+test_file.write_text(test_source[:-2] + (kit / 'clean116/SettingsNavigationRegression.swift').read_text() + '}' + chr(10))
 shutil.copyfile(ios / 'Configs/ProviderCustomization.xcconfig.example', ios / 'Configs/ProviderCustomization.xcconfig')
 run('git', 'submodule', 'update', '--init', '--recursive', '--depth', '1', '--', 'deps/ish')
 assert subprocess.check_output(['git', '-C', str(app / 'deps/ish'), 'rev-parse', 'HEAD'], text=True).strip() == '8a61cd5d3a6e226d6a56cfd556123b8658225f69'
@@ -83,7 +90,7 @@ for path in (app / 'deps').rglob('*'):
     'official': '91901db77349579890c2449d607a19e93caf5274',
     'source_run': os.environ['SOURCE_RUN'],
     'source_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
-    'scope': 'actual merged app; Simulator launch and provider-sheet lifecycle',
+    'scope': 'actual merged app; provider lifecycle, settings back navigation and empty persona defaults',
     'device_validation': 'not-run',
 }, indent=2) + '\n')
 print('Prepared actual merged app for isolated Simulator runtime check')
