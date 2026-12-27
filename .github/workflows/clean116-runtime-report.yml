@@ -1,0 +1,40 @@
+name: Extract clean runtime diagnostics
+on:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-runtime-report.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-runtime-52042786825
+          run-id: '52042786825'
+          github-token: ${{ github.token }}
+          path: runtime-report
+      - name: Preserve actual failure context
+        run: |
+          set -euo pipefail
+          dest=reports/52042786825
+          mkdir -p "$dest"
+          find runtime-report -maxdepth 3 -type f -printf '%P %s bytes\n' > "$dest/files.txt"
+          find runtime-report -name '*.log' -type f | while read -r file; do
+            name=$(basename "$file")
+            tail -n 100 "$file" > "$dest/$name.tail.txt"
+            grep -n -E -B 2 -A 5 '(error:|fatal error:|Traceback|TimeoutExpired|TEST FAILED|Test Case .*failed|Assertion)' "$file" > "$dest/$name.errors.txt" || true
+          done
+          find runtime-report -maxdepth 2 -name '*.json' -exec cp {} "$dest/" \;
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports/52042786825
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Record actual runtime failure 52042786825'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
