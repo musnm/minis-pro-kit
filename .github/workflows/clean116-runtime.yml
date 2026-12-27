@@ -1,0 +1,118 @@
+name: OpenMinis 1.16 launch and provider runtime check
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful clean source assembly run ID
+        required: true
+        default: '52018031281'
+      native_run:
+        description: Native run supplying existing rootfs resources
+        required: true
+        default: '52018122585'
+permissions:
+  contents: read
+  actions: read
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_UPGRADE: '1'
+jobs:
+  runtime:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 3173270152/minis-ci-build
+          ref: 3266dc7d4694096aff518da1ef3d5dbb91a99408
+          path: pro-input
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: source-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-native-deps
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: native-payload
+      - name: Install existing native build prerequisites
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          for tool in ninja llvm lld pkg-config; do
+            if ! brew list "$tool" >/dev/null 2>&1; then brew install "$tool"; fi
+          done
+          python3 -m venv "$RUNNER_TEMP/runtime-tools"
+          "$RUNNER_TEMP/runtime-tools/bin/pip" install --disable-pip-version-check --timeout 60 --retries 2 meson
+          echo "$RUNNER_TEMP/runtime-tools/bin" >> "$GITHUB_PATH"
+      - name: Prepare actual merged sources and dedicated UI test
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          set -euo pipefail
+          python3 kit/clean116/prepare_runtime_check.py 2>&1 | tee reports/prepare.log
+          tar -xzf native-payload/native-deps.tar.gz -C app deps/resources
+          xcodebuild -downloadComponent MetalToolchain
+      - name: Build real Simulator dependencies
+        timeout-minutes: 35
+        env:
+          ISH_JIT: '1'
+        run: |
+          set -euo pipefail
+          cd app
+          bash deps/build_lame.sh --simulator 2>&1 | tee ../reports/lame-simulator.log
+          bash deps/build_ffmpeg.sh --simulator 2>&1 | tee ../reports/ffmpeg-simulator.log
+          bash deps/build_ish.sh release --simulator 2>&1 | tee ../reports/ish-simulator.log
+      - name: Launch and exercise provider sheets
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          devices=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
+          candidates=[(runtime,device) for runtime,rows in devices.items() if '.iOS-' in runtime for device in rows if device.get('isAvailable') and device['name'].startswith('iPhone')]
+          if not candidates: raise SystemExit('No available iPhone Simulator runtime')
+          runtime,template=candidates[0]
+          types=json.loads(subprocess.check_output(['xcrun','simctl','list','devicetypes','-j']))['devicetypes']
+          device_type=next(row['identifier'] for row in types if row['name']==template['name'])
+          udid=subprocess.check_output(['xcrun','simctl','create','OpenMinis-Launch-Check',device_type,runtime],text=True).strip()
+          with open(os.environ['GITHUB_ENV'],'a') as output: output.write('SIMULATOR_UDID='+udid+'\n')
+          subprocess.run(['xcrun','simctl','boot',udid],check=True)
+          subprocess.run(['xcrun','simctl','bootstatus',udid,'-b'],check=True,timeout=180)
+          with open('reports/simulator.json','w') as output: json.dump({'runtime':runtime,'udid':udid,'device_validation':'not-run'},output,indent=2)
+          PY
+          source "$GITHUB_ENV"
+          xcodebuild test -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -resultBundlePath reports/provider-launch.xcresult -only-testing:MinisUITests/ProviderLaunchUITests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-xcodebuild.log
+      - name: Capture runtime diagnostics
+        if: always()
+        run: |
+          mkdir -p reports/crashes
+          if [ -n "${SIMULATOR_UDID:-}" ]; then
+            xcrun simctl io "$SIMULATOR_UDID" screenshot reports/final-screen.png || true
+            xcrun simctl spawn "$SIMULATOR_UDID" log show --last 10m --style compact --predicate 'process == "Minis"' > reports/minis-system.log 2>&1 || true
+            xcrun simctl shutdown "$SIMULATOR_UDID" || true
+            xcrun simctl delete "$SIMULATOR_UDID" || true
+          fi
+          find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name '*Minis*' -type f -exec cp {} reports/crashes/ \; 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-runtime-${{ github.run_id }}
+          path: reports
+          retention-days: 14
+          if-no-files-found: error
