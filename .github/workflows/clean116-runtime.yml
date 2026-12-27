@@ -86,7 +86,7 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          xcodebuild build-for-testing -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -only-testing:MinisUITests/ProviderLaunchUITests -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-build.log
+          xcodebuild build-for-testing -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -only-testing:MinisUITests/ProviderLaunchUITests -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-build.log
       - name: Boot disposable Simulator
         timeout-minutes: 12
         run: |
@@ -109,7 +109,7 @@ jobs:
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          xcodebuild test-without-building -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -resultBundlePath reports/provider-launch.xcresult -only-testing:MinisUITests/ProviderLaunchUITests -parallel-testing-enabled NO -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-xcodebuild.log
+          xcodebuild test-without-building -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -resultBundlePath reports/provider-launch.xcresult -only-testing:MinisUITests/ProviderLaunchUITests -parallel-testing-enabled NO -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-xcodebuild.log
       - name: Capture runtime diagnostics
         if: always()
         run: |
