@@ -1,0 +1,100 @@
+make[2]: Nothing to be done for `all'.
+Making all in dshow
+make[2]: Nothing to be done for `all'.
+Making all in ACM
+Making all in ADbg
+make[3]: Nothing to be done for `all'.
+Making all in ddk
+make[3]: Nothing to be done for `all'.
+Making all in tinyxml
+make[3]: Nothing to be done for `all'.
+make[3]: Nothing to be done for `all-am'.
+Making all in mac
+make[2]: Nothing to be done for `all'.
+Making all in macosx
+Making all in English.lproj
+make[3]: Nothing to be done for `all'.
+Making all in LAME.xcodeproj
+make[3]: Nothing to be done for `all'.
+make[3]: Nothing to be done for `all-am'.
+Making all in vc_solution
+make[2]: Nothing to be done for `all'.
+make[2]: Nothing to be done for `all-am'.
+Making install in mpglib
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in libmp3lame
+Making install in i386
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vector
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib'
+ /bin/sh ../libtool   --mode=install /usr/bin/install -c   libmp3lame.la '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib'
+libtool: install: /usr/bin/install -c .libs/libmp3lame.lai /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.la
+libtool: install: /usr/bin/install -c .libs/libmp3lame.a /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+libtool: install: chmod 644 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+libtool: install: ranlib /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+make[3]: Nothing to be done for `install-data-am'.
+Making install in frontend
+make[2]: Nothing to be done for `install-data-am'.
+Making install in Dll
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in doc
+Making install in html
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+ /usr/bin/install -c -m 644 about.html abr.html cbr.html contact.html contributors.html detailed.html history.html index.html introduction.html links.html list.html ms_stereo.html usage.html vbr.html '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+Making install in man
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+ /usr/bin/install -c -m 644 lame.1 '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in include
+make[2]: Nothing to be done for `install-exec-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+ /usr/bin/install -c -m 644 lame.h '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+Making install in misc
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in dshow
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in ACM
+Making install in ADbg
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in ddk
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in tinyxml
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in mac
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in macosx
+Making install in English.lproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in LAME.xcodeproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vc_solution
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+[0;32m✅ LAME 3.100 built successfully[0m
+
+  Static library: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+  Headers:        /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame/lame.h
+
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a: current ar archive random library

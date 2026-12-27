@@ -1,0 +1,7 @@
+{
+  "official": "91901db77349579890c2449d607a19e93caf5274",
+  "source_run": "52042461145",
+  "source_sha256": "06a84de7dbdb26a31845c664a9b9a1c568a9061e58e315afa371e2d4c2c614ea",
+  "scope": "actual merged app; Simulator launch and provider-sheet lifecycle",
+  "device_validation": "not-run"
+}

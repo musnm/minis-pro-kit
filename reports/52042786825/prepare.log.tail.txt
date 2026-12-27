@@ -1,0 +1,16 @@
+PASS: official iOS 16 startup restored; device probe and App Group nil guard retained
+Runtime launch validation is still required.
+Submodule 'deps/ish' (https://github.com/OpenMinis/ish-arm64.git) registered for path 'deps/ish'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish'...
+Submodule path 'deps/ish': checked out '8a61cd5d3a6e226d6a56cfd556123b8658225f69'
+Submodule 'libapps' (https://github.com/ish-app/libapps) registered for path 'deps/ish/deps/libapps'
+Submodule 'deps/libarchive' (https://github.com/libarchive/libarchive) registered for path 'deps/ish/deps/libarchive'
+Submodule 'deps/linux' (https://github.com/ish-app/linux) registered for path 'deps/ish/deps/linux'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libapps'...
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libarchive'...
+Skipping submodule 'deps/ish/deps/linux'
+Submodule path 'deps/ish/deps/libapps': checked out 'b8cacae35e5b11d64bb736a053921c16ca7faf9e'
+From https://github.com/libarchive/libarchive
+ * branch            fc6563f5130d8a7ee1fc27c0e55baef35119f26c -> FETCH_HEAD
+Submodule path 'deps/ish/deps/libarchive': checked out 'fc6563f5130d8a7ee1fc27c0e55baef35119f26c'
+Prepared actual merged app for isolated Simulator runtime check

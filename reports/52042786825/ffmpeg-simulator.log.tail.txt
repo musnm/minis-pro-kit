@@ -1,0 +1,100 @@
+  952 |         break;
+  953 |     }
+fftools/cmdutils.c:955:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+  955 |     while (t = av_dict_iterate(opts, t)) {
+      |            ~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+fftools/cmdutils.c:955:14: note: place parentheses around the assignment to silence this warning
+  955 |     while (t = av_dict_iterate(opts, t)) {
+      |              ^                         
+      |            (                           )
+fftools/cmdutils.c:955:14: note: use '==' to turn this assignment into an equality comparison
+  955 |     while (t = av_dict_iterate(opts, t)) {
+      |              ^
+      |              ==
+6 warnings generated.
+[0;34mℹ️    Compiling fftools/opt_common.c...[0m
+fftools/opt_common.c:955:22: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+  955 |     for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+      |                 ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fftools/opt_common.c:955:22: note: place parentheses around the assignment to silence this warning
+  955 |     for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+      |                      ^                                 
+      |                 (                                      )
+fftools/opt_common.c:955:22: note: use '==' to turn this assignment into an equality comparison
+  955 |     for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+      |                      ^
+      |                      ==
+fftools/opt_common.c:1017:22: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ 1017 |     while (ch_layout = av_channel_layout_standard(&iter)) {
+      |            ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fftools/opt_common.c:1017:22: note: place parentheses around the assignment to silence this warning
+ 1017 |     while (ch_layout = av_channel_layout_standard(&iter)) {
+      |                      ^                                  
+      |            (                                            )
+fftools/opt_common.c:1017:22: note: use '==' to turn this assignment into an equality comparison
+ 1017 |     while (ch_layout = av_channel_layout_standard(&iter)) {
+      |                      ^
+      |                      ==
+2 warnings generated.
+[0;34mℹ️    Compiling fftools/fftools_stdio_redirect.c...[0m
+[0;32m✅ fftools built (14 source files)[0m
+[0;34mℹ️  Packaging individual .framework bundles + FFmpeg.framework...[0m
+[0;34mℹ️  Found: libavcodec.60.31.102.dylib[0m
+[0;34mℹ️  Found: libavformat.60.16.100.dylib[0m
+[0;34mℹ️  Found: libavutil.58.29.100.dylib[0m
+[0;34mℹ️  Found: libavfilter.9.12.100.dylib[0m
+[0;34mℹ️  Found: libswresample.4.12.100.dylib[0m
+[0;34mℹ️  Found: libswscale.7.5.100.dylib[0m
+[0;34mℹ️  Creating libavcodec.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavcodec.framework: replacing existing signature
+[0;32m✅ libavcodec.framework created[0m
+[0;34mℹ️  Creating libavformat.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavformat.framework: replacing existing signature
+[0;32m✅ libavformat.framework created[0m
+[0;34mℹ️  Creating libavutil.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavutil.framework: replacing existing signature
+[0;32m✅ libavutil.framework created[0m
+[0;34mℹ️  Creating libavfilter.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavfilter.framework: replacing existing signature
+[0;32m✅ libavfilter.framework created[0m
+[0;34mℹ️  Creating libswresample.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswresample.framework: replacing existing signature
+[0;32m✅ libswresample.framework created[0m
+[0;34mℹ️  Creating libswscale.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswscale.framework: replacing existing signature
+[0;32m✅ libswscale.framework created[0m
+[0;34mℹ️  Creating umbrella FFmpeg.framework (with ffmpeg_main)...[0m
+[0;34mℹ️  Copying headers...[0m
+[0;34mℹ️  Code signing FFmpeg.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework: replacing existing signature
+[0;32m✅ All frameworks packaged[0m
+[0;34mℹ️  Packaging .xcframework bundles...[0m
+[0;32m✅ FFmpeg.xcframework (1 platform(s))[0m
+[0;32m✅ libavcodec.xcframework (1 platform(s))[0m
+[0;32m✅ libavformat.xcframework (1 platform(s))[0m
+[0;32m✅ libavutil.xcframework (1 platform(s))[0m
+[0;32m✅ libavfilter.xcframework (1 platform(s))[0m
+[0;32m✅ libswresample.xcframework (1 platform(s))[0m
+[0;32m✅ libswscale.xcframework (1 platform(s))[0m
+
+============================================================
+[0;32m🎉 FFmpeg 6.1.2 iOS Framework Build Complete![0m
+============================================================
+
+Umbrella: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework
+-rwxr-xr-x  1 runner  staff   302K Dec 27 02:17 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg
+
+Individual frameworks:
+  [0;32m✅[0m libavcodec.framework  7.5M
+  [0;32m✅[0m libavformat.framework  1.8M
+  [0;32m✅[0m libavutil.framework  513K
+  [0;32m✅[0m libavfilter.framework  2.3M
+  [0;32m✅[0m libswresample.framework  119K
+  [0;32m✅[0m libswscale.framework  329K
+
+Architecture:
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg: Mach-O 64-bit dynamically linked shared library arm64
+
+[0;32m✅ ffmpeg_main symbol found[0m
+
+============================================================
