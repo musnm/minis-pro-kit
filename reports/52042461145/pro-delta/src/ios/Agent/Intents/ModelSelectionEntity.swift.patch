@@ -1,0 +1,32 @@
+diff --git a/src/ios/Agent/Intents/ModelSelectionEntity.swift b/src/ios/Agent/Intents/ModelSelectionEntity.swift
+index aee4da4..dbf4dcb 100644
+--- a/src/ios/Agent/Intents/ModelSelectionEntity.swift
++++ b/src/ios/Agent/Intents/ModelSelectionEntity.swift
+@@ -1,8 +1,14 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// Represents a selectable model target in Shortcuts:
+ /// either a ModelGroup (e.g. "Agent Loop") or a specific ModelEntry (e.g. "claude-opus-4-5").
++@available(iOS 16.0, *)
+ struct ModelSelectionEntity: AppEntity {
+     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Default Model")
+     static var defaultQuery = ModelSelectionEntityQuery()
+@@ -57,6 +63,7 @@ struct ModelSelectionEntity: AppEntity {
+     }
+ }
+ 
++@available(iOS 16.0, *)
+ struct ModelSelectionEntityQuery: EntityQuery, EntityStringQuery {
+     typealias Result = IntentItemCollection<ModelSelectionEntity>
+ 
+@@ -209,3 +216,4 @@ struct ModelSelectionEntityQuery: EntityQuery, EntityStringQuery {
+         return nil
+     }
+ }
++#endif

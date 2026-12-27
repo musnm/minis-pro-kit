@@ -1,0 +1,29 @@
+diff --git a/src/ios/Views/Settings/EnvironmentVariablesView.swift b/src/ios/Views/Settings/EnvironmentVariablesView.swift
+index 5f0d056..bc8aa68 100644
+--- a/src/ios/Views/Settings/EnvironmentVariablesView.swift
++++ b/src/ios/Views/Settings/EnvironmentVariablesView.swift
+@@ -4,6 +4,8 @@ import UIKit
+ struct EnvironmentVariablesView: View {
+     @StateObject private var store = EnvVarStore.shared
+     @StateObject private var privacy = EnvVarPrivacyStore.shared
++    /// [T-envvar-disable] Which variables are switched off (kept, not injected).
++    @StateObject private var disabledVars = EnvVarDisabledStore.shared
+     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
+     @State private var searchText = ""
+     @State private var showingAddSheet = false
+@@ -164,6 +166,15 @@ struct EnvironmentVariablesView: View {
+             Spacer()
+ 
+             HStack(spacing: 10) {
++                // [T-envvar-disable] Value stays in the keychain; the switch only
++                // stops it being exported into the shell environment.
++                Toggle(AppLocalized(""), isOn: Binding(
++                    get: { !disabledVars.isDisabled(entry.key) },
++                    set: { disabledVars.setDisabled(!$0, for: entry.key) }
++                ))
++                .labelsHidden()
++                .accessibilityLabel(LKey("Enable this variable"))
++
+                 Button {
+                     if isRevealed {
+                         revealedKeys.remove(entry.id)

@@ -1,0 +1,29 @@
+diff --git a/src/ios/Agent/Intents/AskMinisIntent.swift b/src/ios/Agent/Intents/AskMinisIntent.swift
+index 32e544c..7c1b6bd 100644
+--- a/src/ios/Agent/Intents/AskMinisIntent.swift
++++ b/src/ios/Agent/Intents/AskMinisIntent.swift
+@@ -1,6 +1,11 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ private let logger = AppLogger(category: "AskMinisIntent")
+ 
+ /// Siri-facing "ask Minis" entry point. Unlike `SendPromptIntent` (which runs
+@@ -11,6 +16,7 @@ private let logger = AppLogger(category: "AskMinisIntent")
+ /// It reuses the exact normal send pipeline (`AIChatViewModel.send()`) and the
+ /// existing `.openSessionFromIntent` navigation path — no separate agent logic.
+ /// New session when `session` is nil; follow-up when a `SessionEntity` is given.
++@available(iOS 16.0, *)
+ struct AskMinisIntent: AppIntent {
+     static var title: LocalizedStringResource = "Ask Minis"
+     static var description = IntentDescription("Opens Minis, sends your prompt, and shows the conversation. Starts a new session, or continues an existing one when you pick a session.")
+@@ -92,3 +98,4 @@ struct AskMinisIntent: AppIntent {
+         return .result(dialog: "On it — opening Minis.")
+     }
+ }
++#endif

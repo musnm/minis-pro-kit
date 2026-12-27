@@ -1,0 +1,37 @@
+diff --git a/src/ios/WebApp/WebAppAddToHomeSheet.swift b/src/ios/WebApp/WebAppAddToHomeSheet.swift
+index 7570153..c91c526 100644
+--- a/src/ios/WebApp/WebAppAddToHomeSheet.swift
++++ b/src/ios/WebApp/WebAppAddToHomeSheet.swift
+@@ -70,7 +70,7 @@ struct WebAppAddToHomeSheet: View {
+                                     ProgressView().tint(.white)
+                                 } else {
+                                     Text("Continue in Safari")
+-                                        .fontWeight(.semibold)
++                                        .bold()
+                                 }
+                                 Spacer()
+                             }
+@@ -349,19 +349,19 @@ enum LauncherCategory: String, CaseIterable, Hashable {
+         switch self {
+         case .code:         return .orange
+         case .writing:      return .blue
+-        case .research:     return .teal
+-        case .analysis:     return .indigo
++        case .research:     return Color(UIColor.systemTeal)
++        case .analysis:     return Color(UIColor.systemIndigo)
+         case .creative:     return .pink
+         case .chat:         return .green
+         case .math:         return .purple
+         case .translation:  return .cyan
+         case .health:       return .red
+-        case .finance:      return .mint
++        case .finance:      return Color.compatMint
+         case .travel:       return .orange
+         case .education:    return .blue
+         case .design:       return .pink
+         case .productivity: return .yellow
+-        case .support:      return .brown
++        case .support:      return Color.compatBrown
+         case .other:        return .gray
+         }
+     }

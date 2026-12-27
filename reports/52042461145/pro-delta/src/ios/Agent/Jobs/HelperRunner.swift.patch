@@ -1,0 +1,24 @@
+diff --git a/src/ios/Agent/Jobs/HelperRunner.swift b/src/ios/Agent/Jobs/HelperRunner.swift
+index 526165c..f2e387c 100644
+--- a/src/ios/Agent/Jobs/HelperRunner.swift
++++ b/src/ios/Agent/Jobs/HelperRunner.swift
+@@ -449,6 +449,10 @@ extension AIChatViewModel {
+         let childId = session.id
+         ProviderConfigStore.shared.setBinding(
+             SessionModelBinding(sessionId: childId, primarySource: resolution.source), for: childId)
++        // [T-opt-freeze] Child sessions freeze the optimisation mode at
++        // creation too: a sub agent's run must not change wire format halfway
++        // through because the switch moved in Settings.
++        ModelOptimizationSettings.freeze(for: childId, modelID: resolution.entry.model.id)
+         let appliedThinking = Self.seedChildThinkingLevel(
+             childId: childId, parentSessionId: parentSid,
+             resolution: resolution, subAgent: subAgent)
+@@ -1071,7 +1075,7 @@ extension AIChatViewModel {
+                 guard !Task.isCancelled, let self, child.isProcessing,
+                       job.state == .running else { return }
+                 let info = SessionActivityTracker.shared.sessionToolInfo[childId]
+-                let lastMessage = SendPromptIntent.extractResponseText(from: child)
++                let lastMessage = IntentResponseText.extract(from: child)
+                 let signature = "\(info?.toolName ?? "")|\(info?.toolStatus ?? "")|\(info?.loopIteration ?? 0)|\(lastMessage.prefix(200))"
+                 if onlyOnChange, signature == job.lastProgressSignature {
+                     logger.info("[delegate_task] progress \(job.id.prefix(8)) unchanged — skipped")

@@ -1,0 +1,21 @@
+diff --git a/src/ios/Agent/Intents/RetryRunIntent.swift b/src/ios/Agent/Intents/RetryRunIntent.swift
+index c09d01f..6592bd3 100644
+--- a/src/ios/Agent/Intents/RetryRunIntent.swift
++++ b/src/ios/Agent/Intents/RetryRunIntent.swift
+@@ -1,6 +1,11 @@
+ import AppIntents
+ import Foundation
+ 
++// [ios14] App Intents is iOS 16: the whole file is compiled only when the
++// SDK ships it, and every AppIntents-conforming type below is annotated
++// `@available(iOS 16.0, *)` so a 14.0 deployment target stays valid.
++#if canImport(AppIntents)
++
+ /// Retries (re-runs) from a specific user message in a session.
+ /// At runtime, shows a picker of user messages from the selected session,
+ /// then deletes all messages after the chosen one and re-runs the agent.
+@@ -283,3 +288,4 @@ struct RetryRunIntent: AppIntent {
+         }
+     }
+ }
++#endif

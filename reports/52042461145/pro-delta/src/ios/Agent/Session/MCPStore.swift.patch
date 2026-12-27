@@ -1,0 +1,12 @@
+diff --git a/src/ios/Agent/Session/MCPStore.swift b/src/ios/Agent/Session/MCPStore.swift
+index b8f06d2..f6399f4 100644
+--- a/src/ios/Agent/Session/MCPStore.swift
++++ b/src/ios/Agent/Session/MCPStore.swift
+@@ -676,6 +676,7 @@ final class MCPStore: ObservableObject {
+             command: "minis-mcp-cli refresh \(quoted)",
+             timeout: 120,
+             lineCallback: { _ in },
++            partialCallback: { _ in },
+             pidCallback: { _ in }
+         )
+         // stdout is one JSON envelope line; tolerate stray non-JSON lines

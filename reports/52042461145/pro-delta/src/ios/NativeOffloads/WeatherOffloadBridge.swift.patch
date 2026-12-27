@@ -1,0 +1,27 @@
+diff --git a/src/ios/NativeOffloads/WeatherOffloadBridge.swift b/src/ios/NativeOffloads/WeatherOffloadBridge.swift
+index 5c95970..c181dba 100644
+--- a/src/ios/NativeOffloads/WeatherOffloadBridge.swift
++++ b/src/ios/NativeOffloads/WeatherOffloadBridge.swift
+@@ -13,11 +13,22 @@ import CoreLocation
+ 
+ @objc public class WeatherOffloadBridge: NSObject {
+ 
++    /// WeatherKit itself is iOS 16.0 and the framework is weak-linked, so on
++    /// iOS 14/15 this reports an error instead of touching `WeatherService`
++    /// (whose symbols are simply absent there). The ObjC caller
++    /// (`WeatherOffload.m`) surfaces the message as a tool failure.
+     @objc public static func fetchWeather(
+         forLatitude lat: Double,
+         longitude lng: Double,
+         completion: @escaping (NSDictionary?, Error?) -> Void
+     ) {
++        guard #available(iOS 16.0, *) else {
++            completion(nil, NSError(
++                domain: "WeatherOffload",
++                code: -1,
++                userInfo: [NSLocalizedDescriptionKey: "Weather requires iOS 16 or newer."]))
++            return
++        }
+         let location = CLLocation(latitude: lat, longitude: lng)
+         let service = WeatherService.shared
+ 

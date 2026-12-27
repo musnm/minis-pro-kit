@@ -1,0 +1,318 @@
+diff --git a/src/ios/Providers/Anthropic/OAuthHTTPClient.swift b/src/ios/Providers/Anthropic/OAuthHTTPClient.swift
+index edc769e..c9d2f25 100644
+--- a/src/ios/Providers/Anthropic/OAuthHTTPClient.swift
++++ b/src/ios/Providers/Anthropic/OAuthHTTPClient.swift
+@@ -1021,23 +1021,195 @@ enum RequestBodyPatcher {
+         }
+     }
+ 
+-    /// Inject cache_control on the last tool definition so that tools + system
+-    /// form a stable cached prefix.
+-    static func injectToolsCacheControl(into request: NSMutableURLRequest) {
++    // MARK: - Cache breakpoint budget [T-cache-breakpoint-budget]
++
++    /// Place the four `cache_control` breakpoints of an Anthropic request.
++    ///
++    /// Anthropic allows at most four per request. The layout this replaces spent
++    /// one of them on `tools[last]` (the removed `injectToolsCacheControl`): a
++    /// tool definition is the most stable part of the prompt and is covered by
++    /// the same prefix the system block already caches, so the slot bought no
++    /// extra hit — while the tool array, being the *first* content in the
++    /// serialized request, made the message breakpoints behind it count against
++    /// the 20-block lookback for nothing.
++    ///
++    /// The budget, in prefix order:
++    ///
++    ///   1. `system` — the static block (text that never changes per turn)
++    ///   2. `system` — the per-turn dynamic block
++    ///   3. `messages` — the penultimate user message
++    ///   4. `messages` — the last user message (the turn being answered)
++    ///
++    /// When the system prompt is still a single block (the stable/dynamic split
++    /// has not landed yet) slot 2 moves to the user message *before* the
++    /// penultimate one, so the tail keeps three breakpoints:
++    /// system → N-2 → N-1 → N. `tools` is never used as filler.
++    ///
++    /// The Claude Code OAuth identifier prompt is `system[0]` on that route; it
++    /// must stay first and uncached, is not counted against the budget, and any
++    /// breakpoint found on it is cleared here.
++    ///
++    /// This is the enforcement half of `AnthropicCacheBudget`
++    /// (AnthropicAgentProvider.swift), which computes how many message
++    /// breakpoints the agent path asks for. Everything is normalised from the
++    /// body, so a body arriving with five marks — or with a leftover `tools`
++    /// mark from an older build — still goes out with four, in this order.
++    ///
++    /// It costs one more full-body parse per request than the patcher it
++    /// replaces. The body is already parsed and re-serialized by
++    /// `normalizeKeyOrder`, and the alternative — assigning the system marks at
++    /// the model layer — is not available: `MessageParameter.Cache` keeps
++    /// `text` and `cacheControl` internal to the SDK, so the app can build a
++    /// block but cannot read one back to decide which block it is.
++    static func applyCacheBreakpointBudget(to request: NSMutableURLRequest) {
+         guard let body = request.httpBody,
+-              bodyMentionsTools(body),
+-              var json = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+-              var tools = json["tools"] as? [[String: Any]],
+-              !tools.isEmpty else { return }
++              var json = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return }
++
++        var modified = false
+ 
+-        let lastIdx = tools.count - 1
+-        if tools[lastIdx]["cache_control"] == nil {
+-            tools[lastIdx]["cache_control"] = ["type": "ephemeral"]
++        // 1. tools never carries a breakpoint any more. Removing (rather than
++        //    skipping) the key also heals bodies produced by the old patcher.
++        if var tools = json["tools"] as? [[String: Any]] {
++            var dropped = 0
++            for i in tools.indices where tools[i]["cache_control"] != nil {
++                tools[i].removeValue(forKey: "cache_control")
++                dropped += 1
++            }
++            if dropped > 0 {
+             json["tools"] = tools
++                modified = true
++                #if DEBUG
++                logger.debug("[cache-budget] dropped \(dropped) tools breakpoint(s)")
++                #endif
++            }
++        }
++
++        // 2. system: static block, then dynamic block.
++        var systemSlots = 0
++        if var blocks = json["system"] as? [[String: Any]], !blocks.isEmpty {
++            let prefix = uncachedSystemPrefix(in: request, blocks: blocks)
++            let cacheable = Array(prefix..<blocks.count)
++            let staticIdx = cacheable.first
++            // Only a real split (two or more cacheable blocks) gets a dynamic
++            // breakpoint; a single block is both halves.
++            let dynamicIdx = cacheable.count > 1 ? cacheable.last : nil
++
++            var changed = false
++            for i in blocks.indices {
++                let wanted = (i == staticIdx || i == dynamicIdx)
++                let has = blocks[i]["cache_control"] != nil
++                if wanted, !has {
++                    blocks[i]["cache_control"] = ["type": "ephemeral"]
++                    changed = true
++                } else if !wanted, has {
++                    blocks[i].removeValue(forKey: "cache_control")
++                    changed = true
++                }
++            }
++            if changed {
++                json["system"] = blocks
++                modified = true
++            }
++            systemSlots = (staticIdx != nil ? 1 : 0) + (dynamicIdx != nil ? 1 : 0)
++        }
++
++        // 3. messages: fill the rest from the tail (last user message first).
++        var messageSlots = AnthropicCacheBudget.maxBreakpoints - systemSlots
++        if var messages = json["messages"] as? [[String: Any]] {
++            // message index → block index; -1 means "wrap the plain string".
++            var wanted: [Int: Int] = [:]
++            for i in messages.indices.reversed() where messageSlots > 0 {
++                guard (messages[i]["role"] as? String) == "user" else { continue }
++                if let content = messages[i]["content"] as? [[String: Any]],
++                   let blockIdx = cacheableBlockIndex(in: content) {
++                    wanted[i] = blockIdx
++                    messageSlots -= 1
++                } else if let text = messages[i]["content"] as? String, !text.isEmpty {
++                    wanted[i] = -1
++                    messageSlots -= 1
++                }
++            }
++
++            var changed = false
++            for i in messages.indices {
++                if let content = messages[i]["content"] as? [[String: Any]] {
++                    var blocks = content
++                    var messageChanged = false
++                    let target = wanted[i]
++                    for b in blocks.indices {
++                        let shouldMark = (b == target)
++                        let has = blocks[b]["cache_control"] != nil
++                        if shouldMark, !has {
++                            blocks[b]["cache_control"] = ["type": "ephemeral"]
++                            messageChanged = true
++                        } else if !shouldMark, has {
++                            blocks[b].removeValue(forKey: "cache_control")
++                            messageChanged = true
++                        }
++                    }
++                    if messageChanged {
++                        messages[i]["content"] = blocks
++                        changed = true
++                    }
++                } else if let text = messages[i]["content"] as? String, wanted[i] == -1 {
++                    // A plain-string turn cannot carry cache_control; the API
++                    // accepts the block form, so promote it.
++                    let block: [String: Any] = [
++                        "type": "text",
++                        "text": text,
++                        "cache_control": ["type": "ephemeral"],
++                    ]
++                    messages[i]["content"] = [block]
++                    changed = true
++                }
++            }
++            if changed {
++                json["messages"] = messages
++                modified = true
++            }
++        }
++
++        guard modified else { return }
+             if let newBody = try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys]) {
+                 request.httpBody = newBody
+             }
+         }
++
++    /// How many leading `system` blocks must stay uncached.
++    ///
++    /// On the Claude Code OAuth route `AnthropicProvider.resolveSystemPrompt`
++    /// always puts the required identifier prompt first, with no
++    /// `cache_control`; it has to stay first and must not consume a slot. The
++    /// route is visible on the wire — `oauth-2025-04-20` in `anthropic-beta`,
++    /// added both by the provider's OAuth initialiser and by
++    /// `ClaudeCLIMimicry` — so block 0 is the prefix even when it is the only
++    /// block (empty user system prompt).
++    ///
++    /// If a proxy strips the header, a first block the provider deliberately
++    /// left unmarked while marking a later one is read the same way.
++    private static func uncachedSystemPrefix(in request: NSMutableURLRequest,
++                                             blocks: [[String: Any]]) -> Int {
++        guard !blocks.isEmpty else { return 0 }
++        let beta = request.value(forHTTPHeaderField: "anthropic-beta") ?? ""
++        if beta.contains("oauth-2025-04-20") { return 1 }
++        guard blocks.count > 1 else { return 0 }
++        let markedLater = blocks.dropFirst().contains { $0["cache_control"] != nil }
++        return (blocks[0]["cache_control"] == nil && markedLater) ? 1 : 0
++    }
++
++    /// Index of the block inside one message that a breakpoint can attach to.
++    ///
++    /// The last block that can carry one, mirroring the model layer
++    /// (`AnthropicAgentProvider.tryInjectCacheControl` accepts `.toolResult`
++    /// and `.text`): the end of the newest complete turn. A trailing image or
++    /// thinking block is skipped so the mark lands on the content the next
++    /// request will re-read, not on the picture inside it.
++    private static func cacheableBlockIndex(in content: [[String: Any]]) -> Int? {
++        for i in content.indices.reversed() {
++            let type = content[i]["type"] as? String
++            if type == "text" || type == "tool_result" { return i }
++        }
++        return nil
+     }
+ 
+     static func injectEagerInputStreaming(into request: NSMutableURLRequest) {
+@@ -1231,6 +1403,16 @@ enum RequestBodyPatcher {
+ 
+     private static let ttlLock = NSLock()
+     private static var _extendedCacheTTL = false
++    /// [T-opt-freeze] Whether the request currently being patched belongs to a
++    /// session that runs the optimisation set. Published by the agent loop
++    /// (`setSessionOptimized`) because the URLProtocol chain has no session id;
++    /// nil means nothing published (warmup/direct builders/tests) and the live
++    /// per-model → global resolution answers instead.
++    ///
++    /// This shares the existing global-flag design of `_extendedCacheTTL` —
++    /// both are set immediately before each request is built, so a concurrent
++    /// session's own publish wins for its own request.
++    private static var _sessionOptimized: Bool?
+ 
+     /// Enable or disable 1-hour cache TTL injection for subsequent requests.
+     static func setExtendedCacheTTL(_ enabled: Bool) {
+@@ -1239,6 +1421,23 @@ enum RequestBodyPatcher {
+         ttlLock.unlock()
+     }
+ 
++    /// [T-opt-freeze] Publish the session's frozen optimisation mode for the
++    /// body patch chain. nil clears it back to the live resolution.
++    static func setSessionOptimized(_ value: Bool?) {
++        ttlLock.lock()
++        _sessionOptimized = value
++        ttlLock.unlock()
++    }
++
++    /// [T-opt-freeze] The session-frozen mode, or the live resolution when a
++    /// caller has not published one (warm-up, one-shot, tests).
++    private static var sessionOptimized: Bool {
++        ttlLock.lock()
++        let published = _sessionOptimized
++        ttlLock.unlock()
++        return published ?? ModelOptimizationSettings.isOptimized
++    }
++
+     private static var extendedCacheTTLEnabled: Bool {
+         ttlLock.lock()
+         defer { ttlLock.unlock() }
+@@ -1588,6 +1787,34 @@ enum RequestBodyPatcher {
+             json["system"] = system
+         }
+ 
++        // [T-cache-ttl-tools] Tools coverage, kept as a no-op safety net.
++        //
++        // This exists because `injectToolsCacheControl` used to put a 5-minute
++        // breakpoint on tools[last]; with 1h caching on, that left one short-TTL
++        // breakpoint sitting in front of the long-TTL ones, and the server is
++        // free to treat the earlier write as the session's TTL.
++        //
++        // [T-cache-breakpoint-budget] The tools breakpoint is gone:
++        // `applyCacheBreakpointBudget` strips any `cache_control` from `tools`
++        // before this runs, so the loop below finds nothing and changes
++        // nothing on the normal path. It stays because the TTL rule is about
++        // the wire, not about who wrote the breakpoint: a body carrying a tools
++        // breakpoint from an older build, a cached body replayed by a proxy, or
++        // a future patcher that re-introduces one still gets a consistent 1h
++        // TTL instead of a stray 5-minute write. Same nil guard as the other
++        // two: an explicit ttl already set is left alone.
++        if sessionOptimized,
++           var tools = json["tools"] as? [[String: Any]] {
++            for ti in tools.indices {
++                if var cc = tools[ti]["cache_control"] as? [String: Any], cc["ttl"] == nil {
++                    cc["ttl"] = "1h"
++                    tools[ti]["cache_control"] = cc
++                    modified = true
++                }
++            }
++            json["tools"] = tools
++        }
++
+         guard modified else { return }
+         if let newBody = try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys]) {
+             request.httpBody = newBody
+@@ -1902,12 +2129,16 @@ extension RequestBodyPatcher {
+         // look up the images that belong to it.
+         RequestBodyPatcher.stampRequestToken(onto: mutable)
+         RequestBodyPatcher.normalizeKeyOrder(in: mutable)
+-        // Cache: mark last tool definition for caching (stable prefix)
+-        RequestBodyPatcher.injectToolsCacheControl(into: mutable)
+         // Inject eager_input_streaming into tool definitions
+         RequestBodyPatcher.injectEagerInputStreaming(into: mutable)
+         // Rewrite tool results that have associated images
+         RequestBodyPatcher.patchToolResultsWithImages(into: mutable)
++        // [T-cache-breakpoint-budget] Allocate the four cache_control
++        // breakpoints: system static -> system dynamic -> penultimate user ->
++        // last user. Runs after the rewrites above (they can add or replace
++        // content blocks) and before injectCacheTTL, so the TTL pass sees the
++        // final set of breakpoints. No tools breakpoint is written.
++        RequestBodyPatcher.applyCacheBreakpointBudget(to: mutable)
+         // Inject 1h TTL into cache_control objects when enhanced caching is enabled
+         RequestBodyPatcher.injectCacheTTL(into: mutable)
+         // Inject thinking config (budget_tokens + beta header) when enabled
+@@ -1925,9 +2156,11 @@ extension RequestBodyPatcher {
+     static func applyKeyAuthBodyPatches(to mutable: NSMutableURLRequest) {
+         RequestBodyPatcher.stampRequestToken(onto: mutable)
+         RequestBodyPatcher.normalizeKeyOrder(in: mutable)
+-        RequestBodyPatcher.injectToolsCacheControl(into: mutable)
+         RequestBodyPatcher.injectEagerInputStreaming(into: mutable)
+         RequestBodyPatcher.patchToolResultsWithImages(into: mutable)
++        // [T-cache-breakpoint-budget] Same four-slot budget as the OAuth chain
++        // (no tools breakpoint, Claude Code prefix left uncached).
++        RequestBodyPatcher.applyCacheBreakpointBudget(to: mutable)
+         RequestBodyPatcher.injectCacheTTL(into: mutable)
+         RequestBodyPatcher.injectThinkingConfig(into: mutable)
+         RequestBodyPatcher.injectThinkingBlocksForCompatProxy(into: mutable)

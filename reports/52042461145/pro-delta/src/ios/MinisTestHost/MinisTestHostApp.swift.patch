@@ -1,0 +1,13 @@
+diff --git a/src/ios/MinisTestHost/MinisTestHostApp.swift b/src/ios/MinisTestHost/MinisTestHostApp.swift
+index 0ce3905..88590bb 100644
+--- a/src/ios/MinisTestHost/MinisTestHostApp.swift
++++ b/src/ios/MinisTestHost/MinisTestHostApp.swift
+@@ -29,7 +29,7 @@ struct MinisTestHostApp: App {
+         WindowGroup {
+             Text("MinisTestHost: unit-test host, no app code")
+                 .font(.footnote)
+-                .foregroundStyle(.secondary)
++                .foregroundColor(Color(UIColor.secondaryLabel))
+         }
+     }
+ }

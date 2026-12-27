@@ -1,0 +1,32 @@
+diff --git a/src/ios/Providers/Voice/VoiceProvider+System.swift b/src/ios/Providers/Voice/VoiceProvider+System.swift
+index 3a44209..af3a074 100644
+--- a/src/ios/Providers/Voice/VoiceProvider+System.swift
++++ b/src/ios/Providers/Voice/VoiceProvider+System.swift
+@@ -120,13 +120,13 @@ final class SystemVoiceProvider: NSObject, VoiceInputCapable, VoiceOutputCapable
+     private func validateHasAudioTrack(at url: URL) async throws {
+         let asset = AVURLAsset(url: url)
+         do {
+-            let tracks = try await asset.loadTracks(withMediaType: .audio)
++            let tracks = Compat14MediaLoader.tracks(of: asset, mediaType: .audio)
+             guard !tracks.isEmpty else {
+                 VoiceLog.log("system ASR rejected: no audio track in \(url.lastPathComponent)")
+                 throw VoiceProviderError.noAudioData
+             }
+-            let duration = try await asset.load(.duration)
+-            let seconds = CMTimeGetSeconds(duration)
++            let duration = Compat14MediaLoader.duration(of: asset)
++            let seconds = CMTimeGetSeconds(duration ?? .zero)
+             guard seconds.isFinite, seconds > 0 else {
+                 VoiceLog.log("system ASR rejected: non-positive duration (\(seconds)s) in \(url.lastPathComponent)")
+                 throw VoiceProviderError.noAudioData
+@@ -202,7 +202,9 @@ final class SystemVoiceProvider: NSObject, VoiceInputCapable, VoiceOutputCapable
+         // the watchdog below, we always resume with the best text we got.
+         recognitionRequest.shouldReportPartialResults = true
+         recognitionRequest.requiresOnDeviceRecognition = useOnDevice
+-        recognitionRequest.addsPunctuation = true          // iOS 16+ auto punctuation
++        if #available(iOS 16.0, *) {
++            recognitionRequest.addsPunctuation = true      // iOS 16+ auto punctuation
++        }
+         recognitionRequest.taskHint = .dictation           // optimize for free-form speech
+         VoiceLog.log("system ASR loc=\(loc.identifier) onDevice=\(useOnDevice) (wanted=\(request.onDeviceRecognition.map(String.init(describing:)) ?? "auto"), supports=\(recognizer.supportsOnDeviceRecognition))")
+         if let prompt = request.prompt {

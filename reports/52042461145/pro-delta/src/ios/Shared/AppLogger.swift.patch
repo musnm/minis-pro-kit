@@ -1,0 +1,13 @@
+diff --git a/src/ios/Shared/AppLogger.swift b/src/ios/Shared/AppLogger.swift
+index bdbee87..6ffc5f8 100644
+--- a/src/ios/Shared/AppLogger.swift
++++ b/src/ios/Shared/AppLogger.swift
+@@ -131,7 +131,7 @@ struct AppLogger {
+         // VERBOSE reaches the file too — it is gated at the call site by the
+         // level check, so anything arriving here was explicitly asked for.
+         if level == "VERBOSE" || level == "INFO" || level == "WARN" || level == "ERROR" {
+-            let ts = Date().formatted(.dateTime.hour().minute().second())
++            let ts = Date().compat14Formatted(.hourMinuteSecond)
+             let line = "[\(ts)] [\(category)] \(message)"
+             CrashReporter.shared.appendLog(line)
+         }

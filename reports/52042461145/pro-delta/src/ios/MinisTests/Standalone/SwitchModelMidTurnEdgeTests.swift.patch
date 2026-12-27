@@ -1,0 +1,43 @@
+diff --git a/src/ios/MinisTests/Standalone/SwitchModelMidTurnEdgeTests.swift b/src/ios/MinisTests/Standalone/SwitchModelMidTurnEdgeTests.swift
+index 32ef619..f910343 100644
+--- a/src/ios/MinisTests/Standalone/SwitchModelMidTurnEdgeTests.swift
++++ b/src/ios/MinisTests/Standalone/SwitchModelMidTurnEdgeTests.swift
+@@ -14,9 +14,11 @@
+ //      the session binding to the fallback member, erasing the user's pick; the
+ //      loop head then resolves the fallback entry and the switch is a no-op.
+ //                                                                   (BUG today)
+-//   C. Group-fallback prompt rebuild for a helper (delegate_task child) keys
+-//      skills / MCP on the CHILD session id, while setup keys them on the
+-//      PARENT — a fallback silently changes the helper's skill set. (BUG today)
++//   C. Group-fallback prompt rebuild for a helper (delegate_task child) used to
++//      key skills / MCP on the CHILD session id while setup used the PARENT.
++//      [T-sysprompt-split] Neither site injects those any more: skills, MCP and
++//      memory live in the frozen dynamic half, keyed once on the parent. This
++//      block now pins that key and that the rebuild does NOT re-inject them.
+ //   D. Invariants the next-request switch depends on (all pass today):
+ //      - the ladder counter is cleared as soon as a stream opens, so a switch
+ //        during a HEALTHY retried stream is not mistaken for a ghost retry;
+@@ -195,12 +197,18 @@ while let hit = fbCode.range(of: "ProviderConfigStore.shared.setBinding(binding,
+ }
+ check("no fallback setBinding ignores pendingModelSwitch (unguarded: \(unguardedSites))", unguardedSites == 0)
+ 
+-print("\n▶️  C. source: fallback prompt rebuild keys skills/MCP like setup does (helper → parent session)")
++print("\n▶️  C. source: skills/MCP/memory are injected by the frozen dynamic half (helper → parent session)")
+ if let apply = body(of: "func applyFallbackSwitch()", in: vm).map(code) {
+-    check("setup keys skills on helperConfig?.parentSessionId ?? sessionId",
+-          vm.contains("if let sid = helperConfig?.parentSessionId ?? sessionId,\n           let skillFragment = SkillStore.shared.skillPromptFragment(for: sid)"))
+-    check("applyFallbackSwitch uses the same key for skills/MCP",
+-          apply.contains("helperConfig?.parentSessionId ?? sessionId"))
++    check("the dynamic half keys skills/MCP on helperConfig?.parentSessionId ?? sessionId",
++          vm.contains("let configSessionId = helperConfig?.parentSessionId ?? sessionId"))
++    check("…and both fragments are read through that one key",
++          vm.contains("let configSessionId, let skills = SkillStore.shared.skillPromptFragment(for: configSessionId)")
++            && vm.contains("let configSessionId, let mcp = MCPStore.shared.systemPromptSnippet(for: configSessionId)"))
++    check("applyFallbackSwitch no longer re-injects skills/MCP/memory (the frozen half carries them)",
++          !apply.contains("SkillStore.shared.skillPromptFragment")
++            && !apply.contains("MCPStore.shared.systemPromptSnippet")
++            && !apply.contains("loadGlobalMemoryFragment")
++            && apply.contains("userSystemPrompt = baseSystemPrompt"))
+ } else { check("applyFallbackSwitch found", false) }
+ 
+ print("\n▶️  D. invariants the next-request switch depends on")

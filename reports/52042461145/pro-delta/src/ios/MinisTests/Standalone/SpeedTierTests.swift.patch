@@ -1,0 +1,16 @@
+diff --git a/src/ios/MinisTests/Standalone/SpeedTierTests.swift b/src/ios/MinisTests/Standalone/SpeedTierTests.swift
+index e401698..cc5f1d7 100644
+--- a/src/ios/MinisTests/Standalone/SpeedTierTests.swift
++++ b/src/ios/MinisTests/Standalone/SpeedTierTests.swift
+@@ -285,9 +285,9 @@ check("each tier row carries its symbol (UIKit + SwiftUI); selection is the syst
+       view.contains("UIAction(title: tier.title,\n                         image: UIImage(systemName: tier.symbol),\n                         state: key.speedTier == tier ? .on : .off)")
+       && view.contains("Label(tier.title, systemImage: tier.symbol).tag(tier)"))
+ check("the plain Fast switch (models without Ultrafast) uses the same outline bolt, UIKit + SwiftUI",
+-      view.contains("Label(AppLocalized(\"Enable Fast Mode\"), systemImage: SpeedTier.fast.symbol)")
++      view.contains("Label(LKey(\"Enable Fast Mode\"), systemImage: SpeedTier.fast.symbol)")
+       && view.contains("UIAction(title: AppLocalized(\"Enable Fast Mode\"),\n                                              image: UIImage(systemName: SpeedTier.fast.symbol),")
+-      && !view.contains("Label(AppLocalized(\"Enable Fast Mode\"), systemImage: \"bolt.fill\")"))
++      && !view.contains("Label(LKey(\"Enable Fast Mode\"), systemImage: \"bolt.fill\")"))
+ check("badge: one monochrome glyph (outline = Fast, filled = Ultrafast), no double bolt, labelled",
+       view.contains("if let symbol = displayedSpeedTier.badgeSymbol {")
+       && view.contains(".accessibilityLabel(Text(verbatim: displayedSpeedTier.title))")

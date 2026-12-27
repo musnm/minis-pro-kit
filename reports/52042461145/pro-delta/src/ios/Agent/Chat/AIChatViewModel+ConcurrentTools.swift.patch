@@ -1,0 +1,223 @@
+diff --git a/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift b/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+index e34f703..0c7e2b8 100644
+--- a/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift
+@@ -422,6 +422,69 @@ extension AIChatViewModel {
+             )
+         }
+ 
++        // [T-permission-v2] One gate for every tool call, before dispatch.
++        //
++        // 1.x only asked about `apple-*` offloads, and only by looking at the
++        // first token — `sh -c '…'` walked straight past it, and shell /
++        // file_write / browser_use had no approval at all. Now the call is
++        // classified (ToolRiskClassifier), the global mode + category overrides
++        // decide the level (spec §5.4), and an unattended run never blocks on a
++        // sheet it cannot answer.
++        //
++        // The running context is part of the decision, not an afterthought:
++        // a sub agent inherits its PARENT session's grants, and a programmatic
++        // / background run is told "no one can approve this" immediately.
++        //
++        // The one programmatic origin that still has a user behind it is the
++        // answer to a deferred `user_ask` with the app in the foreground — the
++        // same exception `computeUserAskExposure()` makes.
++        let permissionForeground = UIApplication.shared.applicationState != .background
++        let programmaticUserAnswer = programmaticTurnOrigin == .userAskAnswer && !programmaticSilentTurn
++        let userIsPresent = permissionForeground
++            && (programmaticTurnOrigin == nil || programmaticUserAnswer)
++        let permissionContext = PermissionRunContext(
++            sessionId: PermissionRunContext.normalizedSessionId(helperConfig?.parentSessionId ?? sessionId),
++            isSubAgent: helperConfig != nil,
++            canReachUser: helperConfig == nil && userIsPresent
++        )
++        // Only gate tools that are actually declared for this run. An invented
++        // tool name falls through to the dispatcher's "Unknown tool" error —
++        // asking the user to approve a capability that does not exist would be
++        // noise, and MCP/future tools are declared in `tools`, so they are
++        // covered.
++        if tools.contains(where: { $0.name == tu.name }) {
++        let permission = await OffloadPermissionManager.shared.evaluate(
++            toolName: tu.name, args: toolArgs, context: permissionContext
++        )
++        if !permission.decision.allowed {
++            let modelMessage = permission.decision.message
++            let uiMessage = permission.decision.uiMessage.isEmpty
++                ? AppLocalized("Blocked by permission settings")
++                : permission.decision.uiMessage
++            ctLogger.info("[PermissionV2] DENIED tool=\(tu.name) risk=\(permission.decision.risk.rawValue) category=\(permission.decision.category?.rawValue ?? "-")")
++            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
++                messages[msgIdx].blocks[blockIdx].content = uiMessage
++                messages[msgIdx].blocks[blockIdx].toolStatus = .failed(message: uiMessage)
++            }
++            toolLoopDetector.record(
++                toolName: tu.name, params: tu.args,
++                result: nil, errorMessage: modelMessage, toolCallId: tu.id
++            )
++            let deniedSnap = ToolSnapshot(type: .text, text: modelMessage, mediaRef: nil, duration: nil)
++            let item = ToolSnapshotItem(
++                id: tu.id, toolName: tu.name, snapshot: deniedSnap,
++                mediaResolver: await ChatStore.shared.mediaFileURLResolver()
++            )
++            return ToolExecOutcome(
++                toolId: tu.id, toolName: tu.name,
++                resultPart: .toolResult(id: tu.id, name: tu.name, content: modelMessage, isError: true),
++                snapshotEntry: (toolName: tu.name, snapshot: deniedSnap),
++                snapshotItem: item,
++                cancelled: false
++            )
++        }
++        }
++
+         let argsJson: String = {
+             if let data = try? JSONSerialization.data(withJSONObject: toolArgs),
+                let str = String(data: data, encoding: .utf8) {
+@@ -445,26 +508,11 @@ extension AIChatViewModel {
+                 break
+             }
+ 
+-            // Offload permission check.
+-            ctLogger.info("[OffloadPerm] shell command: \(command)")
+-            if let offloadCmd = OffloadPermissionManager.extractOffloadCommand(from: command) {
+-                ctLogger.info("[OffloadPerm] matched offload: \(offloadCmd), level: \(OffloadPermissionManager.shared.permissionLevel(for: offloadCmd).rawValue)")
+-                let permResult = await OffloadPermissionManager.shared.checkPermission(
+-                    for: offloadCmd, sessionId: self.sessionId, fullCommand: command
+-                )
+-                if case .denied(let msg) = permResult {
+-                    ctLogger.info("[OffloadPerm] DENIED: \(offloadCmd)")
+-                    toolOutput = msg
+-                    toolSuccess = false
+-                    if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+-                        messages[msgIdx].blocks[blockIdx].content = msg
+-                    }
+-                    break
+-                }
+-                ctLogger.info("[OffloadPerm] ALLOWED: \(offloadCmd)")
+-            } else {
+-                ctLogger.info("[OffloadPerm] no offload match for first token")
+-            }
++            // [T-permission-v2] The offload / risk approval already ran in the
++            // unified gate above (it unwraps `sh -c`, `env`, pipes, …), so
++            // there is deliberately no second check here — two matchers over
++            // one decision drift, and that drift was the 1.x bypass.
++            ctLogger.info("[Permissions] shell command allowed: \(command.prefix(200))")
+ 
+             // Delay execution.
+             if delay > 0 {
+@@ -507,6 +555,37 @@ extension AIChatViewModel {
+                 }
+             }
+ 
++            // [T-shell-progress] Live progress state + 2 s heartbeat.
++            //
++            // The old path showed a single "Executing…" row until the command
++            // exited, so a 3-minute `apk add` looked identical to a hang. This
++            // state lives on the block (UI only, never in `content`) and is
++            // refreshed by two sources: `\r` progress segments from the
++            // executor, and this timer, which keeps the elapsed clock moving
++            // even when the tool prints nothing at all.
++            let progressStart = Date()
++            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
++                messages[msgIdx].blocks[blockIdx].progress = ToolProgressState(startedAt: progressStart)
++            }
++            let progressHeartbeat = Task { @MainActor [weak self] in
++                while !Task.isCancelled {
++                    try? await Task.sleep(nanoseconds: 2_000_000_000)
++                    guard !Task.isCancelled, let self else { return }
++                    guard msgIdx < self.messages.count,
++                          blockIdx < self.messages[msgIdx].blocks.count,
++                          var p = self.messages[msgIdx].blocks[blockIdx].progress else { return }
++                    p.elapsed = Date().timeIntervalSince(progressStart)
++                    p.isStalled = Date().timeIntervalSince(p.updatedAt) > 10
++                    self.messages[msgIdx].blocks[blockIdx].progress = p
++                }
++            }
++            defer {
++                progressHeartbeat.cancel()
++                if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
++                    messages[msgIdx].blocks[blockIdx].progress = nil
++                }
++            }
++
+             // [T-aojit-shell-stats] Counters before the command; the [AOJIT]
+             // log line after it reports what this command compiled and how
+             // much of it came from AOT images.
+@@ -572,7 +651,7 @@ extension AIChatViewModel {
+                     "[ToolExec] STARTING shell_execute id=\(tu.id.prefix(20)) sid=\(sessionId?.prefix(8) ?? "nil") timeout=\(timeout)s command=\"\(command.prefix(500))\""
+                 )
+                 #endif
+-                result = try await executeCommand(command, timeout: timeout) { [weak self] line in
++                result = try await executeCommand(command, timeout: timeout, lineCallback: { [weak self] line in
+                     guard let self else { return }
+                     let (cleanedLine, capturedURLs) = MinisURLMarker.extract(from: line)
+                     if !capturedURLs.isEmpty {
+@@ -590,7 +669,19 @@ extension AIChatViewModel {
+                     if Date().timeIntervalSince(lastFlush) >= 0.2 {
+                         flushLines()
+                     }
++                }, partialCallback: { [weak self] partial in
++                    // `\r` progress segment. Already coalesced to ≤12 Hz by
++                    // ISHShellExecutor; hop to the main actor for the write.
++                    guard let self else { return }
++                    Task { @MainActor in
++                        guard msgIdx < self.messages.count,
++                              blockIdx < self.messages[msgIdx].blocks.count,
++                              var p = self.messages[msgIdx].blocks[blockIdx].progress else { return }
++                        ToolProgressParser.apply(partial, to: &p)
++                        p.elapsed = Date().timeIntervalSince(progressStart)
++                        self.messages[msgIdx].blocks[blockIdx].progress = p
+                 }
++                })
+                 flushLines()
+             } catch {
+                 result = CommandResult(output: "Error: \(error.localizedDescription)", exitCode: -1)
+@@ -847,6 +938,11 @@ extension AIChatViewModel {
+                 }
+ 
+                 var meta = "Image loaded successfully."
++                // [T-device-shell] Device mode may have translated a /var/minis
++                // namespace to the app container; say so on the first line.
++                if let remapNote = DeviceFilePolicy.remapNote(path: pathArg, resolved: resolvedURL) {
++                    meta = remapNote + "\n" + meta
++                }
+                 meta += "\nPath: \(pathArg)"
+                 meta += "\nOriginal: \(originalW)x\(originalH), \(formatBytes(originalSize))"
+                 if resizedW != originalW || resizedH != originalH {
+@@ -955,7 +1051,13 @@ extension AIChatViewModel {
+                 let fileSize: Int? = resolvedURL.flatMap {
+                     (try? FileManager.default.attributesOfItem(atPath: $0.path)[.size]) as? Int
+                 }
+-                toolOutput = Self.readImageFailureText(pathArg: pathArg,
++                // [T-device-shell] In device mode a generic sentence is not
++                // enough: name the real cause (denied dir / missing file / not
++                // an image) and the way forward, instead of retrying blindly.
++                // The device policy only speaks when the runtime environment is
++                // a device one; the 1.15 diagnostic stays the app-mode answer.
++                toolOutput = DeviceFilePolicy.imageReadFailureMessage(path: pathArg)
++                    ?? Self.readImageFailureText(pathArg: pathArg,
+                                                       resolved: resolvedURL != nil,
+                                                       fileSize: fileSize)
+                 toolSuccess = false
+@@ -1049,6 +1151,22 @@ extension AIChatViewModel {
+                 toolSuccess = helperResult.success
+             }
+ 
++        case ToolDocCatalog.toolName:
++            // [T-tool-loading-mode] Documentation lookup. Never mutates the
++            // request's `tools`: the returned text is an ordinary tool result,
++            // written once into history and replayed byte-identically after
++            // that. `fullSchemas: true` renders from the COMPLETE definitions,
++            // so the docs cannot drift from what alwaysOn would have sent.
++            let docName = (toolArgs["name"] as? String) ?? ""
++            let doc = ToolDocCatalog.document(named: docName,
++                                               tools: makeAgentTools(fullSchemas: true),
++                                               manualSections: cliManualSections)
++            toolOutput = doc
++            toolSuccess = !doc.hasPrefix("Error:")
++            if msgIdx < messages.count, blockIdx < messages[blockIdx].blocks.count {
++                messages[msgIdx].blocks[blockIdx].content = doc
++            }
++
+         default:
+             toolOutput = "Error: Unknown tool '\(tu.name)'"
+             toolSuccess = false

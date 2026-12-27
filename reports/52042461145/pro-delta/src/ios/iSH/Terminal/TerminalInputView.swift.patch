@@ -1,0 +1,26 @@
+diff --git a/src/ios/iSH/Terminal/TerminalInputView.swift b/src/ios/iSH/Terminal/TerminalInputView.swift
+index 4af21b7..d44d6a7 100644
+--- a/src/ios/iSH/Terminal/TerminalInputView.swift
++++ b/src/ios/iSH/Terminal/TerminalInputView.swift
+@@ -298,18 +298,18 @@ class TerminalKeyInputView: UIView, UITextInput {
+         for c in "abcdefghijklmnopqrstuvwxyz" {
+             // Ctrl+letter → control code (0x01-0x1A)
+             let ctrl = UIKeyCommand(input: String(c), modifierFlags: .control, action: #selector(handleCtrlKey(_:)))
+-            ctrl.wantsPriorityOverSystemBehavior = true
++            ctrl.compat14PrioritizeOverSystem()
+             commands.append(ctrl)
+ 
+             // Alt+letter → ESC + letter (Meta key mode)
+             let alt = UIKeyCommand(input: String(c), modifierFlags: .alternate, action: #selector(handleAltKey(_:)))
+-            alt.wantsPriorityOverSystemBehavior = true
++            alt.compat14PrioritizeOverSystem()
+             commands.append(alt)
+         }
+         // Alt+common non-letter keys
+         for ch in "0123456789-=[]\\;',./`" {
+             let cmd = UIKeyCommand(input: String(ch), modifierFlags: .alternate, action: #selector(handleAltKey(_:)))
+-            cmd.wantsPriorityOverSystemBehavior = true
++            cmd.compat14PrioritizeOverSystem()
+             commands.append(cmd)
+         }
+         return commands

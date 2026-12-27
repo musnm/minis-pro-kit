@@ -1,0 +1,48 @@
+diff --git a/src/ios/Debug/MessageListTestView.swift b/src/ios/Debug/MessageListTestView.swift
+index f07f40f..86c951b 100644
+--- a/src/ios/Debug/MessageListTestView.swift
++++ b/src/ios/Debug/MessageListTestView.swift
+@@ -488,7 +488,7 @@ struct MessageListTestView: View {
+             controlsPanel
+                 .padding(.horizontal, 16)
+                 .padding(.vertical, 10)
+-                .background(.ultraThinMaterial)
++                .background(CompatMaterial.ultraThin)
+         }
+         .navigationTitle("Message List V3 Test")
+         .navigationBarTitleDisplayMode(.inline)
+@@ -520,14 +520,14 @@ struct MessageListTestView: View {
+         .accessibilityIdentifier("messageListTestView")
+         .onAppear { fpsMonitor.start() }
+         .onDisappear { fpsMonitor.stop() }
+-        .overlay(alignment: .bottomLeading) {
++        .overlay(Group {
+             // Hidden element for UITest to read FPS data
+             Text("FPS:\(fpsMonitor.avgFPS)/\(fpsMonitor.minFPS)/\(fpsMonitor.maxFPS)/\(fpsMonitor.dropCount)")
+                 .font(.system(size: 1))
+                 .foregroundStyle(.clear)
+                 .accessibilityIdentifier("fpsData")
+                 .accessibilityLabel("FPS:\(fpsMonitor.avgFPS)/\(fpsMonitor.minFPS)/\(fpsMonitor.maxFPS)/\(fpsMonitor.dropCount)")
+-        }
++        }, alignment: .bottomLeading)
+     }
+ 
+     /// Walk the view hierarchy to find the UICollectionView hosted by V3.
+@@ -616,7 +616,7 @@ struct MessageListTestView: View {
+         }
+         .padding(10)
+         .frame(maxWidth: 280)
+-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
++        .compatBackground(CompatMaterial.ultraThin, in: RoundedRectangle(cornerRadius: 10))
+         .padding(.trailing, 8)
+         .padding(.top, 8)
+         .accessibilityIdentifier("jitterOverlay")
+@@ -640,7 +640,7 @@ struct MessageListTestView: View {
+                 Text(simulator.state == .playing ? "PLAYING" :
+                      simulator.state == .paused ? "PAUSED" :
+                      simulator.state == .finished ? "DONE" : "IDLE")
+-                    .font(.caption2.weight(.bold).monospaced())
++                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                     .foregroundStyle(statusColor)
+                     .accessibilityIdentifier("simulatorState")
+             }
