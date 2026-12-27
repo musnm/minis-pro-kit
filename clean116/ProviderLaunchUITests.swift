@@ -85,4 +85,42 @@ final class ProviderLaunchUITests: XCTestCase {
         XCTAssertFalse(onboarding.isEnabled, "Saved provider was lost after relaunch")
         XCTAssertEqual(app.state, .runningForeground)
     }
+
+    @MainActor
+    func testNativeSettingsDestinations() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-appLanguage", "en", "-launchScreen", "0",
+                               "-agent.linux.acceleration.mode", "source"]
+        app.launch()
+        let settings = app.buttons["Settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 30), app.debugDescription)
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["扩展功能"].exists)
+        func open(_ label: String) {
+            let row = app.buttons.containing(.staticText, identifier: label).firstMatch
+            for _ in 0..<10 {
+                if row.isHittable { break }
+                app.swipeUp()
+            }
+            XCTAssertTrue(row.isHittable, "Missing native entry: \(label)\n\(app.debugDescription)")
+            row.tap()
+        }
+        open("Agent Tools")
+        XCTAssertTrue(app.navigationBars["Agent Tools"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Commands run inside the app's own Linux environment. Nothing outside /var/minis is reachable."].exists)
+        open("终端设置")
+        XCTAssertTrue(app.navigationBars["终端"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.firstMatch.tap()
+        open("Mount External Folders")
+        XCTAssertTrue(app.navigationBars["Mount External Folders"].waitForExistence(timeout: 10))
+        open("宿主访问")
+        XCTAssertTrue(app.navigationBars["宿主访问"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.state, .runningForeground)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Native-host-access-settings"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }
