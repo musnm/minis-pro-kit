@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import tarfile
@@ -37,9 +38,24 @@ for path in ios.rglob('*.entitlements'):
         continue
     groups = plistlib.loads(path.read_bytes()).get('com.apple.security.application-groups')
     path.write_bytes(plistlib.dumps({'com.apple.security.application-groups': groups} if groups else {}))
+# The pinned UI test template requires 26.2 although the app targets 16.0.
+# This isolated runner has iOS 18.5; change only the disposable UI test target.
+project = ios / 'Minis.xcodeproj/project.pbxproj'
+project_text = project.read_text()
+ui_config_count = 0
+def ui_deployment(match):
+    global ui_config_count
+    block = match[0]
+    if 'PRODUCT_BUNDLE_IDENTIFIER = com.openminis.MinisUITests;' not in block:
+        return block
+n    ui_config_count += 1
+    assert block.count('IPHONEOS_DEPLOYMENT_TARGET = 26.2;') == 1
+    return block.replace('IPHONEOS_DEPLOYMENT_TARGET = 26.2;', 'IPHONEOS_DEPLOYMENT_TARGET = 18.5;', 1)
+project_text = re.sub(r'^\t\t\w+ /\*[^\n]+\*/ = \{\n\s*isa = XCBuildConfiguration;.*?^\t\t\};', ui_deployment, project_text, flags=re.M | re.S)
+assert ui_config_count == 3, ui_config_count
+project.write_text(project_text)
 schemes = ios / 'Minis.xcodeproj/xcshareddata/xcschemes'
 scheme = ET.parse(schemes / 'Minis.xcscheme')
-
 testables = scheme.getroot().find('TestAction/Testables')
 for entry in list(testables):
     reference = entry.find('BuildableReference')
@@ -47,7 +63,6 @@ for entry in list(testables):
         testables.remove(entry)
 scheme.getroot().find('TestAction').set('buildConfiguration', 'Release')
 scheme.write(schemes / 'MinisLaunchCheck.xcscheme', encoding='UTF-8', xml_declaration=True)
-
 tests = ios / 'MinisUITests'
 if tests.exists():
     shutil.rmtree(tests)
