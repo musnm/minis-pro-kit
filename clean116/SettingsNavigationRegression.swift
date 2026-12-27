@@ -22,18 +22,23 @@
         }
         func open(_ name: String) throws {
             let row = app.buttons["settings.row." + name].firstMatch
-            // SwiftUI can report rows obscured by the navigation bar as hittable.
+            // A full swipe overshoots nearby rows and can oscillate past the viewport.
+            // Drag toward the safe area's center, then hold to avoid inertial scrolling.
             for attempt in 0..<20 {
                 if visibleRow(row) { break }
-                if row.exists && !row.frame.isEmpty {
-                    let top = app.navigationBars["Settings"].frame.maxY + 12
-                    if row.frame.minY < top { rootList.swipeDown() }
-                    else { rootList.swipeUp() }
-                } else if attempt < 10 {
-                    rootList.swipeUp()
-                } else {
-                    rootList.swipeDown()
-                }
+                let viewport = rootList.frame.intersection(app.frame)
+                let top = max(viewport.minY, app.navigationBars["Settings"].frame.maxY) + 12
+                let frame = row.exists ? row.frame : .zero
+                let bottom = viewport.maxY - max(frame.height, 32)
+                let targetY = (top + bottom) / 2
+                let limit = viewport.height * 0.3
+                let distance = frame.isEmpty
+                    ? (attempt < 10 ? -limit : limit)
+                    : max(-limit, min(limit, targetY - frame.midY))
+                let start = rootList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let end = start.withOffset(CGVector(dx: 0, dy: distance))
+                start.press(forDuration: 0.05, thenDragTo: end,
+                            withVelocity: .slow, thenHoldForDuration: 0.2)
             }
             XCTAssertTrue(visibleRow(row), "Missing visible row: \(name)\n\(app.debugDescription)")
             row.tap()
