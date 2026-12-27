@@ -1,0 +1,69 @@
+Source: run 52171222675 attempt 2; artifact 18003795801
+213:     t =    86.00s         Checking existence of `"1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+214:     t =    86.13s Find the "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+215:     t =    86.27s Terminate com.openminis.app:65567
+216:     t =    87.36s Open com.openminis.app
+217:     t =    87.36s     Launch com.openminis.app
+218:     t =    90.60s         Setting up automation session
+219:     t =    93.68s         Wait for com.openminis.app to idle
+220:     t =    98.41s Waiting 30.0s for Button to exist
+221:     t =    99.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button`
+222:     t =    99.49s         Checking existence of `Button`
+223:     t =    99.74s Find the Button
+224:     t =    99.85s Tear Down
+225: Test Case '-[MinisUITests.ProviderLaunchUITests testLaunchAndProviderPresentationLifecycle]' passed (100.416 seconds).
+226: Test Case '-[MinisUITests.ProviderLaunchUITests testNativeSettingsDestinations]' started.
+227:     t =     0.00s Start Test at 2026-12-27 21:52:06.166
+228:     t =     0.09s Set Up
+229:     t =     0.10s Open com.openminis.app
+292:     t =    30.28s Tap "宿主访问" Button
+293:     t =    30.28s     Wait for com.openminis.app to idle
+294:     t =    30.29s     Find the "宿主访问" Button
+295:     t =    30.59s     Check for interrupting elements affecting "宿主访问" Button
+296:     t =    30.74s     Synthesize event
+297:     t =    31.04s     Wait for com.openminis.app to idle
+298:     t =    31.35s Waiting 10.0s for "宿主访问" NavigationBar to exist
+299:     t =    32.40s     Checking `Expect predicate `existsNoRetry == 1` for object "宿主访问" NavigationBar`
+300:     t =    32.40s         Checking existence of `"宿主访问" NavigationBar`
+301:     t =    32.84s Find the Target Application 'com.openminis.app'
+302:     t =    33.33s Added attachment named 'Native-host-access-settings'
+303:     t =    33.33s Tear Down
+304: Test Case '-[MinisUITests.ProviderLaunchUITests testNativeSettingsDestinations]' passed (33.584 seconds).
+305: Test Case '-[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation]' started.
+306:     t =     0.00s Start Test at 2026-12-27 21:52:39.748
+307:     t =     0.09s Set Up
+308:     t =     0.09s Open com.openminis.app
+820:     t =   256.30s     Find the "settings.root" CollectionView
+821:     t =   256.46s     Check for interrupting elements affecting "settings.root" CollectionView
+822:     t =   256.58s     Synthesize event
+823:     t =   257.09s     Wait for com.openminis.app to idle
+824:     t =   259.19s Checking existence of `"settings.row.memory" Button`
+825:     t =   259.65s Find the "settings.row.memory" Button
+826:     t =   260.15s Find the "settings.row.memory" Button
+827:     t =   260.64s Find the "settings.root" CollectionView
+828:     t =   260.86s Find the Target Application 'com.openminis.app'
+829:     t =   261.01s Find the "Settings" NavigationBar
+830:     t =   261.32s Requesting snapshot of accessibility hierarchy for app with pid 68952
+831:     t =   262.32s Requesting snapshot of accessibility hierarchy for app with pid 68952
+832: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisUITests/ProviderLaunchUITests.swift:163: error: -[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation] : XCTAssertTrue failed - Missing visible row: memory
+833: Attributes: Application, 0x105fb9800, pid: 68952, label: 'Minis'
+834: Element subtree:
+835:  →Application, 0x105fb9800, pid: 68952, label: 'Minis'
+836:     Window (Main), 0x105fca500, {{0.0, 0.0}, {402.0, 874.0}}
+1103:                                 Other, 0x10b452c00, {{396.0, 341.7}, {3.0, 252.3}}
+1104:                     Other, 0x10b452f20, {{0.0, 62.0}, {402.0, 812.0}}
+1105:                       Other, 0x10b453040, {{0.0, 62.0}, {402.0, 812.0}}
+1106: Path to element:
+1107:  →Application, 0x105fb9800, pid: 68952, label: 'Minis'
+1108: Query chain:
+1109:  →Find: Target Application 'com.openminis.app'
+1110:   Output: {
+1111:     Application, 0x105fc0f60, pid: 68952, label: 'Minis'
+1112:   }
+1113: 
+1114:     t =   262.71s Tear Down
+1115: Test Case '-[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation]' failed (263.238 seconds).
+1116: Test Suite 'ProviderLaunchUITests' failed at 2026-12-27 21:57:02.986.
+1117: 	 Executed 3 tests, with 1 failure (0 unexpected) in 397.237 (397.240) seconds
+1118: Test Suite 'MinisUITests.xctest' failed at 2026-12-27 21:57:02.988.
+1119: 	 Executed 3 tests, with 1 failure (0 unexpected) in 397.237 (397.242) seconds
