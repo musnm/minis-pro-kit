@@ -144,8 +144,7 @@ jobs:
           def walk(node):
               if isinstance(node,dict):
                   keys={str(k).lower().replace('_',''):k for k in node}
-                  markers={'failuredescription','failuremessage','testcasename','documentlocationincreatingworkspace','linenumber'}
-                  if 'message' in keys and any(k in keys for k in markers):
+                  if any(k in keys for k in ('failuremessage','failuredescription','testcasename','documentlocationincreatingworkspace','linenumber')):
                       failures.append({str(k):plain(v) for k,v in node.items() if str(k).lower() in {'message','failuredescription','failuremessage','testcasename','documentlocationincreatingworkspace','linenumber','filename','issuetype'}})
                   for child in node.values(): walk(child)
               elif isinstance(node,list):
