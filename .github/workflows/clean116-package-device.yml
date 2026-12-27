@@ -51,18 +51,18 @@ jobs:
           plutil -lint "$app/Info.plist"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           test -f "$app/$executable"
-          lipo -verify_arch arm64 "$app/$executable"
+          lipo "$app/$executable" -verify_arch arm64
           : > out/device-binaries.txt
           printf 'Minis.app: ' >> out/device-binaries.txt
-          lipo -archs "$app/$executable" >> out/device-binaries.txt
+          lipo "$app/$executable" -archs >> out/device-binaries.txt
           for extension in "$app"/PlugIns/*.appex; do
             test -d "$extension" || continue
             plutil -lint "$extension/Info.plist"
             extension_executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$extension/Info.plist")
             test -f "$extension/$extension_executable"
-            lipo -verify_arch arm64 "$extension/$extension_executable"
+            lipo "$extension/$extension_executable" -verify_arch arm64
             printf '%s: ' "$(basename "$extension")" >> out/device-binaries.txt
-            lipo -archs "$extension/$extension_executable" >> out/device-binaries.txt
+            lipo "$extension/$extension_executable" -archs >> out/device-binaries.txt
           done
           ditto "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
           diff -qr "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
