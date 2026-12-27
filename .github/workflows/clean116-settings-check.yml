@@ -1,0 +1,69 @@
+name: OpenMinis 1.16 settings and persona checks
+on:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-settings-check.yml]
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful pinned source assembly run
+        required: true
+        default: '52042461145'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  settings:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: source-payload
+      - name: Check production persona store and navigation sources
+        run: |
+          set -euo pipefail
+          mkdir -p app reports
+          tar -xzf source-payload/ported-source.tar.gz -C app
+          python3 kit/clean116/runtime_settings_fixups.py app 2>&1 | tee reports/settings-patch.log
+          python3 kit/clean116/navigation_persona_fixups.py app 2>&1 | tee reports/navigation-patch.log
+          python3 kit/clean116/check_persona_defaults.py app 2>&1 | tee reports/persona-check.log
+          python3 - <<'PY' 2>&1 | tee reports/navigation-contract.log
+          from pathlib import Path
+          import re, subprocess
+          ios=Path('app/src/ios')
+          settings=(ios/'Views/Settings/SettingsSheet.swift').read_text()
+          root=settings.split('            .navigationDestination(',1)[0]
+          names=re.findall(r'NavigationLink\(value: SettingsDestination\.(\w+)\)',root)
+          assert len(names)==27 and len(set(names))==27, names
+          assert 'NavigationLink {' not in root
+          assert '@State private var navPath: [SettingsDestination] = []' in root
+          subprocess.run(['python3','kit/clean116/navigation_persona_fixups.py','app'],check=True)
+          for path in [ios/'Views/Settings/SettingsSheet.swift',*list((ios/'iSH/Terminal/ModKit').glob('*_Persona*.swift'))]:
+              subprocess.run(['xcrun','swiftc','-frontend','-parse',str(path)],check=True,timeout=30)
+          print('PASS: all 27 root destinations retained, unique navigation routes, repeat patch, changed Swift syntax')
+          PY
+      - name: Publish check result in job summary
+        if: always()
+        run: |
+          if [ -d reports ]; then
+            for file in reports/*.log; do
+              printf '\n### %s\n\n' "$(basename "$file")" >> "$GITHUB_STEP_SUMMARY"
+              tail -n 30 "$file" >> "$GITHUB_STEP_SUMMARY"
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-settings-check-${{ github.run_id }}
+          path: reports
+          retention-days: 14
+          if-no-files-found: error
