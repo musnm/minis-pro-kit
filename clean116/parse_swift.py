@@ -18,6 +18,8 @@ if changed:
         ios/'Agent/BrowserUse/BrowserUseManager.swift',
         ios/'Views/Settings/ToolsSettingsView.swift',
         ios/'Views/Settings/SettingsSheet.swift',
+        ios/'Views/Settings/MountedFoldersSettingsView.swift',
+        ios/'Views/Settings/SoulSettingsView.swift',
         ios/'Views/ContentView/ContentView+SidebarToolbar.swift',
         ios/'Views/Chat/AIChatView/AIChatView+NavigationTitle.swift',
         ios/'Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift',
