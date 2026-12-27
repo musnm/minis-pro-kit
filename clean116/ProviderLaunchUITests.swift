@@ -18,7 +18,7 @@ final class ProviderLaunchUITests: XCTestCase {
         onboarding.tap()
         let consentTitle = app.staticTexts["AI Data Sharing Notice"]
         XCTAssertTrue(consentTitle.waitForExistence(timeout: 10))
-        let consentCancel = app.buttons["Cancel"].matching(NSPredicate(format: "hittable == true")).firstMatch
+        let consentCancel = app.buttons.matching(identifier: "Cancel").matching(NSPredicate(format: "hittable == true")).firstMatch
         XCTAssertTrue(consentCancel.waitForExistence(timeout: 5))
         consentCancel.tap()
         XCTAssertTrue(onboarding.waitForExistence(timeout: 10), "Consent cancellation did not dismiss both sheets")
