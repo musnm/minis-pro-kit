@@ -72,4 +72,5 @@ if text.count(probe) != 1 or normalized != expected:
     raise SystemExit('Unreviewed startup delta remains; refusing to overwrite it:\n' + delta)
 path.write_text(text)
 print('PASS: official iOS 16 startup restored; device probe and App Group nil guard retained')
+subprocess.run([sys.executable, str(Path(__file__).with_name('runtime_settings_fixups.py')), str(app)], check=True)
 print('Runtime launch validation is still required.')
