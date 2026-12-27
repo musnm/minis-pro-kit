@@ -93,16 +93,31 @@ jobs:
           set -euo pipefail
           xcodebuild -project app/src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' 2>&1 | tee "reports/$GITHUB_RUN_ID/xcodebuild.log"
           ditto -c -k --keepParent "$RUNNER_TEMP/Minis.xcarchive" "$RUNNER_TEMP/OpenMinis-1.16-unsigned-device-archive.zip"
-      - uses: actions/upload-artifact@v4
+      - name: Upload device archive
+        id: archive_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: OpenMinis-1.16-unsigned-device-archive
           path: ${{ runner.temp }}/OpenMinis-1.16-unsigned-device-archive.zip
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Retry device archive upload after network failure
+        if: steps.archive_upload.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-archive
+          path: ${{ runner.temp }}/OpenMinis-1.16-unsigned-device-archive.zip
+          overwrite: true
+          compression-level: 0
           retention-days: 14
           if-no-files-found: error
       - name: Preserve compiler and assembly summary
         if: always()
         uses: actions/github-script@v7
         with:
+          retries: 3
           script: |
             const fs = require('fs');
             const directory = `reports/${context.runId}`;
