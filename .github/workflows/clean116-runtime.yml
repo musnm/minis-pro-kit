@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 kit/clean116/prepare_runtime_check.py 2>&1 | tee reports/prepare.log
-          tar -xzf native-payload/native-deps.tar.gz -C app deps/resources
+          tar -xzf native-payload/native-deps.tar.gz -C app deps/resources deps/frameworks/Rclone.xcframework
           xcodebuild -downloadComponent MetalToolchain
       - name: Build real Simulator dependencies
         timeout-minutes: 35
