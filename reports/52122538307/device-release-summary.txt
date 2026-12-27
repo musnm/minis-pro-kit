@@ -1,0 +1,285 @@
+Device Release archive build only; signing and device runtime validation not run.
+
+FILE assembly-provenance.json
+
+TAIL
+{
+  "inputs": {
+    "official": "91901db77349579890c2449d607a19e93caf5274",
+    "ish": "8a61cd5d3a6e226d6a56cfd556123b8658225f69",
+    "pro": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+    "modkit": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+    "ISH_JIT": 1
+  },
+  "runs": {
+    "source": {
+      "id": 52042461145,
+      "head_sha": "cf1d36bc8126c536fddffe5ed592a8cbe081f34c",
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 52018122585,
+      "head_sha": "e740bb750bd0ac782f0af7a0fed47e30328c43c1",
+      "conclusion": "success"
+    }
+  },
+  "native_sha256": "4e1d49d5c970016e7d910c9596b2ecfdb472821c141b6bf1a5527f067e672c14",
+  "source_manifest_sha256": "fc07c5d01085406fd3521b2136eec8301ad7b13d451429439df64b80ea63864f",
+  "device_validation": "not-run"
+}
+
+
+FILE assembly.log
+
+TAIL
+  📁 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs
+  📦 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs.zip
+
+Sizes:
+  Data:     387M
+  Database: 960K
+  ZIP:      144M
+
+To use in MinisApp:
+  1. Add alpine-rootfs.zip to Xcode project resources
+  2. Extract to Documents on first launch
+  3. Use mount_root(&fakefs, path_to_data)
+
+============================================================
+Tools bundled in /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/alpine-rootfs.zip (existing Xcode Resources entry)
+{
+  "inputs": {
+    "official": "91901db77349579890c2449d607a19e93caf5274",
+    "ish": "8a61cd5d3a6e226d6a56cfd556123b8658225f69",
+    "pro": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+    "modkit": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+    "ISH_JIT": 1
+  },
+  "runs": {
+    "source": {
+      "id": 52042461145,
+      "head_sha": "cf1d36bc8126c536fddffe5ed592a8cbe081f34c",
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 52018122585,
+      "head_sha": "e740bb750bd0ac782f0af7a0fed47e30328c43c1",
+      "conclusion": "success"
+    }
+  },
+  "native_sha256": "4e1d49d5c970016e7d910c9596b2ecfdb472821c141b6bf1a5527f067e672c14",
+  "source_manifest_sha256": "fc07c5d01085406fd3521b2136eec8301ad7b13d451429439df64b80ea63864f",
+  "device_validation": "not-run"
+}
+
+
+FILE launch-runtime.log
+
+TAIL
+PASS: native feature destinations, accurate environment state, restored host grants
+Changed files: 7
+PASS: official iOS 16 startup restored; device probe and App Group nil guard retained
+Runtime launch validation is still required.
+
+
+FILE xcodebuild.log
+4959: 
+4960: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4961: 29 | #import "FFmpegOffload.h"
+4962: 30 | #import "MinisAppDirectories.h"
+4963: 31 | #import "NativeOffloadUtils.h"
+4974:     |                                                           `- note: insert '_Nonnull' if the pointer should never be null
+4975: 108 | 
+4976: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4977: 
+4978: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4979: 29 | #import "FFmpegOffload.h"
+4980: 30 | #import "MinisAppDirectories.h"
+4981: 31 | #import "NativeOffloadUtils.h"
+4992:     |                                                                    `- note: insert '_Nonnull' if the pointer should never be null
+4993: 108 | 
+4994: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+4995: 
+4996: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+4997: 29 | #import "FFmpegOffload.h"
+4998: 30 | #import "MinisAppDirectories.h"
+4999: 31 | #import "NativeOffloadUtils.h"
+5010:     |              `- note: insert '_Nonnull' if the pointer should never be null
+5011: 108 | 
+5012: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5013: 
+5014: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5015: 29 | #import "FFmpegOffload.h"
+5016: 30 | #import "MinisAppDirectories.h"
+5017: 31 | #import "NativeOffloadUtils.h"
+5022: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:40: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5023: 108 | 
+5024: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5025: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5026:     |                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5027:     |                                        |- note: insert '_Nullable' if the pointer may be null
+5028:     |                                        `- note: insert '_Nonnull' if the pointer should never be null
+5029: 111 |                                NSString *code, NSString *message);
+5040: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:56: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5041: 108 | 
+5042: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5043: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5044:     |                                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5045:     |                                                        |- note: insert '_Nullable' if the pointer may be null
+5046:     |                                                        `- note: insert '_Nonnull' if the pointer should never be null
+5047: 111 |                                NSString *code, NSString *message);
+5057: 
+5058: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:41: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5059: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5060: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5061: 111 |                                NSString *code, NSString *message);
+5062:     |                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5063:     |                                         |- note: insert '_Nullable' if the pointer may be null
+5064:     |                                         `- note: insert '_Nonnull' if the pointer should never be null
+5075: 
+5076: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:57: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5077: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5078: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5079: 111 |                                NSString *code, NSString *message);
+5080:     |                                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5081:     |                                                         |- note: insert '_Nullable' if the pointer may be null
+5082:     |                                                         `- note: insert '_Nonnull' if the pointer should never be null
+5094: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:14: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5095: 108 | 
+5096: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5097: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5098:     |              |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5099:     |              |- note: insert '_Nullable' if the pointer may be null
+5100:     |              `- note: insert '_Nonnull' if the pointer should never be null
+5101: 111 |                                NSString *code, NSString *message);
+5928:     |                                           `- note: insert '_Nonnull' if the pointer should never be null
+5929: 108 | 
+5930: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5931: 
+5932: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5933: 29 | #import "FFmpegOffload.h"
+5934: 30 | #import "MinisAppDirectories.h"
+5935: 31 | #import "NativeOffloadUtils.h"
+5946:     |                                                           `- note: insert '_Nonnull' if the pointer should never be null
+5947: 108 | 
+5948: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5949: 
+5950: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5951: 29 | #import "FFmpegOffload.h"
+5952: 30 | #import "MinisAppDirectories.h"
+5953: 31 | #import "NativeOffloadUtils.h"
+5964:     |                                                                    `- note: insert '_Nonnull' if the pointer should never be null
+5965: 108 | 
+5966: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5967: 
+5968: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5969: 29 | #import "FFmpegOffload.h"
+5970: 30 | #import "MinisAppDirectories.h"
+5971: 31 | #import "NativeOffloadUtils.h"
+5982:     |              `- note: insert '_Nonnull' if the pointer should never be null
+5983: 108 | 
+5984: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5985: 
+5986: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:9: note: in file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisApp-Bridging-Header.h:31:
+5987: 29 | #import "FFmpegOffload.h"
+5988: 30 | #import "MinisAppDirectories.h"
+5989: 31 | #import "NativeOffloadUtils.h"
+5994: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:40: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5995: 108 | 
+5996: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+5997: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+5998:     |                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+5999:     |                                        |- note: insert '_Nullable' if the pointer may be null
+6000:     |                                        `- note: insert '_Nonnull' if the pointer should never be null
+6001: 111 |                                NSString *code, NSString *message);
+6012: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:56: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6013: 108 | 
+6014: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6015: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6016:     |                                                        |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6017:     |                                                        |- note: insert '_Nullable' if the pointer may be null
+6018:     |                                                        `- note: insert '_Nonnull' if the pointer should never be null
+6019: 111 |                                NSString *code, NSString *message);
+6029: 
+6030: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:41: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6031: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6032: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6033: 111 |                                NSString *code, NSString *message);
+6034:     |                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6035:     |                                         |- note: insert '_Nullable' if the pointer may be null
+6036:     |                                         `- note: insert '_Nonnull' if the pointer should never be null
+6047: 
+6048: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:111:57: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6049: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6050: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6051: 111 |                                NSString *code, NSString *message);
+6052:     |                                                         |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6053:     |                                                         |- note: insert '_Nullable' if the pointer may be null
+6054:     |                                                         `- note: insert '_Nonnull' if the pointer should never be null
+6066: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:110:14: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6067: 108 | 
+6068: 109 | /// Build an error envelope: {ok:false, tool, action, error:{code,message}, timestamp}.
+6069: 110 | NSDictionary *noff_json_error(NSString *tool, NSString *action,
+6070:     |              |- warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified)
+6071:     |              |- note: insert '_Nullable' if the pointer may be null
+6072:     |              `- note: insert '_Nonnull' if the pointer should never be null
+6073: 111 |                                NSString *code, NSString *message);
+16498:   354 | HK_EXTERN HKCategoryTypeIdentifier const HKCategoryTypeIdentifierAudioExposureEvent API_DEPRECATED_WITH_REPLACEMENT("HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent", ios(13.0, 14.0), watchos(6.0, 7.0));
+16499:       |                                          ^
+16500: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/HealthKitOffload.m:3852:30: warning: 'dateOfBirthWithError:' is deprecated: first deprecated in iOS 10.0 [-Wdeprecated-declarations]
+16501:  3852 |         NSDate *dob = [store dateOfBirthWithError:&err];
+16502:       |                              ^~~~~~~~~~~~~~~~~~~~
+16503:       |                              dateOfBirthComponentsWithError
+16504: In module 'HealthKit' imported from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/HealthKitOffload.m:12:
+16505: /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/HealthKit.framework/Headers/HKHealthStore.h:223:1: note: 'dateOfBirthWithError:' has been explicitly marked deprecated here
+16506:   223 | - (nullable NSDate *)dateOfBirthWithError:(NSError **)error API_DEPRECATED_WITH_REPLACEMENT("dateOfBirthComponentsWithError:", ios(8.0, 10.0), watchos(2.0, 3.0));
+16507:       | ^
+16508: 57 warnings generated.
+16509: 
+16510: CompileC /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/IntermediateBuildFilesPath/Minis.build/Release-iphoneos/Minis.build/Objects-normal/arm64/DeviceOffload.o /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/DeviceOffload.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Minis' from project 'Minis')
+16511:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+28574: note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+28575: note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+28576: ** ARCHIVE SUCCEEDED **
+28577: 
+28578: 
+TAIL
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hant.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/zh-Hant.lproj/nlu.appintents/ed678ab2545c56b98d2ac3893b02698b.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ar.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/ar.lproj/nlu.appintents/301f3e04b8e8f5b9593bf6cc1874853e.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hu.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/hu.lproj/nlu.appintents/29e06cfda4c81bd19c3b2ed91c2a4e0e.version
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/es.lproj/nlu.appintents
+/Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/es.lproj/nlu.appintents/c6dc1d844302385ae50f45f0c37eae14.version
+
+
+Strip /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/Minis (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -D /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app/Minis
+
+SetOwnerAndGroup runner:staff /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /usr/sbin/chown -RH runner:staff /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+SetMode u+w,go-w,a+rX /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /bin/chmod -RH u+w,go-w,a+rX /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+Validate /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-validationUtility /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/Minis/InstallationBuildProductsLocation/Applications/Minis.app
+
+note: Run script build phase 'Generate Debug Skill' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+** ARCHIVE SUCCEEDED **
+
