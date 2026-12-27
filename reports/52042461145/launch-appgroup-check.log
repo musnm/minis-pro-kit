@@ -1,0 +1,2 @@
+PASS: actual launch getters keep a granted group and safely resolve private storage when it is nil; migration guarded
+This is a targeted storage regression check, not proof of device launch or of the reported crash cause.

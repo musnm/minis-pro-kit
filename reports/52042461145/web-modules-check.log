@@ -1,0 +1,3 @@
+PASS: actual relay settings view typechecks against the iOS SDK
+PASS: relay URL/pin validation and account-isolated policies
+PASS: relay behavior, proxy loopback config, browser wiring and JS syntax
