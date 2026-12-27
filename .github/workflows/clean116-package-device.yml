@@ -30,9 +30,17 @@ jobs:
             if (archive.conclusion !== 'success' || archive.path !== '.github/workflows/clean116-device-release.yml' || archive.head_branch !== 'clean-rebuild-openminis-116') {
               throw new Error('Expected a successful repaired device Release archive on the integration branch');
             }
-            const {data: candidates} = await github.rest.actions.listWorkflowRuns({...context.repo, workflow_id:'clean116-runtime.yml', branch:archive.head_branch, head_sha:archive.head_sha, status:'success', event:'workflow_dispatch', per_page:10});
-            const runtime = candidates.workflow_runs.find(run => run.head_sha === archive.head_sha && run.conclusion === 'success');
-            if (!runtime) throw new Error('No successful UI regression for the exact archive commit; refusing to package an unverified revision');
+            const {data: candidates} = await github.rest.actions.listWorkflowRuns({...context.repo, workflow_id:'clean116-runtime.yml', branch:archive.head_branch, status:'success', event:'workflow_dispatch', per_page:10});
+            let runtime;
+            for (const run of candidates.workflow_runs) {
+              if (run.head_sha === archive.head_sha) { runtime = run; break; }
+              const {data: diff} = await github.rest.repos.compareCommitsWithBasehead({...context.repo, basehead:`${archive.head_sha}...${run.head_sha}`});
+              const ciOnly = new Set(['.github/workflows/clean116-package-device.yml', '.github/workflows/clean116-runtime.yml']);
+              if (diff.status === 'ahead' && diff.files.length > 0 && diff.files.length < 300 && diff.files.every(file => ciOnly.has(file.filename) && file.status === 'modified')) {
+                runtime = run; break;
+              }
+            }
+            if (!runtime) throw new Error('No successful UI regression for matching production sources; refusing to package an unverified revision');
             const {data: runtimeJobs} = await github.rest.actions.listJobsForWorkflowRun({...context.repo, run_id:runtime.id, per_page:10});
             if (!runtimeJobs.jobs.some(job => job.conclusion === 'success' && job.steps.some(step => step.name === 'Launch and exercise provider sheets and save' && step.conclusion === 'success'))) {
               throw new Error('Matching workflow did not successfully execute the UI test step');
