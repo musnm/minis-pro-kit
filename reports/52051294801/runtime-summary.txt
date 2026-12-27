@@ -1,0 +1,315 @@
+FILE ffmpeg-simulator.log
+
+TAIL
+[0;34mℹ️  Found: libavcodec.60.31.102.dylib[0m
+[0;34mℹ️  Found: libavformat.60.16.100.dylib[0m
+[0;34mℹ️  Found: libavutil.58.29.100.dylib[0m
+[0;34mℹ️  Found: libavfilter.9.12.100.dylib[0m
+[0;34mℹ️  Found: libswresample.4.12.100.dylib[0m
+[0;34mℹ️  Found: libswscale.7.5.100.dylib[0m
+[0;34mℹ️  Creating libavcodec.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavcodec.framework: replacing existing signature
+[0;32m✅ libavcodec.framework created[0m
+[0;34mℹ️  Creating libavformat.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavformat.framework: replacing existing signature
+[0;32m✅ libavformat.framework created[0m
+[0;34mℹ️  Creating libavutil.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavutil.framework: replacing existing signature
+[0;32m✅ libavutil.framework created[0m
+[0;34mℹ️  Creating libavfilter.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavfilter.framework: replacing existing signature
+[0;32m✅ libavfilter.framework created[0m
+[0;34mℹ️  Creating libswresample.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswresample.framework: replacing existing signature
+[0;32m✅ libswresample.framework created[0m
+[0;34mℹ️  Creating libswscale.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswscale.framework: replacing existing signature
+[0;32m✅ libswscale.framework created[0m
+[0;34mℹ️  Creating umbrella FFmpeg.framework (with ffmpeg_main)...[0m
+[0;34mℹ️  Copying headers...[0m
+[0;34mℹ️  Code signing FFmpeg.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework: replacing existing signature
+[0;32m✅ All frameworks packaged[0m
+[0;34mℹ️  Packaging .xcframework bundles...[0m
+[0;32m✅ FFmpeg.xcframework (1 platform(s))[0m
+[0;32m✅ libavcodec.xcframework (1 platform(s))[0m
+[0;32m✅ libavformat.xcframework (1 platform(s))[0m
+[0;32m✅ libavutil.xcframework (1 platform(s))[0m
+[0;32m✅ libavfilter.xcframework (1 platform(s))[0m
+[0;32m✅ libswresample.xcframework (1 platform(s))[0m
+[0;32m✅ libswscale.xcframework (1 platform(s))[0m
+
+============================================================
+[0;32m🎉 FFmpeg 6.1.2 iOS Framework Build Complete![0m
+============================================================
+
+Umbrella: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework
+-rwxr-xr-x  1 runner  staff   302K Dec 27 03:50 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg
+
+Individual frameworks:
+  [0;32m✅[0m libavcodec.framework  7.5M
+  [0;32m✅[0m libavformat.framework  1.8M
+  [0;32m✅[0m libavutil.framework  513K
+  [0;32m✅[0m libavfilter.framework  2.3M
+  [0;32m✅[0m libswresample.framework  119K
+  [0;32m✅[0m libswscale.framework  329K
+
+Architecture:
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg: Mach-O 64-bit dynamically linked shared library arm64
+
+[0;32m✅ ffmpeg_main symbol found[0m
+
+============================================================
+
+
+FILE ish-simulator.log
+
+TAIL
+ 2609 |     {(syscall_t) sys_sendmsg, 3},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+../fs/sock.c:2610:6: warning: cast from 'int_t (*)(fd_t, addr_t, int_t)' (aka 'int (*)(int, unsigned long long, int)') to 'syscall_t' (aka 'long long (*)(unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+ 2610 |     {(syscall_t) sys_recvmsg, 3},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+../fs/sock.c:2613:6: warning: cast from 'int_t (*)(fd_t, addr_t, uint_t, int_t)' (aka 'int (*)(int, unsigned long long, unsigned int, int)') to 'syscall_t' (aka 'long long (*)(unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+ 2613 |     {(syscall_t) sys_sendmmsg, 4},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~
+19 warnings generated.
+[85/97] Compiling C object libish.a.p/kernel_epoll.c.o
+[86/97] Compiling C object libish.a.p/util_fifo.c.o
+[87/97] Compiling C object libish.a.p/util_timer.c.o
+[88/97] Compiling C object libish.a.p/fs_xnet.c.o
+[89/97] Compiling C object libish.a.p/util_verbosetrace.c.o
+[90/97] Compiling C object libish.a.p/fs_poll.c.o
+[91/97] Compiling C object libish.a.p/util_signpost.c.o
+[92/97] Compiling C object libish.a.p/util_fchdir.c.o
+[93/97] Compiling C object libish.a.p/util_sync.c.o
+[94/97] Compiling C object libish.a.p/platform_darwin.c.o
+[95/97] Linking static target libfakefs.a
+[96/97] Linking static target libish_emu.a
+[97/97] Linking static target libish.a
+[0;34mℹ️  Building VDSO...[0m
+ninja: Entering directory `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-ios-sim'
+ninja: no work to do.
+[0;32m✅ iSH libraries built successfully[0m
+[0;34mℹ️  Copying iphonesimulator libraries to /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator...[0m
+[0;34mℹ️  Copying output files...[0m
+[0;32m✅ VDSO copied[0m
+[0;34mℹ️  Copying header files...[0m
+[0;32m✅ RootfsPatch.bundle copied[0m
+[0;32m✅ Output files copied[0m
+[0;34mℹ️  Creating umbrella header...[0m
+[0;32m✅ Umbrella header created[0m
+ℹ️  no AOT images in /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/aot, building an empty libish_aot.a
+✅ /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_aot.a (4.0K, 0 image(s))
+
+============================================================
+[0;32m🎉 iSH-ARM64 Build Complete![0m
+============================================================
+
+Libraries:
+  (none)
+Simulator libraries:
+-rw-r--r--  1 runner  staff    23K Dec 27 03:50 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libfakefs.a
+-rw-r--r--  1 runner  staff   720B Dec 27 03:50 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_aot.a
+-rw-r--r--  1 runner  staff   535K Dec 27 03:50 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_emu.a
+-rw-r--r--  1 runner  staff   672K Dec 27 03:50 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish.a
+
+Headers:   /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/include/ish/
+Resources: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/
+
+To integrate with Xcode:
+  1. Add libs/*.a to 'Link Binary With Libraries'
+  2. Add include/ to 'Header Search Paths'
+  3. Add resources/ to 'Copy Bundle Resources'
+  4. Link with: libsqlite3.tbd
+
+============================================================
+
+
+FILE lame-simulator.log
+
+TAIL
+Making install in Dll
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in doc
+Making install in html
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+ /usr/bin/install -c -m 644 about.html abr.html cbr.html contact.html contributors.html detailed.html history.html index.html introduction.html links.html list.html ms_stereo.html usage.html vbr.html '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+Making install in man
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+ /usr/bin/install -c -m 644 lame.1 '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in include
+make[2]: Nothing to be done for `install-exec-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+ /usr/bin/install -c -m 644 lame.h '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+Making install in misc
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in dshow
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in ACM
+Making install in ADbg
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in ddk
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in tinyxml
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in mac
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in macosx
+Making install in English.lproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in LAME.xcodeproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vc_solution
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+[0;32m✅ LAME 3.100 built successfully[0m
+
+  Static library: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+  Headers:        /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame/lame.h
+
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a: current ar archive random library
+
+
+FILE prepare.log
+
+TAIL
+PASS: official iOS 16 startup restored; device probe and App Group nil guard retained
+Runtime launch validation is still required.
+Submodule 'deps/ish' (https://github.com/OpenMinis/ish-arm64.git) registered for path 'deps/ish'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish'...
+Submodule path 'deps/ish': checked out '8a61cd5d3a6e226d6a56cfd556123b8658225f69'
+Submodule 'libapps' (https://github.com/ish-app/libapps) registered for path 'deps/ish/deps/libapps'
+Submodule 'deps/libarchive' (https://github.com/libarchive/libarchive) registered for path 'deps/ish/deps/libarchive'
+Submodule 'deps/linux' (https://github.com/ish-app/linux) registered for path 'deps/ish/deps/linux'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libapps'...
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libarchive'...
+Skipping submodule 'deps/ish/deps/linux'
+Submodule path 'deps/ish/deps/libapps': checked out 'b8cacae35e5b11d64bb736a053921c16ca7faf9e'
+From https://github.com/libarchive/libarchive
+ * branch            fc6563f5130d8a7ee1fc27c0e55baef35119f26c -> FETCH_HEAD
+Submodule path 'deps/ish/deps/libarchive': checked out 'fc6563f5130d8a7ee1fc27c0e55baef35119f26c'
+Prepared actual merged app for isolated Simulator runtime check
+
+
+FILE runtime-build.log
+983:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+984:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+985: '-std=gnu17' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/_temp/RuntimeDerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DISH_INTERNAL=1' '-DGUEST_ARM64=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -g '-fvisibility=hidden' '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-generated-files.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-own-target-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-all-non-framework-target-headers.hmap -ivfsoverlay /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis-4b13e5395affc447ca54c2ff40d82d3a-VFS-iphonesimulator/all-product-headers.yaml -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-project-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/src/include -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/extensions/include -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/includ
+986: 
+987: WriteAuxiliaryFile /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp (in target 'Minis' from project 'Minis')
+988:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+989:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp
+990: '-std=gnu++20' -fobjc-arc -fobjc-weak -fmodules -fno-cxx-modules -gmodules '-fmodules-cache-path=/Users/runner/work/_temp/RuntimeDerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DISH_INTERNAL=1' '-DGUEST_ARM64=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -g '-fvisibility=hidden' -fvisibility-inlines-hidden '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-generated-files.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-own-target-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-all-non-framework-target-headers.hmap -ivfsoverlay /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis-4b13e5395affc447ca54c2ff40d82d3a-VFS-iphonesimulator/all-product-headers.yaml -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-project-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/src/include -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/extensions/include -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/RealTim
+991: 
+992: WriteAuxiliaryFile /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/Minis_const_extract_protocols.json (in target 'Minis' from project 'Minis')
+993:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+994:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/Minis_const_extract_protocols.json
+995: 
+4720:     export ENABLE_HEADER_DEPENDENCIES\=YES
+4721:     export ENABLE_INCOMING_NETWORK_CONNECTIONS\=NO
+4722:     export ENABLE_NS_ASSERTIONS\=NO
+4723:     export ENABLE_ON_DEMAND_RESOURCES\=YES
+4724:     export ENABLE_OUTGOING_NETWORK_CONNECTIONS\=NO
+4725:     export ENABLE_POINTER_AUTHENTICATION\=NO
+4726:     export ENABLE_PREVIEWS\=NO
+4727:     export ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\=NO
+5332:     export ENABLE_HEADER_DEPENDENCIES\=YES
+5333:     export ENABLE_INCOMING_NETWORK_CONNECTIONS\=NO
+5334:     export ENABLE_NS_ASSERTIONS\=NO
+5335:     export ENABLE_ON_DEMAND_RESOURCES\=YES
+5336:     export ENABLE_OUTGOING_NETWORK_CONNECTIONS\=NO
+5337:     export ENABLE_POINTER_AUTHENTICATION\=NO
+5338:     export ENABLE_PREVIEWS\=NO
+5339:     export ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\=NO
+TAIL
+      |                                      ^
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:222:38: note: insert '_Nullable' if the block pointer may be null
+  222 | void noff_open_url(NSURL *url, void (^completion)(BOOL opened));
+      |                                      ^
+      |                                        _Nullable 
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:222:38: note: insert '_Nonnull' if the block pointer should never be null
+  222 | void noff_open_url(NSURL *url, void (^completion)(BOOL opened));
+      |                                      ^
+      |                                        _Nonnull 
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:227:43: warning: pointer is missing a nullability type specifier (_Nonnull, _Nullable, or _Null_unspecified) [-Wnullability-completeness]
+  227 | void noff_register_unavailable(const char *guest_name, const char *_Nullable stub_path);
+      |                                           ^
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:227:43: note: insert '_Nullable' if the pointer may be null
+  227 | void noff_register_unavailable(const char *guest_name, const char *_Nullable stub_path);
+      |                                           ^
+      |                                             _Nullable 
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/NativeOffloadUtils.h:227:43: note: insert '_Nonnull' if the pointer should never be null
+  227 | void noff_register_unavailable(const char *guest_name, const char *_Nullable stub_path);
+      |                                           ^
+      |                                             _Nonnull 
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/AlarmOffload.m:156:10: warning: 'AlarmOffloadBridge' is only available on iOS 26.0 or newer [-Wunguarded-availability-new]
+  156 |         [AlarmOffloadBridge requestAuthorizationWithCompletion:^(BOOL granted, NSError *error) {
+      |          ^~~~~~~~~~~~~~~~~~
+In file included from /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/AlarmOffload.m:21:
+/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/DerivedSources/Minis-Swift.h:420:12: note: 'AlarmOffloadBridge' has been marked as being introduced in iOS 26.0 here, but the deployment target is iOS 16.0.0
+  420 | @interface AlarmOffloadBridge : NSObject
+      |            ^
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/NativeOffloads/AlarmOffload.m:156:10: note: enclose 'AlarmOffloadBridge' in an @available check to silence this warning
+  156 |         [AlarmOffloadBridge requestAuthorizationWithCompletion:^(BOOL granted, NSError *error) {
+      |          ^~~~~~~~~~~~~~~~~~
+  157 |             authorized = granted;
+  158 |             authError = error;
+  159 |             dispatch_semaphore_signal(sem);
+  160 |         }];
+      |            
+55 warnings generated.
+
+SwiftDriverJobDiscovery normal arm64 Compiling MemoryWriteRevoker.swift, ChatInputBar.swift, TextFadeAnimator.swift, AudioPlayback.swift, VideoPlayer.swift, ImagePreview.swift, AudioPreview.swift, MessageImageGallery.swift, MinisShareSheet.swift, LazyLongTextView.swift, PrintHelper.swift, PaginatedMarkdownView.swift, WebPreviewSheet.swift, ChatAccessibilityAnnouncer.swift, WebLoadError.swift, ToolLiveSheet.swift, AlwaysOnOverlay.swift, MessageListInfrastructure.swift, ToolFoldPlanner.swift, SessionDataSimulator.swift, MessageListTestView.swift, MessageListLayout.swift, SessionEntity.swift, ListSessionsIntent.swift, SaveEnvVarIntent.swift (in target 'Minis' from project 'Minis')
+
+SwiftDriver\ Compilation Minis normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Minis -Onone @/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/Minis.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/_temp/RuntimeDerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -index-store-path /Users/runner/work/_temp/RuntimeDerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator -F /Users/runner/w
+
+Ld /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/Minis.app/Minis.debug.dylib normal (in target 'Minis' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++ -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -Os -L/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -L/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator -L/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator -F/Users/runner/work/minis-pro-kit/minis-pro-kit/app/build/frameworks -F/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks -filelist /Users/runner/work/_temp/RuntimeDerivedData/
+ld: -stack_size option can only be used when linking a main executable
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Minis.xcodeproj: Minis: clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Generate Debug Skill' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	Ld /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/Minis.app/Minis.debug.dylib normal (in target 'Minis' from project 'Minis')
+	Building project Minis for testing with scheme MinisLaunchCheck
+(2 failures)
+
+
+FILE runtime-check-inputs.json
+
+TAIL
+{
+  "official": "91901db77349579890c2449d607a19e93caf5274",
+  "source_run": "52042461145",
+  "source_sha256": "06a84de7dbdb26a31845c664a9b9a1c568a9061e58e315afa371e2d4c2c614ea",
+  "scope": "actual merged app; Simulator launch and provider-sheet lifecycle",
+  "device_validation": "not-run"
+}
