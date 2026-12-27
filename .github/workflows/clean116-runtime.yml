@@ -82,8 +82,13 @@ jobs:
           bash deps/build_lame.sh --simulator 2>&1 | tee ../reports/lame-simulator.log
           bash deps/build_ffmpeg.sh --simulator 2>&1 | tee ../reports/ffmpeg-simulator.log
           bash deps/build_ish.sh release --simulator 2>&1 | tee ../reports/ish-simulator.log
-      - name: Launch and exercise provider sheets
-        timeout-minutes: 60
+      - name: Build application and UI test for Simulator
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -only-testing:MinisUITests/ProviderLaunchUITests -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-build.log
+      - name: Boot disposable Simulator
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           python3 - <<'PY' 2>&1 | tee reports/simulator-boot.log
@@ -96,12 +101,15 @@ jobs:
           device_type=next(row['identifier'] for row in types if row['name']==template['name'])
           udid=subprocess.check_output(['xcrun','simctl','create','OpenMinis-Launch-Check',device_type,runtime],text=True).strip()
           with open(os.environ['GITHUB_ENV'],'a') as output: output.write('SIMULATOR_UDID='+udid+'\n')
-          with open('reports/simulator.json','w') as output: json.dump({'runtime':runtime,'udid':udid,'device_validation':'not-run'},output,indent=2)
+          with open('reports/simulator.json','w') as output: json.dump({'runtime':runtime,'udid':udid,'optimization':'Onone','device_validation':'not-run'},output,indent=2)
           subprocess.run(['xcrun','simctl','boot',udid],check=True)
           subprocess.run(['xcrun','simctl','bootstatus',udid,'-b'],check=True,timeout=600)
           PY
-          source "$GITHUB_ENV"
-          xcodebuild test -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -resultBundlePath reports/provider-launch.xcresult -only-testing:MinisUITests/ProviderLaunchUITests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-xcodebuild.log
+      - name: Launch and exercise provider sheets and save
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -derivedDataPath "$RUNNER_TEMP/RuntimeDerivedData" -resultBundlePath reports/provider-launch.xcresult -only-testing:MinisUITests/ProviderLaunchUITests -parallel-testing-enabled NO -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee reports/runtime-xcodebuild.log
       - name: Capture runtime diagnostics
         if: always()
         run: |
@@ -120,19 +128,19 @@ jobs:
           script: |
             const fs = require('fs');
             const path = require('path');
-            let chunks = [];
+            const chunks = [];
             for (const name of fs.readdirSync('reports').sort()) {
               const file = path.join('reports', name);
               if (!fs.statSync(file).isFile() || !/\.(log|json)$/.test(name)) continue;
               const lines = fs.readFileSync(file, 'utf8').split('\n');
               const errors = new Set();
               lines.forEach((line, i) => {
-                if (/error:|fatal error:|Traceback|TimeoutExpired|TEST FAILED|Test Case .*failed|Assertion|failed to/i.test(line)) {
+                if (/^.*(?:\.swift|\.m|\.mm|\.c|\.h):[0-9]+:[0-9]+: error:|^error:|fatal error:|Traceback|TimeoutExpired|TEST FAILED|Test Case .*failed|Assertion|failed to/i.test(line)) {
                   for (let j=Math.max(0,i-2);j<Math.min(lines.length,i+6);j++) errors.add(j);
                 }
               });
-              const context = [...errors].sort((a,b)=>a-b).map(i => `${i+1}: ${lines[i]}`).slice(-220).join('\n');
-              chunks.push(`FILE ${name}\n${context}\nTAIL\n${lines.slice(-70).join('\n')}`);
+              const detail = [...errors].sort((a,b)=>a-b).map(i => `${i+1}: ${lines[i].slice(0,1500)}`).slice(-160).join('\n');
+              chunks.push(`FILE ${name}\n${detail}\nTAIL\n${lines.slice(-60).map(l=>l.slice(0,1500)).join('\n')}`);
             }
             const file = `reports/${context.runId}/runtime-summary.txt`;
             const args = {...context.repo, path:file, branch:context.ref.replace('refs/heads/','')};
