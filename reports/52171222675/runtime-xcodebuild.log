@@ -1,0 +1,1131 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project app/src/ios/Minis.xcodeproj -scheme MinisLaunchCheck -configuration Release -destination "platform=iOS Simulator,id=C0EE197C-4872-45D2-A30B-ADA9CE839A9F" -derivedDataPath /Users/runner/work/_temp/RuntimeDerivedData -resultBundlePath reports/provider-launch.xcresult "-only-testing:MinisUITests/ProviderLaunchUITests" -parallel-testing-enabled NO -enableCodeCoverage NO SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    ENABLE_DEBUG_DYLIB = NO
+    SWIFT_COMPILATION_MODE = incremental
+    SWIFT_OPTIMIZATION_LEVEL = -Onone
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  SwiftMath: https://github.com/mgriebling/SwiftMath @ 1.8.1
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 5.4.0
+  swift-nio-transport-services: https://github.com/apple/swift-nio-transport-services.git @ 1.28.1
+  swift-http-types: https://github.com/apple/swift-http-types.git @ 1.9.0
+  swift-algorithms: https://github.com/apple/swift-algorithms.git @ 1.2.1
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  swift-atomics: https://github.com/apple/swift-atomics.git @ 1.3.1
+  swift-nio-ssl: https://github.com/apple/swift-nio-ssl.git @ 2.39.1
+  swift-configuration: https://github.com/apple/swift-configuration.git @ 1.6.0
+  swift-log: https://github.com/apple/swift-log.git @ 1.18.0
+  swift-distributed-tracing: https://github.com/apple/swift-distributed-tracing.git @ 1.8.0
+  async-http-client: https://github.com/swift-server/async-http-client.git @ 1.37.1
+  swift-nio-http2: https://github.com/apple/swift-nio-http2.git @ 1.47.0
+  swift-certificates: https://github.com/apple/swift-certificates.git @ 1.23.1
+  swift-numerics: https://github.com/apple/swift-numerics.git @ 1.1.1
+  swift-async-algorithms: https://github.com/apple/swift-async-algorithms.git @ 1.1.7
+  swift-nio: https://github.com/apple/swift-nio.git @ 2.106.1
+  swift-collections: https://github.com/apple/swift-collections @ 1.7.8
+  RealTimeCutVADLibrary: https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git @ 1.0.14
+  swift-http-structured-headers: https://github.com/apple/swift-http-structured-headers.git @ 1.7.1
+  swift-nio-extras: https://github.com/apple/swift-nio-extras.git @ 1.35.6
+  swift-service-lifecycle: https://github.com/swift-server/swift-service-lifecycle @ 2.13.0
+  swift-service-context: https://github.com/apple/swift-service-context.git @ 1.5.1
+  swift-system: https://github.com/apple/swift-system @ 1.9.1
+  SwiftAnthropic: https://github.com/jamesrochabrun/SwiftAnthropic @ 2.2.0
+  cmark-gfm: https://github.com/swiftlang/swift-cmark @ 0.9.0
+
+Writing result bundle at path:
+	/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/provider-launch.xcresult
+
+2026-12-27 21:49:56.699543+0000 MinisUITests-Runner[64871:150931] [Default] Running tests...
+Test Suite 'Selected tests' started at 2026-12-27 21:50:25.744.
+Test Suite 'MinisUITests.xctest' started at 2026-12-27 21:50:25.746.
+Test Suite 'ProviderLaunchUITests' started at 2026-12-27 21:50:25.747.
+Test Case '-[MinisUITests.ProviderLaunchUITests testLaunchAndProviderPresentationLifecycle]' started.
+    t =     0.00s Start Test at 2026-12-27 21:50:25.748
+    t =     1.33s Set Up
+    t =     1.34s Open com.openminis.app
+    t =     1.34s     Launch com.openminis.app
+    t =    16.15s         Setting up automation session
+    t =    19.18s         Wait for com.openminis.app to idle
+    t =    25.72s Waiting 30.0s for Button (First Match) to exist
+    t =    26.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    26.79s         Checking existence of `Button (First Match)`
+    t =    29.04s Tap Button (First Match)
+    t =    29.04s     Wait for com.openminis.app to idle
+    t =    29.04s     Find the Button (First Match)
+    t =    29.45s     Check for interrupting elements affecting "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    29.75s     Synthesize event
+    t =    30.36s     Wait for com.openminis.app to idle
+    t =    31.48s Waiting 10.0s for "AI Data Sharing Notice" StaticText to exist
+    t =    32.53s     Checking `Expect predicate `existsNoRetry == 1` for object "AI Data Sharing Notice" StaticText`
+    t =    32.54s         Checking existence of `"AI Data Sharing Notice" StaticText`
+    t =    34.49s Checking `Expect predicate `BLOCKPREDICATE(0x600000d06a90)` for object Target Application 'com.openminis.app'`
+    t =    34.49s     Get all elements bound by index for: Elements matching predicate '"Cancel" IN identifiers'
+    t =    35.10s     Find the "Cancel" Button
+    t =    35.62s     Find the "Cancel" Button
+    t =    36.25s Get all elements bound by index for: Elements matching predicate '"Cancel" IN identifiers'
+    t =    36.67s Find the "Cancel" Button
+    t =    37.10s Find the "Cancel" Button
+    t =    37.55s Tap "Cancel" Button
+    t =    37.55s     Wait for com.openminis.app to idle
+    t =    37.56s     Find the "Cancel" Button
+    t =    37.84s     Check for interrupting elements affecting "Cancel" Button
+    t =    38.14s     Synthesize event
+    t =    38.50s     Wait for com.openminis.app to idle
+    t =    38.96s Waiting 10.0s for "1, Add a Provider, Configure an API key or sign in with OAuth" Button to exist
+    t =    40.03s     Checking `Expect predicate `existsNoRetry == 1` for object "1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    40.03s         Checking existence of `"1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    40.49s Tap "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    40.49s     Wait for com.openminis.app to idle
+    t =    40.51s     Find the "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    40.82s     Check for interrupting elements affecting "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    41.14s     Synthesize event
+    t =    41.51s     Wait for com.openminis.app to idle
+    t =    41.77s Waiting 10.0s for "AI Data Sharing Notice" StaticText to exist
+    t =    42.85s     Checking `Expect predicate `existsNoRetry == 1` for object "AI Data Sharing Notice" StaticText`
+    t =    42.85s         Checking existence of `"AI Data Sharing Notice" StaticText`
+    t =    43.37s Waiting 5.0s for "I Understand & Agree" Button to exist
+    t =    44.41s     Checking `Expect predicate `existsNoRetry == 1` for object "I Understand & Agree" Button`
+    t =    44.41s         Checking existence of `"I Understand & Agree" Button`
+    t =    44.83s Tap "I Understand & Agree" Button
+    t =    44.83s     Wait for com.openminis.app to idle
+    t =    44.83s     Find the "I Understand & Agree" Button
+    t =    45.18s     Check for interrupting elements affecting "I Understand & Agree" Button
+    t =    45.39s     Synthesize event
+    t =    45.71s     Wait for com.openminis.app to idle
+    t =    45.80s Waiting 10.0s for "Add Provider" NavigationBar to exist
+    t =    46.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Provider" NavigationBar`
+    t =    46.87s         Checking existence of `"Add Provider" NavigationBar`
+    t =    47.23s Waiting 5.0s for "AI Data Sharing Notice" StaticText to not exist
+    t =    48.26s     Checking `Expect predicate `existsNoRetry == 0` for object "AI Data Sharing Notice" StaticText`
+    t =    48.27s         Checking existence of `"AI Data Sharing Notice" StaticText`
+    t =    48.63s Waiting 5.0s for Button (First Match) to exist
+    t =    49.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.67s         Checking existence of `Button (First Match)`
+    t =    50.31s Tap Button (First Match)
+    t =    50.31s     Wait for com.openminis.app to idle
+    t =    50.31s     Find the Button (First Match)
+    t =    50.72s     Check for interrupting elements affecting "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button
+    t =    50.92s     Synthesize event
+    t =    51.26s     Wait for com.openminis.app to idle
+    t =    51.72s Waiting 5.0s for "Back" Button to exist
+    t =    52.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Back" Button`
+    t =    52.75s         Checking existence of `"Back" Button`
+    t =    53.02s Tap "Back" Button
+    t =    53.02s     Wait for com.openminis.app to idle
+    t =    53.02s     Find the "Back" Button
+    t =    53.27s     Check for interrupting elements affecting "Back" Button
+    t =    53.50s     Synthesize event
+    t =    53.84s     Wait for com.openminis.app to idle
+    t =    54.93s Waiting 5.0s for "Add Provider" NavigationBar to exist
+    t =    56.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Provider" NavigationBar`
+    t =    56.00s         Checking existence of `"Add Provider" NavigationBar`
+    t =    56.50s Tap "Cancel" Button
+    t =    56.50s     Wait for com.openminis.app to idle
+    t =    56.51s     Find the "Cancel" Button
+    t =    56.86s     Check for interrupting elements affecting "Cancel" Button
+    t =    57.11s     Synthesize event
+    t =    57.48s     Wait for com.openminis.app to idle
+    t =    58.11s Waiting 10.0s for "1, Add a Provider, Configure an API key or sign in with OAuth" Button to exist
+    t =    59.12s     Checking `Expect predicate `existsNoRetry == 1` for object "1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    59.12s         Checking existence of `"1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    59.49s Tap "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    59.49s     Wait for com.openminis.app to idle
+    t =    59.50s     Find the "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    59.59s     Check for interrupting elements affecting "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    59.67s     Synthesize event
+    t =    59.99s     Wait for com.openminis.app to idle
+    t =    60.29s Waiting 10.0s for "Add Provider" NavigationBar to exist
+    t =    61.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Provider" NavigationBar`
+    t =    61.30s         Checking existence of `"Add Provider" NavigationBar`
+    t =    61.71s Checking existence of `"AI Data Sharing Notice" StaticText`
+    t =    61.97s Tap "Cancel" Button
+    t =    61.97s     Wait for com.openminis.app to idle
+    t =    61.98s     Find the "Cancel" Button
+    t =    62.26s     Check for interrupting elements affecting "Cancel" Button
+    t =    62.43s     Synthesize event
+    t =    62.74s     Wait for com.openminis.app to idle
+    t =    63.49s Waiting 10.0s for "1, Add a Provider, Configure an API key or sign in with OAuth" Button to exist
+    t =    64.52s     Checking `Expect predicate `existsNoRetry == 1` for object "1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    64.52s         Checking existence of `"1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    64.66s Tap "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    64.66s     Wait for com.openminis.app to idle
+    t =    64.67s     Find the "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    64.93s     Check for interrupting elements affecting "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    65.03s     Synthesize event
+    t =    65.34s     Wait for com.openminis.app to idle
+    t =    65.52s Waiting 10.0s for "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button to exist
+    t =    66.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button`
+    t =    66.54s         Checking existence of `"Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button`
+    t =    66.99s Tap "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button
+    t =    66.99s     Wait for com.openminis.app to idle
+    t =    66.99s     Find the "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button
+    t =    67.47s     Check for interrupting elements affecting "Anthropic / Compatible API, Works with Claude and Anthropic-protocol-compatible services" Button
+    t =    67.91s     Synthesize event
+    t =    68.25s     Wait for com.openminis.app to idle
+    t =    68.63s Waiting 5.0s for Button (First Match) to exist
+    t =    69.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    69.67s         Checking existence of `Button (First Match)`
+    t =    70.21s Tap Button (First Match)
+    t =    70.21s     Wait for com.openminis.app to idle
+    t =    70.22s     Find the Button (First Match)
+    t =    70.60s     Check for interrupting elements affecting "API Key, Use an API key from your Anthropic account" Button
+    t =    71.07s     Synthesize event
+    t =    71.54s     Wait for com.openminis.app to idle
+    t =    72.03s Waiting 5.0s for "Provider label" TextField to exist
+    t =    73.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Provider label" TextField`
+    t =    73.05s         Checking existence of `"Provider label" TextField`
+    t =    73.47s Find the "https://api.anthropic.com" TextField
+    t =    73.76s Find the "https://api.anthropic.com" TextField
+    t =    73.98s Tap "https://api.anthropic.com" TextField
+    t =    73.98s     Wait for com.openminis.app to idle
+    t =    73.99s     Find the "https://api.anthropic.com" TextField
+    t =    74.33s     Check for interrupting elements affecting "https://api.anthropic.com" TextField
+    t =    74.53s     Synthesize event
+    t =    74.84s     Wait for com.openminis.app to idle
+    t =    78.55s Type 'http://127.0.0.1:9
+' into "https://api.anthropic.com" TextField
+    t =    78.55s     Wait for com.openminis.app to idle
+    t =    79.37s     Find the "https://api.anthropic.com" TextField
+    t =    79.88s     Check for interrupting elements affecting "https://api.anthropic.com" TextField
+    t =    80.11s     Synthesize event
+    t =    80.65s     Wait for com.openminis.app to idle
+    t =    81.31s Find the "Add Provider" Button
+    t =    81.88s Find the "Add Provider" Button
+    t =    82.22s Find the "Add Provider" Button
+    t =    82.47s Tap "Add Provider" Button
+    t =    82.47s     Wait for com.openminis.app to idle
+    t =    82.47s     Find the "Add Provider" Button
+    t =    82.80s     Check for interrupting elements affecting "Add Provider" Button
+    t =    83.12s     Synthesize event
+    t =    83.44s     Wait for com.openminis.app to idle
+    t =    83.82s Waiting 10.0s for "Add Provider" NavigationBar to not exist
+    t =    84.83s     Checking `Expect predicate `existsNoRetry == 0` for object "Add Provider" NavigationBar`
+    t =    84.83s         Checking existence of `"Add Provider" NavigationBar`
+    t =    84.97s Waiting 10.0s for "1, Add a Provider, Configure an API key or sign in with OAuth" Button to exist
+    t =    86.00s     Checking `Expect predicate `existsNoRetry == 1` for object "1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    86.00s         Checking existence of `"1, Add a Provider, Configure an API key or sign in with OAuth" Button`
+    t =    86.13s Find the "1, Add a Provider, Configure an API key or sign in with OAuth" Button
+    t =    86.27s Terminate com.openminis.app:65567
+    t =    87.36s Open com.openminis.app
+    t =    87.36s     Launch com.openminis.app
+    t =    90.60s         Setting up automation session
+    t =    93.68s         Wait for com.openminis.app to idle
+    t =    98.41s Waiting 30.0s for Button to exist
+    t =    99.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button`
+    t =    99.49s         Checking existence of `Button`
+    t =    99.74s Find the Button
+    t =    99.85s Tear Down
+Test Case '-[MinisUITests.ProviderLaunchUITests testLaunchAndProviderPresentationLifecycle]' passed (100.416 seconds).
+Test Case '-[MinisUITests.ProviderLaunchUITests testNativeSettingsDestinations]' started.
+    t =     0.00s Start Test at 2026-12-27 21:52:06.166
+    t =     0.09s Set Up
+    t =     0.10s Open com.openminis.app
+    t =     0.10s     Launch com.openminis.app
+    t =     0.10s         Terminate com.openminis.app:67130
+    t =     2.59s         Setting up automation session
+    t =     5.07s         Wait for com.openminis.app to idle
+    t =    10.03s Waiting 30.0s for "Settings" Button to exist
+    t =    11.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    11.07s         Checking existence of `"Settings" Button`
+    t =    11.78s Tap "Settings" Button
+    t =    11.78s     Wait for com.openminis.app to idle
+    t =    11.79s     Find the "Settings" Button
+    t =    12.03s     Check for interrupting elements affecting "Settings" Button
+    t =    12.25s     Synthesize event
+    t =    12.63s     Wait for com.openminis.app to idle
+    t =    14.30s Waiting 10.0s for "Settings" NavigationBar to exist
+    t =    15.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    15.30s         Checking existence of `"Settings" NavigationBar`
+    t =    15.71s Checking existence of `"扩展功能" StaticText`
+    t =    16.00s Find the Button (First Match)
+    t =    16.69s Find the "settings.row.tools" Button
+    t =    17.55s Tap "settings.row.tools" Button
+    t =    17.55s     Wait for com.openminis.app to idle
+    t =    17.56s     Find the "settings.row.tools" Button
+    t =    18.16s     Check for interrupting elements affecting "settings.row.tools" Button
+    t =    18.30s     Synthesize event
+    t =    18.61s     Wait for com.openminis.app to idle
+    t =    19.37s Waiting 10.0s for "Agent Tools" NavigationBar to exist
+    t =    20.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Agent Tools" NavigationBar`
+    t =    20.42s         Checking existence of `"Agent Tools" NavigationBar`
+    t =    20.89s Checking existence of `"Commands run inside the app's own Linux environment. Nothing outside /var/minis is reachable." StaticText`
+    t =    21.18s Find the Button (First Match)
+    t =    21.51s Find the "终端设置" Button
+    t =    21.84s Tap "终端设置" Button
+    t =    21.84s     Wait for com.openminis.app to idle
+    t =    21.85s     Find the "终端设置" Button
+    t =    22.14s     Check for interrupting elements affecting "终端设置" Button
+    t =    22.35s     Synthesize event
+    t =    22.66s     Wait for com.openminis.app to idle
+    t =    23.26s Waiting 10.0s for "终端" NavigationBar to exist
+    t =    24.32s     Checking `Expect predicate `existsNoRetry == 1` for object "终端" NavigationBar`
+    t =    24.32s         Checking existence of `"终端" NavigationBar`
+    t =    24.78s Tap Button (First Match)
+    t =    24.78s     Wait for com.openminis.app to idle
+    t =    24.79s     Find the Button (First Match)
+    t =    24.87s     Check for interrupting elements affecting "Settings" Button
+    t =    25.11s     Synthesize event
+    t =    25.17s         Scroll element to visible
+    t =    25.19s         Find the "Settings" Button
+    t =    25.34s         Computed hit point {-1, -1} after scrolling to visible
+    t =    25.67s     Wait for com.openminis.app to idle
+    t =    26.05s Find the Button (First Match)
+    t =    26.84s Find the "Mount External Folders" Button
+    t =    27.21s Tap "Mount External Folders" Button
+    t =    27.21s     Wait for com.openminis.app to idle
+    t =    27.21s     Find the "Mount External Folders" Button
+    t =    27.53s     Check for interrupting elements affecting "Mount External Folders" Button
+    t =    27.69s     Synthesize event
+    t =    28.00s     Wait for com.openminis.app to idle
+    t =    28.21s Waiting 10.0s for "Mount External Folders" NavigationBar to exist
+    t =    29.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Mount External Folders" NavigationBar`
+    t =    29.26s         Checking existence of `"Mount External Folders" NavigationBar`
+    t =    29.65s Find the Button (First Match)
+    t =    29.95s Find the "宿主访问" Button
+    t =    30.28s Tap "宿主访问" Button
+    t =    30.28s     Wait for com.openminis.app to idle
+    t =    30.29s     Find the "宿主访问" Button
+    t =    30.59s     Check for interrupting elements affecting "宿主访问" Button
+    t =    30.74s     Synthesize event
+    t =    31.04s     Wait for com.openminis.app to idle
+    t =    31.35s Waiting 10.0s for "宿主访问" NavigationBar to exist
+    t =    32.40s     Checking `Expect predicate `existsNoRetry == 1` for object "宿主访问" NavigationBar`
+    t =    32.40s         Checking existence of `"宿主访问" NavigationBar`
+    t =    32.84s Find the Target Application 'com.openminis.app'
+    t =    33.33s Added attachment named 'Native-host-access-settings'
+    t =    33.33s Tear Down
+Test Case '-[MinisUITests.ProviderLaunchUITests testNativeSettingsDestinations]' passed (33.584 seconds).
+Test Case '-[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation]' started.
+    t =     0.00s Start Test at 2026-12-27 21:52:39.748
+    t =     0.09s Set Up
+    t =     0.09s Open com.openminis.app
+    t =     0.09s     Launch com.openminis.app
+    t =     0.09s         Terminate com.openminis.app:67485
+    t =     3.03s         Setting up automation session
+    t =     5.69s         Wait for com.openminis.app to idle
+    t =    11.86s Waiting 30.0s for "Settings" Button to exist
+    t =    12.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    12.87s         Checking existence of `"Settings" Button`
+    t =    13.22s Tap "Settings" Button
+    t =    13.22s     Wait for com.openminis.app to idle
+    t =    13.23s     Find the "Settings" Button
+    t =    13.32s     Check for interrupting elements affecting "Settings" Button
+    t =    13.47s     Synthesize event
+    t =    13.83s     Wait for com.openminis.app to idle
+    t =    15.75s Waiting 10.0s for "Settings" NavigationBar to exist
+    t =    16.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    16.78s         Checking existence of `"Settings" NavigationBar`
+    t =    17.29s Waiting 5.0s for "settings.root" CollectionView to exist
+    t =    18.32s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.root" CollectionView`
+    t =    18.32s         Checking existence of `"settings.root" CollectionView`
+    t =    18.50s Checking existence of `"settings.row.skills" Button`
+    t =    18.81s Find the "settings.row.skills" Button
+    t =    19.15s Find the "settings.row.skills" Button
+    t =    19.54s Find the "settings.root" CollectionView
+    t =    19.72s Find the Target Application 'com.openminis.app'
+    t =    19.95s Find the "Settings" NavigationBar
+    t =    20.37s Checking existence of `"settings.row.skills" Button`
+    t =    20.79s Find the "settings.row.skills" Button
+    t =    21.16s Find the "settings.row.skills" Button
+    t =    21.55s Find the "settings.root" CollectionView
+    t =    29.53s Find the Target Application 'com.openminis.app'
+    t =    29.83s Find the "Settings" NavigationBar
+    t =    30.70s Tap "settings.row.skills" Button
+    t =    30.70s     Wait for com.openminis.app to idle
+    t =    30.71s     Find the "settings.row.skills" Button
+    t =    38.80s     Check for interrupting elements affecting "settings.row.skills" Button
+    t =    39.05s     Synthesize event
+    t =    39.40s     Wait for com.openminis.app to idle
+    t =    40.47s Waiting 8.0s for "Skills" NavigationBar to exist
+    t =    41.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Skills" NavigationBar`
+    t =    41.52s         Checking existence of `"Skills" NavigationBar`
+    t =    42.09s Checking existence of `"Agent Tools" NavigationBar`
+    t =    42.45s Checking existence of `"Soul" NavigationBar`
+    t =    42.73s Checking existence of `"Environment Variables" NavigationBar`
+    t =    43.06s Checking existence of `"Memory" NavigationBar`
+    t =    43.38s Checking existence of `"Appearance" NavigationBar`
+    t =    43.68s Waiting 5.0s for Button (First Match) to exist
+    t =    44.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    44.70s         Checking existence of `Button (First Match)`
+    t =    45.03s Tap Button (First Match)
+    t =    45.03s     Wait for com.openminis.app to idle
+    t =    45.08s     Find the Button (First Match)
+    t =    45.57s     Check for interrupting elements affecting "BackButton" Button
+    t =    45.82s     Synthesize event
+    t =    46.19s     Wait for com.openminis.app to idle
+    t =    47.14s Waiting 5.0s for "Skills" NavigationBar to not exist
+    t =    48.17s     Checking `Expect predicate `existsNoRetry == 0` for object "Skills" NavigationBar`
+    t =    48.18s         Checking existence of `"Skills" NavigationBar`
+    t =    48.57s Waiting 5.0s for "Settings" NavigationBar to exist
+    t =    49.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    49.59s         Checking existence of `"Settings" NavigationBar`
+    t =    49.93s Find the "Done" Button
+    t =    50.31s Checking existence of `"settings.row.tools" Button`
+    t =    51.93s Find the "settings.row.tools" Button
+    t =    53.40s Find the "settings.row.tools" Button
+    t =    54.96s Find the "settings.root" CollectionView
+    t =    55.32s Find the Target Application 'com.openminis.app'
+    t =    55.53s Find the "Settings" NavigationBar
+    t =    55.78s Checking existence of `"settings.row.tools" Button`
+    t =    56.11s Find the "settings.row.tools" Button
+    t =    56.50s Find the "settings.row.tools" Button
+    t =    56.86s Find the "settings.root" CollectionView
+    t =    57.01s Find the Target Application 'com.openminis.app'
+    t =    57.12s Find the "Settings" NavigationBar
+    t =    57.38s Tap "settings.row.tools" Button
+    t =    57.38s     Wait for com.openminis.app to idle
+    t =    57.39s     Find the "settings.row.tools" Button
+    t =    57.74s     Check for interrupting elements affecting "settings.row.tools" Button
+    t =    57.91s     Synthesize event
+    t =    58.22s     Wait for com.openminis.app to idle
+    t =    58.81s Waiting 8.0s for "Agent Tools" NavigationBar to exist
+    t =    59.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Agent Tools" NavigationBar`
+    t =    59.87s         Checking existence of `"Agent Tools" NavigationBar`
+    t =    60.34s Checking existence of `"Skills" NavigationBar`
+    t =    60.57s Checking existence of `"Soul" NavigationBar`
+    t =    60.83s Checking existence of `"Environment Variables" NavigationBar`
+    t =    61.12s Checking existence of `"Memory" NavigationBar`
+    t =    61.38s Checking existence of `"Appearance" NavigationBar`
+    t =    61.65s Waiting 5.0s for Button (First Match) to exist
+    t =    62.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    62.67s         Checking existence of `Button (First Match)`
+    t =    62.76s Tap Button (First Match)
+    t =    62.76s     Wait for com.openminis.app to idle
+    t =    62.77s     Find the Button (First Match)
+    t =    62.87s     Check for interrupting elements affecting "BackButton" Button
+    t =    63.03s     Synthesize event
+    t =    63.35s     Wait for com.openminis.app to idle
+    t =    64.31s Waiting 5.0s for "Agent Tools" NavigationBar to not exist
+    t =    65.35s     Checking `Expect predicate `existsNoRetry == 0` for object "Agent Tools" NavigationBar`
+    t =    65.35s         Checking existence of `"Agent Tools" NavigationBar`
+    t =    65.95s Waiting 5.0s for "Settings" NavigationBar to exist
+    t =    67.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    67.00s         Checking existence of `"Settings" NavigationBar`
+    t =    67.37s Find the "Done" Button
+    t =    67.90s Checking existence of `"settings.row.soul" Button`
+    t =    69.59s Find the "settings.row.soul" Button
+    t =    71.41s Find the "settings.row.soul" Button
+    t =    72.39s Find the "settings.root" CollectionView
+    t =    72.77s Find the Target Application 'com.openminis.app'
+    t =    72.91s Find the "Settings" NavigationBar
+    t =    73.23s Checking existence of `"settings.row.soul" Button`
+    t =    74.43s Find the "settings.row.soul" Button
+    t =    75.65s Find the "settings.row.soul" Button
+    t =    77.11s Find the "settings.root" CollectionView
+    t =    77.38s Find the Target Application 'com.openminis.app'
+    t =    77.57s Find the "Settings" NavigationBar
+    t =    77.84s Tap "settings.row.soul" Button
+    t =    77.84s     Wait for com.openminis.app to idle
+    t =    77.84s     Find the "settings.row.soul" Button
+    t =    78.31s     Check for interrupting elements affecting "settings.row.soul" Button
+    t =    78.54s     Synthesize event
+    t =    78.86s     Wait for com.openminis.app to idle
+    t =    79.31s Waiting 8.0s for "Soul" NavigationBar to exist
+    t =    80.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Soul" NavigationBar`
+    t =    80.40s         Checking existence of `"Soul" NavigationBar`
+    t =    81.10s Checking existence of `"Skills" NavigationBar`
+    t =    81.29s Checking existence of `"Agent Tools" NavigationBar`
+    t =    81.47s Checking existence of `"Environment Variables" NavigationBar`
+    t =    81.61s Checking existence of `"Memory" NavigationBar`
+    t =    81.87s Checking existence of `"Appearance" NavigationBar`
+    t =    82.08s Waiting 5.0s for Button (First Match) to exist
+    t =    83.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    83.12s         Checking existence of `Button (First Match)`
+    t =    83.23s Tap Button (First Match)
+    t =    83.23s     Wait for com.openminis.app to idle
+    t =    83.24s     Find the Button (First Match)
+    t =    83.36s     Check for interrupting elements affecting "BackButton" Button
+    t =    83.52s     Synthesize event
+    t =    83.85s     Wait for com.openminis.app to idle
+    t =    84.61s Waiting 5.0s for "Soul" NavigationBar to not exist
+    t =    85.67s     Checking `Expect predicate `existsNoRetry == 0` for object "Soul" NavigationBar`
+    t =    85.67s         Checking existence of `"Soul" NavigationBar`
+    t =    85.99s Waiting 5.0s for "Settings" NavigationBar to exist
+    t =    87.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    87.00s         Checking existence of `"Settings" NavigationBar`
+    t =    87.18s Find the "Done" Button
+    t =    87.43s Checking existence of `"settings.row.environments" Button`
+    t =    88.06s Checking existence of `"settings.row.environments" Button`
+    t =    88.72s Swipe up "settings.root" CollectionView
+    t =    88.72s     Wait for com.openminis.app to idle
+    t =    88.73s     Find the "settings.root" CollectionView
+    t =    88.88s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =    89.00s     Synthesize event
+    t =    89.47s     Wait for com.openminis.app to idle
+    t =    91.73s Checking existence of `"settings.row.environments" Button`
+    t =    92.04s Find the "settings.row.environments" Button
+    t =    92.34s Find the "settings.row.environments" Button
+    t =    92.63s Find the "settings.root" CollectionView
+    t =    92.75s Find the Target Application 'com.openminis.app'
+    t =    92.87s Find the "Settings" NavigationBar
+    t =    93.10s Checking existence of `"settings.row.environments" Button`
+    t =    93.42s Find the "settings.row.environments" Button
+    t =    93.73s Find the "settings.row.environments" Button
+    t =    94.00s Find the "settings.root" CollectionView
+    t =    94.14s Find the Target Application 'com.openminis.app'
+    t =    94.29s Find the "Settings" NavigationBar
+    t =    94.62s Tap "settings.row.environments" Button
+    t =    94.62s     Wait for com.openminis.app to idle
+    t =    94.63s     Find the "settings.row.environments" Button
+    t =    94.93s     Check for interrupting elements affecting "settings.row.environments" Button
+    t =    95.09s     Synthesize event
+    t =    95.39s     Wait for com.openminis.app to idle
+    t =    95.63s Waiting 8.0s for "Environment Variables" NavigationBar to exist
+    t =    96.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Environment Variables" NavigationBar`
+    t =    96.70s         Checking existence of `"Environment Variables" NavigationBar`
+    t =    97.07s Checking existence of `"Skills" NavigationBar`
+    t =    97.26s Checking existence of `"Agent Tools" NavigationBar`
+    t =    97.43s Checking existence of `"Soul" NavigationBar`
+    t =    97.64s Checking existence of `"Memory" NavigationBar`
+    t =    97.85s Checking existence of `"Appearance" NavigationBar`
+    t =    98.03s Waiting 5.0s for Button (First Match) to exist
+    t =    99.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.07s         Checking existence of `Button (First Match)`
+    t =    99.17s Tap Button (First Match)
+    t =    99.17s     Wait for com.openminis.app to idle
+    t =    99.17s     Find the Button (First Match)
+    t =    99.29s     Check for interrupting elements affecting "BackButton" Button
+    t =    99.45s     Synthesize event
+    t =    99.88s     Wait for com.openminis.app to idle
+    t =   100.73s Waiting 5.0s for "Environment Variables" NavigationBar to not exist
+    t =   101.79s     Checking `Expect predicate `existsNoRetry == 0` for object "Environment Variables" NavigationBar`
+    t =   101.79s         Checking existence of `"Environment Variables" NavigationBar`
+    t =   103.08s Waiting 5.0s for "Settings" NavigationBar to exist
+    t =   104.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =   104.11s         Checking existence of `"Settings" NavigationBar`
+    t =   104.48s Find the "Done" Button
+    t =   104.80s Checking existence of `"settings.row.memory" Button`
+    t =   105.26s Find the "settings.row.memory" Button
+    t =   105.75s Find the "settings.row.memory" Button
+    t =   106.25s Find the "settings.root" CollectionView
+    t =   106.47s Find the Target Application 'com.openminis.app'
+    t =   106.65s Find the "Settings" NavigationBar
+    t =   107.00s Checking existence of `"settings.row.memory" Button`
+    t =   107.49s Find the "settings.row.memory" Button
+    t =   108.03s Find the "Settings" NavigationBar
+    t =   108.31s Find the "settings.row.memory" Button
+    t =   109.01s Swipe down "settings.root" CollectionView
+    t =   109.01s     Wait for com.openminis.app to idle
+    t =   109.02s     Find the "settings.root" CollectionView
+    t =   109.32s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   109.56s     Synthesize event
+    t =   110.10s     Wait for com.openminis.app to idle
+    t =   111.93s Checking existence of `"settings.row.memory" Button`
+    t =   112.80s Find the "settings.row.memory" Button
+    t =   113.55s Find the "settings.row.memory" Button
+    t =   114.22s Find the "settings.root" CollectionView
+    t =   114.53s Find the Target Application 'com.openminis.app'
+    t =   114.72s Find the "Settings" NavigationBar
+    t =   115.13s Checking existence of `"settings.row.memory" Button`
+    t =   115.79s Find the "settings.row.memory" Button
+    t =   116.41s Find the "Settings" NavigationBar
+    t =   116.76s Find the "settings.row.memory" Button
+    t =   117.21s Swipe up "settings.root" CollectionView
+    t =   117.21s     Wait for com.openminis.app to idle
+    t =   117.22s     Find the "settings.root" CollectionView
+    t =   117.40s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   117.60s     Synthesize event
+    t =   118.15s     Wait for com.openminis.app to idle
+    t =   120.30s Checking existence of `"settings.row.memory" Button`
+    t =   121.15s Find the "settings.row.memory" Button
+    t =   122.46s Find the "settings.row.memory" Button
+    t =   123.32s Find the "settings.root" CollectionView
+    t =   123.63s Find the Target Application 'com.openminis.app'
+    t =   123.81s Find the "Settings" NavigationBar
+    t =   124.23s Checking existence of `"settings.row.memory" Button`
+    t =   124.67s Find the "settings.row.memory" Button
+    t =   125.49s Find the "Settings" NavigationBar
+    t =   125.90s Find the "settings.row.memory" Button
+    t =   126.60s Swipe down "settings.root" CollectionView
+    t =   126.60s     Wait for com.openminis.app to idle
+    t =   126.61s     Find the "settings.root" CollectionView
+    t =   126.99s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   127.29s     Synthesize event
+    t =   127.94s     Wait for com.openminis.app to idle
+    t =   130.04s Checking existence of `"settings.row.memory" Button`
+    t =   131.66s Find the "settings.row.memory" Button
+    t =   133.10s Find the "settings.row.memory" Button
+    t =   134.51s Find the "settings.root" CollectionView
+    t =   135.13s Find the Target Application 'com.openminis.app'
+    t =   135.38s Find the "Settings" NavigationBar
+    t =   135.78s Checking existence of `"settings.row.memory" Button`
+    t =   137.23s Find the "settings.row.memory" Button
+    t =   138.48s Find the "Settings" NavigationBar
+    t =   138.88s Find the "settings.row.memory" Button
+    t =   140.65s Swipe up "settings.root" CollectionView
+    t =   140.65s     Wait for com.openminis.app to idle
+    t =   140.65s     Find the "settings.root" CollectionView
+    t =   141.15s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   141.36s     Synthesize event
+    t =   141.96s     Wait for com.openminis.app to idle
+    t =   144.07s Checking existence of `"settings.row.memory" Button`
+    t =   145.30s Find the "settings.row.memory" Button
+    t =   146.35s Find the "settings.row.memory" Button
+    t =   147.27s Find the "settings.root" CollectionView
+    t =   147.53s Find the Target Application 'com.openminis.app'
+    t =   147.72s Find the "Settings" NavigationBar
+    t =   148.11s Checking existence of `"settings.row.memory" Button`
+    t =   148.66s Find the "settings.row.memory" Button
+    t =   149.18s Find the "Settings" NavigationBar
+    t =   149.56s Find the "settings.row.memory" Button
+    t =   150.04s Swipe down "settings.root" CollectionView
+    t =   150.04s     Wait for com.openminis.app to idle
+    t =   150.04s     Find the "settings.root" CollectionView
+    t =   150.22s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   150.43s     Synthesize event
+    t =   150.96s     Wait for com.openminis.app to idle
+    t =   153.08s Checking existence of `"settings.row.memory" Button`
+    t =   153.92s Find the "settings.row.memory" Button
+    t =   154.41s Find the "settings.row.memory" Button
+    t =   154.92s Find the "settings.root" CollectionView
+    t =   155.06s Find the Target Application 'com.openminis.app'
+    t =   155.24s Find the "Settings" NavigationBar
+    t =   155.54s Checking existence of `"settings.row.memory" Button`
+    t =   156.00s Find the "settings.row.memory" Button
+    t =   156.58s Find the "Settings" NavigationBar
+    t =   156.89s Find the "settings.row.memory" Button
+    t =   157.30s Swipe up "settings.root" CollectionView
+    t =   157.30s     Wait for com.openminis.app to idle
+    t =   157.30s     Find the "settings.root" CollectionView
+    t =   157.48s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   157.69s     Synthesize event
+    t =   158.22s     Wait for com.openminis.app to idle
+    t =   160.32s Checking existence of `"settings.row.memory" Button`
+    t =   161.19s Find the "settings.row.memory" Button
+    t =   161.80s Find the "settings.row.memory" Button
+    t =   162.31s Find the "settings.root" CollectionView
+    t =   162.48s Find the Target Application 'com.openminis.app'
+    t =   162.64s Find the "Settings" NavigationBar
+    t =   162.96s Checking existence of `"settings.row.memory" Button`
+    t =   163.35s Find the "settings.row.memory" Button
+    t =   163.75s Find the "Settings" NavigationBar
+    t =   164.04s Find the "settings.row.memory" Button
+    t =   164.46s Swipe down "settings.root" CollectionView
+    t =   164.46s     Wait for com.openminis.app to idle
+    t =   164.47s     Find the "settings.root" CollectionView
+    t =   164.69s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   164.89s     Synthesize event
+    t =   165.44s     Wait for com.openminis.app to idle
+    t =   166.96s Checking existence of `"settings.row.memory" Button`
+    t =   167.74s Find the "settings.row.memory" Button
+    t =   168.22s Find the "settings.row.memory" Button
+    t =   168.71s Find the "settings.root" CollectionView
+    t =   168.93s Find the Target Application 'com.openminis.app'
+    t =   169.10s Find the "Settings" NavigationBar
+    t =   169.41s Checking existence of `"settings.row.memory" Button`
+    t =   169.83s Find the "settings.row.memory" Button
+    t =   170.29s Find the "Settings" NavigationBar
+    t =   170.63s Find the "settings.row.memory" Button
+    t =   171.16s Swipe up "settings.root" CollectionView
+    t =   171.16s     Wait for com.openminis.app to idle
+    t =   171.17s     Find the "settings.root" CollectionView
+    t =   171.39s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   171.66s     Synthesize event
+    t =   172.25s     Wait for com.openminis.app to idle
+    t =   174.42s Checking existence of `"settings.row.memory" Button`
+    t =   175.00s Find the "settings.row.memory" Button
+    t =   175.40s Find the "settings.row.memory" Button
+    t =   175.77s Find the "settings.root" CollectionView
+    t =   175.96s Find the Target Application 'com.openminis.app'
+    t =   176.12s Find the "Settings" NavigationBar
+    t =   176.46s Checking existence of `"settings.row.memory" Button`
+    t =   176.91s Find the "settings.row.memory" Button
+    t =   177.33s Find the "Settings" NavigationBar
+    t =   177.66s Find the "settings.row.memory" Button
+    t =   178.08s Swipe down "settings.root" CollectionView
+    t =   178.08s     Wait for com.openminis.app to idle
+    t =   178.09s     Find the "settings.root" CollectionView
+    t =   178.28s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   178.43s     Synthesize event
+    t =   178.94s     Wait for com.openminis.app to idle
+    t =   181.07s Checking existence of `"settings.row.memory" Button`
+    t =   181.78s Find the "settings.row.memory" Button
+    t =   182.37s Find the "settings.row.memory" Button
+    t =   182.84s Find the "settings.root" CollectionView
+    t =   182.98s Find the Target Application 'com.openminis.app'
+    t =   183.13s Find the "Settings" NavigationBar
+    t =   183.46s Checking existence of `"settings.row.memory" Button`
+    t =   183.89s Find the "settings.row.memory" Button
+    t =   184.35s Find the "Settings" NavigationBar
+    t =   184.58s Find the "settings.row.memory" Button
+    t =   185.18s Swipe up "settings.root" CollectionView
+    t =   185.18s     Wait for com.openminis.app to idle
+    t =   185.18s     Find the "settings.root" CollectionView
+    t =   185.36s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   185.48s     Synthesize event
+    t =   185.97s     Wait for com.openminis.app to idle
+    t =   188.07s Checking existence of `"settings.row.memory" Button`
+    t =   188.93s Find the "settings.row.memory" Button
+    t =   189.49s Find the "settings.row.memory" Button
+    t =   190.18s Find the "settings.root" CollectionView
+    t =   190.37s Find the Target Application 'com.openminis.app'
+    t =   190.56s Find the "Settings" NavigationBar
+    t =   190.94s Checking existence of `"settings.row.memory" Button`
+    t =   191.46s Find the "settings.row.memory" Button
+    t =   191.93s Find the "Settings" NavigationBar
+    t =   192.25s Find the "settings.row.memory" Button
+    t =   192.69s Swipe down "settings.root" CollectionView
+    t =   192.69s     Wait for com.openminis.app to idle
+    t =   192.70s     Find the "settings.root" CollectionView
+    t =   192.85s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   193.01s     Synthesize event
+    t =   193.52s     Wait for com.openminis.app to idle
+    t =   195.26s Checking existence of `"settings.row.memory" Button`
+    t =   195.84s Find the "settings.row.memory" Button
+    t =   196.36s Find the "settings.row.memory" Button
+    t =   196.76s Find the "settings.root" CollectionView
+    t =   196.92s Find the Target Application 'com.openminis.app'
+    t =   197.03s Find the "Settings" NavigationBar
+    t =   197.26s Checking existence of `"settings.row.memory" Button`
+    t =   197.57s Find the "settings.row.memory" Button
+    t =   197.88s Find the "Settings" NavigationBar
+    t =   198.11s Find the "settings.row.memory" Button
+    t =   198.45s Swipe up "settings.root" CollectionView
+    t =   198.45s     Wait for com.openminis.app to idle
+    t =   198.45s     Find the "settings.root" CollectionView
+    t =   198.60s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   198.77s     Synthesize event
+    t =   199.28s     Wait for com.openminis.app to idle
+    t =   201.38s Checking existence of `"settings.row.memory" Button`
+    t =   202.07s Find the "settings.row.memory" Button
+    t =   202.51s Find the "settings.row.memory" Button
+    t =   203.35s Find the "settings.root" CollectionView
+    t =   203.61s Find the Target Application 'com.openminis.app'
+    t =   203.75s Find the "Settings" NavigationBar
+    t =   204.08s Checking existence of `"settings.row.memory" Button`
+    t =   204.52s Find the "settings.row.memory" Button
+    t =   205.01s Find the "Settings" NavigationBar
+    t =   205.35s Find the "settings.row.memory" Button
+    t =   205.82s Swipe down "settings.root" CollectionView
+    t =   205.82s     Wait for com.openminis.app to idle
+    t =   205.83s     Find the "settings.root" CollectionView
+    t =   206.09s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   206.26s     Synthesize event
+    t =   206.79s     Wait for com.openminis.app to idle
+    t =   208.91s Checking existence of `"settings.row.memory" Button`
+    t =   209.97s Find the "settings.row.memory" Button
+    t =   210.90s Find the "settings.row.memory" Button
+    t =   211.98s Find the "settings.root" CollectionView
+    t =   212.31s Find the Target Application 'com.openminis.app'
+    t =   212.49s Find the "Settings" NavigationBar
+    t =   212.82s Checking existence of `"settings.row.memory" Button`
+    t =   213.77s Find the "settings.row.memory" Button
+    t =   214.58s Find the "Settings" NavigationBar
+    t =   214.93s Find the "settings.row.memory" Button
+    t =   215.53s Swipe up "settings.root" CollectionView
+    t =   215.53s     Wait for com.openminis.app to idle
+    t =   215.53s     Find the "settings.root" CollectionView
+    t =   215.83s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   215.96s     Synthesize event
+    t =   216.49s     Wait for com.openminis.app to idle
+    t =   218.61s Checking existence of `"settings.row.memory" Button`
+    t =   219.44s Find the "settings.row.memory" Button
+    t =   219.94s Find the "settings.row.memory" Button
+    t =   220.42s Find the "settings.root" CollectionView
+    t =   220.68s Find the Target Application 'com.openminis.app'
+    t =   220.80s Find the "Settings" NavigationBar
+    t =   221.07s Checking existence of `"settings.row.memory" Button`
+    t =   221.55s Find the "settings.row.memory" Button
+    t =   221.92s Find the "Settings" NavigationBar
+    t =   222.28s Find the "settings.row.memory" Button
+    t =   222.69s Swipe down "settings.root" CollectionView
+    t =   222.69s     Wait for com.openminis.app to idle
+    t =   222.69s     Find the "settings.root" CollectionView
+    t =   222.83s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   223.01s     Synthesize event
+    t =   223.52s     Wait for com.openminis.app to idle
+    t =   224.88s Checking existence of `"settings.row.memory" Button`
+    t =   225.34s Find the "settings.row.memory" Button
+    t =   225.73s Find the "settings.row.memory" Button
+    t =   226.12s Find the "settings.root" CollectionView
+    t =   226.34s Find the Target Application 'com.openminis.app'
+    t =   226.47s Find the "Settings" NavigationBar
+    t =   226.74s Checking existence of `"settings.row.memory" Button`
+    t =   227.09s Find the "settings.row.memory" Button
+    t =   227.50s Find the "Settings" NavigationBar
+    t =   227.76s Find the "settings.row.memory" Button
+    t =   228.09s Swipe up "settings.root" CollectionView
+    t =   228.09s     Wait for com.openminis.app to idle
+    t =   228.09s     Find the "settings.root" CollectionView
+    t =   228.21s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   228.36s     Synthesize event
+    t =   228.89s     Wait for com.openminis.app to idle
+    t =   231.05s Checking existence of `"settings.row.memory" Button`
+    t =   232.02s Find the "settings.row.memory" Button
+    t =   232.51s Find the "settings.row.memory" Button
+    t =   233.05s Find the "settings.root" CollectionView
+    t =   233.30s Find the Target Application 'com.openminis.app'
+    t =   233.46s Find the "Settings" NavigationBar
+    t =   233.79s Checking existence of `"settings.row.memory" Button`
+    t =   234.44s Find the "settings.row.memory" Button
+    t =   234.85s Find the "Settings" NavigationBar
+    t =   235.16s Find the "settings.row.memory" Button
+    t =   235.73s Swipe down "settings.root" CollectionView
+    t =   235.73s     Wait for com.openminis.app to idle
+    t =   235.73s     Find the "settings.root" CollectionView
+    t =   235.92s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   236.12s     Synthesize event
+    t =   236.62s     Wait for com.openminis.app to idle
+    t =   238.29s Checking existence of `"settings.row.memory" Button`
+    t =   238.94s Find the "settings.row.memory" Button
+    t =   239.45s Find the "settings.row.memory" Button
+    t =   239.97s Find the "settings.root" CollectionView
+    t =   240.12s Find the Target Application 'com.openminis.app'
+    t =   240.23s Find the "Settings" NavigationBar
+    t =   240.49s Checking existence of `"settings.row.memory" Button`
+    t =   240.95s Find the "settings.row.memory" Button
+    t =   241.49s Find the "Settings" NavigationBar
+    t =   241.79s Find the "settings.row.memory" Button
+    t =   242.34s Swipe up "settings.root" CollectionView
+    t =   242.34s     Wait for com.openminis.app to idle
+    t =   242.36s     Find the "settings.root" CollectionView
+    t =   242.56s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   242.72s     Synthesize event
+    t =   243.21s     Wait for com.openminis.app to idle
+    t =   245.35s Checking existence of `"settings.row.memory" Button`
+    t =   246.12s Find the "settings.row.memory" Button
+    t =   246.80s Find the "settings.row.memory" Button
+    t =   247.36s Find the "settings.root" CollectionView
+    t =   247.57s Find the Target Application 'com.openminis.app'
+    t =   247.76s Find the "Settings" NavigationBar
+    t =   248.17s Checking existence of `"settings.row.memory" Button`
+    t =   248.58s Find the "settings.row.memory" Button
+    t =   248.97s Find the "Settings" NavigationBar
+    t =   249.28s Find the "settings.row.memory" Button
+    t =   249.73s Swipe down "settings.root" CollectionView
+    t =   249.73s     Wait for com.openminis.app to idle
+    t =   249.73s     Find the "settings.root" CollectionView
+    t =   249.89s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   250.07s     Synthesize event
+    t =   250.59s     Wait for com.openminis.app to idle
+    t =   252.37s Checking existence of `"settings.row.memory" Button`
+    t =   253.10s Find the "settings.row.memory" Button
+    t =   253.65s Find the "settings.row.memory" Button
+    t =   254.10s Find the "settings.root" CollectionView
+    t =   254.32s Find the Target Application 'com.openminis.app'
+    t =   254.44s Find the "Settings" NavigationBar
+    t =   254.69s Checking existence of `"settings.row.memory" Button`
+    t =   255.14s Find the "settings.row.memory" Button
+    t =   255.62s Find the "Settings" NavigationBar
+    t =   255.84s Find the "settings.row.memory" Button
+    t =   256.30s Swipe up "settings.root" CollectionView
+    t =   256.30s     Wait for com.openminis.app to idle
+    t =   256.30s     Find the "settings.root" CollectionView
+    t =   256.46s     Check for interrupting elements affecting "settings.root" CollectionView
+    t =   256.58s     Synthesize event
+    t =   257.09s     Wait for com.openminis.app to idle
+    t =   259.19s Checking existence of `"settings.row.memory" Button`
+    t =   259.65s Find the "settings.row.memory" Button
+    t =   260.15s Find the "settings.row.memory" Button
+    t =   260.64s Find the "settings.root" CollectionView
+    t =   260.86s Find the Target Application 'com.openminis.app'
+    t =   261.01s Find the "Settings" NavigationBar
+    t =   261.32s Requesting snapshot of accessibility hierarchy for app with pid 68952
+    t =   262.32s Requesting snapshot of accessibility hierarchy for app with pid 68952
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/MinisUITests/ProviderLaunchUITests.swift:163: error: -[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation] : XCTAssertTrue failed - Missing visible row: memory
+Attributes: Application, 0x105fb9800, pid: 68952, label: 'Minis'
+Element subtree:
+ →Application, 0x105fb9800, pid: 68952, label: 'Minis'
+    Window (Main), 0x105fca500, {{0.0, 0.0}, {402.0, 874.0}}
+      WebView, 0x105fb4360, {{-4096.0, -4096.0}, {1024.0, 512.0}}
+        WebView, 0x105fba2a0, {{-4096.0, -4096.0}, {1024.0, 512.0}}
+          WebView, 0x105fc0510, {{-4096.0, -4096.0}, {1024.0, 512.0}}
+            Other, 0x105fc19b0, {{0.0, 0.0}, {1024.0, 512.0}}
+              Other, 0x105f83c20, {{0.0, 0.0}, {1024.0, 512.0}}
+                Other, 0x105fbfe30, {{0.0, -4096.0}, {1024.0, 512.0}}
+                  Other, 0x105fbbb60, {{0.0, -4096.0}, {1024.0, 512.0}}, Focused
+          Other, 0x105f9e520, {{-3105.0, -4034.0}, {30.0, 450.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+            Other, 0x105fb6f50, {{-3078.0, -4031.0}, {3.0, 444.0}}
+          Other, 0x105fadfc0, {{-4096.0, -3617.0}, {1024.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+            Other, 0x105fb7650, {{-4093.0, -3590.0}, {1018.0, 3.0}}
+          Other, 0x105fccad0, {{-3105.0, -4034.0}, {30.0, 450.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+            Other, 0x105fcce60, {{-3078.0, -4031.0}, {3.0, 444.0}}
+          Other, 0x105fcd1e0, {{-4096.0, -3617.0}, {1024.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+            Other, 0x105fcd560, {{-4093.0, -3590.0}, {1018.0, 3.0}}
+      Other, 0x105fcd8f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x105fcdc70, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x105fce6a0, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x105fcea10, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x105fced90, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x105fcf120, {{0.0, 0.0}, {402.0, 874.0}}
+                NavigationBar, 0x105fcf490, {{0.0, 62.0}, {402.0, 54.0}}, identifier: '_TtGC7SwiftUI29PresentationHosting'
+                  Button, 0x105fcfea0, {{20.0, 66.0}, {36.0, 36.0}}, label: 'Settings'
+                  Other, 0x105fd0230, {{178.0, 72.7}, {45.7, 22.7}}
+                    Other, 0x105fd05a0, {{178.0, 72.7}, {45.7, 22.7}}
+                      Other, 0x105fd08f0, {{178.0, 73.0}, {45.7, 22.3}}
+                      StaticText, 0x105fd0c80, {{178.2, 72.8}, {45.7, 22.3}}, label: 'Minis'
+                  Button, 0x105fd0fd0, {{346.0, 66.0}, {36.0, 36.0}}, label: 'Tools'
+                Other, 0x105fd1360, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x105fd16d0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x105fd1a20, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x105fd1db0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Button, 0x105fd2120, {{201.0, 478.0}, {0.0, 0.0}}
+                        Other, 0x105f43e30, {{201.0, 478.0}, {0.0, 0.0}}
+                        Other, 0x105f18110, {{0.0, 116.0}, {402.0, 724.0}}
+                        CollectionView, 0x105fbc0e0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x105f74fb0, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x105f4fdc0, {{0.0, 0.0}, {402.0, 170.8}}
+                          Other, 0x105fabfc0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x105f12c80, {{369.0, 116.0}, {30.0, 696.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                            Other, 0x105fd54f0, {{396.0, 802.0}, {3.0, 7.0}}
+                          Other, 0x105ff26f0, {{369.0, 116.0}, {30.0, 696.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                            Other, 0x105fe6280, {{396.0, 802.0}, {3.0, 7.0}}
+                        Image, 0x105ff22d0, {{175.7, 243.7}, {50.7, 62.7}}, identifier: 'sparkles', label: 'Sparkle'
+                        StaticText, 0x105ff1eb0, {{110.8, 346.0}, {180.3, 26.3}}, label: 'Welcome to Minis'
+                        StaticText, 0x105ff1670, {{54.0, 380.3}, {294.0, 18.0}}, label: 'Your first On-Device Agent is almost ready.'
+                        Button, 0x105ff1a90, {{40.0, 430.3}, {322.0, 64.7}}, label: 'Add a Provider, Done', Selected, Disabled
+                          Image, 0x105ff3350, {{63.7, 456.7}, {12.7, 12.3}}, identifier: 'checkmark', label: 'Selected', Selected, Disabled
+                          StaticText, 0x105ff3b90, {{100.0, 444.3}, {114.3, 20.3}}, label: 'Add a Provider', Disabled
+                          StaticText, 0x10b128190, {{100.0, 466.7}, {29.7, 14.3}}, label: 'Done', Disabled
+                        Button, 0x10b1d7e20, {{40.0, 511.0}, {322.0, 64.7}}, label: '2, Select Models, Choose the models you want to use'
+                          StaticText, 0x10b1a2400, {{65.3, 534.3}, {9.3, 18.0}}, label: '2'
+                          StaticText, 0x10b1d8a80, {{100.0, 525.0}, {110.3, 20.3}}, label: 'Select Models'
+                          StaticText, 0x10b1d8660, {{100.0, 547.3}, {201.7, 14.3}}, label: 'Choose the models you want to use'
+                          Image, 0x10b10abd0, {{341.0, 538.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Forward'
+                        Button, 0x10b1d8240, {{40.0, 591.7}, {322.0, 64.7}}, label: '3, Start a Conversation, Complete step 2 first'
+                          StaticText, 0x10b158ee0, {{65.0, 615.0}, {10.0, 18.0}}, label: '3'
+                          StaticText, 0x10b43c600, {{100.0, 605.7}, {159.3, 20.3}}, label: 'Start a Conversation'
+                          StaticText, 0x10b43c1e0, {{100.0, 628.0}, {119.0, 14.3}}, label: 'Complete step 2 first'
+                          Image, 0x10b43bdc0, {{341.0, 618.7}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Forward'
+                        Button, 0x10b43b9a0, {{94.7, 812.3}, {212.3, 15.7}}, identifier: 'onboarding.restoreBackup', label: 'Have a backup? Restore from it'
+                          Image, 0x10b415490, {{94.7, 813.7}, {14.3, 13.0}}, identifier: 'clock.arrow.circlepath', label: 'clock.arrow.circlepath'
+                          StaticText, 0x10b4158b0, {{94.7, 812.3}, {212.3, 15.7}}, label: 'Have a backup? Restore from it'
+                Other, 0x10b415cd0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10b444690, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10b4447b0, {{201.0, 62.0}, {0.0, 0.0}}
+      Other, 0x10b4448d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10b4449f0, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x10b444b10, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x10b444c30, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x10b444d50, {{0.0, 62.0}, {402.0, 812.0}}
+              Other, 0x10b444e70, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10b444f90, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10b4450b0, {{0.0, 62.0}, {402.0, 812.0}}
+                    NavigationBar, 0x10b4451d0, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Settings'
+                      StaticText, 0x10b4452f0, {{167.7, 89.7}, {66.7, 20.7}}, label: 'Settings'
+                      Other, 0x10b445410, {{317.7, 82.0}, {64.3, 36.0}}, label: 'Done'
+                        Other, 0x10b445530, {{317.7, 82.0}, {64.3, 36.0}}
+                          Button, 0x10b445650, {{317.7, 82.0}, {64.3, 36.0}}, label: 'Done'
+                    Other, 0x10b445770, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10b445890, {{0.0, 62.0}, {402.0, 812.0}}
+                        Other, 0x10b4459b0, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x10b445ad0, {{0.0, 62.0}, {402.0, 812.0}}
+                            CollectionView, 0x10b445bf0, {{0.0, 62.0}, {402.0, 812.0}}, identifier: 'settings.root'
+                              Other, 0x10b445d10, {{-16.0, -113.0}, {434.0, 474.0}}
+                              Cell, 0x10b445e30, {{16.0, 31.3}, {370.0, 52.0}}
+                                Other, 0x10b445f50, {{16.0, 31.3}, {370.0, 52.0}}
+                                  Other, 0x10b446070, {{16.0, 31.3}, {370.0, 52.0}}
+                                Other, 0x10b446190, {{16.0, 31.3}, {370.0, 52.0}}
+                                  Other, 0x10b4462b0, {{16.0, 31.3}, {370.0, 52.0}}
+                                    Other, 0x10b4463d0, {{16.0, 31.3}, {370.0, 52.0}}
+                                      Button, 0x10b4464f0, {{16.0, 31.3}, {370.0, 52.0}}, identifier: 'settings.row.skills', label: 'Skills'
+                                        Image, 0x10b446610, {{33.7, 47.0}, {21.0, 21.0}}, identifier: 'puzzlepiece.extension', label: 'puzzlepiece.extension'
+                                        StaticText, 0x10b446730, {{33.7, 47.0}, {77.7, 21.0}}, label: 'Skills'
+                                        Image, 0x10b446850, {{360.7, 51.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b446970, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10b446a90, {{0.0, 62.0}, {402.0, 812.0}}
+                                Other, 0x10b446bb0, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Image, 0x10b446cd0, {{-120.0, -58.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10b446df0, {{0.0, 62.0}, {402.0, 60.0}}
+                                  Other, 0x10b446f10, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10b447030, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10b447150, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10b447270, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10b447390, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10b4474b0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10b4475d0, {{0.0, 62.0}, {402.0, 124.8}}
+                              Cell, 0x10b4476f0, {{16.0, 83.3}, {370.0, 52.0}}
+                                Other, 0x10b447810, {{16.0, 83.3}, {370.0, 52.0}}
+                                  Other, 0x10b447930, {{16.0, 83.3}, {370.0, 52.0}}
+                                Other, 0x10b447a50, {{16.0, 83.3}, {370.0, 52.0}}
+                                  Other, 0x10b447b70, {{16.0, 83.3}, {370.0, 52.0}}
+                                    Other, 0x10b447c90, {{16.0, 83.3}, {370.0, 52.0}}
+                                      Button, 0x10b447db0, {{16.0, 83.3}, {370.0, 52.0}}, identifier: 'settings.row.soul', label: 'Soul'
+                                        Image, 0x10b447ed0, {{33.7, 99.0}, {21.0, 21.0}}, identifier: 'sparkles', label: 'Sparkle'
+                                        StaticText, 0x10b447ff0, {{33.7, 99.0}, {72.0, 21.0}}, label: 'Soul'
+                                        Image, 0x10b448110, {{360.7, 103.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b448230, {{72.0, 82.3}, {298.0, 1.0}}
+                              Cell, 0x10b448350, {{16.0, 135.3}, {370.0, 52.0}}
+                                Other, 0x10b448470, {{16.0, 135.3}, {370.0, 52.0}}
+                                  Other, 0x10b448590, {{16.0, 135.3}, {370.0, 52.0}}
+                                Other, 0x10b4486b0, {{16.0, 135.3}, {370.0, 52.0}}
+                                  Other, 0x10b4487d0, {{16.0, 135.3}, {370.0, 52.0}}
+                                    Other, 0x10b4488f0, {{16.0, 135.3}, {370.0, 52.0}}
+                                      Button, 0x10b448a10, {{16.0, 135.3}, {370.0, 52.0}}, identifier: 'settings.row.memory', label: 'Memory'
+                                        Image, 0x10b448b30, {{33.7, 151.0}, {21.0, 21.0}}, identifier: 'brain.head.profile', label: 'brain.head.profile'
+                                        StaticText, 0x10b448c50, {{33.7, 151.0}, {101.0, 21.0}}, label: 'Memory'
+                                        Image, 0x10b448d70, {{360.7, 155.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b448e90, {{72.0, 134.3}, {298.0, 1.0}}
+                              Cell, 0x10b448fb0, {{16.0, 187.3}, {370.0, 52.0}}
+                                Other, 0x10b4490d0, {{16.0, 187.3}, {370.0, 52.0}}
+                                  Other, 0x10b4491f0, {{16.0, 187.3}, {370.0, 52.0}}
+                                Other, 0x10b449310, {{16.0, 187.3}, {370.0, 52.0}}
+                                  Other, 0x10b449430, {{16.0, 187.3}, {370.0, 52.0}}
+                                    Other, 0x10b449550, {{16.0, 187.3}, {370.0, 52.0}}
+                                      Button, 0x10b449670, {{16.0, 187.3}, {370.0, 52.0}}, identifier: 'settings.row.mcpIntegrations', label: 'MCP Integrations'
+                                        Image, 0x10b449790, {{33.7, 203.0}, {21.0, 21.0}}, identifier: 'square.stack.3d.up', label: 'Hdr'
+                                        StaticText, 0x10b4498b0, {{33.7, 203.0}, {170.0, 21.0}}, label: 'MCP Integrations'
+                                        Image, 0x10b4499d0, {{360.7, 207.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b449af0, {{72.0, 186.3}, {298.0, 1.0}}
+                              Cell, 0x10b449c10, {{16.0, 239.3}, {370.0, 52.0}}
+                                Other, 0x10b449d30, {{16.0, 239.3}, {370.0, 52.0}}
+                                  Other, 0x10b449e50, {{16.0, 239.3}, {370.0, 52.0}}
+                                Other, 0x10b449f70, {{16.0, 239.3}, {370.0, 52.0}}
+                                  Other, 0x10b44a090, {{16.0, 239.3}, {370.0, 52.0}}
+                                    Other, 0x10b44a1b0, {{16.0, 239.3}, {370.0, 52.0}}
+                                      Button, 0x10b44a2d0, {{16.0, 239.3}, {370.0, 52.0}}, identifier: 'settings.row.github', label: 'GitHub 连接'
+                                        Image, 0x10b44a3f0, {{29.3, 255.0}, {29.7, 20.7}}, identifier: 'chevron.left.forwardslash.chevron.right', label: 'Embed Code'
+                                        StaticText, 0x10b44a510, {{29.3, 255.0}, {134.3, 20.7}}, label: 'GitHub 连接'
+                                        Image, 0x10b44a630, {{360.7, 259.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44a750, {{72.0, 238.3}, {298.0, 1.0}}
+                              Cell, 0x10b44a870, {{16.0, 291.3}, {370.0, 52.0}}
+                                Other, 0x10b44a990, {{16.0, 291.3}, {370.0, 52.0}}
+                                  Other, 0x10b44aab0, {{16.0, 291.3}, {370.0, 52.0}}
+                                Other, 0x10b44abd0, {{16.0, 291.3}, {370.0, 52.0}}
+                                  Other, 0x10b44acf0, {{16.0, 291.3}, {370.0, 52.0}}
+                                    Other, 0x10b44ae10, {{16.0, 291.3}, {370.0, 52.0}}
+                                      Button, 0x10b44af30, {{16.0, 291.3}, {370.0, 52.0}}, identifier: 'settings.row.environments', label: 'Environment Variables'
+                                        Image, 0x10b44b050, {{33.7, 307.0}, {21.0, 21.0}}, identifier: 'terminal', label: 'terminal'
+                                        StaticText, 0x10b44b170, {{33.7, 307.0}, {207.7, 21.0}}, label: 'Environment Variables'
+                                        Image, 0x10b44b290, {{360.7, 311.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44b3b0, {{72.0, 290.3}, {298.0, 1.0}}
+                              Other, 0x10b44b4d0, {{-16.0, 360.7}, {434.0, 318.0}}
+                              Cell, 0x10b44b5f0, {{16.0, 360.7}, {370.0, 40.3}}
+                                Other, 0x10b44b710, {{16.0, 360.7}, {370.0, 40.3}}
+                                Other, 0x10b44b830, {{16.0, 360.7}, {370.0, 40.3}}
+                                  Other, 0x10b44b950, {{16.0, 360.7}, {370.0, 40.3}}
+                                    Other, 0x10b44ba70, {{16.0, 360.7}, {370.0, 40.3}}
+                                      StaticText, 0x10b44bb90, {{16.0, 360.7}, {370.0, 40.3}}, label: 'Storage'
+                              Cell, 0x10b44bcb0, {{16.0, 401.0}, {370.0, 52.0}}
+                                Other, 0x10b44bdd0, {{16.0, 401.0}, {370.0, 52.0}}
+                                  Other, 0x10b44bef0, {{16.0, 401.0}, {370.0, 52.0}}
+                                Other, 0x10b44c010, {{16.0, 401.0}, {370.0, 52.0}}
+                                  Other, 0x10b44c130, {{16.0, 401.0}, {370.0, 52.0}}
+                                    Other, 0x10b44c250, {{16.0, 401.0}, {370.0, 52.0}}
+                                      Button, 0x10b44c370, {{16.0, 401.0}, {370.0, 52.0}}, identifier: 'settings.row.storage', label: 'Storage'
+                                        Image, 0x10b44c490, {{33.7, 416.7}, {21.0, 21.0}}, identifier: 'archivebox', label: 'Archive'
+                                        StaticText, 0x10b44c5b0, {{33.7, 416.7}, {98.3, 21.0}}, label: 'Storage'
+                                        Image, 0x10b44c6d0, {{360.7, 421.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Cell, 0x10b44c7f0, {{16.0, 453.0}, {370.0, 52.0}}
+                                Other, 0x10b44c9f0, {{16.0, 453.0}, {370.0, 52.0}}
+                                  Other, 0x10b44cb10, {{16.0, 453.0}, {370.0, 52.0}}
+                                Other, 0x10b44cc30, {{16.0, 453.0}, {370.0, 52.0}}
+                                  Other, 0x10b44cd50, {{16.0, 453.0}, {370.0, 52.0}}
+                                    Other, 0x10b44ce70, {{16.0, 453.0}, {370.0, 52.0}}
+                                      Button, 0x10b44cf90, {{16.0, 453.0}, {370.0, 52.0}}, identifier: 'settings.row.sharedFolders', label: 'Shared Folders'
+                                        Image, 0x10b44d0b0, {{33.7, 468.7}, {21.0, 21.0}}, identifier: 'folder.fill.badge.person.crop', label: 'Shared Folder'
+                                        StaticText, 0x10b44d1d0, {{33.7, 468.7}, {153.3, 21.0}}, label: 'Shared Folders'
+                                        Image, 0x10b44d2f0, {{360.7, 473.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44d410, {{72.0, 452.0}, {298.0, 1.0}}
+                              Cell, 0x10b44d530, {{16.0, 505.0}, {370.0, 52.0}}
+                                Other, 0x10b44d650, {{16.0, 505.0}, {370.0, 52.0}}
+                                  Other, 0x10b44d770, {{16.0, 505.0}, {370.0, 52.0}}
+                                Other, 0x10b44d890, {{16.0, 505.0}, {370.0, 52.0}}
+                                  Other, 0x10b44d9b0, {{16.0, 505.0}, {370.0, 52.0}}
+                                    Other, 0x10b44dad0, {{16.0, 505.0}, {370.0, 52.0}}
+                                      Button, 0x10b44dbf0, {{16.0, 505.0}, {370.0, 52.0}}, identifier: 'settings.row.mountedFolders', label: 'Mount External Folders'
+                                        Image, 0x10b44dd10, {{33.7, 520.7}, {21.0, 21.0}}, identifier: 'externaldrive.badge.plus', label: 'externaldrive.badge.plus'
+                                        StaticText, 0x10b44de30, {{33.7, 520.7}, {314.3, 21.0}}, label: 'Mount External Folders'
+                                        Other, 0x10b44df50, {{340.0, 527.0}, {8.0, 8.0}}
+                                        Image, 0x10b44e070, {{360.7, 525.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44e190, {{72.0, 504.0}, {298.0, 1.0}}
+                              Cell, 0x10b44e2b0, {{16.0, 557.0}, {370.0, 52.0}}
+                                Other, 0x10b44e3d0, {{16.0, 557.0}, {370.0, 52.0}}
+                                  Other, 0x10b44e4f0, {{16.0, 557.0}, {370.0, 52.0}}
+                                Other, 0x10b44e610, {{16.0, 557.0}, {370.0, 52.0}}
+                                  Other, 0x10b44e730, {{16.0, 557.0}, {370.0, 52.0}}
+                                    Other, 0x10b44e850, {{16.0, 557.0}, {370.0, 52.0}}
+                                      Button, 0x10b44e970, {{16.0, 557.0}, {370.0, 52.0}}, identifier: 'settings.row.cloudSync', label: 'iCloud Sync'
+                                        Image, 0x10b44ea90, {{33.7, 572.7}, {21.0, 21.0}}, identifier: 'icloud', label: 'Icloud'
+                                        StaticText, 0x10b44ebb0, {{33.7, 572.7}, {129.0, 21.0}}, label: 'iCloud Sync'
+                                        Image, 0x10b44ecd0, {{360.7, 577.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44edf0, {{72.0, 556.0}, {298.0, 1.0}}
+                              Cell, 0x10b44ef10, {{16.0, 609.0}, {370.0, 52.0}}
+                                Other, 0x10b44f030, {{16.0, 609.0}, {370.0, 52.0}}
+                                  Other, 0x10b44f150, {{16.0, 609.0}, {370.0, 52.0}}
+                                Other, 0x10b44f270, {{16.0, 609.0}, {370.0, 52.0}}
+                                  Other, 0x10b44f390, {{16.0, 609.0}, {370.0, 52.0}}
+                                    Other, 0x10b44f4b0, {{16.0, 609.0}, {370.0, 52.0}}
+                                      Button, 0x10b44f5d0, {{16.0, 609.0}, {370.0, 52.0}}, identifier: 'settings.row.backup', label: 'Backup & Restore'
+                                        Image, 0x10b44f6f0, {{33.7, 624.7}, {21.0, 21.0}}, identifier: 'arrow.triangle.2.circlepath', label: 'Syncing'
+                                        StaticText, 0x10b44f810, {{33.7, 624.7}, {174.3, 21.0}}, label: 'Backup & Restore'
+                                        Image, 0x10b44f930, {{360.7, 629.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b44fa50, {{72.0, 608.0}, {298.0, 1.0}}
+                              Other, 0x10b44fb70, {{-16.0, 678.7}, {434.0, 432.7}}
+                              Cell, 0x10b44fc90, {{16.0, 678.7}, {370.0, 40.3}}
+                                Other, 0x10b44fdb0, {{16.0, 678.7}, {370.0, 40.3}}
+                                Other, 0x10b44fed0, {{16.0, 678.7}, {370.0, 40.3}}
+                                  Other, 0x10b44fff0, {{16.0, 678.7}, {370.0, 40.3}}
+                                    Other, 0x10b450110, {{16.0, 678.7}, {370.0, 40.3}}
+                                      StaticText, 0x10b450230, {{16.0, 678.7}, {370.0, 40.3}}, label: 'Network'
+                              Cell, 0x10b4504a0, {{16.0, 719.0}, {370.0, 52.0}}
+                                Other, 0x10b4505c0, {{16.0, 719.0}, {370.0, 52.0}}
+                                  Other, 0x10b4506e0, {{16.0, 719.0}, {370.0, 52.0}}
+                                Other, 0x10b450800, {{16.0, 719.0}, {370.0, 52.0}}
+                                  Other, 0x10b450920, {{16.0, 719.0}, {370.0, 52.0}}
+                                    Other, 0x10b450a40, {{16.0, 719.0}, {370.0, 52.0}}
+                                      Button, 0x10b450b60, {{16.0, 719.0}, {370.0, 52.0}}, identifier: 'settings.row.captureProxy', label: '抓包代理'
+                                        Image, 0x10b450c80, {{33.3, 734.3}, {21.7, 21.7}}, identifier: 'network', label: 'network'
+                                        StaticText, 0x10b450da0, {{33.3, 734.3}, {106.3, 21.7}}, label: '抓包代理'
+                                        Image, 0x10b450ec0, {{360.7, 739.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Cell, 0x10b450fe0, {{16.0, 771.0}, {370.0, 52.0}}
+                                Other, 0x10b451100, {{16.0, 771.0}, {370.0, 52.0}}
+                                  Other, 0x10b451220, {{16.0, 771.0}, {370.0, 52.0}}
+                                Other, 0x10b451340, {{16.0, 771.0}, {370.0, 52.0}}
+                                  Other, 0x10b451460, {{16.0, 771.0}, {370.0, 52.0}}
+                                    Other, 0x10b451580, {{16.0, 771.0}, {370.0, 52.0}}
+                                      Button, 0x10b4516a0, {{16.0, 771.0}, {370.0, 52.0}}, identifier: 'settings.row.network', label: 'Network Routing'
+                                        Image, 0x10b4517c0, {{33.7, 786.7}, {21.0, 21.0}}, identifier: 'network', label: 'network'
+                                        StaticText, 0x10b4518e0, {{33.7, 786.7}, {165.3, 21.0}}, label: 'Network Routing'
+                                        Image, 0x10b451a00, {{360.7, 791.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b451b20, {{72.0, 770.0}, {298.0, 1.0}}
+                              Cell, 0x10b451c40, {{16.0, 823.0}, {370.0, 52.0}}
+                                Other, 0x10b451d60, {{16.0, 823.0}, {370.0, 52.0}}
+                                  Other, 0x10b451e80, {{16.0, 823.0}, {370.0, 52.0}}
+                                Other, 0x10b451fa0, {{16.0, 823.0}, {370.0, 52.0}}
+                                  Other, 0x10b4520c0, {{16.0, 823.0}, {370.0, 52.0}}
+                                    Other, 0x10b4521e0, {{16.0, 823.0}, {370.0, 52.0}}
+                                      Button, 0x10b452300, {{16.0, 823.0}, {370.0, 52.0}}, identifier: 'settings.row.proxies', label: 'Proxies'
+                                        Image, 0x10b452420, {{33.7, 838.7}, {21.0, 21.0}}, identifier: 'arrow.triangle.branch', label: 'Divide'
+                                        StaticText, 0x10b452540, {{33.7, 838.7}, {94.0, 21.0}}, label: 'Proxies'
+                                        Image, 0x10b452660, {{360.7, 843.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                              Other, 0x10b452780, {{72.0, 822.0}, {298.0, 1.0}}
+                              Other, 0x10b4528a0, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 3 pages', value: 49%
+                                Other, 0x10b4529c0, {{396.0, 341.7}, {3.0, 252.3}}
+                              Other, 0x10b452ae0, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 3 pages', value: 49%
+                                Other, 0x10b452c00, {{396.0, 341.7}, {3.0, 252.3}}
+                    Other, 0x10b452f20, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10b453040, {{0.0, 62.0}, {402.0, 812.0}}
+Path to element:
+ →Application, 0x105fb9800, pid: 68952, label: 'Minis'
+Query chain:
+ →Find: Target Application 'com.openminis.app'
+  Output: {
+    Application, 0x105fc0f60, pid: 68952, label: 'Minis'
+  }
+
+    t =   262.71s Tear Down
+Test Case '-[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation]' failed (263.238 seconds).
+Test Suite 'ProviderLaunchUITests' failed at 2026-12-27 21:57:02.986.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 397.237 (397.240) seconds
+Test Suite 'MinisUITests.xctest' failed at 2026-12-27 21:57:02.988.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 397.237 (397.242) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 21:57:02.988.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 397.237 (397.244) seconds
+2026-12-27 21:57:49.186 xcodebuild[49522:112373] [MT] IDETestOperationsObserverDebug: 765.570 elapsed -- Testing started completed.
+2026-12-27 21:57:49.187 xcodebuild[49522:112373] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 21:57:49.187 xcodebuild[49522:112373] [MT] IDETestOperationsObserverDebug: 765.571 sec, +765.571 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/provider-launch.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
