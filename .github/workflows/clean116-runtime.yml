@@ -1,5 +1,8 @@
 name: OpenMinis 1.16 launch and provider runtime check
 on:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-runtime.yml]
   workflow_dispatch:
     inputs:
       source_run:
@@ -18,6 +21,7 @@ env:
   HOMEBREW_NO_INSTALL_UPGRADE: '1'
 jobs:
   runtime:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 120
     steps:
