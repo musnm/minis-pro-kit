@@ -25,6 +25,26 @@ def apply(app):
         'MMKProxySettingsView()':'captureProxy', 'OffloadPermissionSettingsView()':'permissions',
         'FaceIDProtectionSettingsView()':'biometric', 'LogManagementView()':'logs', 'AboutView()':'about',
     }
+    integration = 'iSH/Terminal/ModKit/ModKitIntegration.swift'
+    old_help = '设置 → 扩展功能 → 宿主访问'
+    new_help = '设置 → 挂载外部目录 → 宿主访问'
+    contents = read(integration)
+    assert contents.count(old_help) + contents.count(new_help) == 1
+    changes[integration] = contents.replace(old_help, new_help)
+    tools = 'Views/Settings/ToolsSettingsView.swift'
+    old_analysis = 'MMKAnalysisSettingsView(settings: ModKitRuntime.analysis, probe: { try await ModKitRuntime.probeAnalysisTools() })'
+    new_analysis = 'MMKAnalysisSettingsView(settings: ModKitRuntime.analysis, probe: { try await ModKitRuntime.probeAnalysisTools() }, targets: { AnyView(MMKTargetAppsView(catalog: ModKitInstalledCatalog(), delivery: ModKitRuntime.analysisDelivery)) })'
+    contents = read(tools)
+    assert contents.count(old_analysis) + contents.count(new_analysis) == 1
+    changes[tools] = contents.replace(old_analysis, new_analysis)
+    def write_changes():
+        changed = []
+        for rel, text in changes.items():
+            path = ios / rel
+            if path.read_text() != text:
+                path.write_text(text)
+                changed.append(rel)
+        return changed
     text = read(sheet)
     if '    @State private var navPath: [SettingsDestination] = []' in text:
         assert 'NavigationLink {' not in text.split('            .navigationDestination(',1)[0]
@@ -32,7 +52,7 @@ def apply(app):
         assert 'public static let builtinTemplates: [MMKPersona] = []' in engine
         assert 'public static let defaultTail = '+q+q in engine
         assert text.count('.accessibilityIdentifier('+q+'settings.row.') == 27
-        return []
+        return write_changes()
     pattern = re.compile(r'NavigationLink [{](?P<body>.*?)[}] label: [{]', re.S)
     def route(match):
         hits = [(dest, case) for dest, case in targets.items() if dest in match['body']]
@@ -111,11 +131,7 @@ def apply(app):
     assert 'NavigationLink {' not in root
     assert root.count('NavigationLink(value: SettingsDestination.') == 27
     assert 'id:'+q+'builtin.' not in changes[str(engine.relative_to(ios))]
-    changed=[]
-    for rel,text in changes.items():
-        p=ios/rel
-        if p.read_text()!=text: p.write_text(text);changed.append(rel)
-    return changed
+    return write_changes()
 
 if __name__=='__main__':
     print('Applied navigation and empty persona defaults:',apply(Path(sys.argv[1])))
