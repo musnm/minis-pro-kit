@@ -1,0 +1,125 @@
+name: OpenMinis 1.16 device Release build check
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful clean source assembly run ID
+        required: true
+        default: '52042461145'
+      native_run:
+        description: Successful clean native dependency run ID
+        required: true
+        default: '52018122585'
+permissions:
+  contents: write
+  actions: read
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_UPGRADE: '1'
+jobs:
+  archive:
+    runs-on: macos-26-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: musnm/minis-mod-kit
+          ref: ed1f10e5807918f3492157519a2ba228b8768e8b
+          path: modkit
+          persist-credentials: false
+      - name: Initialize pinned iSH host tools source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git -C app submodule update --init --recursive --depth 1 -- deps/ish
+          test "$(git -C app/deps/ish rev-parse HEAD)" = "8a61cd5d3a6e226d6a56cfd556123b8658225f69"
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: source-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-native-deps
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: native-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-reverse-rootfs
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: reverse-payload
+      - name: Install rootfs assembly tools
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "reports/$GITHUB_RUN_ID"
+          for tool in ninja pkg-config; do
+            if ! brew list "$tool" >/dev/null 2>&1; then brew install "$tool"; fi
+          done
+          python3 -m venv "$RUNNER_TEMP/archive-tools"
+          "$RUNNER_TEMP/archive-tools/bin/pip" install --disable-pip-version-check --timeout 60 --retries 2 meson
+          echo "$RUNNER_TEMP/archive-tools/bin" >> "$GITHUB_PATH"
+      - name: Assemble the pinned merged application
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          NATIVE_RUN: ${{ inputs.native_run }}
+        run: |
+          set -euo pipefail
+          python3 kit/clean116/assemble_archive.py 2>&1 | tee "reports/$GITHUB_RUN_ID/assembly.log"
+          python3 kit/clean116/launch_runtime_fixups.py app 2>&1 | tee "reports/$GITHUB_RUN_ID/launch-runtime.log"
+          cp app/src/ios/Configs/ProviderCustomization.xcconfig.example app/src/ios/Configs/ProviderCustomization.xcconfig
+          xcodebuild -downloadComponent MetalToolchain
+      - name: Archive actual integrated application in Release
+        timeout-minutes: 120
+        run: |
+          set -euo pipefail
+          xcodebuild -project app/src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' 2>&1 | tee "reports/$GITHUB_RUN_ID/xcodebuild.log"
+          ditto -c -k --keepParent "$RUNNER_TEMP/Minis.xcarchive" "$RUNNER_TEMP/OpenMinis-1.16-unsigned-device-archive.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-archive
+          path: ${{ runner.temp }}/OpenMinis-1.16-unsigned-device-archive.zip
+          retention-days: 14
+          if-no-files-found: error
+      - name: Preserve compiler and assembly summary
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const directory = `reports/${context.runId}`;
+            fs.mkdirSync(directory, {recursive:true});
+            const chunks = ['Device Release archive build only; signing and device runtime validation not run.'];
+            for (const name of fs.readdirSync(directory).sort()) {
+              if (!/\.(log|json)$/.test(name)) continue;
+              const lines = fs.readFileSync(`${directory}/${name}`, 'utf8').split('\n');
+              const selected = new Set();
+              lines.forEach((line,i) => {
+                if (/error:|fatal error:|Traceback|ARCHIVE (?:FAILED|SUCCEEDED)/i.test(line)) {
+                  for (let j=Math.max(0,i-2);j<Math.min(lines.length,i+6);j++) selected.add(j);
+                }
+              });
+              chunks.push(`FILE ${name}\n` + [...selected].sort((a,b)=>a-b).map(i=>`${i+1}: ${lines[i].slice(0,1500)}`).slice(-160).join('\n') + '\nTAIL\n' + lines.slice(-40).map(l=>l.slice(0,1500)).join('\n'));
+            }
+            const path = `${directory}/device-release-summary.txt`;
+            await github.rest.repos.createOrUpdateFileContents({...context.repo,path,branch:context.ref.replace('refs/heads/',''),message:`Record device Release build ${context.runId}`,content:Buffer.from(chunks.join('\n\n')).toString('base64')});
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean116-device-release-report-${{ github.run_id }}
+          path: reports
+          retention-days: 14
