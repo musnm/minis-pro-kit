@@ -1,0 +1,180 @@
+2026-12-27T02:20:45.7579570Z 		Migration Elapsed:02:31 seconds
+2026-12-27T02:20:45.7580110Z 
+2026-12-27T02:20:48.2247400Z [2026-12-27 02:20:47 +0000] Status=2, isTerminal=NO, Elapsed=02:44.
+2026-12-27T02:20:48.3102980Z 	Waiting on Data Migration
+2026-12-27T02:20:48.8784240Z 		Reason:Running plugin com.apple.locationd.migrator (CoreLocationMigrator.migrator)
+2026-12-27T02:20:49.2072970Z 		Migration Elapsed:02:35 seconds
+2026-12-27T02:20:49.9976720Z 
+2026-12-27T02:20:50.5671690Z [2026-12-27 02:20:48 +0000] Status=2, isTerminal=NO, Elapsed=02:45.
+2026-12-27T02:20:50.8610620Z 	Waiting on Data Migration
+2026-12-27T02:20:51.2452070Z 		Reason:Running plugin com.apple.managedconfiguration.mdm.migrator (MCMDM.migrator)
+2026-12-27T02:20:51.4107630Z 		Migration Elapsed:02:37 seconds
+2026-12-27T02:20:51.6600230Z 
+2026-12-27T02:20:52.2222600Z [2026-12-27 02:20:49 +0000] Status=2, isTerminal=NO, Elapsed=02:46.
+2026-12-27T02:20:52.6454950Z 	Waiting on Data Migration
+2026-12-27T02:20:52.7247110Z 		Reason:Running plugin com.apple.CloudTabsMigrator.migrator (CloudTabsMigrator.migrator)
+2026-12-27T02:20:52.7248590Z 		Migration Elapsed:02:39 seconds
+2026-12-27T02:20:52.7251610Z 
+2026-12-27T02:20:52.7251920Z [2026-12-27 02:20:50 +0000] Status=2, isTerminal=NO, Elapsed=02:47.
+2026-12-27T02:20:52.7252830Z 	Waiting on Data Migration
+2026-12-27T02:20:52.7253470Z 		Reason:Running plugin com.apple.dataaccess.migrator (DAAccount.migrator)
+2026-12-27T02:20:52.7254040Z 		Migration Elapsed:02:39 seconds
+2026-12-27T02:20:52.7254290Z 
+2026-12-27T02:20:52.7254510Z [2026-12-27 02:20:50 +0000] Status=2, isTerminal=NO, Elapsed=02:47.
+2026-12-27T02:20:52.7255240Z 	Waiting on Data Migration
+2026-12-27T02:20:52.7255620Z 		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+2026-12-27T02:20:52.7256660Z 		Migration Elapsed:02:40 seconds
+2026-12-27T02:20:52.7257150Z 
+2026-12-27T02:20:53.1409640Z [2026-12-27 02:20:52 +0000] Status=4, isTerminal=NO, Elapsed=02:49.
+2026-12-27T02:20:53.1577600Z 	Waiting on System App
+2026-12-27T02:20:53.1733060Z 
+2026-12-27T02:20:53.1903710Z [2026-12-27 02:20:53 +0000] Status=4, isTerminal=NO, Elapsed=02:50.
+2026-12-27T02:20:53.2140770Z 	Waiting on System App
+2026-12-27T02:20:53.2168650Z 
+2026-12-27T02:20:53.4604870Z [2026-12-27 02:20:53 +0000] Status=4, isTerminal=NO, Elapsed=02:50.
+2026-12-27T02:20:53.4781430Z 	Waiting on System App
+2026-12-27T02:20:53.4896070Z 
+2026-12-27T02:20:54.6704720Z [2026-12-27 02:20:54 +0000] Status=4, isTerminal=NO, Elapsed=02:51.
+2026-12-27T02:20:54.7002050Z 	Waiting on System App
+2026-12-27T02:20:54.8387110Z 
+2026-12-27T02:20:55.8131620Z [2026-12-27 02:20:55 +0000] Status=4, isTerminal=NO, Elapsed=02:52.
+2026-12-27T02:20:55.8940770Z 	Waiting on System App
+2026-12-27T02:20:55.9762130Z 
+2026-12-27T02:20:56.4283040Z [2026-12-27 02:20:56 +0000] Status=4, isTerminal=NO, Elapsed=02:53.
+2026-12-27T02:20:56.4395240Z 	Waiting on System App
+2026-12-27T02:20:56.4502240Z 
+2026-12-27T02:20:57.4343060Z [2026-12-27 02:20:57 +0000] Status=4, isTerminal=NO, Elapsed=02:54.
+2026-12-27T02:20:57.4447050Z 	Waiting on System App
+2026-12-27T02:20:57.4564950Z 
+2026-12-27T02:20:58.6797800Z [2026-12-27 02:20:58 +0000] Status=4, isTerminal=NO, Elapsed=02:55.
+2026-12-27T02:20:58.6833400Z 	Waiting on System App
+2026-12-27T02:20:58.6999640Z 
+2026-12-27T02:21:01.8011270Z [2026-12-27 02:21:00 +0000] Status=4, isTerminal=NO, Elapsed=02:57.
+2026-12-27T02:21:02.8570430Z 	Waiting on System App
+2026-12-27T02:21:04.1204070Z 
+2026-12-27T02:21:09.3188060Z [2026-12-27 02:21:07 +0000] Status=4294967295, isTerminal=YES, Elapsed=03:04.
+2026-12-27T02:21:09.3970700Z 	Finished
+2026-12-27T02:21:10.9660720Z 
+2026-12-27T02:21:16.7373490Z Traceback (most recent call last):
+2026-12-27T02:21:16.7491340Z   File "<stdin>", line 11, in <module>
+2026-12-27T02:21:16.7633620Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 701, in run
+2026-12-27T02:21:16.7742040Z     stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-27T02:21:16.7765640Z                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-27T02:21:16.8269780Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1425, in communicate
+2026-12-27T02:21:16.8495010Z     stdout, stderr = self._communicate(input, endtime, timeout)
+2026-12-27T02:21:17.1847070Z                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-27T02:21:17.4533730Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2472, in _communicate
+2026-12-27T02:21:17.5501390Z     self.wait(timeout=_deadline_remaining(endtime))
+2026-12-27T02:21:17.5764580Z     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-27T02:21:17.5940960Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1475, in wait
+2026-12-27T02:21:17.6075000Z     return self._wait(timeout=timeout)
+2026-12-27T02:21:17.6256550Z            ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+2026-12-27T02:21:17.6403850Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2340, in _wait
+2026-12-27T02:21:17.6765340Z     if self._wait_pidfd(timeout) or self._wait_kqueue(timeout):
+2026-12-27T02:21:17.8906890Z                                     ~~~~~~~~~~~~~~~~~^^^^^^^^^
+2026-12-27T02:21:17.9192970Z   File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2316, in _wait_kqueue
+2026-12-27T02:21:17.9298060Z     raise TimeoutExpired(self.args, timeout)
+2026-12-27T02:21:17.9765300Z subprocess.TimeoutExpired: Command '['xcrun', 'simctl', 'bootstatus', '424E2991-C643-497C-A6D8-0E8E0A846373', '-b']' timed out after 180 seconds
+2026-12-27T02:21:18.0567750Z ##[error]Process completed with exit code 1.
+2026-12-27T02:21:18.2676900Z ##[group]Run mkdir -p reports/crashes
+2026-12-27T02:21:18.2677240Z [36;1mmkdir -p reports/crashes[0m
+2026-12-27T02:21:18.2677490Z [36;1mif [ -n "${SIMULATOR_UDID:-}" ]; then[0m
+2026-12-27T02:21:18.2677860Z [36;1m  xcrun simctl io "$SIMULATOR_UDID" screenshot reports/final-screen.png || true[0m
+2026-12-27T02:21:18.2678500Z [36;1m  xcrun simctl spawn "$SIMULATOR_UDID" log show --last 10m --style compact --predicate 'process == "Minis"' > reports/minis-system.log 2>&1 || true[0m
+2026-12-27T02:21:18.2679040Z [36;1m  xcrun simctl shutdown "$SIMULATOR_UDID" || true[0m
+2026-12-27T02:21:18.2679350Z [36;1m  xcrun simctl delete "$SIMULATOR_UDID" || true[0m
+2026-12-27T02:21:18.2679610Z [36;1mfi[0m
+2026-12-27T02:21:18.2680030Z [36;1mfind "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name '*Minis*' -type f -exec cp {} reports/crashes/ \; 2>/dev/null || true[0m
+2026-12-27T02:21:18.8631890Z shell: /bin/bash -e {0}
+2026-12-27T02:21:18.8632130Z env:
+2026-12-27T02:21:18.8632380Z   HOMEBREW_NO_AUTO_UPDATE: 1
+2026-12-27T02:21:18.8632600Z   HOMEBREW_NO_INSTALL_UPGRADE: 1
+2026-12-27T02:21:18.8632840Z   SIMULATOR_UDID: 424E2991-C643-497C-A6D8-0E8E0A846373
+2026-12-27T02:21:18.8633110Z ##[endgroup]
+2026-12-27T02:21:43.7106660Z Detected file type from extension: PNG
+2026-12-27T02:21:43.7503320Z Note: No display specified. Defaulting to display: 0A5D8CD6-8651-49D5-8144-959D08880164 (screenID: 1, name: LCD)
+2026-12-27T02:21:44.4452530Z Wrote screenshot to: /Users/runner/work/minis-pro-kit/minis-pro-kit/reports/final-screen.png
+2026-12-27T02:21:55.9978910Z ##[group]Run actions/upload-artifact@v4
+2026-12-27T02:21:55.9981220Z with:
+2026-12-27T02:21:55.9981700Z   name: clean116-runtime-52042786825
+2026-12-27T02:21:55.9981990Z   path: reports
+2026-12-27T02:21:55.9982490Z   retention-days: 14
+2026-12-27T02:21:55.9982820Z   if-no-files-found: error
+2026-12-27T02:21:55.9983250Z   compression-level: 6
+2026-12-27T02:21:55.9983900Z   overwrite: false
+2026-12-27T02:21:55.9984210Z   include-hidden-files: false
+2026-12-27T02:21:55.9984870Z env:
+2026-12-27T02:21:55.9985090Z   HOMEBREW_NO_AUTO_UPDATE: 1
+2026-12-27T02:21:55.9985460Z   HOMEBREW_NO_INSTALL_UPGRADE: 1
+2026-12-27T02:21:55.9985790Z   SIMULATOR_UDID: 424E2991-C643-497C-A6D8-0E8E0A846373
+2026-12-27T02:21:55.9986290Z ##[endgroup]
+2026-12-27T02:21:57.2642870Z (node:32256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-27T02:21:57.2754090Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-27T02:21:57.4368130Z With the provided path, there will be 7 files uploaded
+2026-12-27T02:21:57.4589360Z Artifact name is valid!
+2026-12-27T02:21:57.4699890Z Root directory input is valid!
+2026-12-27T02:21:57.7455280Z Beginning upload of artifact content to blob storage
+2026-12-27T02:21:57.9891760Z (node:32256) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-27T02:21:58.2246760Z Uploaded bytes 2933529
+2026-12-27T02:21:58.2559100Z Finished uploading artifact content to blob storage!
+2026-12-27T02:21:58.2661950Z SHA256 digest of uploaded artifact zip is 6510e9cec9af9d81b51291496d60e11e85822c8108bbe53cc78bc938d2b53e8f
+2026-12-27T02:21:58.2762390Z Finalizing artifact upload
+2026-12-27T02:21:58.5888890Z Artifact clean116-runtime-52042786825.zip successfully finalized. Artifact ID 17949770421
+2026-12-27T02:21:58.5991550Z Artifact clean116-runtime-52042786825 has been successfully uploaded! Final size is 2933529 bytes. Artifact ID is 17949770421
+2026-12-27T02:21:58.6094090Z Artifact download URL: https://github.com/musnm/minis-pro-kit/actions/runs/52042786825/artifacts/17949770421
+2026-12-27T02:21:58.6615360Z Post job cleanup.
+2026-12-27T02:21:59.0385390Z [command]/opt/homebrew/bin/git version
+2026-12-27T02:21:59.1809520Z git version 2.56.1
+2026-12-27T02:21:59.2334330Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/701e0d08-3d24-437b-8ffe-9665a7dd0a3a/.gitconfig'
+2026-12-27T02:21:59.2427270Z Temporarily overriding HOME='/Users/runner/work/_temp/701e0d08-3d24-437b-8ffe-9665a7dd0a3a' before making global git config changes
+2026-12-27T02:21:59.2536340Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-27T02:21:59.2746210Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/minis-pro-kit/minis-pro-kit/pro-input
+2026-12-27T02:21:59.3054640Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T02:21:59.3367960Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-27T02:21:59.7187800Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T02:21:59.7493580Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-27T02:22:00.0661660Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:00.0980880Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-27T02:22:00.5179390Z Post job cleanup.
+2026-12-27T02:22:00.8947120Z [command]/opt/homebrew/bin/git version
+2026-12-27T02:22:00.9071880Z git version 2.56.1
+2026-12-27T02:22:00.9684530Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/f215410a-7314-450e-b7f1-09b852b9dbc5/.gitconfig'
+2026-12-27T02:22:00.9790810Z Temporarily overriding HOME='/Users/runner/work/_temp/f215410a-7314-450e-b7f1-09b852b9dbc5' before making global git config changes
+2026-12-27T02:22:00.9893470Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-27T02:22:01.0000690Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/minis-pro-kit/minis-pro-kit/app
+2026-12-27T02:22:01.0313910Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T02:22:01.0644790Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-27T02:22:01.4198260Z Entering 'deps/ish'
+2026-12-27T02:22:01.5241450Z Entering 'deps/ish/deps/libapps'
+2026-12-27T02:22:01.7198810Z Entering 'deps/ish/deps/libarchive'
+2026-12-27T02:22:01.8359250Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T02:22:01.8560920Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-27T02:22:02.4608700Z Entering 'deps/ish'
+2026-12-27T02:22:02.5215740Z Entering 'deps/ish/deps/libapps'
+2026-12-27T02:22:02.6037830Z Entering 'deps/ish/deps/libarchive'
+2026-12-27T02:22:02.6801070Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:02.6993320Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-27T02:22:03.0148430Z Entering 'deps/ish'
+2026-12-27T02:22:03.1184920Z file:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/config	remote.origin.url
+2026-12-27T02:22:03.1952640Z Entering 'deps/ish/deps/libapps'
+2026-12-27T02:22:03.3135420Z file:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/modules/libapps/config	remote.origin.url
+2026-12-27T02:22:03.3339580Z Entering 'deps/ish/deps/libarchive'
+2026-12-27T02:22:03.3649930Z file:/Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/modules/deps/libarchive/config	remote.origin.url
+2026-12-27T02:22:03.4061930Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:03.4382180Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/modules/libapps/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:03.4674900Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/minis-pro-kit/minis-pro-kit/app/.git/modules/deps/ish/modules/deps/libarchive/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:03.5313790Z Post job cleanup.
+2026-12-27T02:22:03.8453300Z [command]/opt/homebrew/bin/git version
+2026-12-27T02:22:03.8555750Z git version 2.56.1
+2026-12-27T02:22:03.9091270Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/8bbfb1ae-e01f-411a-904a-916673956a5f/.gitconfig'
+2026-12-27T02:22:03.9195860Z Temporarily overriding HOME='/Users/runner/work/_temp/8bbfb1ae-e01f-411a-904a-916673956a5f' before making global git config changes
+2026-12-27T02:22:03.9297630Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-27T02:22:03.9411840Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/minis-pro-kit/minis-pro-kit/kit
+2026-12-27T02:22:03.9738690Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T02:22:04.0057290Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-27T02:22:04.2855430Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T02:22:04.3163110Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-27T02:22:04.6266000Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T02:22:04.6576840Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-27T02:22:04.9639380Z Cleaning up orphan processes
+2026-12-27T02:22:11.2508670Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
