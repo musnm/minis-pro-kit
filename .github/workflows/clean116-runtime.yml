@@ -22,7 +22,7 @@ env:
 jobs:
   runtime:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15-arm64
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - name: Select available ARM simulator toolchain
