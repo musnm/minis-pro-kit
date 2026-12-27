@@ -1,0 +1,45 @@
+name: Read existing OpenMinis UI failure
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  read-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {execFileSync} = require('child_process');
+            const {data: artifact} = await github.rest.actions.getArtifact({...context.repo, artifact_id:18003795801});
+            if (artifact.workflow_run.id !== 52171222675 || artifact.expired || artifact.digest !== 'sha256:49295dc8fdd2662addd3f66e9072c27acf6a754df6a570264244398bfc5a9556') throw new Error('Unexpected source artifact');
+            const {data} = await github.rest.actions.downloadArtifact({...context.repo, artifact_id:artifact.id, archive_format:'zip'});
+            const archive = Buffer.from(data);
+            const digest = require('crypto').createHash('sha256').update(archive).digest('hex');
+            if ('sha256:' + digest !== artifact.digest) throw new Error('Artifact bytes do not match recorded digest');
+            fs.writeFileSync('runtime.zip', archive);
+            const script = [
+              'import zipfile, pathlib, re',
+              'with zipfile.ZipFile("runtime.zip") as z:',
+              '    name=next(n for n in z.namelist() if n.endswith("runtime-xcodebuild.log"))',
+              '    text=z.read(name).decode("utf-8",errors="replace")',
+              'pathlib.Path("runtime-xcodebuild.log").write_text(text)',
+              'lines=text.splitlines()',
+              'hits=[i for i,l in enumerate(lines) if re.search(r"(?:\\.swift:\\d+(?::\\d+)?: error:|XCTAssert|Missing visible row|Wrong destination|Back failed|Another row activated|Test Case .* (?:failed|passed))",l)]',
+              'selected=set()',
+              'for i in hits: selected.update(range(max(0,i-12),min(len(lines),i+5)))',
+              'summary="Source: run 52171222675 attempt 2; artifact 18003795801\\n"+"\\n".join(f"{i+1}: {lines[i]}" for i in sorted(selected))',
+              'pathlib.Path("failure-detail.txt").write_text(summary+"\\n")',
+              'print(summary[:40000])'
+            ].join('\n');
+            execFileSync('python3', ['-c',script], {stdio:'inherit',timeout:60000});
+            for (const [local, remote] of [['failure-detail.txt','xctest-failure-detail.txt'],['runtime-xcodebuild.log','runtime-xcodebuild.log']]) {
+              const path = `reports/52171222675/${remote}`;
+              const args = {...context.repo, path, branch:'main'};
+              let sha;
+              try { sha=(await github.rest.repos.getContent({...args,ref:'main'})).data.sha; } catch (e) { if(e.status!==404) throw e; }
+              await github.rest.repos.createOrUpdateFileContents({...args,sha,message:'Recover original XCTest failure details for run 52171222675',content:fs.readFileSync(local).toString('base64')});
+            }
