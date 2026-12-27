@@ -48,7 +48,7 @@ def ui_deployment(match):
     block = match[0]
     if 'PRODUCT_BUNDLE_IDENTIFIER = com.openminis.MinisUITests;' not in block:
         return block
-n    ui_config_count += 1
+    ui_config_count += 1
     assert block.count('IPHONEOS_DEPLOYMENT_TARGET = 26.2;') == 1
     return block.replace('IPHONEOS_DEPLOYMENT_TARGET = 26.2;', 'IPHONEOS_DEPLOYMENT_TARGET = 18.5;', 1)
 project_text = re.sub(r'^\t\t\w+ /\*[^\n]+\*/ = \{\n\s*isa = XCBuildConfiguration;.*?^\t\t\};', ui_deployment, project_text, flags=re.M | re.S)
