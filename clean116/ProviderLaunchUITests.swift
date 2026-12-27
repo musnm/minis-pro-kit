@@ -29,7 +29,7 @@ final class ProviderLaunchUITests: XCTestCase {
         agree.tap()
         XCTAssertTrue(app.navigationBars["Add Provider"].waitForExistence(timeout: 10))
         XCTAssertTrue(consentTitle.waitForNonExistence(timeout: 5))
-        let anthropic = app.buttons.containing(.staticText, identifier: "Anthropic").firstMatch
+        let anthropic = app.buttons.containing(.staticText, identifier: "Anthropic / Compatible API").firstMatch
         XCTAssertTrue(anthropic.waitForExistence(timeout: 5), "Provider picker did not become interactive")
         anthropic.tap()
         let back = app.buttons["Back"]
