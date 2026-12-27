@@ -8,7 +8,7 @@ on:
       archive_run:
         description: Successful device Release archive run ID
         required: true
-        default: '52057964509'
+        default: '52122538307'
 permissions:
   contents: read
   actions: read
@@ -69,7 +69,7 @@ jobs:
           (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/out/OpenMinis-1.16-unsigned-device-validation-pending.ipa" Payload)
           unzip -tq out/OpenMinis-1.16-unsigned-device-validation-pending.ipa
           (cd out && shasum -a 256 OpenMinis-1.16-unsigned-device-validation-pending.ipa > SHA256SUMS)
-          printf '%s\n' 'Unsigned device build from the integrated Release archive.' 'Requires normal iOS signing/installation before use.' 'Simulator launch and provider lifecycle passed in runtime run 52056867705, attempt 2.' 'Device launch, provider flow, Pro, ModKit and JIT runtime are not validated.' > out/VALIDATION.txt
+          printf '%s\n' 'Unsigned device build from the integrated Release archive.' 'Requires normal iOS signing/installation before use.' 'Simulator provider lifecycle and integrated terminal/host-access settings navigation passed in runtime run 52122519591 (2 tests, 0 failures).' 'Device launch, actual host file access, Pro, ModKit and JIT runtime are not validated.' > out/VALIDATION.txt
       - uses: actions/upload-artifact@v4
         with:
           name: OpenMinis-1.16-unsigned-device-validation-pending
