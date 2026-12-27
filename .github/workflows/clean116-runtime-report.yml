@@ -13,37 +13,31 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: clean116-runtime-52042786825
-          run-id: '52042786825'
-          github-token: ${{ github.token }}
-          path: runtime-report
       - name: Preserve actual failure context
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          dest=reports/52042786825
-          mkdir -p "$dest"
           python3 - <<'PY'
-          import os, urllib.request
+          import os, urllib.request, urllib.error
           from pathlib import Path
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl): return None
           request = urllib.request.Request('https://api.github.com/repos/musnm/minis-pro-kit/actions/jobs/160915199015/logs', headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
-          text = urllib.request.urlopen(request, timeout=60).read().decode('utf-8-sig', errors='replace')
-          Path('reports/52042786825/job-log.tail.txt').write_text('\n'.join(text.splitlines()[-180:]) + '\n')
+          try:
+              response = urllib.request.build_opener(NoRedirect).open(request, timeout=60)
+          except urllib.error.HTTPError as error:
+              if error.code != 302: raise
+              response = urllib.request.urlopen(error.headers['Location'], timeout=60)
+          text = response.read().decode('utf-8-sig', errors='replace')
+          dest = Path('reports/52042786825')
+          dest.mkdir(parents=True, exist_ok=True)
+          dest.joinpath('job-log.tail.txt').write_text('\n'.join(text.splitlines()[-180:]) + '\n')
           PY
-          find runtime-report -maxdepth 3 -type f -printf '%P %s bytes\n' > "$dest/files.txt"
-          find runtime-report -name '*.log' -type f | while read -r file; do
-            name=$(basename "$file")
-            tail -n 100 "$file" > "$dest/$name.tail.txt"
-            grep -n -E -B 2 -A 5 '(error:|fatal error:|Traceback|TimeoutExpired|TEST FAILED|Test Case .*failed|Assertion)' "$file" > "$dest/$name.errors.txt" || true
-          done
-          find runtime-report -maxdepth 2 -name '*.json' -exec cp {} "$dest/" \;
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add reports/52042786825
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Record actual runtime failure 52042786825'
+          git commit -m 'Record simulator setup failure context'
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
