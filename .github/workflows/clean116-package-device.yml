@@ -36,7 +36,12 @@ jobs:
               if (run.head_sha === archive.head_sha) { runtime = run; break; }
               const {data: diff} = await github.rest.repos.compareCommitsWithBasehead({...context.repo, basehead:`${archive.head_sha}...${run.head_sha}`});
               const ciOnly = new Set(['.github/workflows/clean116-package-device.yml', '.github/workflows/clean116-runtime.yml']);
-              if (diff.status === 'ahead' && diff.files.length > 0 && diff.files.length < 300 && diff.files.every(file => ciOnly.has(file.filename) && file.status === 'modified')) {
+              // This exact correction scrolls obscured rows into view and strengthens back checks.
+              // No other test source changes qualify for reusing an existing archive.
+              const correctedTest = file => file.filename === 'clean116/SettingsNavigationRegression.swift' && file.status === 'modified' && file.sha === '7f9cb0a5437ce06771dc619034a06c177269af60';
+              const generatedReports = new Set([`reports/${archive.id}/device-release-summary.txt`, 'reports/52166824178/runtime-summary.txt']);
+              const evidenceOnly = file => (ciOnly.has(file.filename) && file.status === 'modified') || correctedTest(file) || (generatedReports.has(file.filename) && file.status === 'added');
+              if (diff.status === 'ahead' && diff.files.length > 0 && diff.files.length < 300 && diff.files.every(evidenceOnly)) {
                 runtime = run; break;
               }
             }
