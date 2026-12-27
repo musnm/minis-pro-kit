@@ -1,0 +1,79 @@
+name: OpenMinis 1.16 unsigned device package
+on:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/clean116-package-device.yml]
+  workflow_dispatch:
+    inputs:
+      archive_run:
+        description: Successful device Release archive run ID
+        required: true
+        default: '52057964509'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - name: Verify selected archive provenance
+        uses: actions/github-script@v7
+        env:
+          ARCHIVE_RUN: ${{ inputs.archive_run }}
+        with:
+          script: |
+            const fs = require('fs');
+            if (!/^\d+$/.test(process.env.ARCHIVE_RUN)) throw new Error('Invalid archive run ID');
+            const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: Number(process.env.ARCHIVE_RUN)});
+            if (run.conclusion !== 'success' || run.path !== '.github/workflows/clean116-device-release.yml' || run.head_branch !== 'clean-rebuild-openminis-116') {
+              throw new Error('Expected a successful repaired device Release archive on the integration branch');
+            }
+            fs.mkdirSync('out', {recursive: true});
+            fs.writeFileSync('out/build-provenance.json', JSON.stringify({archive_run: run.id, archive_commit: run.head_sha, archive_url: run.html_url, signing: 'not-run; requires normal iOS signing', device_validation: 'not-run'}, null, 2) + '\n');
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-archive
+          run-id: ${{ inputs.archive_run }}
+          github-token: ${{ github.token }}
+          path: archive-payload
+      - name: Verify device binaries and package unchanged app
+        shell: bash
+        run: |
+          set -euo pipefail
+          ditto -x -k archive-payload/OpenMinis-1.16-unsigned-device-archive.zip "$RUNNER_TEMP/device-archive"
+          archive="$RUNNER_TEMP/device-archive/Minis.xcarchive"
+          apps=("$archive"/Products/Applications/*.app)
+          test "${#apps[@]}" -eq 1
+          test -d "${apps[0]}"
+          app="${apps[0]}"
+          : > out/device-binaries.txt
+          verify_bundle() {
+            local bundle="$1" executable
+            plutil -lint "$bundle/Info.plist"
+            executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Info.plist")
+            test -n "$executable"
+            test -f "$bundle/$executable"
+            lipo -verify_arch arm64 "$bundle/$executable"
+            printf '%s: ' "$(basename "$bundle")" >> out/device-binaries.txt
+            lipo -archs "$bundle/$executable" >> out/device-binaries.txt
+          }
+          verify_bundle "$app"
+          for extension in "$app"/PlugIns/*.appex; do
+            test -d "$extension" || continue
+            verify_bundle "$extension"
+          done
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          ditto "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          diff -qr "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          ditto -c -k --keepParent "$RUNNER_TEMP/package/Payload" out/OpenMinis-1.16-unsigned-device.ipa
+          unzip -tq out/OpenMinis-1.16-unsigned-device.ipa
+          (cd out && shasum -a 256 OpenMinis-1.16-unsigned-device.ipa > SHA256SUMS)
+          printf '%s\n' 'Unsigned device build. Requires normal iOS signing and device installation before use.' 'Simulator launch and provider lifecycle passed in runtime run 52056867705, attempt 2.' 'Device launch, provider flow, Pro, ModKit and JIT runtime are not validated.' > out/VALIDATION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-validation-pending
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
