@@ -784,7 +784,13 @@ enum DeviceShellExecutor {
     /// Jailbreak prefixes first so /var/jb/usr/bin tools win over the handful of
     /// binaries iOS keeps in /usr/bin and /bin.
     static var jailbreakPrefixes: [String] {
-        guard let root = DeviceEnvironmentInfo.shared.jailbreakRoot, !root.isEmpty else { return [] }
+        let candidates = [
+            UserDefaults.standard.string(forKey: "reverse.hostAccess.jbroot"),
+            ProcessInfo.processInfo.environment["MINIS_JBROOT"],
+            DeviceEnvironmentInfo.shared.jailbreakRoot
+        ].compactMap { $0 }
+        guard let selected = candidates.first(where: { FileManager.default.fileExists(atPath: $0) }) else { return [] }
+        let root = URL(fileURLWithPath: selected).standardizedFileURL.resolvingSymlinksInPath().path
         return ["\(root)/usr/bin", "\(root)/bin", "\(root)/usr/sbin", "\(root)/sbin", "\(root)/usr/local/bin"]
     }
     static var pathValue: String {
