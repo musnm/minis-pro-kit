@@ -1,0 +1,6 @@
+Unsigned device build from the integrated Release archive.
+Requires normal iOS signing/installation before use.
+Archive commit: 63d88c52d91c100e66414fc54262bfe5a1c17d12
+Matching Simulator provider/settings UI check: https://github.com/musnm/minis-pro-kit/actions/runs/52204234092
+Simulator checks do not establish device or full-function acceptance.
+Device launch, actual host file access, Pro, ModKit and JIT runtime are not validated.

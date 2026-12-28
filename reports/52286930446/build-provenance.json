@@ -1,0 +1,11 @@
+{
+  "archive_run": 52163529011,
+  "archive_commit": "63d88c52d91c100e66414fc54262bfe5a1c17d12",
+  "archive_url": "https://github.com/musnm/minis-pro-kit/actions/runs/52163529011",
+  "runtime_run": 52204234092,
+  "runtime_commit": "65a1aebf32547f52380ef3c5d233846e6150ec95",
+  "runtime_url": "https://github.com/musnm/minis-pro-kit/actions/runs/52204234092",
+  "runtime_scope": "Simulator provider lifecycle and settings navigation regression only",
+  "signing": "not-run",
+  "device_validation": "not-run"
+}

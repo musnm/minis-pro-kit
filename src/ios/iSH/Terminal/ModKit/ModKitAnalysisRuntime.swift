@@ -1,0 +1,25 @@
+import Foundation
+extension ModKitRuntime {
+    static var analysisDelivery: MMKBinaryDelivery {
+        let host=AIChatViewModel.minisSharedPersistentDir.appendingPathComponent("ModKitDelivery",isDirectory:true)
+        return MMKBinaryDelivery(workspace:host,onCopy:{_ in
+            Task { @MainActor in
+                await ISHExecutionCoordinator.shared.registerFakefsMetadataRecursively(for:host,linuxPrefix:"/var/minis/shared/ModKitDelivery")
+            }
+        },displayPath:{"/var/minis/shared/ModKitDelivery/"+$0.lastPathComponent})
+    }
+    static func probeAnalysisTools() async throws -> String {
+        if !ISHKernel.shared.isBooted {
+            try RootfsManager.shared.installIfNeeded()
+            let status=ISHKernel.shared.boot(withRootPath:RootfsManager.shared.rootfsPath.path)
+            guard status >= 0 else {throw NSError(domain:"AnalysisTools",code:Int(status),userInfo:[NSLocalizedDescriptionKey:"沙盒启动失败（\(status)）"])}
+            RootfsManager.shared.applyDefaultMountOverlay()
+            MinisFsRouter.shared.installHook()
+        }
+        let command="for t in r2 nm objdump readelf strings file sqlite3 python3; do command -v $t >/dev/null 2>&1 && echo \"✓ $t\" || echo \"✗ $t 缺失\"; done; r2 -v 2>/dev/null | head -1; python3 -c 'import capstone; print(\"capstone\", capstone.__version__)' 2>/dev/null; r2 -L 2>/dev/null | grep -q ghidra && echo 'r2ghidra 已加载' || echo 'r2ghidra 未加载（r2 pdc 仍可用）'"
+        let session=AIChatViewModel.activeSessionId ?? "modkit-analysis-probe"
+        let result=try await ISHExecutionCoordinator.shared.execute(sessionId:session,command:command,timeout:60,lineCallback:{_ in},pidCallback:{_ in})
+        guard result.exitCode == 0 else {throw NSError(domain:"AnalysisTools",code:result.exitCode,userInfo:[NSLocalizedDescriptionKey:result.output])}
+        return result.output
+    }
+}

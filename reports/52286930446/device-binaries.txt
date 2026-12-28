@@ -1,0 +1,4 @@
+Minis.app: arm64
+AgentWidgetExtension.appex: arm64
+MinisFileProvider.appex: arm64
+MinisShare.appex: arm64

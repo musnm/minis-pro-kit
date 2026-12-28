@@ -1,0 +1,19 @@
+{
+  "official": "91901db77349579890c2449d607a19e93caf5274",
+  "source_run": 52042461145,
+  "source_sha256": "06a84de7dbdb26a31845c664a9b9a1c568a9061e58e315afa371e2d4c2c614ea",
+  "integration_commit": "852e78d9b9fef6cb7ea4ebee9373c3ba37595834",
+  "last_production_feature_commit": "3d8ebd10701aefc9b9e5bba544866567d1b4689f",
+  "ish": "8a61cd5d3a6e226d6a56cfd556123b8658225f69",
+  "pro": "3266dc7d4694096aff518da1ef3d5dbb91a99408",
+  "modkit": "ed1f10e5807918f3492157519a2ba228b8768e8b",
+  "scope": "Editable application snapshot; no Simulator-only entitlements/deployment rewrites; native build products excluded",
+  "archive_run": 52163529011,
+  "runtime_run": 52204234092,
+  "runtime_tests": {
+    "executed": 3,
+    "failures": 0
+  },
+  "package_run": 52286930446,
+  "device_validation": "not-run"
+}
