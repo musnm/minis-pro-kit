@@ -1,0 +1,71 @@
+name: OpenMinis 1.16 unsigned device IPA package
+on:
+  workflow_dispatch:
+    inputs:
+      archive_run:
+        description: Successful device Release archive run ID
+        required: true
+        default: '52163529011'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - name: Verify matching archive and UI regression provenance
+        uses: actions/github-script@v7
+        env:
+          ARCHIVE_RUN: ${{ inputs.archive_run }}
+        with:
+          script: |
+            const fs = require('fs');
+            const id = Number(process.env.ARCHIVE_RUN);
+            if (!/^\\d+$/.test(process.env.ARCHIVE_RUN)) throw new Error('Invalid archive run ID');
+            const {data: archive} = await github.rest.actions.getWorkflowRun({...context.repo, run_id:id});
+            if (archive.conclusion !== 'success' || archive.path !== '.github/workflows/clean116-device-release.yml' || archive.head_branch !== 'clean-rebuild-openminis-116') throw new Error('Archive provenance mismatch');
+            const {data: runs} = await github.rest.actions.listWorkflowRuns({...context.repo, workflow_id:'clean116-runtime.yml', branch:archive.head_branch, status:'success', event:'workflow_dispatch', per_page:20});
+            let runtime;
+            for (const run of runs.workflow_runs) {
+              const {data: jobs} = await github.rest.actions.listJobsForWorkflowRun({...context.repo, run_id:run.id, per_page:20});
+              if (jobs.jobs.some(j => j.conclusion === 'success' && j.steps.some(s => s.name === 'Launch and exercise provider sheets and save' && s.conclusion === 'success'))) { runtime = run; break; }
+            }
+            if (!runtime) throw new Error('No successful provider/settings UI regression');
+            fs.mkdirSync('out', {recursive:true});
+            fs.writeFileSync('out/build-provenance.json', JSON.stringify({archive_run:archive.id,archive_commit:archive.head_sha,archive_url:archive.html_url,runtime_run:runtime.id,runtime_commit:runtime.head_sha,runtime_url:runtime.html_url,runtime_scope:'Simulator provider lifecycle and settings navigation regression only',signing:'not-run',device_validation:'not-run'},null,2)+'\\n');
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-archive
+          run-id: ${{ inputs.archive_run }}
+          github-token: ${{ github.token }}
+          path: archive-payload
+      - name: Package unchanged arm64 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out "$RUNNER_TEMP/device-archive" "$RUNNER_TEMP/package/Payload"
+          ditto -x -k archive-payload/OpenMinis-1.16-unsigned-device-archive.zip "$RUNNER_TEMP/device-archive"
+          archive="$RUNNER_TEMP/device-archive/Minis.xcarchive"
+          apps=("$archive"/Products/Applications/*.app)
+          test "${#apps[@]}" -eq 1
+          app="${apps[0]}"
+          plutil -lint "$app/Info.plist"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          test -f "$app/$executable"
+          lipo "$app/$executable" -verify_arch arm64
+          ditto "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          diff -qr "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/out/OpenMinis-1.16-unsigned-device-validation-pending.ipa" Payload)
+          unzip -tq out/OpenMinis-1.16-unsigned-device-validation-pending.ipa
+          (cd out && shasum -a 256 OpenMinis-1.16-unsigned-device-validation-pending.ipa > SHA256SUMS)
+      - name: Write validation note
+        run: |
+          printf '%s\\n' 'Unsigned device build from the integrated Release archive.' 'Requires normal iOS signing/installation before use.' > out/VALIDATION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-validation-pending
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
