@@ -1,0 +1,813 @@
+FILE ffmpeg-simulator.log
+
+TAIL
+[0;34mℹ️  Found: libavcodec.60.31.102.dylib[0m
+[0;34mℹ️  Found: libavformat.60.16.100.dylib[0m
+[0;34mℹ️  Found: libavutil.58.29.100.dylib[0m
+[0;34mℹ️  Found: libavfilter.9.12.100.dylib[0m
+[0;34mℹ️  Found: libswresample.4.12.100.dylib[0m
+[0;34mℹ️  Found: libswscale.7.5.100.dylib[0m
+[0;34mℹ️  Creating libavcodec.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavcodec.framework: replacing existing signature
+[0;32m✅ libavcodec.framework created[0m
+[0;34mℹ️  Creating libavformat.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavformat.framework: replacing existing signature
+[0;32m✅ libavformat.framework created[0m
+[0;34mℹ️  Creating libavutil.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavutil.framework: replacing existing signature
+[0;32m✅ libavutil.framework created[0m
+[0;34mℹ️  Creating libavfilter.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libavfilter.framework: replacing existing signature
+[0;32m✅ libavfilter.framework created[0m
+[0;34mℹ️  Creating libswresample.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswresample.framework: replacing existing signature
+[0;32m✅ libswresample.framework created[0m
+[0;34mℹ️  Creating libswscale.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/libswscale.framework: replacing existing signature
+[0;32m✅ libswscale.framework created[0m
+[0;34mℹ️  Creating umbrella FFmpeg.framework (with ffmpeg_main)...[0m
+[0;34mℹ️  Copying headers...[0m
+[0;34mℹ️  Code signing FFmpeg.framework...[0m
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework: replacing existing signature
+[0;32m✅ All frameworks packaged[0m
+[0;34mℹ️  Packaging .xcframework bundles...[0m
+[0;32m✅ FFmpeg.xcframework (1 platform(s))[0m
+[0;32m✅ libavcodec.xcframework (1 platform(s))[0m
+[0;32m✅ libavformat.xcframework (1 platform(s))[0m
+[0;32m✅ libavutil.xcframework (1 platform(s))[0m
+[0;32m✅ libavfilter.xcframework (1 platform(s))[0m
+[0;32m✅ libswresample.xcframework (1 platform(s))[0m
+[0;32m✅ libswscale.xcframework (1 platform(s))[0m
+
+============================================================
+[0;32m🎉 FFmpeg 6.1.2 iOS Framework Build Complete![0m
+============================================================
+
+Umbrella: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework
+-rwxr-xr-x  1 runner  staff   299K Dec 28 01:48 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg
+
+Individual frameworks:
+  [0;32m✅[0m libavcodec.framework  7.6M
+  [0;32m✅[0m libavformat.framework  1.8M
+  [0;32m✅[0m libavutil.framework  513K
+  [0;32m✅[0m libavfilter.framework  2.3M
+  [0;32m✅[0m libswresample.framework  119K
+  [0;32m✅[0m libswscale.framework  329K
+
+Architecture:
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/frameworks/iphonesimulator/FFmpeg.framework/FFmpeg: Mach-O 64-bit dynamically linked shared library arm64
+
+[0;32m✅ ffmpeg_main symbol found[0m
+
+============================================================
+
+
+FILE ish-simulator.log
+
+TAIL
+../fs/sock.c:2609:6: warning: cast from 'int_t (*)(fd_t, addr_t, int_t)' (aka 'int (*)(int, unsigned long long, int)') to 'syscall_t' (aka 'long long (*)(unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+ 2609 |     {(syscall_t) sys_sendmsg, 3},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+../fs/sock.c:2610:6: warning: cast from 'int_t (*)(fd_t, addr_t, int_t)' (aka 'int (*)(int, unsigned long long, int)') to 'syscall_t' (aka 'long long (*)(unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+ 2610 |     {(syscall_t) sys_recvmsg, 3},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+../fs/sock.c:2613:6: warning: cast from 'int_t (*)(fd_t, addr_t, uint_t, int_t)' (aka 'int (*)(int, unsigned long long, unsigned int, int)') to 'syscall_t' (aka 'long long (*)(unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+ 2613 |     {(syscall_t) sys_sendmmsg, 4},
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~
+19 warnings generated.
+[86/97] Compiling C object libish_emu.a.p/asbestos_guest-arm64_jit.c.o
+[87/97] Compiling C object libish.a.p/util_fifo.c.o
+[88/97] Compiling C object libish.a.p/util_verbosetrace.c.o
+[89/97] Compiling C object libish.a.p/util_timer.c.o
+[90/97] Compiling C object libish.a.p/util_signpost.c.o
+[91/97] Compiling C object libish.a.p/util_sync.c.o
+[92/97] Compiling C object libish.a.p/util_fchdir.c.o
+[93/97] Compiling C object libish.a.p/platform_darwin.c.o
+[94/97] Linking static target libfakefs.a
+[95/97] Compiling C object libish.a.p/fs_poll.c.o
+[96/97] Linking static target libish_emu.a
+[97/97] Linking static target libish.a
+[0;34mℹ️  Building VDSO...[0m
+ninja: Entering directory `/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/build-ios-sim'
+ninja: no work to do.
+[0;32m✅ iSH libraries built successfully[0m
+[0;34mℹ️  Copying iphonesimulator libraries to /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator...[0m
+[0;34mℹ️  Copying output files...[0m
+[0;32m✅ VDSO copied[0m
+[0;34mℹ️  Copying header files...[0m
+[0;32m✅ RootfsPatch.bundle copied[0m
+[0;32m✅ Output files copied[0m
+[0;34mℹ️  Creating umbrella header...[0m
+[0;32m✅ Umbrella header created[0m
+ℹ️  no AOT images in /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/aot, building an empty libish_aot.a
+✅ /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_aot.a (4.0K, 0 image(s))
+
+============================================================
+[0;32m🎉 iSH-ARM64 Build Complete![0m
+============================================================
+
+Libraries:
+  (none)
+Simulator libraries:
+-rw-r--r--  1 runner  staff    23K Dec 28 01:48 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libfakefs.a
+-rw-r--r--  1 runner  staff   720B Dec 28 01:48 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_aot.a
+-rw-r--r--  1 runner  staff   535K Dec 28 01:48 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish_emu.a
+-rw-r--r--  1 runner  staff   675K Dec 28 01:48 /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/libs/iphonesimulator/libish.a
+
+Headers:   /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/include/ish/
+Resources: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/resources/
+
+To integrate with Xcode:
+  1. Add libs/*.a to 'Link Binary With Libraries'
+  2. Add include/ to 'Header Search Paths'
+  3. Add resources/ to 'Copy Bundle Resources'
+  4. Link with: libsqlite3.tbd
+
+============================================================
+
+
+FILE lame-simulator.log
+
+TAIL
+Making install in Dll
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in doc
+Making install in html
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+ /usr/bin/install -c -m 644 about.html abr.html cbr.html contact.html contributors.html detailed.html history.html index.html introduction.html links.html list.html ms_stereo.html usage.html vbr.html '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/doc/lame/html'
+Making install in man
+make[3]: Nothing to be done for `install-exec-am'.
+ ../.././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+ /usr/bin/install -c -m 644 lame.1 '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/share/man/man1'
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in include
+make[2]: Nothing to be done for `install-exec-am'.
+ .././install-sh -c -d '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+ /usr/bin/install -c -m 644 lame.h '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame'
+Making install in misc
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in dshow
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in ACM
+Making install in ADbg
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in ddk
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in tinyxml
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in mac
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+Making install in macosx
+Making install in English.lproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in LAME.xcodeproj
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+make[3]: Nothing to be done for `install-exec-am'.
+make[3]: Nothing to be done for `install-data-am'.
+Making install in vc_solution
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+make[2]: Nothing to be done for `install-exec-am'.
+make[2]: Nothing to be done for `install-data-am'.
+[0;32m✅ LAME 3.100 built successfully[0m
+
+  Static library: /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a
+  Headers:        /Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/include/lame/lame.h
+
+/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/lame-build-iphonesimulator/lib/libmp3lame.a: current ar archive random library
+
+
+FILE minis-system.log
+92004: 2026-12-28 02:02:25.452 Df Minis[56670:209aa] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x60000210e800>
+92005: 2026-12-28 02:02:25.452 Df Minis[56670:209aa] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001711000>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1214 (elapsed = 0).
+92006: 2026-12-28 02:02:25.452 Df Minis[56670:209aa] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+92007: 2026-12-28 02:02:25.453 Df Minis[56670:209aa] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+92008: 2026-12-28 02:02:25.453 Df Minis[56670:209aa] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+92009: 2026-12-28 02:02:25.453 Df Minis[56670:209aa] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+92157: 2026-12-28 02:02:26.470 Df Minis[56670:209b3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+92158: 2026-12-28 02:02:26.470 Df Minis[56670:209b3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001711000>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1214 (elapsed = 1), _expireHandler: (null)
+92159: 2026-12-28 02:02:26.470 Df Minis[56670:209b3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000210e800> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001711000>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1214 (elapsed = 1))
+92160: 2026-12-28 02:02:26.470 Df Minis[56670:209b3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000210e800> for task identifier: 1
+92161: 2026-12-28 02:02:26.548 Df Minis[56670:207f2] (Foundation) [ConfigReadable] [INFO] [ConfigReadable] validated 105 writable fields; generic=0
+92162: 2026-12-28 02:02:26.552 A  Minis[56670:207f2] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+92163: 2026-12-28 02:02:26.552 Df Minis[56670:207f2] [com.apple.containermanager:xpc] Requesting app group container lookup; identifier = group.com.openminis.app, euid = 501, uid = 501, platform = 7
+92164: 2026-12-28 02:02:26.552 E  Minis[56670:207f2] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+92165: 2026-12-28 02:02:26.556 Df Minis[56670:207f2] (Foundation) [ProviderConfigStore] [INFO] [ModelList] refreshAllModelsIfNeeded: SKIP — refreshed 36s ago (window 21600s, lastRefresh=2026-12-28T02:01:49Z)
+92189: 2026-12-28 02:02:26.560 Df Minis[56670:207f2] [com.apple.locationd.Core:Client] {"msg":"CLInternalGetAuthorizationStatus", "event":activity}
+92190: 2026-12-28 02:02:26.561 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x1102435a0] activating connection: mach=true listener=false peer=false name=com.apple.locationd.synchronous
+92191: 2026-12-28 02:02:26.576 E  Minis[56670:209b5] [com.apple.appintents:Metadata] Failed to refresh AppShortcut parameters with error: Error Domain=LinkDaemon.ApplicationServiceInstance.Errors Code=2 "(null)"
+92192: 2026-12-28 02:02:26.581 Df Minis[56670:207f2] (Foundation) [BackgroundKeepAlive] [INFO] [BackgroundKeepAlive] Setup: enabled=false, locationTracking=false
+92193: 2026-12-28 02:02:26.581 A  Minis[56670:207f2] (CoreLocation) CL: CLLocationManager
+92194: 2026-12-28 02:02:26.581 Df Minis[56670:207f2] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":initWithEffectiveBundleIdentifier:bundlePath:websiteIdentifier:delegate:silo:, "self":"0x600000014720", "identifier":(null), "bundlePath":(null)}
+92195: 2026-12-28 02:02:26.581 Df Minis[56670:207f2] [com.apple.locationd.Core:Client] {"msg":"client allocated", "client":"0x11003c550"}
+92196: 2026-12-28 02:02:26.581 A  Minis[56670:207f2] (CoreLocation) CL: _CLClientCreateConnection
+92428: 2026-12-28 02:02:27.021 Df Minis[56670:207f2] [com.apple.WebKit:ViewState] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=0] WebPageProxy::viewIsBecomingVisible:
+92429: 2026-12-28 02:02:27.034 Df Minis[56670:207f2] [com.apple.WebKit:ScreenTime] Screen Time has updated to use the system shield for any blocked URL.
+92430: 2026-12-28 02:02:27.034 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=0] WebPageProxy::updateThrottleState: UIProcess is taking a foreground assertion because the view is visible
+92431: 2026-12-28 02:02:27.035 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d8240 - [PID=0, throttler=0x12e0ac150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'View is visible'
+92432: 2026-12-28 02:02:27.036 Df Minis[56670:207f2] [com.apple.WebKit:RemoteLayerTree] RemoteLayerTreeDrawingAreaProxy(9)::hideContentUntilAnyUpdate
+92433: 2026-12-28 02:02:27.036 Df Minis[56670:207f2] [com.apple.WebKit:ViewState] 0x11296e200 (pageProxyID=6) -[WKWebView _endLiveResize]
+92434: 2026-12-28 02:02:27.037 Df Minis[56670:207f2] (Foundation) [KaTeXRenderer] [INFO] WKWebView attached to window
+92435: 2026-12-28 02:02:27.038 Df Minis[56670:207f2] [com.apple.WebKit:Loading] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=0] WebPageProxy::loadFile:
+92436: 2026-12-28 02:02:27.038 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=0] WebPageProxy::maybeInitializeSandboxExtensionHandle: url(8333582) = file:///Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Bundle/Application/0E2FCA44-7185-4973-A61A-C6DAF86744B3/Minis.app/KaTeX/katex-render.html, resourceDirectoryURL(4390697) = file:///Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Bundle/Application/0E2FCA44-7185-4973-A61A-C6DAF86744B3/Minis.app/KaTeX/, checkAssumedReadAccessToResourceURL = 1
+92437: 2026-12-28 02:02:27.038 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=0] WebPageProxy::maybeInitializeSandboxExtensionHandle: process is launching
+92438: 2026-12-28 02:02:27.041 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e12c100 - NavigationState is taking a process network assertion because a page load started
+92439: 2026-12-28 02:02:27.041 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d8270 - [PID=0, throttler=0x12e0ac150] ProcessThrottler::Activity::Activity: Starting background activity / 'Page Load'
+92440: 2026-12-28 02:02:27.047 Df Minis[56670:207f2] (Foundation) [ScheduledJobStore] [INFO] [SchedPersist] restored 0 scheduled job(s) (catch-up 0, dropped 0) from 0 saved
+92441: 2026-12-28 02:02:27.238 Df Minis[56670:207f2] [com.apple.FrontBoard:Common] [SBSApplicationClient:0x600002635c80] Activating service facility
+92442: 2026-12-28 02:02:27.238 Df Minis[56670:207f2] (Foundation) [QuickAction] [INFO] registerShortcutItems installed=3
+92443: 2026-12-28 02:02:27.238 Df Minis[56670:20ae3] [com.apple.FrontBoard:Common] [SBSApplicationClient:0x600002635c80] Service facility connection activation received.
+92558: 2026-12-28 02:02:28.288 Df Minis[56670:20b61] [com.apple.xpc:connection] [0x11009f060] activating connection: mach=false listener=false peer=false name=(anonymous)
+92559: 2026-12-28 02:02:28.289 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x11024ed30] activating connection: mach=true listener=false peer=false name=com.apple.metrickit.xpc
+92560: 2026-12-28 02:02:28.289 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x11024ed30] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+92561: 2026-12-28 02:02:28.289 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x11024ed30] invalidated after a failed init
+92562: 2026-12-28 02:02:28.289 Df Minis[56670:20b61] [com.apple.AlarmKit:client] Activated connection
+92563: 2026-12-28 02:02:28.289 Df Minis[56670:207f2] (Foundation) [CrashReporter] [INFO] CrashReporter initialized, signal handlers + MetricKit subscriber registered
+92564: 2026-12-28 02:02:28.290 Df Minis[56670:207f2] (Foundation) [ResourceDiag] [INFO] [ResourceDiag] sampling every 60s (port warn threshold 91868)
+92565: 2026-12-28 02:02:28.300 Df Minis[56670:20ae3] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x1100869e0"}
+94111: 2026-12-28 02:02:34.509 Df Minis[56670:209b4] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.WebContent([app<com.openminis.app((null))>:56670])>{vt hash: 71395982}[uuid:DE04AC12-BB4C-4EC7-B82C-AE155CC833C6]{definition:com.apple.WebKit.WebContent[extension][client]}:56973]
+94112: 2026-12-28 02:02:34.529 Df Minis[56670:209b4] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.WebContent instance ID: Optional([_EXExtensionInstanceIdentifier: DE04AC12-BB4C-4EC7-B82C-AE155CC833C6]) pid: 56973.
+94113: 2026-12-28 02:02:34.530 Df Minis[56670:209b4] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+94114: 2026-12-28 02:02:34.533 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x11237bbc0] activating connection: mach=false listener=false peer=false name=(anonymous)
+94115: 2026-12-28 02:02:34.637 Df Minis[56670:209b4] [com.apple.dt.xctest:Default] Received request to fetch matches for query: ↪︎ Descendants matching type CollectionView
+94116:     ↪︎ Elements matching predicate '"settings.root" IN identifiers' (First Match)
+94117: 2026-12-28 02:02:34.637 Df Minis[56670:209b4] [com.apple.dt.xctest:Default] Evaluating query:
+94118:  ↪︎ Descendants matching type CollectionView
+94126: 2026-12-28 02:02:34.644 Df Minis[56670:209b3] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.GPU([app<com.openminis.app((null))>:56670])>{vt hash: 223737757}[uuid:5C525DC9-7911-454D-87FC-5A75B49A761F]{definition:com.apple.WebKit.GPU[extension][client]}:57405]
+94127: 2026-12-28 02:02:34.656 Df Minis[56670:209b3] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.GPU instance ID: Optional([_EXExtensionInstanceIdentifier: 5C525DC9-7911-454D-87FC-5A75B49A761F]) pid: 57405.
+94128: 2026-12-28 02:02:34.656 Df Minis[56670:209b3] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+94129: 2026-12-28 02:02:34.658 Df Minis[56670:207f2] [com.apple.xpc:connection] [0x11001d630] activating connection: mach=false listener=false peer=false name=(anonymous)
+94130: 2026-12-28 02:02:34.665 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+94131: 2026-12-28 02:02:34.665 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+94132: 2026-12-28 02:02:34.665 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTElementQuery: set data source for rootElementSnapshot to <XCTAutomationSession: 0x60000260cfc0>
+94133: 2026-12-28 02:02:34.665 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] Beginning first match sequence for input App element pid: 56670 with transformers 
+95639: 2026-12-28 02:02:35.259 Df Minis[56670:209b4] [com.apple.dt.xctest:Default] Replying to query ↪︎ Descendants matching type CollectionView
+95640:     ↪︎ Elements matching predicate '"settings.root" IN identifiers' (First Match) with results: <XCTElementQueryResults: 0x600000d6bf60> (error: (null))
+95641: 2026-12-28 02:02:35.259 E  Minis[56670:20c05] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1ADE787F-870C-45F4-B720-73268F60C594])
+95642: 2026-12-28 02:02:35.261 Df Minis[56670:207f2] [com.apple.CFNetwork:Default] Initializing CFHTTPCookieStorage singleton
+95643: 2026-12-28 02:02:35.261 Df Minis[56670:207f2] [com.apple.CFNetwork:Default] Creating default cookie storage with process/bundle identifier
+95644: 2026-12-28 02:02:35.264 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Data/Application/C4813F83-C35D-4C8A-A442-4A926F8EFA70/Library/Cookies'
+95645: 2026-12-28 02:02:35.264 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Data/Application/C4813F83-C35D-4C8A-A442-4A926F8EFA70/Library/Caches/com.apple.WebKit.Networking'
+95646: 2026-12-28 02:02:35.264 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Bundle/Application/0E2FCA44-7185-4973-A61A-C6DAF86744B3/Minis.app'
+95649:     ↪︎ Elements matching predicate '"settings.row.skills" IN identifiers' (First Match)
+95650: 2026-12-28 02:02:35.268 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0ac150 - [PID=56973] ProcessThrottler::didConnectToProcess
+95651: 2026-12-28 02:02:35.268 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0ac150 - [PID=56973] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=5)
+95652: 2026-12-28 02:02:35.268 Df Minis[56670:207f2] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+95653: 2026-12-28 02:02:35.269 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x60000180ce80 - WKProcessAssertionBackgroundTaskManager: beginBackgroundTaskWithName
+95654: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] WKProcessAssertionBackgroundTaskManager: Took a FinishTaskInterruptable assertion for own process
+95655: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0ac0c0 - [PID=56973] WebProcessProxy::didChangeThrottleState: type=2
+95656: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0ac0c0 - [PID=56973] WebProcessProxy::didChangeThrottleState(Foreground) Taking foreground assertion for network process
+95657: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d8360 - [PID=0, throttler=0x12e150190] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Networking for foreground view(s)'
+95658: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d8390 - [PID=0, throttler=0x12e118270] ProcessThrottler::Activity::Activity: Starting foreground activity / 'GPU for foreground view(s)'
+95659: 2026-12-28 02:02:35.270 Df Minis[56670:209b3] [com.apple.WebKit:ProcessSuspension] 0x12e1740c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'WebProcess Foreground Assertion' for process with PID=56973
+95660: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:Process] 0x12e150100 - NetworkProcessProxy::sendXPCEndpointToProcess(0x12e0ac0c0) state = 1 has connection = 1 XPC endpoint message = 0x0
+95661: 2026-12-28 02:02:35.270 Df Minis[56670:207f2] [com.apple.WebKit:Process] 0x12e1181e0 - GPUProcessProxy::didFinishLaunching:
+95662: 2026-12-28 02:02:35.270 F  Minis[56670:207f2] [com.apple.WebKit:Process] GPU process (0x12e1181e0) took 8.289451 seconds to launch
+95663: 2026-12-28 02:02:35.272 Df Minis[56670:209b3] [com.apple.WebKit:ProcessSuspension] 0x12e1740c0 - ProcessAssertion() Successfully granted capability
+95664: 2026-12-28 02:02:35.289 A  Minis[56670:207f2] (libsystem_trace.dylib) Activity for state dumps
+95665: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:Process] 0x12e1181e0 - GPUProcessProxy::connectionWillOpen:
+95666: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e118270 - [PID=57405] ProcessThrottler::didConnectToProcess
+95667: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e118270 - [PID=57405] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=1)
+95668: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+95669: 2026-12-28 02:02:35.289 Df Minis[56670:209b5] [com.apple.WebKit:ProcessSuspension] 0x12e174180 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=57405
+95670: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:Process] 0x12e150100 - NetworkProcessProxy::sendXPCEndpointToProcess(0x12e1181e0) state = 1 has connection = 1 XPC endpoint message = 0x0
+95671: 2026-12-28 02:02:35.289 Df Minis[56670:209b2] [com.apple.dt.xctest:Default] Evaluating query:
+95672:  ↪︎ Descendants matching type Button
+95673:     ↪︎ Elements matching predicate '"settings.row.skills" IN identifiers' (First Match)
+95674: 2026-12-28 02:02:35.289 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d80c0 - [PID=56973, throttler=0x12e0ac150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+95679:     ↪︎ Elements matching predicate '"settings.row.skills" IN identifiers' (First Match)
+95680: 2026-12-28 02:02:35.290 Df Minis[56670:209b2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+95681: 2026-12-28 02:02:35.290 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e150100 - NetworkProcessProxy::getNetworkProcessConnection: Taking a background assertion because web process pid 56973 (core identifier 2) is requesting a connection
+95682: 2026-12-28 02:02:35.290 Df Minis[56670:209b2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+95683: 2026-12-28 02:02:35.290 Df Minis[56670:207f2] [com.apple.WebKit:Process] WebContent[56973] getNetworkProcessConnection: Request connection for core identifier 2
+95684: 2026-12-28 02:02:35.290 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+95685: 2026-12-28 02:02:35.290 Df Minis[56670:209b5] [com.apple.WebKit:ProcessSuspension] 0x12e174180 - ProcessAssertion() Successfully granted capability
+95686: 2026-12-28 02:02:35.290 A  Minis[56670:209b5] (CoreServicesInternal) CFURLCreateBookmarkData
+95687: 2026-12-28 02:02:35.293 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+95688: 2026-12-28 02:02:35.293 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] XCTElementQuery: set data source for rootElementSnapshot to <XCTAutomationSession: 0x60000260cfc0>
+95689: 2026-12-28 02:02:35.294 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] Beginning first match sequence for input App element pid: 56670 with transformers 
+95690: ↪︎ Descendants matching type Button
+96336: 2026-12-28 02:02:35.402 Df Minis[56670:20c05] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.Networking([app<com.openminis.app((null))>:56670])>{vt hash: 114736818}[uuid:1ADE787F-870C-45F4-B720-73268F60C594]{definition:com.apple.WebKit.Networking[extension][client]}:57411]
+96337: 2026-12-28 02:02:35.410 Df Minis[56670:20c05] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1ADE787F-870C-45F4-B720-73268F60C594]) pid: 57411.
+96338: 2026-12-28 02:02:35.410 Df Minis[56670:209b4] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+96339: 2026-12-28 02:02:35.416 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] Computed elementType NavigationBar.
+96340: 2026-12-28 02:02:35.416 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] Fetching AX attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeTraits, XC_kAXXCAttributeAutomationType for AX element pid: 56670, elementOrHash.elementID: 4563934512.72
+96341: 2026-12-28 02:02:35.417 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] Got attributes, transferring to dictionary for return.
+96342: 2026-12-28 02:02:35.417 Df Minis[56670:207f2] [com.apple.dt.xctest:Default] AX element pid: 56670, elementOrHash.elementID: 4563934512.72 (AX element pid: 56670, elementOrHash.elementID: 4563934512.72) faulted in {
+96343:     "XC_kAXXCAttributeAutomationType" = 0;
+99120: 2026-12-28 02:02:35.647 Df Minis[56670:207f2] [com.apple.WebKit:Process] 0x12e150100 - NetworkProcessProxy::didFinishLaunching
+99121: 2026-12-28 02:02:35.647 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e150190 - [PID=57411] ProcessThrottler::didConnectToProcess
+99122: 2026-12-28 02:02:35.647 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e150190 - [PID=57411] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=3)
+99123: 2026-12-28 02:02:35.647 Df Minis[56670:207f2] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+99124: 2026-12-28 02:02:35.647 Df Minis[56670:20ae3] [com.apple.WebKit:ProcessSuspension] 0x12e174240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'NetworkProcess Foreground Assertion' for process with PID=57411
+99125: 2026-12-28 02:02:35.648 Df Minis[56670:20ae3] [com.apple.WebKit:ProcessSuspension] 0x12e174240 - ProcessAssertion() Successfully granted capability
+99126: 2026-12-28 02:02:35.649 Df Minis[56670:209b2] [com.apple.dt.xctest:Default] Current tree:
+99127: 0x15454b020 <App element pid: 56670>
+99128:   Window, 0x1102411e0 <AX element pid: 56670, elementOrHash.elementID: 4563498912.4>
+99129:     WebView, 0x154525370 <AX element pid: 56670, elementOrHash.elementID: 4606845440.5>
+99130:       WebView, 0x1102394d0 <AX element pid: 56670, elementOrHash.elementID: 4615604224.7>
+106700: 2026-12-28 02:02:36.406 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Data/Application/C4813F83-C35D-4C8A-A442-4A926F8EFA70/tmp/com.openminis.app/WebKit/MediaCache'
+106701: 2026-12-28 02:02:36.406 Df Minis[56670:207f2] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/0C4B58C8-879D-4642-A7B0-D31EBAACFBD4/data/Containers/Data/Application/C4813F83-C35D-4C8A-A442-4A926F8EFA70/Library/WebKit/com.openminis.app/WebsiteData/MediaKeys/v1'
+106702: 2026-12-28 02:02:36.406 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e1181e0 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+106703: 2026-12-28 02:02:36.407 A  Minis[56670:207f2] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+106704: 2026-12-28 02:02:36.407 Df Minis[56670:207f2] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = com.apple.nsurlsessiond, group_identifier = systemgroup.com.apple.nsurlstoragedresources, create = 1, temp = 0, euid = 501, uid = 501
+106705: 2026-12-28 02:02:36.407 A  Minis[56670:207f2] (libsystem_containermanager.dylib) container_query_t
+106706: 2026-12-28 02:02:36.407 Df Minis[56670:207f2] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [com.apple.nsurlsessiond](1), flags = 900000003
+106707: 2026-12-28 02:02:36.408 Df Minis[56670:207f2] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: success
+108217: 2026-12-28 02:02:36.759 Df Minis[56670:207f2] [com.apple.WebKit:Loading] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=56973] WebPageProxy::didFinishDocumentLoadForFrame: frameID=4294967297, isMainFrame=1
+108218: 2026-12-28 02:02:36.760 Df Minis[56670:207f2] [com.apple.WebKit:Loading] 0x113992c18 - [pageProxyID=6, webPageID=7, PID=56973] WebPageProxy::didFinishLoadForFrame: frameID=4294967297, isMainFrame=1
+108219: 2026-12-28 02:02:36.760 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e12c100 - NavigationState will release its process network assertion soon because the page load completed
+108220: 2026-12-28 02:02:36.760 Df Minis[56670:209b2] [com.apple.dt.xctest:Default] Current tree:
+108221: 0x15454ef20 <App element pid: 56670>
+108222:   Window, 0x112362280 <AX element pid: 56670, elementOrHash.elementID: 4563498912.4>
+108223:     WebView, 0x110014c10 <AX element pid: 56670, elementOrHash.elementID: 4606845440.5>
+108224:       WebView, 0x1100fd690 <AX element pid: 56670, elementOrHash.elementID: 4615604224.7>
+125775: 2026-12-28 02:02:39.884 E  Minis[56670:207f2] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+125776: 2026-12-28 02:02:39.940 Df Minis[56670:20b11] [MainStall] 🐢 main thread busy 562ms with no frame committed (ended 02:02:39.664) | during: (after list pass sidebar -8203ms)
+125777: 2026-12-28 02:02:39.964 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e12c100 NavigationState is releasing background process assertion because a page load completed
+125778: 2026-12-28 02:02:39.964 Df Minis[56670:207f2] [com.apple.WebKit:ProcessSuspension] 0x12e0d8270 - [PID=56973, throttler=0x12e0ac150] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+125779: 2026-12-28 02:02:40.157 Df Minis[56670:207f2] [com.apple.UIKit:Orientation] <UIWindowScene: 0x11231b510> (CAD406F4-F611-4F8B-BC7A-1F3FC4FAECFA) Scene updated orientation preferences: ( Pu ) -> ( Pu Ll Lr )
+125780: 2026-12-28 02:02:40.693 Df Minis[56670:209b5] [com.apple.dt.xctest:Default] Received request to fetch matches for query: ↪︎ Descendants matching type NavigationBar
+125781:     ↪︎ Elements matching predicate '"Skills" IN identifiers'
+125782: 2026-12-28 02:02:40.694 Df Minis[56670:209b5] [com.apple.dt.xctest:Default] Evaluating query:
+128960: 2026-12-28 02:02:44.310 E  Minis[56670:207f2] [com.apple.dt.xctest:Default] Unexpectedly received animationDidStop without a matching animationDidStart. Monitoring for idle animations may no longer function correctly.
+128961: 2026-12-28 02:02:44.368 Df Minis[56670:20b11] [MainStall] 🐢 main thread busy 153ms with no frame committed (ended 02:02:43.930) | during: (after list pass sidebar -4106ms)
+128962: 2026-12-28 02:02:45.035 Df Minis[56670:20998] [com.apple.xpc:connection] [0x154508590] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+128963: 2026-12-28 02:02:45.036 Df Minis[56670:20998] [com.apple.xpc:connection] [0x154508590] invalidated after a failed init
+128964: 2026-12-28 02:02:45.111 Df Minis[56670:20999] [com.apple.dt.xctest:Default] Received request to fetch matches for query: ↪︎ Descendants matching type NavigationBar
+128965:     ↪︎ Elements matching predicate '"Skills" IN identifiers'
+128966: 2026-12-28 02:02:45.112 Df Minis[56670:20999] [com.apple.dt.xctest:Default] Evaluating query:
+128967:  ↪︎ Descendants matching type NavigationBar
+TAIL
+                            Other, 0x159421940 <AX element pid: 56670, elementOrHash.elementID: 5792433696.2203>
+                            Other, 0x15947eae0 <AX element pid: 56670, elementOrHash.elementID: 5792434608.2204>
+                            Cell, 0x159423ea0 <AX element pid: 56670, elementOrHash.elementID: 4617842688.2205>
+                              Other, 0x1550ce0b0 <AX element pid: 56670, elementOrHash.elementID: 5792847040.2215>
+                                Other, 0x1102e34b0 <AX element pid: 56670, elementOrHash.elementID: 5792847536.2228>
+                              Other, 0x155048000 <AX element pid: 56670, elementOrHash.elementID: 5792845696.2216>
+                                Other, 0x154532ee0 <AX element pid: 56670, elementOrHash.elementID: 4617819648.2229>
+                                  Other, 0x1545e8cf0 <AX element pid: 56670, elementOrHash.elementID: 5710392832.2238>
+                                    Switch, 0x155053f30 <AX element pid: 56670, elementOrHash.elementID: 5710393648.2244>
+                            Other, 0x15947a0e0 <AX element pid: 56670, elementOrHash.elementID: 5721912112.2206>
+                            Cell, 0x15941a950 <AX element pid: 56670, elementOrHash.elementID: 4617561088.2207>
+                              Other, 0x15508a5b0 <AX element pid: 56670, elementOrHash.elementID: 5792901344.2217>
+                              Other, 0x15a80f210 <AX element pid: 56670, elementOrHash.elementID: 5792916880.2218>
+                                Other, 0x154533000 <AX element pid: 56670, elementOrHash.elementID: 4617573376.2230>
+                                  Other, 0x159410be0 <AX element pid: 56670, elementOrHash.elementID: 5710474944.2239>
+                                    StaticText, 0x1545a6240 <AX element pid: 56670, elementOrHash.elementID: 5710059456.2245>
+                            Cell, 0x15941f3e0 <AX element pid: 56670, elementOrHash.elementID: 4607713792.2208>
+                              Other, 0x159487290 <AX element pid: 56670, elementOrHash.elementID: 5721204832.2219>
+                                Other, 0x1594227f0 <AX element pid: 56670, elementOrHash.elementID: 5721872144.2231>
+                              Other, 0x1594925a0 <AX element pid: 56670, elementOrHash.elementID: 5721132640.2220>
+                                Other, 0x1545424e0 <AX element pid: 56670, elementOrHash.elementID: 4612091392.2232>
+                                  Other, 0x1545e8e10 <AX element pid: 56670, elementOrHash.elementID: 5710484208.2240>
+                                    StaticText, 0x1550540a0 <AX element pid: 56670, elementOrHash.elementID: 5710387664.2246>
+                            Cell, 0x159423530 <AX element pid: 56670, elementOrHash.elementID: 4612092928.2209>
+                              Other, 0x155062e30 <AX element pid: 56670, elementOrHash.elementID: 5721570800.2221>
+                                Other, 0x159422960 <AX element pid: 56670, elementOrHash.elementID: 5721510544.2233>
+                              Other, 0x1100c6e00 <AX element pid: 56670, elementOrHash.elementID: 5721510128.2222>
+                                Other, 0x154542600 <AX element pid: 56670, elementOrHash.elementID: 4612023808.2234>
+                                  Other, 0x1545a60d0 <AX element pid: 56670, elementOrHash.elementID: 5710516880.2241>
+                                    Button, 0x15509cf40 <AX element pid: 56670, elementOrHash.elementID: 5709749696.2247>
+                                      Image, 0x1545ec2d0 <AX element pid: 56670, elementOrHash.elementID: 5709812272.2253>
+                                      StaticText, 0x1545e4ea0, label: '新增思维' <AX element pid: 56670, elementOrHash.elementID: 5710358512.2254>
+                            Other, 0x159492890 <AX element pid: 56670, elementOrHash.elementID: 5721643168.2210>
+                            Cell, 0x1102f0080 <AX element pid: 56670, elementOrHash.elementID: 4612025344.2211>
+                              Other, 0x159459750 <AX element pid: 56670, elementOrHash.elementID: 5721788192.2223>
+                              Other, 0x15942e120 <AX element pid: 56670, elementOrHash.elementID: 5721513184.2224>
+                                Other, 0x1550ef380 <AX element pid: 56670, elementOrHash.elementID: 4608030208.2235>
+                                  Other, 0x159421290 <AX element pid: 56670, elementOrHash.elementID: 5710149600.2242>
+                            Other, 0x159480640 <AX element pid: 56670, elementOrHash.elementID: 5721359568.2212>
+                            Cell, 0x15941dec0 <AX element pid: 56670, elementOrHash.elementID: 4617555968.2213>
+                              Other, 0x15942e240 <AX element pid: 56670, elementOrHash.elementID: 5792886560.2225>
+                                Other, 0x1550fc6e0 <AX element pid: 56670, elementOrHash.elementID: 5792885344.2236>
+                              Other, 0x1102e3340 <AX element pid: 56670, elementOrHash.elementID: 5792884416.2226>
+                                Other, 0x15508e4c0 <AX element pid: 56670, elementOrHash.elementID: 4617557504.2237>
+                                  Other, 0x15508e630 <AX element pid: 56670, elementOrHash.elementID: 5710002384.2243>
+                            Other, 0x11029a220 <AX element pid: 56670, elementOrHash.elementID: 5792816960.2214>
+                              Other, 0x155049150 <AX element pid: 56670, elementOrHash.elementID: 5792667184.2227>
+                            Other, 0x159492430 <AX element pid: 56670, elementOrHash.elementID: 5792816960.2214>
+                              Other, 0x1550ef260 <AX element pid: 56670, elementOrHash.elementID: 5792667184.2227>
+                  Other, 0x154592ee0 <AX element pid: 56670, elementOrHash.elementID: 4601002480.73>
+                    Other, 0x1545d41a0 <AX element pid: 56670, elementOrHash.elementID: 4565735856.77>
+2026-12-28 02:05:11.485 Df Minis[56670:23d7b] [com.apple.dt.xctest:Default] Query ↪︎ Descendants matching type Button
+    ↪︎ Elements containing elements matching type StaticText with identifier '新增思维' (First Match) found matching snapshots: {(
+    Button
+)} (error: (null))
+2026-12-28 02:05:11.485 Df Minis[56670:23d7b] [com.apple.dt.xctest:Default] Found remote element in snapshot tree: AX element pid: 56973, elementOrHash.elementID: 1056711287882089744.9999
+2026-12-28 02:05:11.486 Df Minis[56670:23d7b] [com.apple.dt.xctest:Default] Replying to query ↪︎ Descendants matching type Button
+    ↪︎ Elements containing elements matching type StaticText with identifier '新增思维' (First Match) with results: <XCTElementQueryResults: 0x600000de62b0> (error: (null))
+2026-12-28 02:05:12.108 Df Minis[56670:23d7c] [com.apple.CoreAnalytics:client] Entering exit handler.
+
+
+FILE prepare.log
+
+TAIL
+PASS: native feature destinations, accurate environment state, restored host grants
+Changed files: 7
+Applied navigation and empty persona defaults: ['iSH/Terminal/ModKit/ModKitIntegration.swift', 'Views/Settings/ToolsSettingsView.swift', 'Views/Settings/SettingsSheet.swift', 'iSH/Terminal/ModKit/7_PersonaEngine.swift', 'iSH/Terminal/ModKit/8_PersonaViews.swift']
+PASS: official iOS 16 startup restored; device probe and App Group nil guard retained
+Runtime launch validation is still required.
+PASS: empty defaults, no fixed tail, custom persistence, old preset removal, deletion survives restart
+Submodule 'deps/ish' (https://github.com/OpenMinis/ish-arm64.git) registered for path 'deps/ish'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish'...
+Submodule path 'deps/ish': checked out '8a61cd5d3a6e226d6a56cfd556123b8658225f69'
+Submodule 'libapps' (https://github.com/ish-app/libapps) registered for path 'deps/ish/deps/libapps'
+Submodule 'deps/libarchive' (https://github.com/libarchive/libarchive) registered for path 'deps/ish/deps/libarchive'
+Submodule 'deps/linux' (https://github.com/ish-app/linux) registered for path 'deps/ish/deps/linux'
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libapps'...
+Cloning into '/Users/runner/work/minis-pro-kit/minis-pro-kit/app/deps/ish/deps/libarchive'...
+Skipping submodule 'deps/ish/deps/linux'
+Submodule path 'deps/ish/deps/libapps': checked out 'b8cacae35e5b11d64bb736a053921c16ca7faf9e'
+From https://github.com/libarchive/libarchive
+ * branch            fc6563f5130d8a7ee1fc27c0e55baef35119f26c -> FETCH_HEAD
+Submodule path 'deps/ish/deps/libarchive': checked out 'fc6563f5130d8a7ee1fc27c0e55baef35119f26c'
+Prepared actual merged app for isolated Simulator runtime check
+
+
+FILE provider-launch-result.json
+
+TAIL
+          "_type" : {
+            "_name" : "String"
+          },
+          "_value" : "Action"
+        },
+        "startedTime" : {
+          "_type" : {
+            "_name" : "Date"
+          },
+          "_value" : "2026-12-28T01:59:19.275+0000"
+        },
+        "testPlanName" : {
+          "_type" : {
+            "_name" : "String"
+          },
+          "_value" : "MinisLaunchCheck"
+        }
+      }
+    ]
+  },
+  "issues" : {
+    "_type" : {
+      "_name" : "ResultIssueSummaries"
+    }
+  },
+  "metadataRef" : {
+    "_type" : {
+      "_name" : "Reference"
+    },
+    "id" : {
+      "_type" : {
+        "_name" : "String"
+      },
+      "_value" : "0~Em2zAv4oOGKurWnzSzjzYOTreGiSRUdDnfM8eGa6hPP1vADZJImMkrZuh0hzaW6soLMQIA3CK9zw01t6oFq_fQ=="
+    },
+    "targetType" : {
+      "_type" : {
+        "_name" : "TypeDefinition"
+      },
+      "name" : {
+        "_type" : {
+          "_name" : "String"
+        },
+        "_value" : "ActionsInvocationMetadata"
+      }
+    }
+  },
+  "metrics" : {
+    "_type" : {
+      "_name" : "ResultMetrics"
+    },
+    "testsCount" : {
+      "_type" : {
+        "_name" : "Int"
+      },
+      "_value" : "3"
+    }
+  }
+}
+
+
+FILE runtime-build.log
+912:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+913:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+914: -target arm64-apple-ios16.0-simulator '-std=gnu17' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/_temp/RuntimeDerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DISH_INTERNAL=1' '-DGUEST_ARM64=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -g '-fvisibility=hidden' '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-generated-files.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-own-target-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-all-non-framework-target-headers.hmap -ivfsoverlay /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis-4b13e5395affc447ca54c2ff40d82d3a-VFS-iphonesimulator/all-product-headers.yaml -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-project-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/src/include -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePacka
+915: 
+916: WriteAuxiliaryFile /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp (in target 'Minis' from project 'Minis')
+917:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+918:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp
+919: -target arm64-apple-ios16.0-simulator '-std=gnu++20' -fobjc-arc -fobjc-weak -fmodules -fno-cxx-modules -gmodules '-fmodules-cache-path=/Users/runner/work/_temp/RuntimeDerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DISH_INTERNAL=1' '-DGUEST_ARM64=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -g '-fvisibility=hidden' -fvisibility-inlines-hidden '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-generated-files.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-own-target-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-all-non-framework-target-headers.hmap -ivfsoverlay /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis-4b13e5395affc447ca54c2ff40d82d3a-VFS-iphonesimulator/all-product-headers.yaml -iquote /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Minis-project-headers.hmap -I/Users/runner/work/_temp/RuntimeDerivedData/SourcePackages/checkouts/swift-cmark/src/include -I/Users/r
+920: 
+921: WriteAuxiliaryFile /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/Minis_const_extract_protocols.json (in target 'Minis' from project 'Minis')
+922:     cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+923:     write-file /Users/runner/work/_temp/RuntimeDerivedData/Build/Intermediates.noindex/Minis.build/Release-iphonesimulator/Minis.build/Objects-normal/arm64/Minis_const_extract_protocols.json
+924: 
+4518:     export ENABLE_HEADER_DEPENDENCIES\=YES
+4519:     export ENABLE_INCOMING_NETWORK_CONNECTIONS\=NO
+4520:     export ENABLE_NS_ASSERTIONS\=NO
+4521:     export ENABLE_ON_DEMAND_RESOURCES\=YES
+4522:     export ENABLE_OUTGOING_NETWORK_CONNECTIONS\=NO
+4523:     export ENABLE_POINTER_AUTHENTICATION\=NO
+4524:     export ENABLE_PREVIEWS\=NO
+4525:     export ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\=NO
+5113:     export ENABLE_HEADER_DEPENDENCIES\=YES
+5114:     export ENABLE_INCOMING_NETWORK_CONNECTIONS\=NO
+5115:     export ENABLE_NS_ASSERTIONS\=NO
+5116:     export ENABLE_ON_DEMAND_RESOURCES\=YES
+5117:     export ENABLE_OUTGOING_NETWORK_CONNECTIONS\=NO
+5118:     export ENABLE_POINTER_AUTHENTICATION\=NO
+5119:     export ENABLE_PREVIEWS\=NO
+5120:     export ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\=NO
+34109:     export ENABLE_HEADER_DEPENDENCIES\=YES
+34110:     export ENABLE_INCOMING_NETWORK_CONNECTIONS\=NO
+34111:     export ENABLE_NS_ASSERTIONS\=NO
+34112:     export ENABLE_ON_DEMAND_RESOURCES\=YES
+34113:     export ENABLE_OUTGOING_NETWORK_CONNECTIONS\=NO
+34114:     export ENABLE_POINTER_AUTHENTICATION\=NO
+34115:     export ENABLE_PREVIEWS\=NO
+34116:     export ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\=NO
+TAIL
+    /bin/mkdir -p /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Info.plist /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME MinisUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.openminis.MinisUITests.xctrunner --macro-expansion TESTPRODUCTNAME MinisUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.openminis.MinisUITests --copy-value UIDeviceFamily /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PlugIns/MinisUITests.xctest/Info.plist --outdir /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app -- /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/MinisUITests-Runner (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/MinisUITests-Runner -extract arm64 -extract x86_64
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PkgInfo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PlugIns/MinisUITests.xctest (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PlugIns/MinisUITests.xctest
+
+Touch /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PlugIns/MinisUITests.xctest (in target 'MinisUITests' from project 'Minis')
+    cd /Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/RuntimeDerivedData/Build/Products/Release-iphonesimulator/MinisUITests-Runner.app/PlugIns/MinisUITests.xctest
+
+note: Run script build phase 'Generate Debug Skill' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Generate Provider Customization' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+note: Run script build phase 'Strip Third-Party VAD Framework Symbols' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Minis' from project 'Minis')
+** TEST BUILD SUCCEEDED **
+
+
+
+FILE runtime-check-inputs.json
+
+TAIL
+{
+  "official": "91901db77349579890c2449d607a19e93caf5274",
+  "source_run": "52042461145",
+  "source_sha256": "06a84de7dbdb26a31845c664a9b9a1c568a9061e58e315afa371e2d4c2c614ea",
+  "scope": "actual merged app; provider lifecycle, settings back navigation and empty persona defaults",
+  "device_validation": "not-run"
+}
+
+
+FILE runtime-xcodebuild.log
+
+TAIL
+    t =   158.62s Checking existence of `"settings.row.soul" Button`
+    t =   158.91s Find the "settings.row.soul" Button
+    t =   159.34s Find the "settings.row.soul" Button
+    t =   159.63s Find the "settings.root" CollectionView
+    t =   159.73s Find the Target Application 'com.openminis.app'
+    t =   159.83s Find the "Settings" NavigationBar
+    t =   160.02s Checking existence of `"settings.row.soul" Button`
+    t =   160.24s Find the "settings.row.soul" Button
+    t =   160.47s Find the "settings.row.soul" Button
+    t =   160.70s Find the "settings.root" CollectionView
+    t =   160.80s Find the Target Application 'com.openminis.app'
+    t =   160.90s Find the "Settings" NavigationBar
+    t =   161.12s Tap "settings.row.soul" Button
+    t =   161.12s     Wait for com.openminis.app to idle
+    t =   161.12s     Find the "settings.row.soul" Button
+    t =   161.34s     Check for interrupting elements affecting "settings.row.soul" Button
+    t =   161.46s     Synthesize event
+    t =   161.75s     Wait for com.openminis.app to idle
+    t =   161.84s Find the Button (First Match)
+    t =   163.77s     Find the Button (First Match) (retry 1)
+    t =   165.15s     Find the Button (First Match) (retry 2)
+    t =   165.36s Swipe up Target Application 'com.openminis.app'
+    t =   165.36s     Wait for com.openminis.app to idle
+    t =   165.36s     Find the Target Application 'com.openminis.app'
+    t =   165.44s     Check for interrupting elements affecting "Minis" Application
+    t =   165.53s     Synthesize event
+    t =   165.96s     Wait for com.openminis.app to idle
+    t =   166.42s Find the Button (First Match)
+    t =   166.85s Find the "思维注入" Button
+    t =   167.10s Tap "思维注入" Button
+    t =   167.10s     Wait for com.openminis.app to idle
+    t =   167.11s     Find the "思维注入" Button
+    t =   167.50s     Check for interrupting elements affecting "思维注入" Button
+    t =   167.62s     Synthesize event
+    t =   167.91s     Wait for com.openminis.app to idle
+    t =   168.76s Waiting 8.0s for "persona.empty" StaticText to exist
+    t =   169.76s     Checking `Expect predicate `existsNoRetry == 1` for object "persona.empty" StaticText`
+    t =   169.76s         Checking existence of `"persona.empty" StaticText`
+    t =   169.97s Checking existence of `"内置破甲" StaticText`
+    t =   170.15s Checking existence of `"主导权回收尾注（固定在 system 末尾）" StaticText`
+    t =   170.32s Checking existence of `Button (First Match)`
+    t =   170.50s Tear Down
+Test Case '-[MinisUITests.ProviderLaunchUITests testSettingsBackNavigationAndRowIsolation]' passed (170.937 seconds).
+Test Suite 'ProviderLaunchUITests' passed at 2026-12-28 02:05:11.943.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 275.667 (275.669) seconds
+Test Suite 'MinisUITests.xctest' passed at 2026-12-28 02:05:11.944.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 275.667 (275.671) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 02:05:11.944.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 275.667 (275.672) seconds
+2026-12-28 02:05:52.858 xcodebuild[46230:104954] [MT] IDETestOperationsObserverDebug: 388.401 elapsed -- Testing started completed.
+2026-12-28 02:05:52.859 xcodebuild[46230:104954] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 02:05:52.859 xcodebuild[46230:104954] [MT] IDETestOperationsObserverDebug: 388.402 sec, +388.402 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minis-pro-kit/minis-pro-kit/reports/provider-launch.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+
+FILE simulator-boot.log
+
+TAIL
+Monitoring boot status for OpenMinis-Launch-Check (0C4B58C8-879D-4642-A7B0-D31EBAACFBD4).
+[2026-12-28 01:57:21 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:36 seconds
+
+[2026-12-28 01:57:22 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:37 seconds
+
+[2026-12-28 01:57:26 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:38 seconds
+
+[2026-12-28 01:57:28 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:41 seconds
+
+[2026-12-28 01:57:30 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.locationd.migrator (CoreLocationMigrator.migrator) (Concurrent: Running plugin com.apple.MobileSlideShow (MobileSlideShow.migrator, concurrent after com.apple.accounts.migrator))
+		Migration Elapsed:00:42 seconds
+
+[2026-12-28 01:57:32 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-12-28 01:57:34 +0000] Status=4, isTerminal=NO, Elapsed=00:52.
+	Waiting on System App
+
+[2026-12-28 01:57:34 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+	Waiting on System App
+
+[2026-12-28 01:57:35 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+	Waiting on System App
+
+[2026-12-28 01:57:36 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+	Waiting on System App
+
+[2026-12-28 01:57:38 +0000] Status=4, isTerminal=NO, Elapsed=00:56.
+	Waiting on System App
+
+[2026-12-28 01:57:38 +0000] Status=4, isTerminal=NO, Elapsed=00:56.
+	Waiting on System App
+
+[2026-12-28 01:57:38 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
+	Waiting on System App
+
+[2026-12-28 01:57:39 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
+	Waiting on System App
+
+[2026-12-28 01:57:41 +0000] Status=4, isTerminal=NO, Elapsed=00:59.
+	Waiting on System App
+
+[2026-12-28 01:57:44 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:03.
+	Finished
+
+
+
+FILE simulator.json
+
+TAIL
+{
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-2",
+  "udid": "0C4B58C8-879D-4642-A7B0-D31EBAACFBD4",
+  "optimization": "Onone",
+  "device_validation": "not-run"
+}
+
+FILE xcresulttool.log
+
+TAIL
+
+
+FILE xctest-failures.log
+
+TAIL
+XCTest failure 1:
+{
+  "documentLocationInCreatingWorkspace": {
+    "_type": {
+      "_name": "DocumentLocation"
+    },
+    "concreteTypeName": "DVTTextDocumentLocation"
+  },
+  "issueType": "Uncategorized",
+  "message": "Publishing changes from within view updates is not allowed, this will cause undefined behavior.",
+  "testCaseName": "ProviderLaunchUITests.testLaunchAndProviderPresentationLifecycle()"
+}
+XCTest failure 2:
+{
+  "documentLocationInCreatingWorkspace": {
+    "_type": {
+      "_name": "DocumentLocation"
+    },
+    "concreteTypeName": "DVTTextDocumentLocation",
+    "url": "file:///Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Agent/Session/SessionLockStore.swift#EndingLineNumber=89&StartingLineNumber=89"
+  },
+  "issueType": "Uncategorized",
+  "message": "Publishing changes from within view updates is not allowed, this will cause undefined behavior.",
+  "testCaseName": "ProviderLaunchUITests.testLaunchAndProviderPresentationLifecycle()"
+}
+XCTest failure 3:
+{
+  "documentLocationInCreatingWorkspace": {
+    "_type": {
+      "_name": "DocumentLocation"
+    },
+    "concreteTypeName": "DVTTextDocumentLocation",
+    "url": "file:///Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Agent/Session/SessionLockStore.swift#EndingLineNumber=89&StartingLineNumber=89"
+  },
+  "issueType": "Uncategorized",
+  "message": "Publishing changes from within view updates is not allowed, this will cause undefined behavior.",
+  "testCaseName": "ProviderLaunchUITests.testNativeSettingsDestinations()"
+}
+XCTest failure 4:
+{
+  "documentLocationInCreatingWorkspace": {
+    "_type": {
+      "_name": "DocumentLocation"
+    },
+    "concreteTypeName": "DVTTextDocumentLocation",
+    "url": "file:///Users/runner/work/minis-pro-kit/minis-pro-kit/app/src/ios/Agent/Session/SessionLockStore.swift#EndingLineNumber=89&StartingLineNumber=89"
+  },
+  "issueType": "Uncategorized",
+  "message": "Publishing changes from within view updates is not allowed, this will cause undefined behavior.",
+  "testCaseName": "ProviderLaunchUITests.testSettingsBackNavigationAndRowIsolation()"
+}
