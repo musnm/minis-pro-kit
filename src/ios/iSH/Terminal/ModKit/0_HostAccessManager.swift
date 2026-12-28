@@ -47,7 +47,7 @@ public enum MMKHostAccessError: Error, LocalizedError {
     @Published public private(set) var pendingRequest: MMKHostMountRequest?
     @Published public private(set) var lastError: String?
     public var applyGrants: (([MMKHostLocation], [String: MMKHostMountPermission]) throws -> Void)?
-    public var resolveJailbreakRoot: () -> String? = { "/var/jb" }
+    public var resolveJailbreakRoot: () -> String? = { MMKHostAccessManager.detectedJailbreakRoot() }
     private let defaults: UserDefaults
     private static let prefix = "reverse.hostAccess."
     public var locations: [MMKHostLocation] { MMKHostLocation.builtins + customLocations }
@@ -69,6 +69,46 @@ public enum MMKHostAccessError: Error, LocalizedError {
         if value == .off { try commit([:]); pendingRequest = nil }
         level = value
         defaults.set(value.rawValue, forKey: Self.prefix + "level")
+    }
+    public static func detectedJailbreakRoot(defaults: UserDefaults = .standard) -> String? {
+        let fm = FileManager.default
+        var candidates: [String] = []
+        if let override = defaults.string(forKey: prefix + "jbroot"), !override.isEmpty {
+            candidates.append(override)
+        }
+        if let env = ProcessInfo.processInfo.environment["MINIS_JBROOT"], !env.isEmpty {
+            candidates.append(env)
+        }
+        candidates += ["/var/jb", "/var/xina"]
+        let parents = [
+            "/var/containers/Bundle/Application",
+            "/var/mobile/Containers/Bundle/Application",
+            "/var/mobile/Containers/Data/Application"
+        ]
+        for parent in parents {
+            for item in (try? fm.contentsOfDirectory(atPath: parent)) ?? [] where item.hasPrefix(".jbroot-") {
+                candidates.append(URL(fileURLWithPath: parent).appendingPathComponent(item).path)
+            }
+        }
+        for item in (try? fm.contentsOfDirectory(atPath: "/")) ?? [] where item.hasPrefix(".jbroot-") {
+            candidates.append("/" + item)
+        }
+        for candidate in candidates {
+            let clean = canonicalPath(candidate)
+            if fm.fileExists(atPath: clean) { return clean }
+        }
+        return nil
+    }
+    public var jailbreakRoot: String? { resolveJailbreakRoot() }
+    public func setJailbreakRoot(_ path: String?) throws {
+        guard let path, !path.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            defaults.removeObject(forKey: Self.prefix + "jbroot")
+            return
+        }
+        guard path.hasPrefix("/"), !path.contains("\0") else { throw MMKHostAccessError.invalidPath }
+        let clean = Self.canonicalPath(path)
+        guard FileManager.default.fileExists(atPath: clean) else { throw MMKHostAccessError.missingPath }
+        defaults.set(clean, forKey: Self.prefix + "jbroot")
     }
     public static func canonicalPath(_ path:String)->String {
         URL(fileURLWithPath:path).standardizedFileURL.resolvingSymlinksInPath().path

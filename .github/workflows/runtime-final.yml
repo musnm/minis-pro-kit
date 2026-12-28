@@ -1,0 +1,124 @@
+name: Minis repaired source final IPA
+on:
+  workflow_dispatch:
+    inputs:
+      modkit_ref:
+        description: Matching repaired ModKit commit
+        required: true
+      native_run:
+        description: Verified native dependencies run
+        required: true
+        default: '52018122585'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: runtime-final-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_UPGRADE: '1'
+jobs:
+  final:
+    runs-on: macos-26-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: musnm/minis-mod-kit
+          ref: ${{ inputs.modkit_ref }}
+          path: modkit
+          persist-credentials: false
+      - name: Check repaired sources
+        run: |
+          set -euo pipefail
+          python3 app/source-build/check_runtime_repairs.py app modkit
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          files=list(Path('app/src/ios/iSH/Terminal/ModKit').glob('*.swift'))
+          files += [Path('app/src/ios/Views/Settings')/n for n in ['SettingsSheet.swift','ToolsSettingsView.swift','MountedFoldersSettingsView.swift','SoulSettingsView.swift']]
+          files.append(Path('app/src/ios/Agent/Chat/AIChatViewModel+ISHCommand.swift'))
+          for file in files:
+              subprocess.run(['xcrun','swiftc','-frontend','-parse','-swift-version','5',str(file)],check=True,timeout=60)
+          print('PASS: changed production Swift parses')
+          PY
+      - name: Initialize pinned iSH host source
+        run: |
+          set -euo pipefail
+          git -C app submodule update --init --recursive --depth 1 -- deps/ish
+          test "$(git -C app/deps/ish rev-parse HEAD)" = '8a61cd5d3a6e226d6a56cfd556123b8658225f69'
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-native-deps
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: native-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-reverse-rootfs
+          run-id: ${{ inputs.native_run }}
+          github-token: ${{ github.token }}
+          path: reverse-payload
+      - name: Prepare build tools
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for tool in ninja pkg-config; do
+            if ! brew list "$tool" >/dev/null 2>&1; then brew install "$tool"; fi
+          done
+          python3 -m venv "$RUNNER_TEMP/archive-tools"
+          "$RUNNER_TEMP/archive-tools/bin/pip" install --disable-pip-version-check --timeout 60 --retries 2 meson
+          echo "$RUNNER_TEMP/archive-tools/bin" >> "$GITHUB_PATH"
+          xcodebuild -downloadComponent MetalToolchain
+      - name: Assemble current committed source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_RUN: ${{ inputs.native_run }}
+        run: |
+          set -euo pipefail
+          python3 app/source-build/assemble_current.py 2>&1 | tee out/assembly.log
+          cp app/src/ios/Configs/ProviderCustomization.xcconfig.example app/src/ios/Configs/ProviderCustomization.xcconfig
+      - name: Archive repaired application
+        run: |
+          set -euo pipefail
+          xcodebuild -project app/src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/Minis.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' 2>&1 | tee out/xcodebuild.log
+      - name: Sign and package final IPA
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          app=$(find "$RUNNER_TEMP/Minis.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$app"
+          ditto "$app" "$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          app="$RUNNER_TEMP/package/Payload/$(basename "$app")"
+          python3 app/source-build/sign_app.py --app "$app" --source app --report out/signatures.json
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          lipo "$app/$executable" -verify_arch arm64
+          (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/out/Minis-runtime-repaired.ipa" Payload)
+          unzip -tq out/Minis-runtime-repaired.ipa
+          (cd out && shasum -a 256 Minis-runtime-repaired.ipa > SHA256SUMS)
+          printf '%s\n' 'Build and signature checks completed. Actual device host permissions, app enumeration, JIT and decompiler runtime remain unverified.' > out/VALIDATION.txt
+      - name: Upload final deliverable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minis-runtime-repaired-final
+          path: |
+            out/Minis-runtime-repaired.ipa
+            out/SHA256SUMS
+            out/build-provenance.json
+            out/signatures.json
+            out/VALIDATION.txt
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-final-diagnostics-${{ github.run_id }}
+          path: out/*.log
+          retention-days: 7
+          if-no-files-found: ignore

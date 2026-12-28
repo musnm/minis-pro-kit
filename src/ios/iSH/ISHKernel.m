@@ -1281,6 +1281,7 @@ static void install_jit_crash_handler(void) {
 
 static _Atomic(bool) g_expecting_jit_trap;
 static _Atomic(bool) g_jit_selftest_active;
+static _Atomic(bool) g_jit_region_installed;
 static sigjmp_buf g_jit_selftest_jmp;
 static struct sigaction g_prev_sigtrap;
 static struct sigaction g_prev_sigbus;
@@ -1364,6 +1365,7 @@ static BOOL ish_ios_install_jit_region(size_t bytes, NSString **reason) {
     void *directRX = NULL, *directRW = NULL;
     if (ProJITCreateRegion(bytes, &directRX, &directRW)) {
         ish_jit_install_region(directRX, directRW, bytes);
+        atomic_store(&g_jit_region_installed, true);
         NSLog(@"[JIT] installed %zu MiB signature-permitted region rx=%p rw=%p", bytes >> 20, directRX, directRW);
         return YES;
     }
@@ -1422,6 +1424,7 @@ static BOOL ish_ios_install_jit_region(size_t bytes, NSString **reason) {
     }
 
     ish_jit_install_region(rx, (void *)rw, bytes);
+    atomic_store(&g_jit_region_installed, true);
     ish_brk_jit_detach();
     NSLog(@"[JIT] installed %zu MiB prepared region rx=%p rw=%p", bytes >> 20, rx, (void *)rw);
     return YES;
@@ -4124,6 +4127,10 @@ static const char **xnet_c_strings(NSArray<NSString *> *list, NSMutableArray *ke
 #else
     return NO;
 #endif
+}
+
++ (BOOL)jitRegionInstalled {
+    return atomic_load(&g_jit_region_installed);
 }
 
 + (BOOL)installJITRegionIfEnabled {

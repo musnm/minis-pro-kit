@@ -47,6 +47,8 @@ extern const int ISHKernelBootDisabledByDiagnostics;
 /// (`agent.jit.enabled`) and a debugger is attached. Called from boot, before
 /// the first translated block. NO means "run gadgets", never an error state.
 + (BOOL)installJITRegionIfEnabled;
+/// True only after the translator region passed its executable self-test and was installed.
++ (BOOL)jitRegionInstalled;
 /// [T-ios-aojit] AOJIT: run the AOT images linked into the app (libish_aot.a)
 /// instead of the gadget engine for the guest modules they cover. On by
 /// default (an unset key reads YES; a stored value wins). Persisted under `AOJITEnabledDefaultsKey`; applied before the

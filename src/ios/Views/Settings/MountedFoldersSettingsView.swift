@@ -89,18 +89,6 @@ struct MountedFoldersSettingsView: View {
                     }
                 }
             }
-            Section {
-                NavigationLink {
-                    MMKHostAccessSettingsView(manager: ModKitRuntime.host)
-                } label: {
-                    Label("宿主访问", systemImage: "folder.badge.gearshape")
-                }
-                NavigationLink {
-                    MMKTargetAppsView(catalog: ModKitInstalledCatalog(), delivery: ModKitRuntime.analysisDelivery)
-                } label: {
-                    Label("目标 App 管理", systemImage: "app.badge")
-                }
-            }
             if !network.entries.isEmpty {
                 networkSection
             }

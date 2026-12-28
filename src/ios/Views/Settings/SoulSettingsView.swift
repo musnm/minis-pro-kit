@@ -100,13 +100,6 @@ struct SoulSettingsView: View {
                 }
             }
 
-            Section {
-                NavigationLink {
-                    ModKitPersonaView()
-                } label: {
-                    Label("思维注入", systemImage: "sparkles")
-                }
-            }
             if let saveError {
                 Section {
                     Text(saveError)

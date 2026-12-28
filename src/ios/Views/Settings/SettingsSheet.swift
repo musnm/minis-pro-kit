@@ -20,7 +20,6 @@ private enum SettingsDestination: Hashable {
     case github
     case cloudSync
     case backup
-    case captureProxy
     case biometric
     case providerDetail(instanceId: String)
     case modelGroups
@@ -211,6 +210,31 @@ struct SettingsSheet: View {
                     .accessibilityIdentifier("settings.row.environments")
                 }
 
+                Section("扩展功能") {
+                    NavigationLink {
+                        MMKHostAccessSettingsView(manager: ModKitRuntime.host)
+                    } label: {
+                        Label("宿主访问", systemImage: "folder.badge.gearshape")
+                    }
+                    .accessibilityIdentifier("settings.row.hostAccess")
+                    NavigationLink {
+                        MMKAnalysisSettingsView(
+                            settings: ModKitRuntime.analysis,
+                            probe: { try await ModKitRuntime.probeAnalysisTools() },
+                            targets: { AnyView(MMKTargetAppsView(catalog: ModKitInstalledCatalog(), delivery: ModKitRuntime.analysisDelivery)) }
+                        )
+                    } label: {
+                        Label("逆向分析与目标 App", systemImage: "doc.text.magnifyingglass")
+                    }
+                    .accessibilityIdentifier("settings.row.analysis")
+                    NavigationLink {
+                        ModKitPersonaView()
+                    } label: {
+                        Label("思维注入", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("settings.row.persona")
+                }
+
                 Section("Storage") {
                     NavigationLink(value: SettingsDestination.storage) {
                         Label {
@@ -287,16 +311,7 @@ struct SettingsSheet: View {
                     .accessibilityIdentifier("settings.row.backup")
                 }
 
-                // [T-net-ios-phase2] Built-in Tailscale + proxies.
-                // [T-ios-network-section] Its own section below Storage (it
-                // was one "Network" row in Agent Runtime): routing, proxies,
-                // Tailscale, and the Shell Container's DNS, which the Rootfs
-                // Management page also keeps.
                 Section("Network") {
-                    NavigationLink(value: SettingsDestination.captureProxy) {
-                        Label("抓包代理", systemImage: "network")
-                    }
-                    .accessibilityIdentifier("settings.row.captureProxy")
                     NavigationLink(value: SettingsDestination.network) {
                         settingsRow("Network Routing", symbol: "network", color: .indigo)
                     }
@@ -436,8 +451,6 @@ struct SettingsSheet: View {
                     if #available(iOS 17.0, *) { CloudSyncSettingsV2View() }
                 case .backup:
                     BackupAndRestoreView()
-                case .captureProxy:
-                    MMKProxySettingsView()
                 case .biometric:
                     FaceIDProtectionSettingsView()
                 case .providers:

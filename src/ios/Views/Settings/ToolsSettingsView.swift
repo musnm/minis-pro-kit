@@ -78,6 +78,7 @@ struct ToolsSettingsView: View {
     @State private var jitDebugger: Bool? = nil
     @State private var showJITSetup = false
     @State private var directJITAvailable: Bool?
+    @State private var jitRegionInstalled: Bool?
     // [T-user-ask]
     @AppStorage(UserAskSettings.enabledKey) private var userAskEnabled: Bool = UserAskSettings.defaultEnabled
     @AppStorage(UserAskSettings.timeoutMinutesKey) private var userAskTimeout: Int = UserAskSettings.defaultTimeoutMinutes
@@ -120,7 +121,7 @@ struct ToolsSettingsView: View {
                     HStack {
                         Text(AppLocalized("JIT Acceleration"))
                         Spacer()
-                        Text(directJITAvailable == nil ? "—" : directJITAvailable == true ? AppLocalized("Enabled") : AppLocalized("Off"))
+                        Text(directJITAvailable == nil ? "—" : directJITAvailable == true ? "可执行内存可用" : "不可用")
                             .foregroundStyle(directJITAvailable == true ? Color.green : Color.secondary)
                     }
                     HStack {
@@ -129,6 +130,12 @@ struct ToolsSettingsView: View {
                         Text(jitDebugger == nil ? "—"
                              : (jitDebugger! ? AppLocalized("Attached") : AppLocalized("Not Attached")))
                             .foregroundColor(jitDebugger == true ? Color.green : Color.secondary)
+                    }
+                    HStack {
+                        Text("翻译器区域")
+                        Spacer()
+                        Text(jitRegionInstalled == nil ? "—" : jitRegionInstalled == true ? "已安装" : "未安装")
+                            .foregroundColor(jitRegionInstalled == true ? .green : .secondary)
                     }
                     Button {
                         showJITSetup = true
@@ -177,11 +184,6 @@ struct ToolsSettingsView: View {
                 } label: {
                     Label("终端设置", systemImage: "terminal")
                 }
-                NavigationLink {
-                    MountedFoldersSettingsView()
-                } label: {
-                    Label("Mount External Folders", systemImage: "externaldrive.badge.plus")
-                }
             } header: {
                 Text(LKey(AppLocalized("Runtime Environment", comment: "Settings section header: where shell commands run")))
             } footer: {
@@ -221,13 +223,6 @@ struct ToolsSettingsView: View {
             } footer: {
                 Text(AppLocalized("DeepSeek and Claude models can each be switched between Optimization Logic and the App Default request path."))
             }
-            Section {
-                NavigationLink {
-                    MMKAnalysisSettingsView(settings: ModKitRuntime.analysis, probe: { try await ModKitRuntime.probeAnalysisTools() }, targets: { AnyView(MMKTargetAppsView(catalog: ModKitInstalledCatalog(), delivery: ModKitRuntime.analysisDelivery)) })
-                } label: {
-                    Label("逆向分析", systemImage: "doc.text.magnifyingglass")
-                }
-            }
             userAskSections
             // [T-sub-agents-v1] No Agents section here, and deliberately not
             // even a read-only pointer row: the switch belongs to the Sub Agents
@@ -243,6 +238,7 @@ struct ToolsSettingsView: View {
             Task {
                 let available = await Task.detached(priority: .utility) { ProJITCanExecute() }.value
                 directJITAvailable = available
+                jitRegionInstalled = ISHKernel.jitRegionInstalled()
             }
             // Probe once per appearance: the probe is a real `brk` and has no
             // business running on every redraw.

@@ -518,8 +518,14 @@ struct DeviceEnvironmentInfo {
         var evidence: [String] = []
         var jailbreakRoot: String?
 
-        // ── roothide: a hidden .jbroot-<hash> directory at the root ──────────
-        let jbRootEntry = rootNames.first { $0.hasPrefix(".jbroot-") }
+        // ── roothide: .jbroot-* may be at / or in a Bundle/Application tree.
+        let jbRootCandidates = rootNames.filter { $0.hasPrefix(".jbroot-") }.map { "/" + $0 }
+            + ["/var/containers/Bundle/Application", "/var/mobile/Containers/Bundle/Application", "/var/mobile/Containers/Data/Application"].flatMap { parent in
+                ((try? fm.contentsOfDirectory(atPath: parent)) ?? [])
+                    .filter { $0.hasPrefix(".jbroot-") }
+                    .map { parent + "/" + $0 }
+            }
+        let jbRootPath = jbRootCandidates.first { fm.fileExists(atPath: $0) }
 
         // ── rootless: /var/jb is a SYMLINK (dopamine / Taurine layout) ───────
         let varJBIsSymlink = isSymlink("/var/jb")
@@ -542,12 +548,12 @@ struct DeviceEnvironmentInfo {
             evidence.append("/" + marker)
         }
 
-        if let jbRootEntry {
+        if let jbRootPath {
             // roothide owns the root marker; a /var/jb symlink pointing into
             // .jbroot-* is the same install, not a separate rootless one.
             kinds.append(.roothide)
-            jailbreakRoot = "/" + jbRootEntry
-            evidence.append("/" + jbRootEntry)
+            jailbreakRoot = Self.resolvedPath(jbRootPath) ?? jbRootPath
+            evidence.append(jbRootPath)
         } else if varJBIsSymlink {
             kinds.append(.rootless)
             let resolved = resolvedPath("/var/jb") ?? "/var/jb"
@@ -777,17 +783,16 @@ enum DeviceShellExecutor {
 
     /// Jailbreak prefixes first so /var/jb/usr/bin tools win over the handful of
     /// binaries iOS keeps in /usr/bin and /bin.
-    static let pathValue = "/var/jb/usr/bin:/var/jb/bin:/var/jb/usr/sbin:/var/jb/sbin:"
-        + "/var/jb/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-
-    /// First existing shell wins; /bin/sh is the always-present fallback.
-    static let shellCandidates = [
-        "/var/jb/usr/bin/sh",
-        "/var/jb/bin/sh",
-        "/var/jb/usr/bin/bash",
-        "/bin/sh",
-        "/usr/bin/sh",
-    ]
+    static var jailbreakPrefixes: [String] {
+        guard let root = DeviceEnvironmentInfo.shared.jailbreakRoot, !root.isEmpty else { return [] }
+        return ["\(root)/usr/bin", "\(root)/bin", "\(root)/usr/sbin", "\(root)/sbin", "\(root)/usr/local/bin"]
+    }
+    static var pathValue: String {
+        (jailbreakPrefixes + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]).joined(separator: ":")
+    }
+    static var shellCandidates: [String] {
+        jailbreakPrefixes.flatMap { [$0 + "/sh", $0 + "/bash"] } + ["/bin/sh", "/usr/bin/sh"]
+    }
 
     /// Shell builtins — a hybrid-mode probe must not look for these on PATH.
     static let shellBuiltins: Set<String> = [
