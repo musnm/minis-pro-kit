@@ -1,0 +1,160 @@
+name: Publish editable OpenMinis 1.16 source
+on:
+  push:
+    branches: [clean-rebuild-openminis-116]
+    paths: [.github/workflows/publish-editable-source.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-editable-openminis-source
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kit
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenMinis/OpenMinis
+          ref: 91901db77349579890c2449d607a19e93caf5274
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: musnm/minis-mod-kit
+          ref: ed1f10e5807918f3492157519a2ba228b8768e8b
+          path: modkit
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean116-ported-source
+          run-id: '52042461145'
+          github-token: ${{ github.token }}
+          path: source-payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenMinis-1.16-unsigned-device-validation-pending
+          run-id: '52286930446'
+          github-token: ${{ github.token }}
+          path: package-evidence
+      - name: Materialize the reviewed application sources without rebuilding
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, plistlib, shutil, subprocess, tarfile
+          root = Path.cwd()
+          app, kit = root / 'app', root / 'kit'
+          official = '91901db77349579890c2449d607a19e93caf5274'
+          assert subprocess.check_output(['git', '-C', str(app), 'rev-parse', 'HEAD'], text=True).strip() == official
+          payload = root / 'source-payload/ported-source.tar.gz'
+          digest = hashlib.sha256(payload.read_bytes()).hexdigest()
+          assert digest == '06a84de7dbdb26a31845c664a9b9a1c568a9061e58e315afa371e2d4c2c614ea'
+          with tarfile.open(payload) as archive:
+              for member in archive:
+                  path = Path(member.name)
+                  assert not path.is_absolute() and '..' not in path.parts, member.name
+              archive.extractall(app, filter='data')
+          subprocess.run(['python3', str(kit / 'clean116/launch_runtime_fixups.py'), str(app)], check=True)
+          ios = app / 'src/ios'
+          resource = ios / 'iSH/Terminal/ProFeatures/Resources/husk-jit.js'
+          resource.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(ios / 'Resources/husk-jit.js', resource)
+          info_file = ios / 'Info.plist'
+          info = plistlib.loads(info_file.read_bytes())
+          queries = info.setdefault('LSApplicationQueriesSchemes', [])
+          for scheme in ('stikjit', 'apple-magnifier', 'stikdebug'):
+              if scheme not in queries:
+                  queries.append(scheme)
+          info_file.write_bytes(plistlib.dumps(info))
+          assert (ios / 'Minis.xcodeproj/project.pbxproj').is_file()
+          assert (ios / 'Views/Settings/SettingsSheet.swift').read_text().count('settings.row.') == 27
+          evidence = root / 'package-evidence'
+          provenance = json.loads((evidence / 'build-provenance.json').read_text())
+          assert provenance['archive_run'] == 52163529011
+          assert provenance['archive_commit'] == '63d88c52d91c100e66414fc54262bfe5a1c17d12'
+          assert provenance['runtime_run'] == 52204234092
+          assert provenance['runtime_commit'] == '65a1aebf32547f52380ef3c5d233846e6150ec95'
+          assert provenance['device_validation'] == 'not-run'
+          shutil.copyfile(kit / 'README.md', kit / 'README.integration.md')
+          shutil.copyfile(app / 'README.md', kit / 'README.upstream.md')
+          for entry in app.iterdir():
+              if entry.name in ('.git', '.github', 'README.md'):
+                  continue
+              target = kit / entry.name
+              if entry.is_dir():
+                  shutil.copytree(entry, target, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(entry, target)
+          build = kit / 'source-build'
+          build.mkdir(exist_ok=True)
+          for name in ('prepare_ish_ci.py', 'prepare_reverse_tools.py', 'prepare_reverse_tools.sh'):
+              shutil.copyfile(root / 'modkit/build' / name, build / name)
+          shutil.copyfile(root / 'modkit/LICENSE', build / 'LICENSE.modkit')
+          shutil.copyfile(kit / 'clean116/SOURCE-README.md', kit / 'README.md')
+          shutil.copyfile(kit / 'clean116/BUILDING-EDITABLE.md', kit / 'BUILDING-EDITABLE.md')
+          reports = kit / 'reports/52286930446'
+          reports.mkdir(parents=True, exist_ok=True)
+          for name in ('build-provenance.json', 'VALIDATION.txt', 'SHA256SUMS', 'device-binaries.txt'):
+              shutil.copyfile(evidence / name, reports / name)
+          manifest = {}
+          for path in sorted(ios.rglob('*')):
+              if path.is_file():
+                  manifest[str(path.relative_to(app))] = hashlib.sha256(path.read_bytes()).hexdigest()
+          (build / 'source-files.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          (build / 'provenance.json').write_text(json.dumps({
+              'official': official,
+              'source_run': 52042461145,
+              'source_sha256': digest,
+              'integration_commit': os.environ['GITHUB_SHA'],
+              'last_production_feature_commit': '3d8ebd10701aefc9b9e5bba544866567d1b4689f',
+              'ish': '8a61cd5d3a6e226d6a56cfd556123b8658225f69',
+              'pro': '3266dc7d4694096aff518da1ef3d5dbb91a99408',
+              'modkit': 'ed1f10e5807918f3492157519a2ba228b8768e8b',
+              'scope': 'Editable application snapshot; no Simulator-only entitlements/deployment rewrites; native build products excluded',
+              'archive_run': 52163529011,
+              'runtime_run': 52204234092,
+              'runtime_tests': {'executed': 3, 'failures': 0},
+              'package_run': 52286930446,
+              'device_validation': 'not-run',
+          }, indent=2) + '\n')
+          # Preserve upstream submodule pins; do not silently follow master.
+          pins = subprocess.check_output(['git', '-C', str(app), 'ls-tree', 'HEAD', 'deps/ish', 'deps/proot'], text=True)
+          (root / 'submodule-pins.txt').write_text(pins)
+          print('Prepared full editable source:', len(manifest), 'iOS files')
+          print('Matched archive/UI/package provenance:', provenance)
+          PY
+      - name: Commit complete source on a new branch without rewriting existing history
+        working-directory: kit
+        run: |
+          set -euo pipefail
+          branch=source-openminis-116
+          if git ls-remote --exit-code --heads origin "$branch"; then
+            echo 'Source branch already exists; refusing to overwrite user modifications.' >&2
+            exit 1
+          fi
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          while read -r mode type sha path; do
+            test "$mode" = 160000
+            test "$type" = commit
+            git update-index --add --cacheinfo "$mode,$sha,$path"
+          done < ../submodule-pins.txt
+          git ls-files --error-unmatch src/ios/Minis.xcodeproj/project.pbxproj LICENSE THIRD_PARTY_LICENSES.md BUILDING-EDITABLE.md source-build/provenance.json
+          if git diff --cached --name-only | grep -Eq '(^|/)(ProviderCustomization\.xcconfig|\.env|[^/]*\.(p12|mobileprovision|ipa))$'; then
+            echo 'Unexpected local configuration, credentials or IPA in source export.' >&2
+            exit 1
+          fi
+          git commit -m 'Publish complete editable OpenMinis 1.16 application with reviewed feature port'
+          git push origin "HEAD:refs/heads/$branch"
+          printf 'Published source commit: '
+          git rev-parse HEAD
+          printf 'Source: https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$branch"
